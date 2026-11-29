@@ -174,6 +174,8 @@ List<NavSection> navSectionsFor(String role, {Set<String> grants = const {}}) {
           _item(Icons.assignment_turned_in_outlined, Icons.assignment_turned_in, 'Homework', '/school/homework'),
           _item(Icons.trending_up_outlined, Icons.trending_up, 'Class progress', '/school/class-progress'),
           _item(Icons.library_books_outlined, Icons.library_books, 'Question bank', '/school/question-bank'),
+          // The year plan of each section's subject, month by month (MS-7 .. MS-9).
+          _item(Icons.date_range_outlined, Icons.date_range, 'Macro calendar', '/school/macro-calendar'),
         ]),
         _group('Setup', [
           // The guided setup (onboarding/pages/setup_wizard_page.dart): the whole
@@ -190,6 +192,8 @@ List<NavSection> navSectionsFor(String role, {Set<String> grants = const {}}) {
           // console's Calendar & Setup tab, until now reached only by its tab.
           _item(Icons.calendar_month_outlined, Icons.calendar_month, 'Calendar and terms',
               '/admin?tab=calendar-setup'),
+          // The week's norms and each subject's periods the year plan is laid from (MS-1 .. MS-6).
+          _item(Icons.tune_outlined, Icons.tune, 'Planning settings', '/school/planning-settings'),
         ]),
       ];
     case 'teacher':

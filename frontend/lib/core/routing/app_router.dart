@@ -55,6 +55,8 @@ import '../../presentation/workspace/timetable_admin_page.dart';
 import '../../presentation/workspace/lesson_plan_page.dart';
 import '../../presentation/workspace/periods_owed_page.dart';
 import '../../presentation/workspace/school_profile_page.dart';
+import '../../presentation/workspace/planning_settings_page.dart';
+import '../../presentation/workspace/macro_calendar_page.dart';
 import '../../presentation/onboarding/pages/setup_wizard_page.dart';
 import '../../presentation/workspace/report_cards_page.dart';
 import '../../presentation/workspace/owner_pages.dart';
@@ -309,6 +311,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(path: 'lesson-plans', builder: (context, state) => const LessonPlanPage()),
               GoRoute(path: 'periods-owed', builder: (context, state) => const PeriodsOwedPage()),
               GoRoute(path: 'school-profile', builder: (context, state) => const SchoolProfilePage()),
+              // The macro-scheduler (MS-1 .. MS-9): the planning settings and the year plan.
+              GoRoute(path: 'planning-settings', builder: (context, state) => const PlanningSettingsPage()),
+              GoRoute(path: 'macro-calendar', builder: (context, state) => const MacroCalendarPage()),
               GoRoute(path: 'setup', builder: (context, state) => const SetupWizardPage()),
               GoRoute(path: 'report-cards', builder: (context, state) => const ReportCardsPage()),
               GoRoute(path: 'my-report-card', builder: (context, state) =>

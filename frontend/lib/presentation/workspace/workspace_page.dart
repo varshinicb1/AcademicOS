@@ -113,6 +113,8 @@ class _WorkspacePageState extends State<WorkspacePage> {
           (icon: Icons.insights_outlined, title: tr('Class progress'), subtitle: tr('Mastery by section and chapter'), path: '/school/class-progress'),
           (icon: Icons.table_chart_outlined, title: tr('Timetable'), subtitle: tr('Allocations, rooms, the bell; generate and publish'), path: '/school/timetable'),
           (icon: Icons.menu_book_outlined, title: tr('Lesson plans'), subtitle: tr("Date each section's lessons from its book and timetable"), path: '/school/lesson-plans'),
+          (icon: Icons.date_range_outlined, title: tr('Macro calendar'), subtitle: tr("The year month by month, and each section's plan on it"), path: '/school/macro-calendar'),
+          (icon: Icons.tune_outlined, title: tr('Planning settings'), subtitle: tr('The week and each subject\'s periods the year plan uses'), path: '/school/planning-settings'),
           (icon: Icons.badge_outlined, title: tr('School profile'), subtitle: tr('The name and logo printed on papers'), path: '/school/school-profile'),
           (icon: Icons.grading_outlined, title: tr('Report cards'), subtitle: tr('A term\'s marks for a section, as a PDF'), path: '/school/report-cards'),
           (icon: Icons.event_note_outlined, title: tr('Exams'), subtitle: tr('Datesheets and invigilation'), path: '/school/exams'),
