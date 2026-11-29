@@ -296,6 +296,10 @@ def schedule_book(
     # otherwise a subtopic whose lessons were all skipped comes back "fully
     # scheduled" with nothing left to teach (review of 2026-09-22).
     kept_per_subtopic = Counter(l.subtopic_id for l in kept if l.status != "skipped")
+    # MS-13: a subtopic the teacher signed off as done needs no more lessons,
+    # whatever its dated lessons say; a regenerate never re-plans it.
+    signed_off = ({sid for sid, p in store.subtopic_progress(section_id, book_id).items() if p.status == "completed"}
+                  if section_id is not None else set())
 
     ordered: list[tuple[str, int]] = []   # (subtopic_id, periods still needed)
     without_estimate: list[str] = []
@@ -315,7 +319,7 @@ def schedule_book(
                         without_estimate.append(subtopic.id)
                         continue
                     needed = max(1, est.estimated_periods) - kept_per_subtopic[subtopic.id]
-                    if needed <= 0:
+                    if needed <= 0 or subtopic.id in signed_off:
                         already_covered += 1
                         continue
                     ordered.append((subtopic.id, needed))

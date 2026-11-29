@@ -293,13 +293,27 @@ def _may_plan(store, user: User, section_id: Optional[str], book) -> bool:
 
 def done_periods(store, academic_year_id: str, book_id: str, section_id: Optional[str],
                  estimates: dict[str, int]) -> int:
-    """Teaching actually recorded, in estimate periods: each subtopic's
-    completed lessons, never more than its estimate (a re-taught period does
-    not count as new ground covered)."""
+    """Teaching actually recorded, in estimate periods. Per subtopic: its
+    whole estimate when signed off as done (MS-13); otherwise the larger of
+    the periods the teacher reported and its completed lessons; never more
+    than its estimate (a re-taught period covers no new ground)."""
     from collections import Counter
-    done = Counter(l.subtopic_id for l in store.scheduled_lessons_for_book(academic_year_id, book_id, section_id)
-                   if l.status == "completed")
-    return sum(min(n, estimates.get(sid, n)) for sid, n in done.items())
+    lessons = Counter(l.subtopic_id for l in store.scheduled_lessons_for_book(academic_year_id, book_id, section_id)
+                      if l.status == "completed")
+    progress = store.subtopic_progress(section_id, book_id) if section_id else {}
+    total = 0
+    for sid in set(lessons) | set(progress):
+        est = estimates.get(sid)
+        if est is None:
+            continue
+        p = progress.get(sid)
+        if p is not None and p.status == "completed":
+            total += est
+        elif p is not None and p.status == "deferred":
+            continue
+        else:
+            total += min(est, max(lessons[sid], p.periods_used if p else 0))
+    return total
 
 
 def plan_response(store, user: User, year, book_id: str, section_id: Optional[str]) -> PlanResponse:
