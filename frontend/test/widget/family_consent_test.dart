@@ -197,7 +197,7 @@ void main() {
     await tester.tap(tab);
     await settle(tester);
     expect(server.trackerQueries.single, {'studentId': 's1'}, reason: 'the selected child, by id');
-    expect(find.text('Class completion: what the class has been taught, not what you have mastered'), findsOneWidget);
+    expect(find.text('Class completion: what the class has been taught, not what your child has mastered'), findsOneWidget);
     expect(find.text('75% taught'), findsOneWidget);
     expect(find.text('Half-yearly · Science'), findsOneWidget);
     expect(find.text('• Light'), findsOneWidget);

@@ -1050,6 +1050,8 @@ const _hi = <String, String>{
   'Defer': 'आगे टालें',
   'Class completion: what the class has been taught, not what you have mastered':
       'कक्षा की प्रगति: कक्षा में क्या पढ़ाया गया, यह नहीं कि आपने क्या सीख लिया',
+  'Class completion: what the class has been taught, not what your child has mastered':
+      'कक्षा की प्रगति: कक्षा में क्या पढ़ाया गया, यह नहीं कि आपके बच्चे ने क्या सीख लिया',
   'The school has not set up this class\'s books yet.': 'विद्यालय ने अभी इस कक्षा की पुस्तकें तय नहीं की हैं।',
   'No exam syllabus has been published for this class yet.': 'इस कक्षा के लिए अभी कोई परीक्षा पाठ्यक्रम प्रकाशित नहीं हुआ है।',
   '{p}% taught': '{p}% पढ़ाया गया',

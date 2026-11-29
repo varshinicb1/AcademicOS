@@ -64,7 +64,9 @@ class _ClassSyllabusViewState extends State<ClassSyllabusView> {
           Notice(
             key: const ValueKey('tracker-measure'),
             kind: NoticeKind.info,
-            title: tr('Class completion: what the class has been taught, not what you have mastered'),
+            title: widget.studentId == null
+                ? tr('Class completion: what the class has been taught, not what you have mastered')
+                : tr('Class completion: what the class has been taught, not what your child has mastered'),
           ),
           const Gap(16),
           if (books.isEmpty)
