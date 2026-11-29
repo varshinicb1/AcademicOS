@@ -991,6 +991,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/children/{student_id}/contacts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Child Contacts
+         * @description Whom a parent may write to about this child.
+         */
+        get: operations["child_contacts_api_v1_children__student_id__contacts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/children/{student_id}/day": {
         parameters: {
             query?: never;
@@ -1003,6 +1023,40 @@ export interface paths {
          * @description The child's day as it will run: substitutions, lost and make-up periods.
          */
         get: operations["child_day_api_v1_children__student_id__day_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/children/{student_id}/fees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Child Fees */
+        get: operations["child_fees_api_v1_children__student_id__fees_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/children/{student_id}/fees/receipts/{payment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Child Receipt */
+        get: operations["child_receipt_api_v1_children__student_id__fees_receipts__payment_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1204,6 +1258,64 @@ export interface paths {
          * @description Revoke parental consent for a student.
          */
         delete: operations["revoke_consent_api_v1_consent_students__student_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/conversations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Conversations */
+        get: operations["my_conversations_api_v1_conversations_get"];
+        put?: never;
+        /**
+         * Start Conversation
+         * @description Write the first message (or one more, if the conversation exists).
+         */
+        post: operations["start_conversation_api_v1_conversations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/conversations/{conversation_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Conversation
+         * @description The whole conversation; reading it marks it read for the caller.
+         */
+        get: operations["read_conversation_api_v1_conversations__conversation_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/conversations/{conversation_id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reply */
+        post: operations["reply_api_v1_conversations__conversation_id__messages_post"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -2498,6 +2610,119 @@ export interface paths {
         put?: never;
         /** Waive */
         post: operations["waive_api_v1_curriculum_lost_periods__lost_id__waive_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/curriculum/macro/calendar-summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Calendar Summary
+         * @description The year month by month: calendar days, offs, holidays, exam days,
+         *     working and teaching days, each day counted once.
+         */
+        get: operations["calendar_summary_api_v1_curriculum_macro_calendar_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/curriculum/macro/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Plan
+         * @description The year of one class's subject, month by month: teaching, buffer and
+         *     assessment periods, each lesson's periods and where it carries over, what
+         *     does not fit, and the pace against it.
+         */
+        get: operations["get_plan_api_v1_curriculum_macro_plan_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/curriculum/macro/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Settings
+         * @description A grade's planning settings (its own, else the school default it
+         *     inherits), their check, and their version history.
+         */
+        get: operations["get_settings_api_v1_curriculum_macro_settings_get"];
+        /**
+         * Save Settings
+         * @description Save a grade's settings as a new version. Refused (422) with the
+         *     reasons when they cannot work, and (409) when someone saved after the
+         *     version this edit started from. Audited with the old and new version.
+         */
+        put: operations["save_settings_api_v1_curriculum_macro_settings_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/curriculum/macro/settings/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check Settings
+         * @description The preview: every issue with the settings, without saving them.
+         */
+        post: operations["check_settings_api_v1_curriculum_macro_settings_check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/curriculum/macro/summative-blocks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Summative Blocks
+         * @description The revision and exam days of a summative, counted on working days
+         *     from its first exam day (MS-8). `apply` false is the preview; true writes
+         *     them to the calendar as exam windows, which stop the classes' teaching
+         *     and re-lay the plans they touch. Audited.
+         */
+        post: operations["summative_blocks_api_v1_curriculum_macro_summative_blocks_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4212,6 +4437,200 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/fees/concessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Concession
+         * @description Lower what one student owes on one fee (0 removes the concession).
+         */
+        put: operations["set_concession_api_v1_fees_concessions_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fees/defaulters/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Defaulters
+         * @description Every student with an overdue balance, as CSV or Excel, in rupees.
+         */
+        get: operations["export_defaulters_api_v1_fees_defaulters_export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fees/heads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Heads */
+        get: operations["list_heads_api_v1_fees_heads_get"];
+        put?: never;
+        /** Create Head */
+        post: operations["create_head_api_v1_fees_heads_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fees/heads/{head_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Head */
+        delete: operations["delete_head_api_v1_fees_heads__head_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fees/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Fees Overview
+         * @description The year's fees across the school: totals, each class, and the
+         *     students with an overdue balance, largest first.
+         */
+        get: operations["fees_overview_api_v1_fees_overview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fees/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record Payment
+         * @description Record money the school received; the receipt number is the school's
+         *     next. The child's parents hear of it.
+         */
+        post: operations["record_payment_api_v1_fees_payments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fees/payments/{payment_id}/receipt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Payment Receipt */
+        get: operations["payment_receipt_api_v1_fees_payments__payment_id__receipt_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fees/payments/{payment_id}/reverse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reverse Payment
+         * @description Undo a payment recorded in error. The receipt keeps its number and is
+         *     shown as cancelled with the reason; the student owes that amount again.
+         *     The child's parents hear of it.
+         */
+        post: operations["reverse_payment_api_v1_fees_payments__payment_id__reverse_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fees/sections/{section_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Section Fees
+         * @description Each student of one class with what they owe: the school's way in to
+         *     a student's statement, and its list of who is behind.
+         */
+        get: operations["section_fees_api_v1_fees_sections__section_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fees/students/{student_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Student Statement */
+        get: operations["student_statement_api_v1_fees_students__student_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/guardianships": {
         parameters: {
             query?: never;
@@ -4706,6 +5125,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/message-contacts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Message Contacts
+         * @description The parents a teacher may write to: the linked parents of students in
+         *     the sections they are class teacher of or teach (the principal: every
+         *     section). Sorted by class, then student.
+         */
+        get: operations["message_contacts_api_v1_message_contacts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/my-attendance-record": {
         parameters: {
             query?: never;
@@ -4779,6 +5220,40 @@ export interface paths {
          * @description Published exams: a student's class's papers; a teacher's duties.
          */
         get: operations["my_exams_api_v1_my_exams_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my-fees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Fees */
+        get: operations["my_fees_api_v1_my_fees_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my-fees/receipts/{payment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Receipt */
+        get: operations["my_receipt_api_v1_my_fees_receipts__payment_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5777,6 +6252,33 @@ export interface paths {
          */
         get: operations["section_report_cards_pdf_api_v1_report_cards_sections__section_id__pdf_get"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/report-cards/sections/{section_id}/remarks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Section Remarks
+         * @description Each student's remark for the term, saved or not yet, with a draft from
+         *     their marks. For whoever may print the section's cards.
+         */
+        get: operations["section_remarks_api_v1_report_cards_sections__section_id__remarks_get"];
+        /**
+         * Save Section Remarks
+         * @description Save remarks for students of the section (an empty one removes it).
+         *     The whole batch is refused if a student is not in the section, or has no
+         *     parental consent on record for a remark being written; it is audited.
+         */
+        put: operations["save_section_remarks_api_v1_report_cards_sections__section_id__remarks_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -7055,6 +7557,17 @@ export interface components {
             /** Teacherid */
             teacherId?: string | null;
         };
+        /** AlternationBody */
+        AlternationBody: {
+            /** Anchor */
+            anchor?: string | null;
+            /**
+             * Rule
+             * @default occurrence
+             * @enum {string}
+             */
+            rule: "occurrence" | "calendar_week";
+        };
         /** AnalyzeRequest */
         AnalyzeRequest: {
             /** Paper Id */
@@ -7571,6 +8084,15 @@ export interface components {
             /** Studentid */
             studentId: string;
         };
+        /** BlockResponse */
+        BlockResponse: {
+            /** End */
+            end: string;
+            /** Label */
+            label: string;
+            /** Start */
+            start: string;
+        };
         /** BloomDistribution */
         BloomDistribution: {
             /** Analyze */
@@ -7732,6 +8254,13 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** BufferBody */
+        BufferBody: {
+            /** Buffer */
+            buffer: number;
+            /** Teach */
+            teach: number;
+        };
         /** BuildPlansRequest */
         BuildPlansRequest: {
             /**
@@ -7841,6 +8370,25 @@ export interface components {
             id: string;
             /** Weeklyoffdays */
             weeklyOffDays: string[];
+        };
+        /** CalendarSummaryResponse */
+        CalendarSummaryResponse: {
+            /** Academicyearid */
+            academicYearId: string;
+            /** Calendardays */
+            calendarDays: number;
+            /** Effectiveweeks */
+            effectiveWeeks?: number | null;
+            /** Grade */
+            grade: number | null;
+            /** Months */
+            months: components["schemas"]["MonthDaysResponse"][];
+            /** Teachingdays */
+            teachingDays: number;
+            /** Workingdays */
+            workingDays: number;
+            /** Workingdaysperweek */
+            workingDaysPerWeek?: number | null;
         };
         /**
          * CalibrationSchema
@@ -8046,6 +8594,25 @@ export interface components {
                 [key: string]: number;
             };
         };
+        /** CheckResponse */
+        CheckResponse: {
+            /** Allocatedperiods */
+            allocatedPeriods: string;
+            /** Issues */
+            issues: components["schemas"]["IssueResponse"][];
+            /** Ok */
+            ok: boolean;
+            /** Slots */
+            slots: {
+                [key: string]: number;
+            };
+            /** Weeklyperiods */
+            weeklyPeriods: number;
+        };
+        /** CheckSettingsRequest */
+        CheckSettingsRequest: {
+            config: components["schemas"]["MacroConfigBody"];
+        };
         /** ChildDayResponse */
         ChildDayResponse: {
             /** Rows */
@@ -8116,6 +8683,25 @@ export interface components {
             medianPercent?: number | null;
             /** Students */
             students: number;
+        };
+        /** ClassDues */
+        ClassDues: {
+            /** Balancepaise */
+            balancePaise: number;
+            /** Overduepaise */
+            overduePaise: number;
+            /** Paidpaise */
+            paidPaise: number;
+            /** Sectionid */
+            sectionId: string;
+            /** Sectionname */
+            sectionName: string;
+            /** Students */
+            students: number;
+            /** Studentsoverdue */
+            studentsOverdue: number;
+            /** Totalpaise */
+            totalPaise: number;
         };
         /** ClassInsightsResponse */
         ClassInsightsResponse: {
@@ -8394,6 +8980,17 @@ export interface components {
             /** Status */
             status: string;
         };
+        /** ConcessionRequest */
+        ConcessionRequest: {
+            /** Amountpaise */
+            amountPaise: number;
+            /** Feeheadid */
+            feeHeadId: string;
+            /** Reason */
+            reason: string;
+            /** Studentid */
+            studentId: string;
+        };
         /** ConsentResponse */
         ConsentResponse: {
             /** Guardianname */
@@ -8414,6 +9011,15 @@ export interface components {
             /** Hasconsent */
             hasConsent: boolean;
             record?: components["schemas"]["ParentalConsentRecord"] | null;
+        };
+        /** Contact */
+        Contact: {
+            /** Name */
+            name: string;
+            /** Role */
+            role: string;
+            /** Userid */
+            userId: string;
         };
         /**
          * ContactRequest
@@ -8462,6 +9068,56 @@ export interface components {
              * @default false
              */
             whatsappOk: boolean;
+        };
+        /** ConversationDetail */
+        ConversationDetail: {
+            /** Id */
+            id: string;
+            /** Lastat */
+            lastAt: string;
+            /** Lastmessage */
+            lastMessage?: string | null;
+            /** Messages */
+            messages: components["schemas"]["MessageResponse"][];
+            /** Studentid */
+            studentId: string;
+            /** Studentname */
+            studentName: string;
+            /**
+             * Unread
+             * @default 0
+             */
+            unread: number;
+            /** Withid */
+            withId: string;
+            /** Withname */
+            withName: string;
+            /** Withrole */
+            withRole: string;
+        };
+        /** ConversationResponse */
+        ConversationResponse: {
+            /** Id */
+            id: string;
+            /** Lastat */
+            lastAt: string;
+            /** Lastmessage */
+            lastMessage?: string | null;
+            /** Studentid */
+            studentId: string;
+            /** Studentname */
+            studentName: string;
+            /**
+             * Unread
+             * @default 0
+             */
+            unread: number;
+            /** Withid */
+            withId: string;
+            /** Withname */
+            withName: string;
+            /** Withrole */
+            withRole: string;
         };
         /** Cover */
         Cover: {
@@ -8709,6 +9365,21 @@ export interface components {
             decision: "approved" | "rejected";
             /** Note */
             note?: string | null;
+        };
+        /** Defaulter */
+        Defaulter: {
+            /** Balancepaise */
+            balancePaise: number;
+            /** Name */
+            name: string;
+            /** Overdueheads */
+            overdueHeads: string[];
+            /** Overduepaise */
+            overduePaise: number;
+            /** Sectionname */
+            sectionName: string;
+            /** Studentid */
+            studentId: string;
         };
         /** DelayedLessonResponse */
         DelayedLessonResponse: {
@@ -9211,10 +9882,82 @@ export interface components {
             proposals: components["schemas"]["ProposalResponse"][];
             run: components["schemas"]["ExtractionRunResponse"];
         };
+        /** FeeHead */
+        FeeHead: {
+            /** Academicyearid */
+            academicYearId: string;
+            /** Amountpaise */
+            amountPaise: number;
+            /** Duedate */
+            dueDate: string;
+            /** Grade */
+            grade?: number | null;
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+        };
+        /** FeeHeadRequest */
+        FeeHeadRequest: {
+            /** Academicyearid */
+            academicYearId: string;
+            /** Amountpaise */
+            amountPaise: number;
+            /** Duedate */
+            dueDate: string;
+            /** Grade */
+            grade?: number | null;
+            /** Name */
+            name: string;
+        };
+        /** FeeStatement */
+        FeeStatement: {
+            /** Balancepaise */
+            balancePaise: number;
+            /** Concessionpaise */
+            concessionPaise: number;
+            /** Overduepaise */
+            overduePaise: number;
+            /** Paidpaise */
+            paidPaise: number;
+            /** Receipts */
+            receipts: components["schemas"]["Receipt"][];
+            /** Rows */
+            rows: components["schemas"]["StatementRow"][];
+            /** Studentid */
+            studentId: string;
+            /** Studentname */
+            studentName: string;
+            /** Totalpaise */
+            totalPaise: number;
+        };
         /** FeedResponse */
         FeedResponse: {
             /** Url */
             url: string;
+        };
+        /** FeesOverview */
+        FeesOverview: {
+            /** Balancepaise */
+            balancePaise: number;
+            /** Classes */
+            classes: components["schemas"]["ClassDues"][];
+            /** Collectedpercent */
+            collectedPercent?: number | null;
+            /** Concessionpaise */
+            concessionPaise: number;
+            /** Date */
+            date: string;
+            /** Defaulters */
+            defaulters: components["schemas"]["Defaulter"][];
+            /** Defaulterstotal */
+            defaultersTotal: number;
+            /** Overduepaise */
+            overduePaise: number;
+            /** Paidpaise */
+            paidPaise: number;
+            /** Totalpaise */
+            totalPaise: number;
         };
         /** Filters */
         Filters: {
@@ -10015,6 +10758,20 @@ export interface components {
             /** Usedby */
             usedBy?: string | null;
         };
+        /** IssueResponse */
+        IssueResponse: {
+            /** Code */
+            code: string;
+            /** Level */
+            level: string;
+            /** Message */
+            message: string;
+            /**
+             * Subjects
+             * @default []
+             */
+            subjects: string[];
+        };
         /** KindPreference */
         KindPreference: {
             /** Email */
@@ -10254,6 +11011,24 @@ export interface components {
             /** Subjectid */
             subjectId: string;
         };
+        /**
+         * MacroConfigBody
+         * @description Leave a policy out (null) to use its provisional default, which the
+         *     response names in `provisional` until the school confirms its own.
+         */
+        MacroConfigBody: {
+            alternation?: components["schemas"]["AlternationBody"] | null;
+            buffer?: components["schemas"]["BufferBody"] | null;
+            norms: components["schemas"]["NormsBody"];
+            paCushion?: components["schemas"]["PaCushionBody"] | null;
+            /** Sharehosts */
+            shareHosts?: {
+                [key: string]: string;
+            };
+            /** Subjects */
+            subjects?: components["schemas"]["SubjectBody"][];
+            summative?: components["schemas"]["SummativeBody"] | null;
+        };
         /** MailBackendStatus */
         MailBackendStatus: {
             /** Anyconfigured */
@@ -10334,12 +11109,88 @@ export interface components {
             /** Present */
             present?: string[];
         };
+        /** MessageResponse */
+        MessageResponse: {
+            /** Body */
+            body: string;
+            /** Createdat */
+            createdAt: string;
+            /** Id */
+            id: string;
+            /** Mine */
+            mine: boolean;
+            /** Senderid */
+            senderId: string;
+            /** Sendername */
+            senderName: string;
+        };
         /** MissingConsentResponse */
         MissingConsentResponse: {
             /** Checked */
             checked: number;
             /** Missing */
             missing: string[];
+        };
+        /** MonthDaysResponse */
+        MonthDaysResponse: {
+            /** Calendardays */
+            calendarDays: number;
+            /** Compensatorydays */
+            compensatoryDays: number;
+            /** Events */
+            events: number;
+            /** Examdays */
+            examDays: number;
+            /** Halfdays */
+            halfDays: number;
+            /** Holidays */
+            holidays: number;
+            /** Month */
+            month: string;
+            /** Teachingdays */
+            teachingDays: number;
+            /** Weeklyoffs */
+            weeklyOffs: number;
+            /** Workingdays */
+            workingDays: number;
+        };
+        /** MonthLessonResponse */
+        MonthLessonResponse: {
+            /** Continuesfrom */
+            continuesFrom?: string | null;
+            /** Continuesinto */
+            continuesInto?: string | null;
+            /** Firstsubtopic */
+            firstSubtopic: string;
+            /** Lastsubtopic */
+            lastSubtopic: string;
+            /** Lessonid */
+            lessonId: string;
+            /** Name */
+            name: string;
+            /** Periods */
+            periods: number;
+            /** Totalperiods */
+            totalPeriods: number;
+        };
+        /** MonthPlanResponse */
+        MonthPlanResponse: {
+            /** Buffer */
+            buffer: number;
+            /** Lessons */
+            lessons: components["schemas"]["MonthLessonResponse"][];
+            /** Month */
+            month: string;
+            /** Paexam */
+            paExam: number;
+            /** Parevision */
+            paRevision: number;
+            /** Periods */
+            periods: number;
+            /** Teaching */
+            teaching: number;
+            /** Unusedteaching */
+            unusedTeaching: number;
         };
         /** MyBalanceResponse */
         MyBalanceResponse: {
@@ -10545,6 +11396,15 @@ export interface components {
             /** Node Id */
             node_id: string;
         };
+        /** NormsBody */
+        NormsBody: {
+            /** Periodminutes */
+            periodMinutes: number;
+            /** Periodsperday */
+            periodsPerDay: number;
+            /** Workingdaysperweek */
+            workingDaysPerWeek: number;
+        };
         /** NotificationResponse */
         NotificationResponse: {
             /** Body */
@@ -10679,6 +11539,34 @@ export interface components {
             name?: string | null;
             /** Schoolid */
             schoolId: string;
+        };
+        /** PaCushionBody */
+        PaCushionBody: {
+            /** Exam */
+            exam: number;
+            /** Revision */
+            revision: number;
+        };
+        /** PaceResponse */
+        PaceResponse: {
+            /** Action */
+            action?: string | null;
+            /** Bufferelapsed */
+            bufferElapsed: number;
+            /** Bufferplanned */
+            bufferPlanned: number;
+            /** Bufferremaining */
+            bufferRemaining: number;
+            /** Doneperiods */
+            donePeriods: number;
+            /** Expectedperiods */
+            expectedPeriods: number;
+            /** Explanation */
+            explanation: string;
+            /** Lag */
+            lag: number;
+            /** Status */
+            status: string;
         };
         /** PaperAnalysis */
         PaperAnalysis: {
@@ -11024,6 +11912,24 @@ export interface components {
             /** Totalmarks */
             totalMarks: number;
         };
+        /**
+         * ParentContact
+         * @description A parent a member of staff may write to, and the child it is about.
+         */
+        ParentContact: {
+            /** Classname */
+            className: string;
+            /** Parentid */
+            parentId: string;
+            /** Parentname */
+            parentName: string;
+            /** Relation */
+            relation: string;
+            /** Studentid */
+            studentId: string;
+            /** Studentname */
+            studentName: string;
+        };
         /** ParentalConsentRecord */
         ParentalConsentRecord: {
             /** Guardianname */
@@ -11089,6 +11995,27 @@ export interface components {
             source: string;
             /** Target */
             target: string;
+        };
+        /** PaymentRequest */
+        PaymentRequest: {
+            /** Amountpaise */
+            amountPaise: number;
+            /** Feeheadid */
+            feeHeadId: string;
+            /**
+             * Method
+             * @enum {string}
+             */
+            method: "cash" | "cheque" | "bank" | "upi" | "other";
+            /** Paidon */
+            paidOn?: string | null;
+            /**
+             * Reference
+             * @default
+             */
+            reference: string;
+            /** Studentid */
+            studentId: string;
         };
         /**
          * PeriodChangeResponse
@@ -11238,6 +12165,36 @@ export interface components {
             subtopicsWithoutEstimate: number;
             /** Warning */
             warning?: string | null;
+        };
+        /** PlanResponse */
+        PlanResponse: {
+            /** Bookid */
+            bookId: string;
+            /** Bufferperiods */
+            bufferPeriods: number;
+            /** Configversion */
+            configVersion: number;
+            /** Grade */
+            grade: number | null;
+            /** Months */
+            months: components["schemas"]["MonthPlanResponse"][];
+            /** Paperiods */
+            paPeriods: number;
+            pace: components["schemas"]["PaceResponse"];
+            /** Periods */
+            periods: number;
+            /** Periodsneeded */
+            periodsNeeded: number;
+            /** Provisional */
+            provisional: string[];
+            /** Sectionid */
+            sectionId: string | null;
+            /** Shortfall */
+            shortfall: components["schemas"]["ShortfallResponse"][];
+            /** Teachingperiods */
+            teachingPeriods: number;
+            /** Warnings */
+            warnings: string[];
         };
         /** PracticeItemResponse */
         PracticeItemResponse: {
@@ -11934,6 +12891,35 @@ export interface components {
             /** Warning */
             warning?: string | null;
         };
+        /** Receipt */
+        Receipt: {
+            /** Amountpaise */
+            amountPaise: number;
+            /** Feeheadid */
+            feeHeadId: string;
+            /** Feeheadname */
+            feeHeadName: string;
+            /** Id */
+            id: string;
+            /** Method */
+            method: string;
+            /** Paidon */
+            paidOn: string;
+            /** Receiptno */
+            receiptNo: number;
+            /**
+             * Reference
+             * @default
+             */
+            reference: string;
+            /** Reversalreason */
+            reversalReason?: string | null;
+            /**
+             * Reversed
+             * @default false
+             */
+            reversed: boolean;
+        };
         /** RecordConsentRequest */
         RecordConsentRequest: {
             /** Guardianname */
@@ -12015,6 +13001,51 @@ export interface components {
             /** Studentid */
             studentId: string;
         };
+        /** RemarkEntry */
+        RemarkEntry: {
+            /**
+             * Remark
+             * @default
+             */
+            remark: string;
+            /** Studentid */
+            studentId: string;
+        };
+        /** RemarkRow */
+        RemarkRow: {
+            /** Band */
+            band?: string | null;
+            /** Draft */
+            draft?: string | null;
+            /** Percent */
+            percent?: number | null;
+            /** Remark */
+            remark?: string | null;
+            /** Studentid */
+            studentId: string;
+            /** Studentname */
+            studentName: string;
+            /** Updatedat */
+            updatedAt?: string | null;
+            /** Writtenby */
+            writtenBy?: string | null;
+        };
+        /** RemarksRequest */
+        RemarksRequest: {
+            /** Remarks */
+            remarks: components["schemas"]["RemarkEntry"][];
+        };
+        /** RemarksResponse */
+        RemarksResponse: {
+            /** Rows */
+            rows: components["schemas"]["RemarkRow"][];
+            /** Section */
+            section: string;
+            /** Termid */
+            termId: string;
+            /** Termname */
+            termName: string;
+        };
         /** RenameRequest */
         RenameRequest: {
             /** Name */
@@ -12033,13 +13064,15 @@ export interface components {
             maximum: number;
             /**
              * Note
-             * @default Marks entered in AcademicOS for papers set this term. Co-scholastic areas, attendance and teachers' remarks are not recorded here.
+             * @default Marks entered in AcademicOS for papers set this term, and the class teacher's remark. Co-scholastic areas and attendance are not recorded here.
              */
             note: string;
             /** Obtained */
             obtained: number;
             /** Percent */
             percent?: number | null;
+            /** Remark */
+            remark?: string | null;
             /** Section */
             section: string;
             /** Studentid */
@@ -12089,6 +13122,11 @@ export interface components {
         RespondRequest: {
             /** Accept */
             accept: boolean;
+        };
+        /** ReverseRequest */
+        ReverseRequest: {
+            /** Reason */
+            reason: string;
         };
         /** ReviewDecision */
         ReviewDecision: {
@@ -12390,6 +13428,14 @@ export interface components {
             maxMarks: number;
             /** Minmarks */
             minMarks: number;
+        };
+        /** SaveSettingsRequest */
+        SaveSettingsRequest: {
+            config: components["schemas"]["MacroConfigBody"];
+            /** Expectedversion */
+            expectedVersion: number;
+            /** Grade */
+            grade: number;
         };
         /** ScanSessionResponse */
         ScanSessionResponse: {
@@ -12931,6 +13977,21 @@ export interface components {
             /** Yearpercent */
             yearPercent?: number | null;
         };
+        /** SectionFeeRow */
+        SectionFeeRow: {
+            /** Balancepaise */
+            balancePaise: number;
+            /** Name */
+            name: string;
+            /** Overduepaise */
+            overduePaise: number;
+            /** Paidpaise */
+            paidPaise: number;
+            /** Studentid */
+            studentId: string;
+            /** Totalpaise */
+            totalPaise: number;
+        };
         /**
          * SectionFix
          * @description One change the teacher can make to a short section, with what it buys.
@@ -13190,6 +14251,11 @@ export interface components {
             /** Warning */
             warning?: string | null;
         };
+        /** SendMessageRequest */
+        SendMessageRequest: {
+            /** Body */
+            body: string;
+        };
         /** SendPaperRequest */
         SendPaperRequest: {
             /**
@@ -13292,6 +14358,45 @@ export interface components {
             periodsPerWeek: number;
             /** Subject */
             subject: string;
+        };
+        /** SettingsResponse */
+        SettingsResponse: {
+            /** Allocatedperiods */
+            allocatedPeriods?: string | null;
+            /** Config */
+            config?: {
+                [key: string]: unknown;
+            } | null;
+            /** Grade */
+            grade: number;
+            /** Inheritedfrom */
+            inheritedFrom?: number | null;
+            /**
+             * Issues
+             * @default []
+             */
+            issues: components["schemas"]["IssueResponse"][];
+            /**
+             * Provisional
+             * @default []
+             */
+            provisional: string[];
+            /** Provisionaldefaults */
+            provisionalDefaults: {
+                [key: string]: unknown;
+            };
+            /**
+             * Version
+             * @default 0
+             */
+            version: number;
+            /**
+             * Versions
+             * @default []
+             */
+            versions: components["schemas"]["VersionResponse"][];
+            /** Weeklyperiods */
+            weeklyPeriods?: number | null;
         };
         /**
          * SetupBellBody
@@ -13442,6 +14547,15 @@ export interface components {
             maxMarks: number;
             /** Questionid */
             questionId: string;
+        };
+        /** ShortfallResponse */
+        ShortfallResponse: {
+            /** Name */
+            name: string;
+            /** Periods */
+            periods: number;
+            /** Subtopicid */
+            subtopicId: string;
         };
         /** SlotResponse */
         SlotResponse: {
@@ -13610,6 +14724,27 @@ export interface components {
             /** Updatedat */
             updatedAt?: string | null;
         };
+        /** StartConversationRequest */
+        StartConversationRequest: {
+            /** Body */
+            body: string;
+            /** Studentid */
+            studentId: string;
+            /** Withid */
+            withId: string;
+        };
+        /** StatementRow */
+        StatementRow: {
+            /** Balancepaise */
+            balancePaise: number;
+            /** Concessionpaise */
+            concessionPaise: number;
+            head: components["schemas"]["FeeHead"];
+            /** Paidpaise */
+            paidPaise: number;
+            /** Status */
+            status: string;
+        };
         /** StudentAttendanceResponse */
         StudentAttendanceResponse: {
             /** Counts */
@@ -13722,6 +14857,23 @@ export interface components {
             model: string;
             /** Target */
             target: string;
+        };
+        /** SubjectBody */
+        SubjectBody: {
+            /** Dailycap */
+            dailyCap?: number | null;
+            /**
+             * Kind
+             * @default subject
+             * @enum {string}
+             */
+            kind: "subject" | "activity";
+            /** Name */
+            name: string;
+            /** Periodsperweek */
+            periodsPerWeek: string;
+            /** Sharegroup */
+            shareGroup?: string | null;
         };
         /** SubjectCoverage */
         SubjectCoverage: {
@@ -14023,6 +15175,42 @@ export interface components {
             subtopicName?: string | null;
             /** Topicname */
             topicName?: string | null;
+        };
+        /** SummativeBody */
+        SummativeBody: {
+            /** Examdays */
+            examDays: number;
+            /** Revisiondays */
+            revisionDays: number;
+        };
+        /** SummativeRequest */
+        SummativeRequest: {
+            /**
+             * Apply
+             * @default false
+             */
+            apply: boolean;
+            /** Examdays */
+            examDays?: number | null;
+            /** Grades */
+            grades?: number[] | null;
+            /** Label */
+            label: string;
+            /** Revisiondays */
+            revisionDays?: number | null;
+            /** Start */
+            start: string;
+        };
+        /** SummativeResponse */
+        SummativeResponse: {
+            /** Applied */
+            applied: boolean;
+            exam: components["schemas"]["BlockResponse"];
+            /** Examdays */
+            examDays: number;
+            revision: components["schemas"]["BlockResponse"] | null;
+            /** Revisiondays */
+            revisionDays: number;
         };
         /**
          * SwapCounts
@@ -14918,6 +16106,17 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /** VersionResponse */
+        VersionResponse: {
+            /** Createdat */
+            createdAt: string;
+            /** Createdby */
+            createdBy: string;
+            /** Sha256 */
+            sha256: string;
+            /** Version */
+            version: number;
         };
         /** WaiveRequest */
         WaiveRequest: {
@@ -16865,6 +18064,37 @@ export interface operations {
             };
         };
     };
+    child_contacts_api_v1_children__student_id__contacts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Contact"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     child_day_api_v1_children__student_id__day_get: {
         parameters: {
             query: {
@@ -16885,6 +18115,69 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ChildDayResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    child_fees_api_v1_children__student_id__fees_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeStatement"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    child_receipt_api_v1_children__student_id__fees_receipts__payment_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                student_id: string;
+                payment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description the receipt as a PDF */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": unknown;
                 };
             };
             /** @description Validation Error */
@@ -17227,6 +18520,125 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ConsentStatusResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_conversations_api_v1_conversations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationResponse"][];
+                };
+            };
+        };
+    };
+    start_conversation_api_v1_conversations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartConversationRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_conversation_api_v1_conversations__conversation_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reply_api_v1_conversations__conversation_id__messages_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendMessageRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationDetail"];
                 };
             };
             /** @description Validation Error */
@@ -19487,6 +20899,206 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LostPeriodResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    calendar_summary_api_v1_curriculum_macro_calendar_summary_get: {
+        parameters: {
+            query?: {
+                grade?: number | null;
+                academicYearId?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarSummaryResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_plan_api_v1_curriculum_macro_plan_get: {
+        parameters: {
+            query: {
+                bookId: string;
+                sectionId?: string | null;
+                academicYearId?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_settings_api_v1_curriculum_macro_settings_get: {
+        parameters: {
+            query?: {
+                grade?: number;
+                academicYearId?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettingsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_settings_api_v1_curriculum_macro_settings_put: {
+        parameters: {
+            query?: {
+                academicYearId?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveSettingsRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettingsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    check_settings_api_v1_curriculum_macro_settings_check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckSettingsRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    summative_blocks_api_v1_curriculum_macro_summative_blocks_post: {
+        parameters: {
+            query?: {
+                academicYearId?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SummativeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SummativeResponse"];
                 };
             };
             /** @description Validation Error */
@@ -22500,6 +24112,346 @@ export interface operations {
             };
         };
     };
+    set_concession_api_v1_fees_concessions_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConcessionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeStatement"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_defaulters_api_v1_fees_defaulters_export_get: {
+        parameters: {
+            query?: {
+                format?: "csv" | "xlsx";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_heads_api_v1_fees_heads_get: {
+        parameters: {
+            query: {
+                academicYearId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeHead"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_head_api_v1_fees_heads_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeeHeadRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeHead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_head_api_v1_fees_heads__head_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                head_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeHead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    fees_overview_api_v1_fees_overview_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeesOverview"];
+                };
+            };
+        };
+    };
+    record_payment_api_v1_fees_payments_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Receipt"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    payment_receipt_api_v1_fees_payments__payment_id__receipt_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description the receipt as a PDF */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reverse_payment_api_v1_fees_payments__payment_id__reverse_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReverseRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeStatement"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    section_fees_api_v1_fees_sections__section_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                section_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SectionFeeRow"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    student_statement_api_v1_fees_students__student_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeStatement"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     link_api_v1_guardianships_post: {
         parameters: {
             query?: never;
@@ -23307,6 +25259,26 @@ export interface operations {
             };
         };
     };
+    message_contacts_api_v1_message_contacts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ParentContact"][];
+                };
+            };
+        };
+    };
     my_attendance_record_api_v1_my_attendance_record_get: {
         parameters: {
             query?: never;
@@ -23394,6 +25366,57 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MyExams"];
+                };
+            };
+        };
+    };
+    my_fees_api_v1_my_fees_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeStatement"];
+                };
+            };
+        };
+    };
+    my_receipt_api_v1_my_fees_receipts__payment_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description the receipt as a PDF */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -25046,6 +27069,76 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    section_remarks_api_v1_report_cards_sections__section_id__remarks_get: {
+        parameters: {
+            query?: {
+                termId?: string | null;
+            };
+            header?: never;
+            path: {
+                section_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RemarksResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_section_remarks_api_v1_report_cards_sections__section_id__remarks_put: {
+        parameters: {
+            query?: {
+                termId?: string | null;
+            };
+            header?: never;
+            path: {
+                section_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RemarksRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RemarksResponse"];
                 };
             };
             /** @description Validation Error */

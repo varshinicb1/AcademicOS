@@ -1184,29 +1184,21 @@ def test_canonical_route_inventory_matches_live_app():
     # 351: the Phase 1 pilot agreement (read, accept).
     # 352: NFR-7 per-school usage for the operator.
     # 356: staff rules and leave balances (read, set, mine, everyone's).
-    # 361: ATT-1 student attendance: a section's register (read, take), a student's own,
-    # a parent's child's and a teacher's view of one student.
-    # 362: ATT-1 oversight: the principal's attendance overview (a day's registers,
-    # the year's share per section, students below the floor).
-    # 361: MSG-1 teacher-parent messaging: a child's contacts, conversations (list, start,
-    # read, reply).
-    # 362: MSG-1 staff start a conversation: the parents a teacher may write to (message-contacts).
-    assert len(API_ROUTES) == 362
-    # 365: FEE-1 fees: heads (list, create, delete), a payment, a concession, a student's
-    # statement for the school, a class's dues, a parent's child's and a student's own.
-    # 367: FEE-1 oversight: the school's fees overview and the overdue list as CSV or Excel.
-    assert len(API_ROUTES) == 367
-    # 369: FEE-1 reverse a payment, and the receipt PDF for the school, a parent and the student.
-    assert len(API_ROUTES) == 369
-    # 358: EX-8 the class teacher's report-card remarks (read with drafts, save).
-    # 358: TA-4 AI reading of homework photos (ask for a reading, see it).
-    assert len(API_ROUTES) == 358
-    # 362: MS-1..MS-9 the macro-scheduler (settings read, check, save; the
-    # calendar month by month; a class's subject plan; summative blocks).
-    # 372: MS-9..MS-17 subtopic sign-off (read, write), one-click
-    # recalculation, the class syllabus tracker, and exam syllabus scopes
-    # (list, read, draft, edit, lock, unlock).
-    assert len(API_ROUTES) == 372
+    # 403: these, merged together on 2026-11-29 (each PR had bumped the count on its own):
+    # ATT-1 student attendance: a section's register (read, take), a student's own,
+    # a parent's child's and a teacher's view of one student; the principal's overview.
+    # MSG-1 teacher-parent messaging: a child's contacts, conversations (list, start,
+    # read, reply), and the parents a teacher may write to.
+    # FEE-1 fees: heads (list, create, delete), a payment, a concession, a student's
+    # statement for the school, a class's dues, a parent's child's and a student's own;
+    # the overview and the overdue list; reversing a payment and the receipt PDFs.
+    # EX-8 the class teacher's report-card remarks (read with drafts, save).
+    # TA-4 AI reading of homework photos (ask for a reading, see it).
+    # MS-1..MS-9 the macro-scheduler (settings read, check, save; the calendar month by
+    # month; a class's subject plan; summative blocks).
+    # MS-9..MS-17 subtopic sign-off (read, write), one-click recalculation, the class
+    # syllabus tracker, and exam syllabus scopes (list, read, draft, edit, lock, unlock).
+    assert len(API_ROUTES) == 403
 
 
 def test_docs_routes_present():

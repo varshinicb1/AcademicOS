@@ -481,6 +481,33 @@
         "title": "AllocationResponse",
         "type": "object"
       },
+      "AlternationBody": {
+        "additionalProperties": false,
+        "properties": {
+          "anchor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anchor"
+          },
+          "rule": {
+            "default": "occurrence",
+            "enum": [
+              "occurrence",
+              "calendar_week"
+            ],
+            "title": "Rule",
+            "type": "string"
+          }
+        },
+        "title": "AlternationBody",
+        "type": "object"
+      },
       "AnalyzeRequest": {
         "properties": {
           "paper_id": {
@@ -1927,6 +1954,29 @@
         "title": "BelowFloor",
         "type": "object"
       },
+      "BlockResponse": {
+        "properties": {
+          "end": {
+            "title": "End",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "start": {
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "start",
+          "end"
+        ],
+        "title": "BlockResponse",
+        "type": "object"
+      },
       "BloomDistribution": {
         "properties": {
           "analyze": {
@@ -2317,6 +2367,29 @@
         "title": "BookResponse",
         "type": "object"
       },
+      "BufferBody": {
+        "additionalProperties": false,
+        "properties": {
+          "buffer": {
+            "maximum": 10.0,
+            "minimum": 0.0,
+            "title": "Buffer",
+            "type": "integer"
+          },
+          "teach": {
+            "maximum": 50.0,
+            "minimum": 1.0,
+            "title": "Teach",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "teach",
+          "buffer"
+        ],
+        "title": "BufferBody",
+        "type": "object"
+      },
       "BuildPlansRequest": {
         "properties": {
           "approveProposedTopics": {
@@ -2538,6 +2611,76 @@
           "alternateSaturdayRule"
         ],
         "title": "CalendarResponse",
+        "type": "object"
+      },
+      "CalendarSummaryResponse": {
+        "properties": {
+          "academicYearId": {
+            "title": "Academicyearid",
+            "type": "string"
+          },
+          "calendarDays": {
+            "title": "Calendardays",
+            "type": "integer"
+          },
+          "effectiveWeeks": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effectiveweeks"
+          },
+          "grade": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grade"
+          },
+          "months": {
+            "items": {
+              "$ref": "#/components/schemas/MonthDaysResponse"
+            },
+            "title": "Months",
+            "type": "array"
+          },
+          "teachingDays": {
+            "title": "Teachingdays",
+            "type": "integer"
+          },
+          "workingDays": {
+            "title": "Workingdays",
+            "type": "integer"
+          },
+          "workingDaysPerWeek": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workingdaysperweek"
+          }
+        },
+        "required": [
+          "academicYearId",
+          "grade",
+          "months",
+          "calendarDays",
+          "workingDays",
+          "teachingDays"
+        ],
+        "title": "CalendarSummaryResponse",
         "type": "object"
       },
       "CalibrationSchema": {
@@ -3074,6 +3217,58 @@
         "title": "ChapterWeights",
         "type": "object"
       },
+      "CheckResponse": {
+        "properties": {
+          "allocatedPeriods": {
+            "title": "Allocatedperiods",
+            "type": "string"
+          },
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/IssueResponse"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "slots": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Slots",
+            "type": "object"
+          },
+          "weeklyPeriods": {
+            "title": "Weeklyperiods",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ok",
+          "issues",
+          "weeklyPeriods",
+          "allocatedPeriods",
+          "slots"
+        ],
+        "title": "CheckResponse",
+        "type": "object"
+      },
+      "CheckSettingsRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "config": {
+            "$ref": "#/components/schemas/MacroConfigBody"
+          }
+        },
+        "required": [
+          "config"
+        ],
+        "title": "CheckSettingsRequest",
+        "type": "object"
+      },
       "ChildDayResponse": {
         "properties": {
           "rows": {
@@ -3302,6 +3497,54 @@
           "bands"
         ],
         "title": "ClassAnalysis",
+        "type": "object"
+      },
+      "ClassDues": {
+        "properties": {
+          "balancePaise": {
+            "title": "Balancepaise",
+            "type": "integer"
+          },
+          "overduePaise": {
+            "title": "Overduepaise",
+            "type": "integer"
+          },
+          "paidPaise": {
+            "title": "Paidpaise",
+            "type": "integer"
+          },
+          "sectionId": {
+            "title": "Sectionid",
+            "type": "string"
+          },
+          "sectionName": {
+            "title": "Sectionname",
+            "type": "string"
+          },
+          "students": {
+            "title": "Students",
+            "type": "integer"
+          },
+          "studentsOverdue": {
+            "title": "Studentsoverdue",
+            "type": "integer"
+          },
+          "totalPaise": {
+            "title": "Totalpaise",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sectionId",
+          "sectionName",
+          "students",
+          "totalPaise",
+          "paidPaise",
+          "balancePaise",
+          "overduePaise",
+          "studentsOverdue"
+        ],
+        "title": "ClassDues",
         "type": "object"
       },
       "ClassInsightsResponse": {
@@ -3991,6 +4234,39 @@
         "title": "ConceptMasteryResponse",
         "type": "object"
       },
+      "ConcessionRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "amountPaise": {
+            "maximum": 1000000000.0,
+            "minimum": 0.0,
+            "title": "Amountpaise",
+            "type": "integer"
+          },
+          "feeHeadId": {
+            "title": "Feeheadid",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "studentId": {
+            "title": "Studentid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "studentId",
+          "feeHeadId",
+          "amountPaise",
+          "reason"
+        ],
+        "title": "ConcessionRequest",
+        "type": "object"
+      },
       "ConsentResponse": {
         "properties": {
           "guardianName": {
@@ -4076,6 +4352,29 @@
         "title": "ConsentStatusResponse",
         "type": "object"
       },
+      "Contact": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "userId": {
+            "title": "Userid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "userId",
+          "name",
+          "role"
+        ],
+        "title": "Contact",
+        "type": "object"
+      },
       "ContactRequest": {
         "additionalProperties": false,
         "description": "phone null removes the number and withdraws both.",
@@ -4149,6 +4448,132 @@
           }
         },
         "title": "ContactResponse",
+        "type": "object"
+      },
+      "ConversationDetail": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "lastAt": {
+            "title": "Lastat",
+            "type": "string"
+          },
+          "lastMessage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lastmessage"
+          },
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/MessageResponse"
+            },
+            "title": "Messages",
+            "type": "array"
+          },
+          "studentId": {
+            "title": "Studentid",
+            "type": "string"
+          },
+          "studentName": {
+            "title": "Studentname",
+            "type": "string"
+          },
+          "unread": {
+            "default": 0,
+            "title": "Unread",
+            "type": "integer"
+          },
+          "withId": {
+            "title": "Withid",
+            "type": "string"
+          },
+          "withName": {
+            "title": "Withname",
+            "type": "string"
+          },
+          "withRole": {
+            "title": "Withrole",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "studentId",
+          "studentName",
+          "withId",
+          "withName",
+          "withRole",
+          "lastAt",
+          "messages"
+        ],
+        "title": "ConversationDetail",
+        "type": "object"
+      },
+      "ConversationResponse": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "lastAt": {
+            "title": "Lastat",
+            "type": "string"
+          },
+          "lastMessage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lastmessage"
+          },
+          "studentId": {
+            "title": "Studentid",
+            "type": "string"
+          },
+          "studentName": {
+            "title": "Studentname",
+            "type": "string"
+          },
+          "unread": {
+            "default": 0,
+            "title": "Unread",
+            "type": "integer"
+          },
+          "withId": {
+            "title": "Withid",
+            "type": "string"
+          },
+          "withName": {
+            "title": "Withname",
+            "type": "string"
+          },
+          "withRole": {
+            "title": "Withrole",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "studentId",
+          "studentName",
+          "withId",
+          "withName",
+          "withRole",
+          "lastAt"
+        ],
+        "title": "ConversationResponse",
         "type": "object"
       },
       "Cover": {
@@ -4882,6 +5307,47 @@
           "decision"
         ],
         "title": "DecisionRequest",
+        "type": "object"
+      },
+      "Defaulter": {
+        "properties": {
+          "balancePaise": {
+            "title": "Balancepaise",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "overdueHeads": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Overdueheads",
+            "type": "array"
+          },
+          "overduePaise": {
+            "title": "Overduepaise",
+            "type": "integer"
+          },
+          "sectionName": {
+            "title": "Sectionname",
+            "type": "string"
+          },
+          "studentId": {
+            "title": "Studentid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "studentId",
+          "name",
+          "sectionName",
+          "overduePaise",
+          "balancePaise",
+          "overdueHeads"
+        ],
+        "title": "Defaulter",
         "type": "object"
       },
       "DelayedLessonResponse": {
@@ -6192,6 +6658,155 @@
         "title": "ExtractionRunWithProposalsResponse",
         "type": "object"
       },
+      "FeeHead": {
+        "properties": {
+          "academicYearId": {
+            "title": "Academicyearid",
+            "type": "string"
+          },
+          "amountPaise": {
+            "title": "Amountpaise",
+            "type": "integer"
+          },
+          "dueDate": {
+            "title": "Duedate",
+            "type": "string"
+          },
+          "grade": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grade"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "academicYearId",
+          "name",
+          "amountPaise",
+          "dueDate"
+        ],
+        "title": "FeeHead",
+        "type": "object"
+      },
+      "FeeHeadRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "academicYearId": {
+            "title": "Academicyearid",
+            "type": "string"
+          },
+          "amountPaise": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 1000000000.0,
+            "title": "Amountpaise",
+            "type": "integer"
+          },
+          "dueDate": {
+            "title": "Duedate",
+            "type": "string"
+          },
+          "grade": {
+            "anyOf": [
+              {
+                "maximum": 12.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grade"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "academicYearId",
+          "name",
+          "amountPaise",
+          "dueDate"
+        ],
+        "title": "FeeHeadRequest",
+        "type": "object"
+      },
+      "FeeStatement": {
+        "properties": {
+          "balancePaise": {
+            "title": "Balancepaise",
+            "type": "integer"
+          },
+          "concessionPaise": {
+            "title": "Concessionpaise",
+            "type": "integer"
+          },
+          "overduePaise": {
+            "title": "Overduepaise",
+            "type": "integer"
+          },
+          "paidPaise": {
+            "title": "Paidpaise",
+            "type": "integer"
+          },
+          "receipts": {
+            "items": {
+              "$ref": "#/components/schemas/Receipt"
+            },
+            "title": "Receipts",
+            "type": "array"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/StatementRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "studentId": {
+            "title": "Studentid",
+            "type": "string"
+          },
+          "studentName": {
+            "title": "Studentname",
+            "type": "string"
+          },
+          "totalPaise": {
+            "title": "Totalpaise",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "studentId",
+          "studentName",
+          "rows",
+          "totalPaise",
+          "concessionPaise",
+          "paidPaise",
+          "balancePaise",
+          "overduePaise",
+          "receipts"
+        ],
+        "title": "FeeStatement",
+        "type": "object"
+      },
       "FeedResponse": {
         "properties": {
           "url": {
@@ -6203,6 +6818,76 @@
           "url"
         ],
         "title": "FeedResponse",
+        "type": "object"
+      },
+      "FeesOverview": {
+        "properties": {
+          "balancePaise": {
+            "title": "Balancepaise",
+            "type": "integer"
+          },
+          "classes": {
+            "items": {
+              "$ref": "#/components/schemas/ClassDues"
+            },
+            "title": "Classes",
+            "type": "array"
+          },
+          "collectedPercent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Collectedpercent"
+          },
+          "concessionPaise": {
+            "title": "Concessionpaise",
+            "type": "integer"
+          },
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "defaulters": {
+            "items": {
+              "$ref": "#/components/schemas/Defaulter"
+            },
+            "title": "Defaulters",
+            "type": "array"
+          },
+          "defaultersTotal": {
+            "title": "Defaulterstotal",
+            "type": "integer"
+          },
+          "overduePaise": {
+            "title": "Overduepaise",
+            "type": "integer"
+          },
+          "paidPaise": {
+            "title": "Paidpaise",
+            "type": "integer"
+          },
+          "totalPaise": {
+            "title": "Totalpaise",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "date",
+          "totalPaise",
+          "concessionPaise",
+          "paidPaise",
+          "balancePaise",
+          "overduePaise",
+          "classes",
+          "defaulters",
+          "defaultersTotal"
+        ],
+        "title": "FeesOverview",
         "type": "object"
       },
       "Filters": {
@@ -8346,6 +9031,37 @@
         "title": "InviteResponse",
         "type": "object"
       },
+      "IssueResponse": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "level": {
+            "title": "Level",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "subjects": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Subjects",
+            "type": "array"
+          }
+        },
+        "required": [
+          "level",
+          "code",
+          "message"
+        ],
+        "title": "IssueResponse",
+        "type": "object"
+      },
       "KindPreference": {
         "properties": {
           "email": {
@@ -9074,6 +9790,75 @@
         "title": "LostPeriodResponse",
         "type": "object"
       },
+      "MacroConfigBody": {
+        "additionalProperties": false,
+        "description": "Leave a policy out (null) to use its provisional default, which the\nresponse names in `provisional` until the school confirms its own.",
+        "properties": {
+          "alternation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AlternationBody"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "buffer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BufferBody"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "norms": {
+            "$ref": "#/components/schemas/NormsBody"
+          },
+          "paCushion": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaCushionBody"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "shareHosts": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Sharehosts",
+            "type": "object"
+          },
+          "subjects": {
+            "items": {
+              "$ref": "#/components/schemas/SubjectBody"
+            },
+            "maxItems": 40,
+            "title": "Subjects",
+            "type": "array"
+          },
+          "summative": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SummativeBody"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "norms"
+        ],
+        "title": "MacroConfigBody",
+        "type": "object"
+      },
       "MailBackendStatus": {
         "properties": {
           "anyConfigured": {
@@ -9286,6 +10071,44 @@
         "title": "MarksRequest",
         "type": "object"
       },
+      "MessageResponse": {
+        "properties": {
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "createdAt": {
+            "title": "Createdat",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "mine": {
+            "title": "Mine",
+            "type": "boolean"
+          },
+          "senderId": {
+            "title": "Senderid",
+            "type": "string"
+          },
+          "senderName": {
+            "title": "Sendername",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "senderId",
+          "senderName",
+          "mine",
+          "body",
+          "createdAt"
+        ],
+        "title": "MessageResponse",
+        "type": "object"
+      },
       "MissingConsentResponse": {
         "properties": {
           "checked": {
@@ -9305,6 +10128,175 @@
           "missing"
         ],
         "title": "MissingConsentResponse",
+        "type": "object"
+      },
+      "MonthDaysResponse": {
+        "properties": {
+          "calendarDays": {
+            "title": "Calendardays",
+            "type": "integer"
+          },
+          "compensatoryDays": {
+            "title": "Compensatorydays",
+            "type": "integer"
+          },
+          "events": {
+            "title": "Events",
+            "type": "integer"
+          },
+          "examDays": {
+            "title": "Examdays",
+            "type": "integer"
+          },
+          "halfDays": {
+            "title": "Halfdays",
+            "type": "integer"
+          },
+          "holidays": {
+            "title": "Holidays",
+            "type": "integer"
+          },
+          "month": {
+            "title": "Month",
+            "type": "string"
+          },
+          "teachingDays": {
+            "title": "Teachingdays",
+            "type": "integer"
+          },
+          "weeklyOffs": {
+            "title": "Weeklyoffs",
+            "type": "integer"
+          },
+          "workingDays": {
+            "title": "Workingdays",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "month",
+          "calendarDays",
+          "weeklyOffs",
+          "holidays",
+          "examDays",
+          "workingDays",
+          "teachingDays",
+          "halfDays",
+          "compensatoryDays",
+          "events"
+        ],
+        "title": "MonthDaysResponse",
+        "type": "object"
+      },
+      "MonthLessonResponse": {
+        "properties": {
+          "continuesFrom": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Continuesfrom"
+          },
+          "continuesInto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Continuesinto"
+          },
+          "firstSubtopic": {
+            "title": "Firstsubtopic",
+            "type": "string"
+          },
+          "lastSubtopic": {
+            "title": "Lastsubtopic",
+            "type": "string"
+          },
+          "lessonId": {
+            "title": "Lessonid",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "periods": {
+            "title": "Periods",
+            "type": "integer"
+          },
+          "totalPeriods": {
+            "title": "Totalperiods",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "lessonId",
+          "name",
+          "periods",
+          "totalPeriods",
+          "firstSubtopic",
+          "lastSubtopic"
+        ],
+        "title": "MonthLessonResponse",
+        "type": "object"
+      },
+      "MonthPlanResponse": {
+        "properties": {
+          "buffer": {
+            "title": "Buffer",
+            "type": "integer"
+          },
+          "lessons": {
+            "items": {
+              "$ref": "#/components/schemas/MonthLessonResponse"
+            },
+            "title": "Lessons",
+            "type": "array"
+          },
+          "month": {
+            "title": "Month",
+            "type": "string"
+          },
+          "paExam": {
+            "title": "Paexam",
+            "type": "integer"
+          },
+          "paRevision": {
+            "title": "Parevision",
+            "type": "integer"
+          },
+          "periods": {
+            "title": "Periods",
+            "type": "integer"
+          },
+          "teaching": {
+            "title": "Teaching",
+            "type": "integer"
+          },
+          "unusedTeaching": {
+            "title": "Unusedteaching",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "month",
+          "periods",
+          "teaching",
+          "buffer",
+          "paRevision",
+          "paExam",
+          "unusedTeaching",
+          "lessons"
+        ],
+        "title": "MonthPlanResponse",
         "type": "object"
       },
       "MyBalanceResponse": {
@@ -9847,6 +10839,34 @@
         "title": "NodeQuery",
         "type": "object"
       },
+      "NormsBody": {
+        "additionalProperties": false,
+        "properties": {
+          "periodMinutes": {
+            "title": "Periodminutes",
+            "type": "integer"
+          },
+          "periodsPerDay": {
+            "maximum": 22.0,
+            "minimum": 1.0,
+            "title": "Periodsperday",
+            "type": "integer"
+          },
+          "workingDaysPerWeek": {
+            "maximum": 6.0,
+            "minimum": 1.0,
+            "title": "Workingdaysperweek",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "workingDaysPerWeek",
+          "periodsPerDay",
+          "periodMinutes"
+        ],
+        "title": "NormsBody",
+        "type": "object"
+      },
       "NotificationResponse": {
         "properties": {
           "body": {
@@ -10245,6 +11265,88 @@
           "active"
         ],
         "title": "OwnerSchool",
+        "type": "object"
+      },
+      "PaCushionBody": {
+        "additionalProperties": false,
+        "properties": {
+          "exam": {
+            "maximum": 5.0,
+            "minimum": 0.0,
+            "title": "Exam",
+            "type": "integer"
+          },
+          "revision": {
+            "maximum": 10.0,
+            "minimum": 0.0,
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "revision",
+          "exam"
+        ],
+        "title": "PaCushionBody",
+        "type": "object"
+      },
+      "PaceResponse": {
+        "properties": {
+          "action": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Action"
+          },
+          "bufferElapsed": {
+            "title": "Bufferelapsed",
+            "type": "integer"
+          },
+          "bufferPlanned": {
+            "title": "Bufferplanned",
+            "type": "integer"
+          },
+          "bufferRemaining": {
+            "title": "Bufferremaining",
+            "type": "integer"
+          },
+          "donePeriods": {
+            "title": "Doneperiods",
+            "type": "integer"
+          },
+          "expectedPeriods": {
+            "title": "Expectedperiods",
+            "type": "integer"
+          },
+          "explanation": {
+            "title": "Explanation",
+            "type": "string"
+          },
+          "lag": {
+            "title": "Lag",
+            "type": "integer"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "expectedPeriods",
+          "donePeriods",
+          "lag",
+          "bufferPlanned",
+          "bufferElapsed",
+          "bufferRemaining",
+          "explanation"
+        ],
+        "title": "PaceResponse",
         "type": "object"
       },
       "PaperAnalysis": {
@@ -10984,6 +12086,45 @@
         "title": "PaperTemplateDraft",
         "type": "object"
       },
+      "ParentContact": {
+        "description": "A parent a member of staff may write to, and the child it is about.",
+        "properties": {
+          "className": {
+            "title": "Classname",
+            "type": "string"
+          },
+          "parentId": {
+            "title": "Parentid",
+            "type": "string"
+          },
+          "parentName": {
+            "title": "Parentname",
+            "type": "string"
+          },
+          "relation": {
+            "title": "Relation",
+            "type": "string"
+          },
+          "studentId": {
+            "title": "Studentid",
+            "type": "string"
+          },
+          "studentName": {
+            "title": "Studentname",
+            "type": "string"
+          }
+        },
+        "required": [
+          "studentId",
+          "studentName",
+          "className",
+          "parentId",
+          "parentName",
+          "relation"
+        ],
+        "title": "ParentContact",
+        "type": "object"
+      },
       "ParentalConsentRecord": {
         "properties": {
           "guardianName": {
@@ -11144,6 +12285,61 @@
           "target"
         ],
         "title": "PathQuery",
+        "type": "object"
+      },
+      "PaymentRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "amountPaise": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 1000000000.0,
+            "title": "Amountpaise",
+            "type": "integer"
+          },
+          "feeHeadId": {
+            "title": "Feeheadid",
+            "type": "string"
+          },
+          "method": {
+            "enum": [
+              "cash",
+              "cheque",
+              "bank",
+              "upi",
+              "other"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "paidOn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paidon"
+          },
+          "reference": {
+            "default": "",
+            "maxLength": 80,
+            "title": "Reference",
+            "type": "string"
+          },
+          "studentId": {
+            "title": "Studentid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "studentId",
+          "feeHeadId",
+          "amountPaise",
+          "method"
+        ],
+        "title": "PaymentRequest",
         "type": "object"
       },
       "PeriodChangeResponse": {
@@ -11585,6 +12781,109 @@
           "lessonsCreated"
         ],
         "title": "PlanBuiltResponse",
+        "type": "object"
+      },
+      "PlanResponse": {
+        "properties": {
+          "bookId": {
+            "title": "Bookid",
+            "type": "string"
+          },
+          "bufferPeriods": {
+            "title": "Bufferperiods",
+            "type": "integer"
+          },
+          "configVersion": {
+            "title": "Configversion",
+            "type": "integer"
+          },
+          "grade": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grade"
+          },
+          "months": {
+            "items": {
+              "$ref": "#/components/schemas/MonthPlanResponse"
+            },
+            "title": "Months",
+            "type": "array"
+          },
+          "paPeriods": {
+            "title": "Paperiods",
+            "type": "integer"
+          },
+          "pace": {
+            "$ref": "#/components/schemas/PaceResponse"
+          },
+          "periods": {
+            "title": "Periods",
+            "type": "integer"
+          },
+          "periodsNeeded": {
+            "title": "Periodsneeded",
+            "type": "integer"
+          },
+          "provisional": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Provisional",
+            "type": "array"
+          },
+          "sectionId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sectionid"
+          },
+          "shortfall": {
+            "items": {
+              "$ref": "#/components/schemas/ShortfallResponse"
+            },
+            "title": "Shortfall",
+            "type": "array"
+          },
+          "teachingPeriods": {
+            "title": "Teachingperiods",
+            "type": "integer"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "bookId",
+          "sectionId",
+          "grade",
+          "configVersion",
+          "provisional",
+          "periods",
+          "teachingPeriods",
+          "bufferPeriods",
+          "paPeriods",
+          "periodsNeeded",
+          "months",
+          "shortfall",
+          "warnings",
+          "pace"
+        ],
+        "title": "PlanResponse",
         "type": "object"
       },
       "PracticeItemResponse": {
@@ -13598,6 +14897,70 @@
         "title": "RecalculateResponse",
         "type": "object"
       },
+      "Receipt": {
+        "properties": {
+          "amountPaise": {
+            "title": "Amountpaise",
+            "type": "integer"
+          },
+          "feeHeadId": {
+            "title": "Feeheadid",
+            "type": "string"
+          },
+          "feeHeadName": {
+            "title": "Feeheadname",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "paidOn": {
+            "title": "Paidon",
+            "type": "string"
+          },
+          "receiptNo": {
+            "title": "Receiptno",
+            "type": "integer"
+          },
+          "reference": {
+            "default": "",
+            "title": "Reference",
+            "type": "string"
+          },
+          "reversalReason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reversalreason"
+          },
+          "reversed": {
+            "default": false,
+            "title": "Reversed",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "receiptNo",
+          "feeHeadId",
+          "feeHeadName",
+          "amountPaise",
+          "paidOn",
+          "method"
+        ],
+        "title": "Receipt",
+        "type": "object"
+      },
       "RecordConsentRequest": {
         "properties": {
           "guardianName": {
@@ -13825,6 +15188,160 @@
         "title": "RegisterRow",
         "type": "object"
       },
+      "RemarkEntry": {
+        "additionalProperties": false,
+        "properties": {
+          "remark": {
+            "default": "",
+            "maxLength": 600,
+            "title": "Remark",
+            "type": "string"
+          },
+          "studentId": {
+            "title": "Studentid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "studentId"
+        ],
+        "title": "RemarkEntry",
+        "type": "object"
+      },
+      "RemarkRow": {
+        "properties": {
+          "band": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Band"
+          },
+          "draft": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Draft"
+          },
+          "percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percent"
+          },
+          "remark": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remark"
+          },
+          "studentId": {
+            "title": "Studentid",
+            "type": "string"
+          },
+          "studentName": {
+            "title": "Studentname",
+            "type": "string"
+          },
+          "updatedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updatedat"
+          },
+          "writtenBy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Writtenby"
+          }
+        },
+        "required": [
+          "studentId",
+          "studentName"
+        ],
+        "title": "RemarkRow",
+        "type": "object"
+      },
+      "RemarksRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "remarks": {
+            "items": {
+              "$ref": "#/components/schemas/RemarkEntry"
+            },
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Remarks",
+            "type": "array"
+          }
+        },
+        "required": [
+          "remarks"
+        ],
+        "title": "RemarksRequest",
+        "type": "object"
+      },
+      "RemarksResponse": {
+        "properties": {
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/RemarkRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "section": {
+            "title": "Section",
+            "type": "string"
+          },
+          "termId": {
+            "title": "Termid",
+            "type": "string"
+          },
+          "termName": {
+            "title": "Termname",
+            "type": "string"
+          }
+        },
+        "required": [
+          "termId",
+          "termName",
+          "section",
+          "rows"
+        ],
+        "title": "RemarksResponse",
+        "type": "object"
+      },
       "RenameRequest": {
         "properties": {
           "name": {
@@ -13875,7 +15392,7 @@
             "type": "integer"
           },
           "note": {
-            "default": "Marks entered in AcademicOS for papers set this term. Co-scholastic areas, attendance and teachers' remarks are not recorded here.",
+            "default": "Marks entered in AcademicOS for papers set this term, and the class teacher's remark. Co-scholastic areas and attendance are not recorded here.",
             "title": "Note",
             "type": "string"
           },
@@ -13893,6 +15410,17 @@
               }
             ],
             "title": "Percent"
+          },
+          "remark": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remark"
           },
           "section": {
             "title": "Section",
@@ -14040,6 +15568,22 @@
           "accept"
         ],
         "title": "RespondRequest",
+        "type": "object"
+      },
+      "ReverseRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "ReverseRequest",
         "type": "object"
       },
       "ReviewDecision": {
@@ -14800,6 +16344,32 @@
           "maxMarks"
         ],
         "title": "RubricLevelSchema",
+        "type": "object"
+      },
+      "SaveSettingsRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "config": {
+            "$ref": "#/components/schemas/MacroConfigBody"
+          },
+          "expectedVersion": {
+            "minimum": 0.0,
+            "title": "Expectedversion",
+            "type": "integer"
+          },
+          "grade": {
+            "maximum": 12.0,
+            "minimum": 0.0,
+            "title": "Grade",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "grade",
+          "expectedVersion",
+          "config"
+        ],
+        "title": "SaveSettingsRequest",
         "type": "object"
       },
       "ScanSessionResponse": {
@@ -16161,6 +17731,44 @@
         "title": "SectionDay",
         "type": "object"
       },
+      "SectionFeeRow": {
+        "properties": {
+          "balancePaise": {
+            "title": "Balancepaise",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "overduePaise": {
+            "title": "Overduepaise",
+            "type": "integer"
+          },
+          "paidPaise": {
+            "title": "Paidpaise",
+            "type": "integer"
+          },
+          "studentId": {
+            "title": "Studentid",
+            "type": "string"
+          },
+          "totalPaise": {
+            "title": "Totalpaise",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "studentId",
+          "name",
+          "totalPaise",
+          "paidPaise",
+          "balancePaise",
+          "overduePaise"
+        ],
+        "title": "SectionFeeRow",
+        "type": "object"
+      },
       "SectionFix": {
         "description": "One change the teacher can make to a short section, with what it buys.\n\nA reason alone (\"Only 3 are available\") left the teacher guessing which\nof five settings to change; each fix names one setting and how many more\nquestions changing it makes available, so the builder can offer it as a\nsingle tap: every kind carries the value to apply, never only a\nsentence to parse.",
         "properties": {
@@ -16750,6 +18358,22 @@
         "title": "SelectBookResponse",
         "type": "object"
       },
+      "SendMessageRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "body": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Body",
+            "type": "string"
+          }
+        },
+        "required": [
+          "body"
+        ],
+        "title": "SendMessageRequest",
+        "type": "object"
+      },
       "SendPaperRequest": {
         "properties": {
           "grade": {
@@ -16990,6 +18614,99 @@
           "periodsPerWeek"
         ],
         "title": "SetSubjectPeriodAllocationRequest",
+        "type": "object"
+      },
+      "SettingsResponse": {
+        "properties": {
+          "allocatedPeriods": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allocatedperiods"
+          },
+          "config": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Config"
+          },
+          "grade": {
+            "title": "Grade",
+            "type": "integer"
+          },
+          "inheritedFrom": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inheritedfrom"
+          },
+          "issues": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/IssueResponse"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
+          "provisional": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Provisional",
+            "type": "array"
+          },
+          "provisionalDefaults": {
+            "additionalProperties": true,
+            "title": "Provisionaldefaults",
+            "type": "object"
+          },
+          "version": {
+            "default": 0,
+            "title": "Version",
+            "type": "integer"
+          },
+          "versions": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/VersionResponse"
+            },
+            "title": "Versions",
+            "type": "array"
+          },
+          "weeklyPeriods": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weeklyperiods"
+          }
+        },
+        "required": [
+          "grade",
+          "provisionalDefaults"
+        ],
+        "title": "SettingsResponse",
         "type": "object"
       },
       "SetupBellBody": {
@@ -17340,6 +19057,29 @@
         "title": "SheetReviewResponse",
         "type": "object"
       },
+      "ShortfallResponse": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "periods": {
+            "title": "Periods",
+            "type": "integer"
+          },
+          "subtopicId": {
+            "title": "Subtopicid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subtopicId",
+          "name",
+          "periods"
+        ],
+        "title": "ShortfallResponse",
+        "type": "object"
+      },
       "SlotResponse": {
         "properties": {
           "date": {
@@ -17650,6 +19390,64 @@
         "title": "StaffPolicyResponse",
         "type": "object"
       },
+      "StartConversationRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "body": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Body",
+            "type": "string"
+          },
+          "studentId": {
+            "title": "Studentid",
+            "type": "string"
+          },
+          "withId": {
+            "title": "Withid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "studentId",
+          "withId",
+          "body"
+        ],
+        "title": "StartConversationRequest",
+        "type": "object"
+      },
+      "StatementRow": {
+        "properties": {
+          "balancePaise": {
+            "title": "Balancepaise",
+            "type": "integer"
+          },
+          "concessionPaise": {
+            "title": "Concessionpaise",
+            "type": "integer"
+          },
+          "head": {
+            "$ref": "#/components/schemas/FeeHead"
+          },
+          "paidPaise": {
+            "title": "Paidpaise",
+            "type": "integer"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "head",
+          "concessionPaise",
+          "paidPaise",
+          "balancePaise",
+          "status"
+        ],
+        "title": "StatementRow",
+        "type": "object"
+      },
       "StudentAttendanceResponse": {
         "properties": {
           "counts": {
@@ -17952,6 +19750,63 @@
           "target"
         ],
         "title": "StudyPlanRequest",
+        "type": "object"
+      },
+      "SubjectBody": {
+        "additionalProperties": false,
+        "properties": {
+          "dailyCap": {
+            "anyOf": [
+              {
+                "maximum": 22.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dailycap"
+          },
+          "kind": {
+            "default": "subject",
+            "enum": [
+              "subject",
+              "activity"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "periodsPerWeek": {
+            "maxLength": 8,
+            "minLength": 1,
+            "title": "Periodsperweek",
+            "type": "string"
+          },
+          "shareGroup": {
+            "anyOf": [
+              {
+                "maxLength": 30,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sharegroup"
+          }
+        },
+        "required": [
+          "name",
+          "periodsPerWeek"
+        ],
+        "title": "SubjectBody",
         "type": "object"
       },
       "SubjectCoverage": {
@@ -18883,6 +20738,133 @@
           "questions"
         ],
         "title": "SuggestionResponse",
+        "type": "object"
+      },
+      "SummativeBody": {
+        "additionalProperties": false,
+        "properties": {
+          "examDays": {
+            "maximum": 30.0,
+            "minimum": 1.0,
+            "title": "Examdays",
+            "type": "integer"
+          },
+          "revisionDays": {
+            "maximum": 30.0,
+            "minimum": 0.0,
+            "title": "Revisiondays",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "revisionDays",
+          "examDays"
+        ],
+        "title": "SummativeBody",
+        "type": "object"
+      },
+      "SummativeRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "apply": {
+            "default": false,
+            "title": "Apply",
+            "type": "boolean"
+          },
+          "examDays": {
+            "anyOf": [
+              {
+                "maximum": 30.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Examdays"
+          },
+          "grades": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grades"
+          },
+          "label": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "revisionDays": {
+            "anyOf": [
+              {
+                "maximum": 30.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revisiondays"
+          },
+          "start": {
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "start"
+        ],
+        "title": "SummativeRequest",
+        "type": "object"
+      },
+      "SummativeResponse": {
+        "properties": {
+          "applied": {
+            "title": "Applied",
+            "type": "boolean"
+          },
+          "exam": {
+            "$ref": "#/components/schemas/BlockResponse"
+          },
+          "examDays": {
+            "title": "Examdays",
+            "type": "integer"
+          },
+          "revision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BlockResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "revisionDays": {
+            "title": "Revisiondays",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "revision",
+          "exam",
+          "applied",
+          "revisionDays",
+          "examDays"
+        ],
+        "title": "SummativeResponse",
         "type": "object"
       },
       "SwapCounts": {
@@ -21166,6 +23148,34 @@
           "type"
         ],
         "title": "ValidationError",
+        "type": "object"
+      },
+      "VersionResponse": {
+        "properties": {
+          "createdAt": {
+            "title": "Createdat",
+            "type": "string"
+          },
+          "createdBy": {
+            "title": "Createdby",
+            "type": "string"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "createdBy",
+          "createdAt",
+          "sha256"
+        ],
+        "title": "VersionResponse",
         "type": "object"
       },
       "WaiveRequest": {
@@ -24284,6 +26294,55 @@
         "summary": "Give Consent"
       }
     },
+    "/api/v1/children/{student_id}/contacts": {
+      "get": {
+        "description": "Whom a parent may write to about this child.",
+        "operationId": "child_contacts_api_v1_children__student_id__contacts_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "student_id",
+            "required": true,
+            "schema": {
+              "title": "Student Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Contact"
+                  },
+                  "title": "Response Child Contacts Api V1 Children  Student Id  Contacts Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Child Contacts"
+      }
+    },
     "/api/v1/children/{student_id}/day": {
       "get": {
         "description": "The child's day as it will run: substitutions, lost and make-up periods.",
@@ -24336,6 +26395,99 @@
           }
         ],
         "summary": "Child Day"
+      }
+    },
+    "/api/v1/children/{student_id}/fees": {
+      "get": {
+        "operationId": "child_fees_api_v1_children__student_id__fees_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "student_id",
+            "required": true,
+            "schema": {
+              "title": "Student Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeeStatement"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Child Fees"
+      }
+    },
+    "/api/v1/children/{student_id}/fees/receipts/{payment_id}": {
+      "get": {
+        "operationId": "child_receipt_api_v1_children__student_id__fees_receipts__payment_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "student_id",
+            "required": true,
+            "schema": {
+              "title": "Student Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "payment_id",
+            "required": true,
+            "schema": {
+              "title": "Payment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {}
+            },
+            "description": "the receipt as a PDF"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Child Receipt"
       }
     },
     "/api/v1/children/{student_id}/homework": {
@@ -24864,6 +27016,174 @@
         "tags": [
           "Parental Consent"
         ]
+      }
+    },
+    "/api/v1/conversations": {
+      "get": {
+        "operationId": "my_conversations_api_v1_conversations_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ConversationResponse"
+                  },
+                  "title": "Response My Conversations Api V1 Conversations Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Conversations"
+      },
+      "post": {
+        "description": "Write the first message (or one more, if the conversation exists).",
+        "operationId": "start_conversation_api_v1_conversations_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartConversationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start Conversation"
+      }
+    },
+    "/api/v1/conversations/{conversation_id}": {
+      "get": {
+        "description": "The whole conversation; reading it marks it read for the caller.",
+        "operationId": "read_conversation_api_v1_conversations__conversation_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversation_id",
+            "required": true,
+            "schema": {
+              "title": "Conversation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Conversation"
+      }
+    },
+    "/api/v1/conversations/{conversation_id}/messages": {
+      "post": {
+        "operationId": "reply_api_v1_conversations__conversation_id__messages_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversation_id",
+            "required": true,
+            "schema": {
+              "title": "Conversation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendMessageRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reply"
       }
     },
     "/api/v1/curriculum/academic-years": {
@@ -28478,6 +30798,383 @@
           }
         ],
         "summary": "Waive"
+      }
+    },
+    "/api/v1/curriculum/macro/calendar-summary": {
+      "get": {
+        "description": "The year month by month: calendar days, offs, holidays, exam days,\nworking and teaching days, each day counted once.",
+        "operationId": "calendar_summary_api_v1_curriculum_macro_calendar_summary_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "grade",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 12,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Grade"
+            }
+          },
+          {
+            "in": "query",
+            "name": "academicYearId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Academicyearid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalendarSummaryResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Calendar Summary"
+      }
+    },
+    "/api/v1/curriculum/macro/plan": {
+      "get": {
+        "description": "The year of one class's subject, month by month: teaching, buffer and\nassessment periods, each lesson's periods and where it carries over, what\ndoes not fit, and the pace against it.",
+        "operationId": "get_plan_api_v1_curriculum_macro_plan_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "bookId",
+            "required": true,
+            "schema": {
+              "title": "Bookid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sectionId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sectionid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "academicYearId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Academicyearid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Plan"
+      }
+    },
+    "/api/v1/curriculum/macro/settings": {
+      "get": {
+        "description": "A grade's planning settings (its own, else the school default it\ninherits), their check, and their version history.",
+        "operationId": "get_settings_api_v1_curriculum_macro_settings_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "grade",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 12,
+              "minimum": 0,
+              "title": "Grade",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "academicYearId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Academicyearid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Settings"
+      },
+      "put": {
+        "description": "Save a grade's settings as a new version. Refused (422) with the\nreasons when they cannot work, and (409) when someone saved after the\nversion this edit started from. Audited with the old and new version.",
+        "operationId": "save_settings_api_v1_curriculum_macro_settings_put",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "academicYearId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Academicyearid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveSettingsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Save Settings"
+      }
+    },
+    "/api/v1/curriculum/macro/settings/check": {
+      "post": {
+        "description": "The preview: every issue with the settings, without saving them.",
+        "operationId": "check_settings_api_v1_curriculum_macro_settings_check_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckSettingsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Check Settings"
+      }
+    },
+    "/api/v1/curriculum/macro/summative-blocks": {
+      "post": {
+        "description": "The revision and exam days of a summative, counted on working days\nfrom its first exam day (MS-8). `apply` false is the preview; true writes\nthem to the calendar as exam windows, which stop the classes' teaching\nand re-lay the plans they touch. Audited.",
+        "operationId": "summative_blocks_api_v1_curriculum_macro_summative_blocks_post",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "academicYearId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Academicyearid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SummativeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SummativeResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Summative Blocks"
       }
     },
     "/api/v1/curriculum/my-attendance": {
@@ -33217,6 +35914,487 @@
         "summary": "Publish"
       }
     },
+    "/api/v1/fees/concessions": {
+      "put": {
+        "description": "Lower what one student owes on one fee (0 removes the concession).",
+        "operationId": "set_concession_api_v1_fees_concessions_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConcessionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeeStatement"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Concession"
+      }
+    },
+    "/api/v1/fees/defaulters/export": {
+      "get": {
+        "description": "Every student with an overdue balance, as CSV or Excel, in rupees.",
+        "operationId": "export_defaulters_api_v1_fees_defaulters_export_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "csv",
+              "enum": [
+                "csv",
+                "xlsx"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Export Defaulters"
+      }
+    },
+    "/api/v1/fees/heads": {
+      "get": {
+        "operationId": "list_heads_api_v1_fees_heads_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "academicYearId",
+            "required": true,
+            "schema": {
+              "title": "Academicyearid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FeeHead"
+                  },
+                  "title": "Response List Heads Api V1 Fees Heads Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Heads"
+      },
+      "post": {
+        "operationId": "create_head_api_v1_fees_heads_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeeHeadRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeeHead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Head"
+      }
+    },
+    "/api/v1/fees/heads/{head_id}": {
+      "delete": {
+        "operationId": "delete_head_api_v1_fees_heads__head_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "head_id",
+            "required": true,
+            "schema": {
+              "title": "Head Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeeHead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Head"
+      }
+    },
+    "/api/v1/fees/overview": {
+      "get": {
+        "description": "The year's fees across the school: totals, each class, and the\nstudents with an overdue balance, largest first.",
+        "operationId": "fees_overview_api_v1_fees_overview_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeesOverview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Fees Overview"
+      }
+    },
+    "/api/v1/fees/payments": {
+      "post": {
+        "description": "Record money the school received; the receipt number is the school's\nnext. The child's parents hear of it.",
+        "operationId": "record_payment_api_v1_fees_payments_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receipt"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Record Payment"
+      }
+    },
+    "/api/v1/fees/payments/{payment_id}/receipt": {
+      "get": {
+        "operationId": "payment_receipt_api_v1_fees_payments__payment_id__receipt_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "payment_id",
+            "required": true,
+            "schema": {
+              "title": "Payment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {}
+            },
+            "description": "the receipt as a PDF"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Payment Receipt"
+      }
+    },
+    "/api/v1/fees/payments/{payment_id}/reverse": {
+      "post": {
+        "description": "Undo a payment recorded in error. The receipt keeps its number and is\nshown as cancelled with the reason; the student owes that amount again.\nThe child's parents hear of it.",
+        "operationId": "reverse_payment_api_v1_fees_payments__payment_id__reverse_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "payment_id",
+            "required": true,
+            "schema": {
+              "title": "Payment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReverseRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeeStatement"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reverse Payment"
+      }
+    },
+    "/api/v1/fees/sections/{section_id}": {
+      "get": {
+        "description": "Each student of one class with what they owe: the school's way in to\na student's statement, and its list of who is behind.",
+        "operationId": "section_fees_api_v1_fees_sections__section_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "section_id",
+            "required": true,
+            "schema": {
+              "title": "Section Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SectionFeeRow"
+                  },
+                  "title": "Response Section Fees Api V1 Fees Sections  Section Id  Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Section Fees"
+      }
+    },
+    "/api/v1/fees/students/{student_id}": {
+      "get": {
+        "operationId": "student_statement_api_v1_fees_students__student_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "student_id",
+            "required": true,
+            "schema": {
+              "title": "Student Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeeStatement"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Student Statement"
+      }
+    },
     "/api/v1/guardianships": {
       "post": {
         "description": "Link an existing parent account to a student, e.g. a second child.",
@@ -34457,6 +37635,34 @@
         "summary": "Save Progress"
       }
     },
+    "/api/v1/message-contacts": {
+      "get": {
+        "description": "The parents a teacher may write to: the linked parents of students in\nthe sections they are class teacher of or teach (the principal: every\nsection). Sorted by class, then student.",
+        "operationId": "message_contacts_api_v1_message_contacts_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ParentContact"
+                  },
+                  "title": "Response Message Contacts Api V1 Message Contacts Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Message Contacts"
+      }
+    },
     "/api/v1/my-attendance-record": {
       "get": {
         "description": "The signed-in student's attendance this year: counts, the share\nattended, and the recent days they were absent, late or excused.",
@@ -34582,6 +37788,69 @@
           }
         ],
         "summary": "My Exams"
+      }
+    },
+    "/api/v1/my-fees": {
+      "get": {
+        "operationId": "my_fees_api_v1_my_fees_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeeStatement"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Fees"
+      }
+    },
+    "/api/v1/my-fees/receipts/{payment_id}": {
+      "get": {
+        "operationId": "my_receipt_api_v1_my_fees_receipts__payment_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "payment_id",
+            "required": true,
+            "schema": {
+              "title": "Payment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {}
+            },
+            "description": "the receipt as a PDF"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Receipt"
       }
     },
     "/api/v1/my-grants": {
@@ -37134,6 +40403,136 @@
           }
         ],
         "summary": "Section Report Cards Pdf"
+      }
+    },
+    "/api/v1/report-cards/sections/{section_id}/remarks": {
+      "get": {
+        "description": "Each student's remark for the term, saved or not yet, with a draft from\ntheir marks. For whoever may print the section's cards.",
+        "operationId": "section_remarks_api_v1_report_cards_sections__section_id__remarks_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "section_id",
+            "required": true,
+            "schema": {
+              "title": "Section Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "termId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Termid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RemarksResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Section Remarks"
+      },
+      "put": {
+        "description": "Save remarks for students of the section (an empty one removes it).\nThe whole batch is refused if a student is not in the section, or has no\nparental consent on record for a remark being written; it is audited.",
+        "operationId": "save_section_remarks_api_v1_report_cards_sections__section_id__remarks_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "section_id",
+            "required": true,
+            "schema": {
+              "title": "Section Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "termId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Termid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RemarksRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RemarksResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Save Section Remarks"
       }
     },
     "/api/v1/report-cards/students/{student_id}": {
