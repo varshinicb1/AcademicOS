@@ -179,6 +179,10 @@ CATALOGUE: dict[str, Kind] = {k.key: k for k in (
                                      "tell the class teacher."),
          ("आज अनुपस्थित: {student}", "{date} को {section} में {student} को अनुपस्थित दर्ज किया गया। यदि यह गलत है, "
                                      "तो कक्षा अध्यापक को बताएँ।")),
+    # MSG-1: a message from a parent or a teacher, for the other to read.
+    Kind("message_received", "A message from a parent or teacher", True, False,
+         ("Message from {sender}", "About {student}: {preview}"),
+         ("{sender} का संदेश", "{student} के बारे में: {preview}")),
     Kind("homework_overdue", "Homework with students missing", True, False,
          ("{count} not submitted: {title}", "{title} was due {due}; {count} students have not submitted."),
          ("{count} ने जमा नहीं किया: {title}", "{title} {due} तक था; {count} विद्यार्थियों ने जमा नहीं किया।")),

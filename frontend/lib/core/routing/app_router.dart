@@ -39,6 +39,7 @@ import '../../presentation/workspace/admin_pages.dart';
 import '../../presentation/workspace/app_mode.dart';
 import '../../presentation/workspace/attendance_page.dart';
 import '../../presentation/workspace/class_progress_page.dart';
+import '../../presentation/workspace/messages_page.dart';
 import '../../presentation/workspace/question_bank_console.dart';
 import '../../presentation/workspace/term_report_page.dart';
 import '../../presentation/workspace/cover_pages.dart';
@@ -320,6 +321,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               // ATT-1: a class's daily register, and a student's own record.
               GoRoute(path: 'attendance', builder: (context, state) => const AttendanceRegisterPage()),
               GoRoute(path: 'my-attendance', builder: (context, state) => const MyAttendancePage()),
+              // MSG-1: teacher-parent messages.
+              GoRoute(path: 'messages', builder: (context, state) => const MessagesPage()),
+              GoRoute(path: 'messages/:id',
+                  builder: (context, state) => ConversationPage(conversationId: state.pathParameters['id']!)),
               GoRoute(path: 'question-bank',
                   builder: (context, state) => QuestionBankConsolePage(canReview: state.uri.queryParameters['review'] == '1')),
               GoRoute(path: 'term-report', builder: (context, state) => const TermReportPage()),

@@ -299,6 +299,12 @@ API_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("GET", "/api/v1/children/{student_id}/attendance"),
     ("GET", "/api/v1/students/{student_id}/attendance"),
     ("GET", "/api/v1/admin/attendance/overview"),
+    ("GET", "/api/v1/children/{student_id}/contacts"),
+    ("GET", "/api/v1/conversations"),
+    ("POST", "/api/v1/conversations"),
+    ("GET", "/api/v1/conversations/{conversation_id}"),
+    ("POST", "/api/v1/conversations/{conversation_id}/messages"),
+    ("GET", "/api/v1/message-contacts"),
     ("POST", "/api/v1/admin/import/{kind}"),
     ("GET", "/api/v1/admin/import/{kind}/template"),
     ("GET", "/api/v1/admin/export/{kind}"),
@@ -671,6 +677,12 @@ AUTH_FIRST_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("GET", "/api/v1/children/{student_id}/attendance"),
     ("GET", "/api/v1/students/{student_id}/attendance"),
     ("GET", "/api/v1/admin/attendance/overview"),
+    ("GET", "/api/v1/children/{student_id}/contacts"),
+    ("GET", "/api/v1/conversations"),
+    ("POST", "/api/v1/conversations"),
+    ("GET", "/api/v1/conversations/{conversation_id}"),
+    ("POST", "/api/v1/conversations/{conversation_id}/messages"),
+    ("GET", "/api/v1/message-contacts"),
     ("POST", "/api/v1/admin/import/{kind}"),
     ("GET", "/api/v1/admin/import/{kind}/template"),
     ("GET", "/api/v1/admin/export/{kind}"),
@@ -1106,6 +1118,9 @@ def test_canonical_route_inventory_matches_live_app():
     # a parent's child's and a teacher's view of one student.
     # 362: ATT-1 oversight: the principal's attendance overview (a day's registers,
     # the year's share per section, students below the floor).
+    # 361: MSG-1 teacher-parent messaging: a child's contacts, conversations (list, start,
+    # read, reply).
+    # 362: MSG-1 staff start a conversation: the parents a teacher may write to (message-contacts).
     assert len(API_ROUTES) == 362
 
 
