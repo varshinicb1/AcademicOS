@@ -20,8 +20,10 @@ class TeachingContext {
   final Map<String, String> sectionLabels;      // section id -> "10-B"
   final Map<String, String> subjectNames;       // subject id -> "Science"
   final List<Map<String, dynamic>> allocations; // the caller's (or all, for the principal)
+  final Map<String, int> sectionGrades;         // section id -> its class number
 
-  TeachingContext(this.yearId, this.sectionLabels, this.subjectNames, this.allocations);
+  TeachingContext(this.yearId, this.sectionLabels, this.subjectNames, this.allocations,
+      [this.sectionGrades = const {}]);
 
   static Future<TeachingContext> load() async {
     final years = await Ops.list('/curriculum/academic-years', query: {'school_id': CurrentSession.schoolId});
@@ -30,6 +32,7 @@ class TeachingContext {
     final yearId = years.last['id'] as String;
     final sections = await Ops.list('/curriculum/academic-years/$yearId/sections');
     final labels = {for (final s in sections) s['id'] as String: '${s['gradeNumber']}-${s['name']}'};
+    final grades = {for (final s in sections) s['id'] as String: (s['gradeNumber'] as num?)?.toInt() ?? 0};
     final gradeIds = {for (final s in sections) s['gradeId'] as String};
     final names = <String, String>{};
     for (final g in gradeIds) {
@@ -41,7 +44,7 @@ class TeachingContext {
     if (CurrentSession.role != 'principal') {
       allocs = allocs.where((a) => a['teacherId'] == CurrentSession.userId).toList();
     }
-    return TeachingContext(yearId, labels, names, allocs);
+    return TeachingContext(yearId, labels, names, allocs, grades);
   }
 }
 

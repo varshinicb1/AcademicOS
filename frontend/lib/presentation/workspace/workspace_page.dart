@@ -97,6 +97,7 @@ class _WorkspacePageState extends State<WorkspacePage> {
           (icon: Icons.event_note_outlined, title: tr('My exams'), subtitle: tr('Your datesheet'), path: '/school/my-exams'),
           (icon: Icons.grading_outlined, title: tr('My report card'), subtitle: tr('This term\'s marks by subject'), path: '/school/my-report-card'),
           (icon: Icons.how_to_reg_outlined, title: tr('My attendance'), subtitle: tr('Days attended, and days away or late'), path: '/school/my-attendance'),
+          (icon: Icons.menu_book_outlined, title: tr('Class syllabus'), subtitle: tr('What your class has been taught, and the exam syllabus'), path: '/school/my-syllabus-progress'),
           (icon: Icons.receipt_long_outlined, title: tr('My fees'), subtitle: tr('What is paid and still to pay'), path: '/school/my-fees'),
           inbox,
         ];
@@ -119,6 +120,7 @@ class _WorkspacePageState extends State<WorkspacePage> {
           (icon: Icons.table_chart_outlined, title: tr('Timetable'), subtitle: tr('Allocations, rooms, the bell; generate and publish'), path: '/school/timetable'),
           (icon: Icons.menu_book_outlined, title: tr('Lesson plans'), subtitle: tr("Date each section's lessons from its book and timetable"), path: '/school/lesson-plans'),
           (icon: Icons.date_range_outlined, title: tr('Macro calendar'), subtitle: tr("The year month by month, and each section's plan on it"), path: '/school/macro-calendar'),
+          (icon: Icons.rule_folder_outlined, title: tr('Exam syllabus'), subtitle: tr('Which chapters each exam covers; lock and publish'), path: '/school/exam-syllabus'),
           (icon: Icons.tune_outlined, title: tr('Planning settings'), subtitle: tr('The week and each subject\'s periods the year plan uses'), path: '/school/planning-settings'),
           (icon: Icons.badge_outlined, title: tr('School profile'), subtitle: tr('The name and logo printed on papers'), path: '/school/school-profile'),
           (icon: Icons.grading_outlined, title: tr('Report cards'), subtitle: tr('A term\'s marks for a section, as a PDF'), path: '/school/report-cards'),
@@ -138,6 +140,8 @@ class _WorkspacePageState extends State<WorkspacePage> {
             (icon: Icons.restore_outlined, title: tr('Periods owed'), subtitle: tr('Make up or waive lost periods'), path: '/school/periods-owed'),
           if (_caps.contains('exams'))
             (icon: Icons.event_note_outlined, title: tr('Exams'), subtitle: tr('You manage exam planning'), path: '/school/exams'),
+          if (_caps.contains('exams'))
+            (icon: Icons.rule_folder_outlined, title: tr('Exam syllabus'), subtitle: tr('Which chapters each exam covers; lock and publish'), path: '/school/exam-syllabus'),
           if (_caps.contains('timetable'))
             (icon: Icons.table_chart_outlined, title: tr('Timetable'), subtitle: tr('You manage the timetable'), path: '/school/timetable'),
           if (_caps.contains('timetable'))
@@ -157,6 +161,7 @@ class _WorkspacePageState extends State<WorkspacePage> {
           (icon: Icons.calendar_view_week_outlined, title: tr('My week'), subtitle: tr('The timetable, with times'), path: '/school/week'),
           (icon: Icons.assignment_outlined, title: tr('Homework'), subtitle: tr('Set, mark and follow up'), path: '/school/homework'),
           (icon: Icons.insights_outlined, title: tr('Class progress'), subtitle: tr('Your sections, and who needs help'), path: '/school/class-progress'),
+          (icon: Icons.menu_book_outlined, title: tr('My syllabus'), subtitle: tr('Sign off what is taught; pace and the year plan'), path: '/school/my-syllabus'),
           (icon: Icons.forum_outlined, title: tr('Messages'), subtitle: tr('Conversations with parents'), path: '/school/messages'),
           (icon: Icons.rate_review_outlined, title: tr('Paper reviews'), subtitle: tr('Papers others asked you to review'), path: '/school/reviews'),
           (icon: Icons.event_note_outlined, title: tr('My exam duties'), subtitle: tr('Invigilation roster'), path: '/school/my-exams'),

@@ -60,6 +60,9 @@ import '../../presentation/workspace/periods_owed_page.dart';
 import '../../presentation/workspace/school_profile_page.dart';
 import '../../presentation/workspace/planning_settings_page.dart';
 import '../../presentation/workspace/macro_calendar_page.dart';
+import '../../presentation/workspace/my_syllabus_page.dart';
+import '../../presentation/workspace/exam_syllabus_page.dart';
+import '../../presentation/workspace/class_syllabus_view.dart';
 import '../../presentation/onboarding/pages/setup_wizard_page.dart';
 import '../../presentation/workspace/report_cards_page.dart';
 import '../../presentation/workspace/owner_pages.dart';
@@ -317,6 +320,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               // The macro-scheduler (MS-1 .. MS-9): the planning settings and the year plan.
               GoRoute(path: 'planning-settings', builder: (context, state) => const PlanningSettingsPage()),
               GoRoute(path: 'macro-calendar', builder: (context, state) => const MacroCalendarPage()),
+              // Syllabus sign-off and the exam syllabus (MS-9 .. MS-17).
+              GoRoute(path: 'my-syllabus', builder: (context, state) => const MySyllabusPage()),
+              GoRoute(path: 'exam-syllabus', builder: (context, state) => const ExamSyllabusPage()),
+              GoRoute(path: 'my-syllabus-progress', builder: (context, state) => const MySyllabusProgressPage()),
               GoRoute(path: 'setup', builder: (context, state) => const SetupWizardPage()),
               GoRoute(path: 'report-cards', builder: (context, state) => const ReportCardsPage()),
               GoRoute(path: 'my-report-card', builder: (context, state) =>

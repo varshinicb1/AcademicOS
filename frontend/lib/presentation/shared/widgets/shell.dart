@@ -179,6 +179,8 @@ List<NavSection> navSectionsFor(String role, {Set<String> grants = const {}}) {
           _item(Icons.receipt_long_outlined, Icons.receipt_long, 'Fees', '/school/fees'),
           // The year plan of each section's subject, month by month (MS-7 .. MS-9).
           _item(Icons.date_range_outlined, Icons.date_range, 'Macro calendar', '/school/macro-calendar'),
+          // Which chapters each exam covers: drafted, locked and reopened here (MS-9, MS-10).
+          _item(Icons.rule_folder_outlined, Icons.rule_folder, 'Exam syllabus', '/school/exam-syllabus'),
         ]),
         _group('Setup', [
           // The guided setup (onboarding/pages/setup_wizard_page.dart): the whole
@@ -206,6 +208,8 @@ List<NavSection> navSectionsFor(String role, {Set<String> grants = const {}}) {
         if (grants.contains('leave'))
           _item(Icons.restore_outlined, Icons.restore, 'Periods owed', '/school/periods-owed'),
         if (grants.contains('exams')) _item(Icons.event_note_outlined, Icons.event_note, 'Exams', '/school/exams'),
+        if (grants.contains('exams'))
+          _item(Icons.rule_folder_outlined, Icons.rule_folder, 'Exam syllabus', '/school/exam-syllabus'),
         if (grants.contains('timetable'))
           _item(Icons.table_chart_outlined, Icons.table_chart, 'Timetable', '/school/timetable'),
         if (grants.contains('timetable'))
@@ -231,6 +235,8 @@ List<NavSection> navSectionsFor(String role, {Set<String> grants = const {}}) {
           _item(Icons.assignment_turned_in_outlined, Icons.assignment_turned_in, 'Homework', '/school/homework'),
           _item(Icons.fact_check_outlined, Icons.fact_check, 'Mark answer sheets', '/evaluation'),
           _item(Icons.trending_up_outlined, Icons.trending_up, 'Class progress', '/school/class-progress'),
+          // Sign-off, pace and the year plan of each class the teacher teaches (MS-13 .. MS-15).
+          _item(Icons.menu_book_outlined, Icons.menu_book, 'My syllabus', '/school/my-syllabus'),
           _item(Icons.forum_outlined, Icons.forum, 'Messages', '/school/messages'),
           _inbox,
         ]),
@@ -251,6 +257,8 @@ List<NavSection> navSectionsFor(String role, {Set<String> grants = const {}}) {
           _item(Icons.trending_up_outlined, Icons.trending_up, 'Progress', '/school/my-learning'),
           _item(Icons.event_note_outlined, Icons.event_note, 'Exams', '/school/my-exams'),
           _item(Icons.how_to_reg_outlined, Icons.how_to_reg, 'Attendance', '/school/my-attendance'),
+          // What the class has been taught, and the locked exam syllabus (MS-16, MS-17).
+          _item(Icons.menu_book_outlined, Icons.menu_book, 'Syllabus', '/school/my-syllabus-progress'),
           _inbox,
         ]),
       ];

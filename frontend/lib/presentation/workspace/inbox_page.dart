@@ -239,6 +239,14 @@ String? inboxRoute(String? link, String role) {
   if (path == '/week' || path == '/my-timetable') return '/school/week';
   if (path == '/my-children') return '/school/family';
   if (path == '/my-learning') return '/school/my-learning';
+  // A chapter finished, or an exam syllabus locked (curriculum/syllabus_routes.py).
+  if (path == '/my-syllabus') {
+    return switch (role) {
+      'student' => '/school/my-syllabus-progress',
+      'parent' => '/school/family',
+      _ => '/school/my-syllabus',
+    };
+  }
   if (path == '/dashboard') return '/school';
   if (path.startsWith('/assessments/')) return '/assessment/${path.substring('/assessments/'.length)}';
   if (path.startsWith('/school/')) return path;
