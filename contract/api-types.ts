@@ -2466,6 +2466,119 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/curriculum/macro/calendar-summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Calendar Summary
+         * @description The year month by month: calendar days, offs, holidays, exam days,
+         *     working and teaching days, each day counted once.
+         */
+        get: operations["calendar_summary_api_v1_curriculum_macro_calendar_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/curriculum/macro/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Plan
+         * @description The year of one class's subject, month by month: teaching, buffer and
+         *     assessment periods, each lesson's periods and where it carries over, what
+         *     does not fit, and the pace against it.
+         */
+        get: operations["get_plan_api_v1_curriculum_macro_plan_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/curriculum/macro/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Settings
+         * @description A grade's planning settings (its own, else the school default it
+         *     inherits), their check, and their version history.
+         */
+        get: operations["get_settings_api_v1_curriculum_macro_settings_get"];
+        /**
+         * Save Settings
+         * @description Save a grade's settings as a new version. Refused (422) with the
+         *     reasons when they cannot work, and (409) when someone saved after the
+         *     version this edit started from. Audited with the old and new version.
+         */
+        put: operations["save_settings_api_v1_curriculum_macro_settings_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/curriculum/macro/settings/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check Settings
+         * @description The preview: every issue with the settings, without saving them.
+         */
+        post: operations["check_settings_api_v1_curriculum_macro_settings_check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/curriculum/macro/summative-blocks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Summative Blocks
+         * @description The revision and exam days of a summative, counted on working days
+         *     from its first exam day (MS-8). `apply` false is the preview; true writes
+         *     them to the calendar as exam windows, which stop the classes' teaching
+         *     and re-lay the plans they touch. Audited.
+         */
+        post: operations["summative_blocks_api_v1_curriculum_macro_summative_blocks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/curriculum/my-attendance": {
         parameters: {
             query?: never;
@@ -6734,6 +6847,17 @@ export interface components {
             /** Teacherid */
             teacherId?: string | null;
         };
+        /** AlternationBody */
+        AlternationBody: {
+            /** Anchor */
+            anchor?: string | null;
+            /**
+             * Rule
+             * @default occurrence
+             * @enum {string}
+             */
+            rule: "occurrence" | "calendar_week";
+        };
         /** AnalyzeRequest */
         AnalyzeRequest: {
             /** Paper Id */
@@ -7191,6 +7315,15 @@ export interface components {
             /** Start */
             start: string;
         };
+        /** BlockResponse */
+        BlockResponse: {
+            /** End */
+            end: string;
+            /** Label */
+            label: string;
+            /** Start */
+            start: string;
+        };
         /** BloomDistribution */
         BloomDistribution: {
             /** Analyze */
@@ -7337,6 +7470,13 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** BufferBody */
+        BufferBody: {
+            /** Buffer */
+            buffer: number;
+            /** Teach */
+            teach: number;
+        };
         /** BuildPlansRequest */
         BuildPlansRequest: {
             /**
@@ -7446,6 +7586,25 @@ export interface components {
             id: string;
             /** Weeklyoffdays */
             weeklyOffDays: string[];
+        };
+        /** CalendarSummaryResponse */
+        CalendarSummaryResponse: {
+            /** Academicyearid */
+            academicYearId: string;
+            /** Calendardays */
+            calendarDays: number;
+            /** Effectiveweeks */
+            effectiveWeeks?: number | null;
+            /** Grade */
+            grade: number | null;
+            /** Months */
+            months: components["schemas"]["MonthDaysResponse"][];
+            /** Teachingdays */
+            teachingDays: number;
+            /** Workingdays */
+            workingDays: number;
+            /** Workingdaysperweek */
+            workingDaysPerWeek?: number | null;
         };
         /**
          * CalibrationSchema
@@ -7637,6 +7796,25 @@ export interface components {
             weights?: {
                 [key: string]: number;
             };
+        };
+        /** CheckResponse */
+        CheckResponse: {
+            /** Allocatedperiods */
+            allocatedPeriods: string;
+            /** Issues */
+            issues: components["schemas"]["IssueResponse"][];
+            /** Ok */
+            ok: boolean;
+            /** Slots */
+            slots: {
+                [key: string]: number;
+            };
+            /** Weeklyperiods */
+            weeklyPeriods: number;
+        };
+        /** CheckSettingsRequest */
+        CheckSettingsRequest: {
+            config: components["schemas"]["MacroConfigBody"];
         };
         /** ChildDayResponse */
         ChildDayResponse: {
@@ -9579,6 +9757,20 @@ export interface components {
             /** Usedby */
             usedBy?: string | null;
         };
+        /** IssueResponse */
+        IssueResponse: {
+            /** Code */
+            code: string;
+            /** Level */
+            level: string;
+            /** Message */
+            message: string;
+            /**
+             * Subjects
+             * @default []
+             */
+            subjects: string[];
+        };
         /** KindPreference */
         KindPreference: {
             /** Email */
@@ -9744,6 +9936,24 @@ export interface components {
             /** Subjectid */
             subjectId: string;
         };
+        /**
+         * MacroConfigBody
+         * @description Leave a policy out (null) to use its provisional default, which the
+         *     response names in `provisional` until the school confirms its own.
+         */
+        MacroConfigBody: {
+            alternation?: components["schemas"]["AlternationBody"] | null;
+            buffer?: components["schemas"]["BufferBody"] | null;
+            norms: components["schemas"]["NormsBody"];
+            paCushion?: components["schemas"]["PaCushionBody"] | null;
+            /** Sharehosts */
+            shareHosts?: {
+                [key: string]: string;
+            };
+            /** Subjects */
+            subjects?: components["schemas"]["SubjectBody"][];
+            summative?: components["schemas"]["SummativeBody"] | null;
+        };
         /** MailBackendStatus */
         MailBackendStatus: {
             /** Anyconfigured */
@@ -9825,6 +10035,67 @@ export interface components {
             checked: number;
             /** Missing */
             missing: string[];
+        };
+        /** MonthDaysResponse */
+        MonthDaysResponse: {
+            /** Calendardays */
+            calendarDays: number;
+            /** Compensatorydays */
+            compensatoryDays: number;
+            /** Events */
+            events: number;
+            /** Examdays */
+            examDays: number;
+            /** Halfdays */
+            halfDays: number;
+            /** Holidays */
+            holidays: number;
+            /** Month */
+            month: string;
+            /** Teachingdays */
+            teachingDays: number;
+            /** Weeklyoffs */
+            weeklyOffs: number;
+            /** Workingdays */
+            workingDays: number;
+        };
+        /** MonthLessonResponse */
+        MonthLessonResponse: {
+            /** Continuesfrom */
+            continuesFrom?: string | null;
+            /** Continuesinto */
+            continuesInto?: string | null;
+            /** Firstsubtopic */
+            firstSubtopic: string;
+            /** Lastsubtopic */
+            lastSubtopic: string;
+            /** Lessonid */
+            lessonId: string;
+            /** Name */
+            name: string;
+            /** Periods */
+            periods: number;
+            /** Totalperiods */
+            totalPeriods: number;
+        };
+        /** MonthPlanResponse */
+        MonthPlanResponse: {
+            /** Buffer */
+            buffer: number;
+            /** Lessons */
+            lessons: components["schemas"]["MonthLessonResponse"][];
+            /** Month */
+            month: string;
+            /** Paexam */
+            paExam: number;
+            /** Parevision */
+            paRevision: number;
+            /** Periods */
+            periods: number;
+            /** Teaching */
+            teaching: number;
+            /** Unusedteaching */
+            unusedTeaching: number;
         };
         /** MyBalanceResponse */
         MyBalanceResponse: {
@@ -10030,6 +10301,15 @@ export interface components {
             /** Node Id */
             node_id: string;
         };
+        /** NormsBody */
+        NormsBody: {
+            /** Periodminutes */
+            periodMinutes: number;
+            /** Periodsperday */
+            periodsPerDay: number;
+            /** Workingdaysperweek */
+            workingDaysPerWeek: number;
+        };
         /** NotificationResponse */
         NotificationResponse: {
             /** Body */
@@ -10164,6 +10444,34 @@ export interface components {
             name?: string | null;
             /** Schoolid */
             schoolId: string;
+        };
+        /** PaCushionBody */
+        PaCushionBody: {
+            /** Exam */
+            exam: number;
+            /** Revision */
+            revision: number;
+        };
+        /** PaceResponse */
+        PaceResponse: {
+            /** Action */
+            action?: string | null;
+            /** Bufferelapsed */
+            bufferElapsed: number;
+            /** Bufferplanned */
+            bufferPlanned: number;
+            /** Bufferremaining */
+            bufferRemaining: number;
+            /** Doneperiods */
+            donePeriods: number;
+            /** Expectedperiods */
+            expectedPeriods: number;
+            /** Explanation */
+            explanation: string;
+            /** Lag */
+            lag: number;
+            /** Status */
+            status: string;
         };
         /** PaperAnalysis */
         PaperAnalysis: {
@@ -10690,6 +10998,36 @@ export interface components {
             subtopicsWithoutEstimate: number;
             /** Warning */
             warning?: string | null;
+        };
+        /** PlanResponse */
+        PlanResponse: {
+            /** Bookid */
+            bookId: string;
+            /** Bufferperiods */
+            bufferPeriods: number;
+            /** Configversion */
+            configVersion: number;
+            /** Grade */
+            grade: number | null;
+            /** Months */
+            months: components["schemas"]["MonthPlanResponse"][];
+            /** Paperiods */
+            paPeriods: number;
+            pace: components["schemas"]["PaceResponse"];
+            /** Periods */
+            periods: number;
+            /** Periodsneeded */
+            periodsNeeded: number;
+            /** Provisional */
+            provisional: string[];
+            /** Sectionid */
+            sectionId: string | null;
+            /** Shortfall */
+            shortfall: components["schemas"]["ShortfallResponse"][];
+            /** Teachingperiods */
+            teachingPeriods: number;
+            /** Warnings */
+            warnings: string[];
         };
         /** PracticeItemResponse */
         PracticeItemResponse: {
@@ -11784,6 +12122,14 @@ export interface components {
             /** Minmarks */
             minMarks: number;
         };
+        /** SaveSettingsRequest */
+        SaveSettingsRequest: {
+            config: components["schemas"]["MacroConfigBody"];
+            /** Expectedversion */
+            expectedVersion: number;
+            /** Grade */
+            grade: number;
+        };
         /** ScanSessionResponse */
         ScanSessionResponse: {
             /** Assessmentid */
@@ -12636,6 +12982,45 @@ export interface components {
             /** Subject */
             subject: string;
         };
+        /** SettingsResponse */
+        SettingsResponse: {
+            /** Allocatedperiods */
+            allocatedPeriods?: string | null;
+            /** Config */
+            config?: {
+                [key: string]: unknown;
+            } | null;
+            /** Grade */
+            grade: number;
+            /** Inheritedfrom */
+            inheritedFrom?: number | null;
+            /**
+             * Issues
+             * @default []
+             */
+            issues: components["schemas"]["IssueResponse"][];
+            /**
+             * Provisional
+             * @default []
+             */
+            provisional: string[];
+            /** Provisionaldefaults */
+            provisionalDefaults: {
+                [key: string]: unknown;
+            };
+            /**
+             * Version
+             * @default 0
+             */
+            version: number;
+            /**
+             * Versions
+             * @default []
+             */
+            versions: components["schemas"]["VersionResponse"][];
+            /** Weeklyperiods */
+            weeklyPeriods?: number | null;
+        };
         /**
          * SetupBellBody
          * @description The default bell: `periods` periods of `periodMinutes` from `startsAt`,
@@ -12785,6 +13170,15 @@ export interface components {
             maxMarks: number;
             /** Questionid */
             questionId: string;
+        };
+        /** ShortfallResponse */
+        ShortfallResponse: {
+            /** Name */
+            name: string;
+            /** Periods */
+            periods: number;
+            /** Subtopicid */
+            subtopicId: string;
         };
         /** SlotResponse */
         SlotResponse: {
@@ -13026,6 +13420,23 @@ export interface components {
             model: string;
             /** Target */
             target: string;
+        };
+        /** SubjectBody */
+        SubjectBody: {
+            /** Dailycap */
+            dailyCap?: number | null;
+            /**
+             * Kind
+             * @default subject
+             * @enum {string}
+             */
+            kind: "subject" | "activity";
+            /** Name */
+            name: string;
+            /** Periodsperweek */
+            periodsPerWeek: string;
+            /** Sharegroup */
+            shareGroup?: string | null;
         };
         /** SubjectCoverage */
         SubjectCoverage: {
@@ -13326,6 +13737,42 @@ export interface components {
             subtopicName?: string | null;
             /** Topicname */
             topicName?: string | null;
+        };
+        /** SummativeBody */
+        SummativeBody: {
+            /** Examdays */
+            examDays: number;
+            /** Revisiondays */
+            revisionDays: number;
+        };
+        /** SummativeRequest */
+        SummativeRequest: {
+            /**
+             * Apply
+             * @default false
+             */
+            apply: boolean;
+            /** Examdays */
+            examDays?: number | null;
+            /** Grades */
+            grades?: number[] | null;
+            /** Label */
+            label: string;
+            /** Revisiondays */
+            revisionDays?: number | null;
+            /** Start */
+            start: string;
+        };
+        /** SummativeResponse */
+        SummativeResponse: {
+            /** Applied */
+            applied: boolean;
+            exam: components["schemas"]["BlockResponse"];
+            /** Examdays */
+            examDays: number;
+            revision: components["schemas"]["BlockResponse"] | null;
+            /** Revisiondays */
+            revisionDays: number;
         };
         /**
          * SwapCounts
@@ -14183,6 +14630,17 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /** VersionResponse */
+        VersionResponse: {
+            /** Createdat */
+            createdAt: string;
+            /** Createdby */
+            createdBy: string;
+            /** Sha256 */
+            sha256: string;
+            /** Version */
+            version: number;
         };
         /** WaiveRequest */
         WaiveRequest: {
@@ -18652,6 +19110,206 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LostPeriodResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    calendar_summary_api_v1_curriculum_macro_calendar_summary_get: {
+        parameters: {
+            query?: {
+                grade?: number | null;
+                academicYearId?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarSummaryResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_plan_api_v1_curriculum_macro_plan_get: {
+        parameters: {
+            query: {
+                bookId: string;
+                sectionId?: string | null;
+                academicYearId?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_settings_api_v1_curriculum_macro_settings_get: {
+        parameters: {
+            query?: {
+                grade?: number;
+                academicYearId?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettingsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_settings_api_v1_curriculum_macro_settings_put: {
+        parameters: {
+            query?: {
+                academicYearId?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveSettingsRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettingsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    check_settings_api_v1_curriculum_macro_settings_check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckSettingsRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    summative_blocks_api_v1_curriculum_macro_summative_blocks_post: {
+        parameters: {
+            query?: {
+                academicYearId?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SummativeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SummativeResponse"];
                 };
             };
             /** @description Validation Error */

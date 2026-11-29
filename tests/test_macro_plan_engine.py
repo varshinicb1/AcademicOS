@@ -231,6 +231,13 @@ def test_two_assessments_close_together_never_share_a_period():
     assert len(taken) == 4 and {v[1] for v in taken.values()} == {"PA1", "PA2"}
 
 
+def test_a_pa_whose_paper_period_is_already_off_reserves_only_the_revision():
+    slots = _days("2026-04-01", 10)
+    pa = mp.Assessment("PA1", slots[6], exam_already_out=True)
+    taken, _ = mp.reserve_pa_cushions(slots, [pa], mp.PaCushion(1, 1))
+    assert taken == {5: ("pa_revision", "PA1")}
+
+
 def test_a_pa_with_too_few_periods_before_it_is_reported():
     slots = _days("2026-04-01", 5)
     _, warnings = mp.reserve_pa_cushions(slots, [mp.Assessment("PA1", slots[0])], mp.PaCushion(1, 1))

@@ -481,6 +481,33 @@
         "title": "AllocationResponse",
         "type": "object"
       },
+      "AlternationBody": {
+        "additionalProperties": false,
+        "properties": {
+          "anchor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anchor"
+          },
+          "rule": {
+            "default": "occurrence",
+            "enum": [
+              "occurrence",
+              "calendar_week"
+            ],
+            "title": "Rule",
+            "type": "string"
+          }
+        },
+        "title": "AlternationBody",
+        "type": "object"
+      },
       "AnalyzeRequest": {
         "properties": {
           "paper_id": {
@@ -1786,6 +1813,29 @@
         "title": "BellSlotResponse",
         "type": "object"
       },
+      "BlockResponse": {
+        "properties": {
+          "end": {
+            "title": "End",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "start": {
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "start",
+          "end"
+        ],
+        "title": "BlockResponse",
+        "type": "object"
+      },
       "BloomDistribution": {
         "properties": {
           "analyze": {
@@ -2132,6 +2182,29 @@
         "title": "BookResponse",
         "type": "object"
       },
+      "BufferBody": {
+        "additionalProperties": false,
+        "properties": {
+          "buffer": {
+            "maximum": 10.0,
+            "minimum": 0.0,
+            "title": "Buffer",
+            "type": "integer"
+          },
+          "teach": {
+            "maximum": 50.0,
+            "minimum": 1.0,
+            "title": "Teach",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "teach",
+          "buffer"
+        ],
+        "title": "BufferBody",
+        "type": "object"
+      },
       "BuildPlansRequest": {
         "properties": {
           "approveProposedTopics": {
@@ -2353,6 +2426,76 @@
           "alternateSaturdayRule"
         ],
         "title": "CalendarResponse",
+        "type": "object"
+      },
+      "CalendarSummaryResponse": {
+        "properties": {
+          "academicYearId": {
+            "title": "Academicyearid",
+            "type": "string"
+          },
+          "calendarDays": {
+            "title": "Calendardays",
+            "type": "integer"
+          },
+          "effectiveWeeks": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effectiveweeks"
+          },
+          "grade": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grade"
+          },
+          "months": {
+            "items": {
+              "$ref": "#/components/schemas/MonthDaysResponse"
+            },
+            "title": "Months",
+            "type": "array"
+          },
+          "teachingDays": {
+            "title": "Teachingdays",
+            "type": "integer"
+          },
+          "workingDays": {
+            "title": "Workingdays",
+            "type": "integer"
+          },
+          "workingDaysPerWeek": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workingdaysperweek"
+          }
+        },
+        "required": [
+          "academicYearId",
+          "grade",
+          "months",
+          "calendarDays",
+          "workingDays",
+          "teachingDays"
+        ],
+        "title": "CalendarSummaryResponse",
         "type": "object"
       },
       "CalibrationSchema": {
@@ -2854,6 +2997,58 @@
           }
         },
         "title": "ChapterWeights",
+        "type": "object"
+      },
+      "CheckResponse": {
+        "properties": {
+          "allocatedPeriods": {
+            "title": "Allocatedperiods",
+            "type": "string"
+          },
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/IssueResponse"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "slots": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Slots",
+            "type": "object"
+          },
+          "weeklyPeriods": {
+            "title": "Weeklyperiods",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ok",
+          "issues",
+          "weeklyPeriods",
+          "allocatedPeriods",
+          "slots"
+        ],
+        "title": "CheckResponse",
+        "type": "object"
+      },
+      "CheckSettingsRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "config": {
+            "$ref": "#/components/schemas/MacroConfigBody"
+          }
+        },
+        "required": [
+          "config"
+        ],
+        "title": "CheckSettingsRequest",
         "type": "object"
       },
       "ChildDayResponse": {
@@ -8025,6 +8220,37 @@
         "title": "InviteResponse",
         "type": "object"
       },
+      "IssueResponse": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "level": {
+            "title": "Level",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "subjects": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Subjects",
+            "type": "array"
+          }
+        },
+        "required": [
+          "level",
+          "code",
+          "message"
+        ],
+        "title": "IssueResponse",
+        "type": "object"
+      },
       "KindPreference": {
         "properties": {
           "email": {
@@ -8519,6 +8745,75 @@
         "title": "LostPeriodResponse",
         "type": "object"
       },
+      "MacroConfigBody": {
+        "additionalProperties": false,
+        "description": "Leave a policy out (null) to use its provisional default, which the\nresponse names in `provisional` until the school confirms its own.",
+        "properties": {
+          "alternation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AlternationBody"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "buffer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BufferBody"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "norms": {
+            "$ref": "#/components/schemas/NormsBody"
+          },
+          "paCushion": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaCushionBody"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "shareHosts": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Sharehosts",
+            "type": "object"
+          },
+          "subjects": {
+            "items": {
+              "$ref": "#/components/schemas/SubjectBody"
+            },
+            "maxItems": 40,
+            "title": "Subjects",
+            "type": "array"
+          },
+          "summative": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SummativeBody"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "norms"
+        ],
+        "title": "MacroConfigBody",
+        "type": "object"
+      },
       "MailBackendStatus": {
         "properties": {
           "anyConfigured": {
@@ -8732,6 +9027,175 @@
           "missing"
         ],
         "title": "MissingConsentResponse",
+        "type": "object"
+      },
+      "MonthDaysResponse": {
+        "properties": {
+          "calendarDays": {
+            "title": "Calendardays",
+            "type": "integer"
+          },
+          "compensatoryDays": {
+            "title": "Compensatorydays",
+            "type": "integer"
+          },
+          "events": {
+            "title": "Events",
+            "type": "integer"
+          },
+          "examDays": {
+            "title": "Examdays",
+            "type": "integer"
+          },
+          "halfDays": {
+            "title": "Halfdays",
+            "type": "integer"
+          },
+          "holidays": {
+            "title": "Holidays",
+            "type": "integer"
+          },
+          "month": {
+            "title": "Month",
+            "type": "string"
+          },
+          "teachingDays": {
+            "title": "Teachingdays",
+            "type": "integer"
+          },
+          "weeklyOffs": {
+            "title": "Weeklyoffs",
+            "type": "integer"
+          },
+          "workingDays": {
+            "title": "Workingdays",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "month",
+          "calendarDays",
+          "weeklyOffs",
+          "holidays",
+          "examDays",
+          "workingDays",
+          "teachingDays",
+          "halfDays",
+          "compensatoryDays",
+          "events"
+        ],
+        "title": "MonthDaysResponse",
+        "type": "object"
+      },
+      "MonthLessonResponse": {
+        "properties": {
+          "continuesFrom": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Continuesfrom"
+          },
+          "continuesInto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Continuesinto"
+          },
+          "firstSubtopic": {
+            "title": "Firstsubtopic",
+            "type": "string"
+          },
+          "lastSubtopic": {
+            "title": "Lastsubtopic",
+            "type": "string"
+          },
+          "lessonId": {
+            "title": "Lessonid",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "periods": {
+            "title": "Periods",
+            "type": "integer"
+          },
+          "totalPeriods": {
+            "title": "Totalperiods",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "lessonId",
+          "name",
+          "periods",
+          "totalPeriods",
+          "firstSubtopic",
+          "lastSubtopic"
+        ],
+        "title": "MonthLessonResponse",
+        "type": "object"
+      },
+      "MonthPlanResponse": {
+        "properties": {
+          "buffer": {
+            "title": "Buffer",
+            "type": "integer"
+          },
+          "lessons": {
+            "items": {
+              "$ref": "#/components/schemas/MonthLessonResponse"
+            },
+            "title": "Lessons",
+            "type": "array"
+          },
+          "month": {
+            "title": "Month",
+            "type": "string"
+          },
+          "paExam": {
+            "title": "Paexam",
+            "type": "integer"
+          },
+          "paRevision": {
+            "title": "Parevision",
+            "type": "integer"
+          },
+          "periods": {
+            "title": "Periods",
+            "type": "integer"
+          },
+          "teaching": {
+            "title": "Teaching",
+            "type": "integer"
+          },
+          "unusedTeaching": {
+            "title": "Unusedteaching",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "month",
+          "periods",
+          "teaching",
+          "buffer",
+          "paRevision",
+          "paExam",
+          "unusedTeaching",
+          "lessons"
+        ],
+        "title": "MonthPlanResponse",
         "type": "object"
       },
       "MyBalanceResponse": {
@@ -9274,6 +9738,34 @@
         "title": "NodeQuery",
         "type": "object"
       },
+      "NormsBody": {
+        "additionalProperties": false,
+        "properties": {
+          "periodMinutes": {
+            "title": "Periodminutes",
+            "type": "integer"
+          },
+          "periodsPerDay": {
+            "maximum": 22.0,
+            "minimum": 1.0,
+            "title": "Periodsperday",
+            "type": "integer"
+          },
+          "workingDaysPerWeek": {
+            "maximum": 6.0,
+            "minimum": 1.0,
+            "title": "Workingdaysperweek",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "workingDaysPerWeek",
+          "periodsPerDay",
+          "periodMinutes"
+        ],
+        "title": "NormsBody",
+        "type": "object"
+      },
       "NotificationResponse": {
         "properties": {
           "body": {
@@ -9672,6 +10164,88 @@
           "active"
         ],
         "title": "OwnerSchool",
+        "type": "object"
+      },
+      "PaCushionBody": {
+        "additionalProperties": false,
+        "properties": {
+          "exam": {
+            "maximum": 5.0,
+            "minimum": 0.0,
+            "title": "Exam",
+            "type": "integer"
+          },
+          "revision": {
+            "maximum": 10.0,
+            "minimum": 0.0,
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "revision",
+          "exam"
+        ],
+        "title": "PaCushionBody",
+        "type": "object"
+      },
+      "PaceResponse": {
+        "properties": {
+          "action": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Action"
+          },
+          "bufferElapsed": {
+            "title": "Bufferelapsed",
+            "type": "integer"
+          },
+          "bufferPlanned": {
+            "title": "Bufferplanned",
+            "type": "integer"
+          },
+          "bufferRemaining": {
+            "title": "Bufferremaining",
+            "type": "integer"
+          },
+          "donePeriods": {
+            "title": "Doneperiods",
+            "type": "integer"
+          },
+          "expectedPeriods": {
+            "title": "Expectedperiods",
+            "type": "integer"
+          },
+          "explanation": {
+            "title": "Explanation",
+            "type": "string"
+          },
+          "lag": {
+            "title": "Lag",
+            "type": "integer"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "expectedPeriods",
+          "donePeriods",
+          "lag",
+          "bufferPlanned",
+          "bufferElapsed",
+          "bufferRemaining",
+          "explanation"
+        ],
+        "title": "PaceResponse",
         "type": "object"
       },
       "PaperAnalysis": {
@@ -10926,6 +11500,109 @@
           "lessonsCreated"
         ],
         "title": "PlanBuiltResponse",
+        "type": "object"
+      },
+      "PlanResponse": {
+        "properties": {
+          "bookId": {
+            "title": "Bookid",
+            "type": "string"
+          },
+          "bufferPeriods": {
+            "title": "Bufferperiods",
+            "type": "integer"
+          },
+          "configVersion": {
+            "title": "Configversion",
+            "type": "integer"
+          },
+          "grade": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grade"
+          },
+          "months": {
+            "items": {
+              "$ref": "#/components/schemas/MonthPlanResponse"
+            },
+            "title": "Months",
+            "type": "array"
+          },
+          "paPeriods": {
+            "title": "Paperiods",
+            "type": "integer"
+          },
+          "pace": {
+            "$ref": "#/components/schemas/PaceResponse"
+          },
+          "periods": {
+            "title": "Periods",
+            "type": "integer"
+          },
+          "periodsNeeded": {
+            "title": "Periodsneeded",
+            "type": "integer"
+          },
+          "provisional": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Provisional",
+            "type": "array"
+          },
+          "sectionId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sectionid"
+          },
+          "shortfall": {
+            "items": {
+              "$ref": "#/components/schemas/ShortfallResponse"
+            },
+            "title": "Shortfall",
+            "type": "array"
+          },
+          "teachingPeriods": {
+            "title": "Teachingperiods",
+            "type": "integer"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "bookId",
+          "sectionId",
+          "grade",
+          "configVersion",
+          "provisional",
+          "periods",
+          "teachingPeriods",
+          "bufferPeriods",
+          "paPeriods",
+          "periodsNeeded",
+          "months",
+          "shortfall",
+          "warnings",
+          "pace"
+        ],
+        "title": "PlanResponse",
         "type": "object"
       },
       "PracticeItemResponse": {
@@ -13981,6 +14658,32 @@
         "title": "RubricLevelSchema",
         "type": "object"
       },
+      "SaveSettingsRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "config": {
+            "$ref": "#/components/schemas/MacroConfigBody"
+          },
+          "expectedVersion": {
+            "minimum": 0.0,
+            "title": "Expectedversion",
+            "type": "integer"
+          },
+          "grade": {
+            "maximum": 12.0,
+            "minimum": 0.0,
+            "title": "Grade",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "grade",
+          "expectedVersion",
+          "config"
+        ],
+        "title": "SaveSettingsRequest",
+        "type": "object"
+      },
       "ScanSessionResponse": {
         "properties": {
           "assessmentId": {
@@ -16016,6 +16719,99 @@
         "title": "SetSubjectPeriodAllocationRequest",
         "type": "object"
       },
+      "SettingsResponse": {
+        "properties": {
+          "allocatedPeriods": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allocatedperiods"
+          },
+          "config": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Config"
+          },
+          "grade": {
+            "title": "Grade",
+            "type": "integer"
+          },
+          "inheritedFrom": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inheritedfrom"
+          },
+          "issues": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/IssueResponse"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
+          "provisional": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Provisional",
+            "type": "array"
+          },
+          "provisionalDefaults": {
+            "additionalProperties": true,
+            "title": "Provisionaldefaults",
+            "type": "object"
+          },
+          "version": {
+            "default": 0,
+            "title": "Version",
+            "type": "integer"
+          },
+          "versions": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/VersionResponse"
+            },
+            "title": "Versions",
+            "type": "array"
+          },
+          "weeklyPeriods": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weeklyperiods"
+          }
+        },
+        "required": [
+          "grade",
+          "provisionalDefaults"
+        ],
+        "title": "SettingsResponse",
+        "type": "object"
+      },
       "SetupBellBody": {
         "additionalProperties": false,
         "description": "The default bell: `periods` periods of `periodMinutes` from `startsAt`,\nand one break of `breakMinutes` after period `breakAfterPeriod` (0: none).",
@@ -16362,6 +17158,29 @@
           "maxMarks"
         ],
         "title": "SheetReviewResponse",
+        "type": "object"
+      },
+      "ShortfallResponse": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "periods": {
+            "title": "Periods",
+            "type": "integer"
+          },
+          "subtopicId": {
+            "title": "Subtopicid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subtopicId",
+          "name",
+          "periods"
+        ],
+        "title": "ShortfallResponse",
         "type": "object"
       },
       "SlotResponse": {
@@ -16897,6 +17716,63 @@
           "target"
         ],
         "title": "StudyPlanRequest",
+        "type": "object"
+      },
+      "SubjectBody": {
+        "additionalProperties": false,
+        "properties": {
+          "dailyCap": {
+            "anyOf": [
+              {
+                "maximum": 22.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dailycap"
+          },
+          "kind": {
+            "default": "subject",
+            "enum": [
+              "subject",
+              "activity"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "periodsPerWeek": {
+            "maxLength": 8,
+            "minLength": 1,
+            "title": "Periodsperweek",
+            "type": "string"
+          },
+          "shareGroup": {
+            "anyOf": [
+              {
+                "maxLength": 30,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sharegroup"
+          }
+        },
+        "required": [
+          "name",
+          "periodsPerWeek"
+        ],
+        "title": "SubjectBody",
         "type": "object"
       },
       "SubjectCoverage": {
@@ -17818,6 +18694,133 @@
           "questions"
         ],
         "title": "SuggestionResponse",
+        "type": "object"
+      },
+      "SummativeBody": {
+        "additionalProperties": false,
+        "properties": {
+          "examDays": {
+            "maximum": 30.0,
+            "minimum": 1.0,
+            "title": "Examdays",
+            "type": "integer"
+          },
+          "revisionDays": {
+            "maximum": 30.0,
+            "minimum": 0.0,
+            "title": "Revisiondays",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "revisionDays",
+          "examDays"
+        ],
+        "title": "SummativeBody",
+        "type": "object"
+      },
+      "SummativeRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "apply": {
+            "default": false,
+            "title": "Apply",
+            "type": "boolean"
+          },
+          "examDays": {
+            "anyOf": [
+              {
+                "maximum": 30.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Examdays"
+          },
+          "grades": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grades"
+          },
+          "label": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "revisionDays": {
+            "anyOf": [
+              {
+                "maximum": 30.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revisiondays"
+          },
+          "start": {
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "start"
+        ],
+        "title": "SummativeRequest",
+        "type": "object"
+      },
+      "SummativeResponse": {
+        "properties": {
+          "applied": {
+            "title": "Applied",
+            "type": "boolean"
+          },
+          "exam": {
+            "$ref": "#/components/schemas/BlockResponse"
+          },
+          "examDays": {
+            "title": "Examdays",
+            "type": "integer"
+          },
+          "revision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BlockResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "revisionDays": {
+            "title": "Revisiondays",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "revision",
+          "exam",
+          "applied",
+          "revisionDays",
+          "examDays"
+        ],
+        "title": "SummativeResponse",
         "type": "object"
       },
       "SwapCounts": {
@@ -19993,6 +20996,34 @@
           "type"
         ],
         "title": "ValidationError",
+        "type": "object"
+      },
+      "VersionResponse": {
+        "properties": {
+          "createdAt": {
+            "title": "Createdat",
+            "type": "string"
+          },
+          "createdBy": {
+            "title": "Createdby",
+            "type": "string"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "createdBy",
+          "createdAt",
+          "sha256"
+        ],
+        "title": "VersionResponse",
         "type": "object"
       },
       "WaiveRequest": {
@@ -27100,6 +28131,383 @@
           }
         ],
         "summary": "Waive"
+      }
+    },
+    "/api/v1/curriculum/macro/calendar-summary": {
+      "get": {
+        "description": "The year month by month: calendar days, offs, holidays, exam days,\nworking and teaching days, each day counted once.",
+        "operationId": "calendar_summary_api_v1_curriculum_macro_calendar_summary_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "grade",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 12,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Grade"
+            }
+          },
+          {
+            "in": "query",
+            "name": "academicYearId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Academicyearid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalendarSummaryResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Calendar Summary"
+      }
+    },
+    "/api/v1/curriculum/macro/plan": {
+      "get": {
+        "description": "The year of one class's subject, month by month: teaching, buffer and\nassessment periods, each lesson's periods and where it carries over, what\ndoes not fit, and the pace against it.",
+        "operationId": "get_plan_api_v1_curriculum_macro_plan_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "bookId",
+            "required": true,
+            "schema": {
+              "title": "Bookid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sectionId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sectionid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "academicYearId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Academicyearid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Plan"
+      }
+    },
+    "/api/v1/curriculum/macro/settings": {
+      "get": {
+        "description": "A grade's planning settings (its own, else the school default it\ninherits), their check, and their version history.",
+        "operationId": "get_settings_api_v1_curriculum_macro_settings_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "grade",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 12,
+              "minimum": 0,
+              "title": "Grade",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "academicYearId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Academicyearid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Settings"
+      },
+      "put": {
+        "description": "Save a grade's settings as a new version. Refused (422) with the\nreasons when they cannot work, and (409) when someone saved after the\nversion this edit started from. Audited with the old and new version.",
+        "operationId": "save_settings_api_v1_curriculum_macro_settings_put",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "academicYearId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Academicyearid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveSettingsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Save Settings"
+      }
+    },
+    "/api/v1/curriculum/macro/settings/check": {
+      "post": {
+        "description": "The preview: every issue with the settings, without saving them.",
+        "operationId": "check_settings_api_v1_curriculum_macro_settings_check_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckSettingsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Check Settings"
+      }
+    },
+    "/api/v1/curriculum/macro/summative-blocks": {
+      "post": {
+        "description": "The revision and exam days of a summative, counted on working days\nfrom its first exam day (MS-8). `apply` false is the preview; true writes\nthem to the calendar as exam windows, which stop the classes' teaching\nand re-lay the plans they touch. Audited.",
+        "operationId": "summative_blocks_api_v1_curriculum_macro_summative_blocks_post",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "academicYearId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Academicyearid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SummativeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SummativeResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Summative Blocks"
       }
     },
     "/api/v1/curriculum/my-attendance": {

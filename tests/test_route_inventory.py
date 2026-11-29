@@ -218,6 +218,12 @@ API_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("PUT", "/api/v1/curriculum/staff-policy"),
     ("GET", "/api/v1/curriculum/my-leave-balance"),
     ("GET", "/api/v1/curriculum/leave-balances"),
+    ("GET", "/api/v1/curriculum/macro/settings"),
+    ("POST", "/api/v1/curriculum/macro/settings/check"),
+    ("PUT", "/api/v1/curriculum/macro/settings"),
+    ("GET", "/api/v1/curriculum/macro/calendar-summary"),
+    ("GET", "/api/v1/curriculum/macro/plan"),
+    ("POST", "/api/v1/curriculum/macro/summative-blocks"),
     ("GET", "/api/v1/notifications"),
     ("POST", "/api/v1/notifications/{notification_id}/read"),
     ("POST", "/api/v1/notifications/read-all"),
@@ -590,6 +596,12 @@ AUTH_FIRST_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("PUT", "/api/v1/curriculum/staff-policy"),
     ("GET", "/api/v1/curriculum/my-leave-balance"),
     ("GET", "/api/v1/curriculum/leave-balances"),
+    ("GET", "/api/v1/curriculum/macro/settings"),
+    ("POST", "/api/v1/curriculum/macro/settings/check"),
+    ("PUT", "/api/v1/curriculum/macro/settings"),
+    ("GET", "/api/v1/curriculum/macro/calendar-summary"),
+    ("GET", "/api/v1/curriculum/macro/plan"),
+    ("POST", "/api/v1/curriculum/macro/summative-blocks"),
     ("GET", "/api/v1/notifications"),
     ("POST", "/api/v1/notifications/{notification_id}/read"),
     ("POST", "/api/v1/notifications/read-all"),
@@ -1090,7 +1102,9 @@ def test_canonical_route_inventory_matches_live_app():
     # 351: the Phase 1 pilot agreement (read, accept).
     # 352: NFR-7 per-school usage for the operator.
     # 356: staff rules and leave balances (read, set, mine, everyone's).
-    assert len(API_ROUTES) == 356
+    # 362: MS-1..MS-9 the macro-scheduler (settings read, check, save; the
+    # calendar month by month; a class's subject plan; summative blocks).
+    assert len(API_ROUTES) == 362
 
 
 def test_docs_routes_present():

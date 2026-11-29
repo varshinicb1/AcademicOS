@@ -20,6 +20,7 @@ from typing import Optional
 
 from ..assessment.audit_log import AuditLog
 from . import calendar as calendar_mod
+from . import macro_plan_store as macro_store
 from .calendar import working_days_for_year
 from .models import RECORDED_STATUSES
 from .store import CurriculumStore
@@ -272,12 +273,22 @@ def schedule_book(
     # skip in March left the rest of the syllabus to fit after March.
     held = Counter(l.date for l in kept)
     slots = []
-    for d in calendar_mod.teaching_slots_for_book(store, academic_year_id, book_id, periods_per_week,
-                                                  section_id):
+    # MS-4/MS-5/MS-8: the macro plan's buffer and PA periods take no lesson.
+    # With no macro settings for the class, none are reserved and the plan is
+    # laid exactly as before. A kept lesson holds its period first: one taught
+    # in a buffer period has used that buffer.
+    year_slots = macro_store.year_slots_for_book(store, school_id=school_id, academic_year_id=academic_year_id,
+                                                 book_id=book_id, section_id=section_id,
+                                                 periods_per_week=periods_per_week)
+    reserved = macro_store.reserved_slot_indexes(store, school_id=school_id, academic_year_id=academic_year_id,
+                                                 book_id=book_id, section_id=section_id, slots=year_slots)
+    for i, d in enumerate(year_slots):
         if from_date is not None and d.isoformat() < from_date:
             continue        # a day that has passed: nothing new can be taught on it
         if held[d.isoformat()] > 0:
             held[d.isoformat()] -= 1
+            continue
+        if i in reserved:
             continue
         slots.append(d)
     # A skipped lesson keeps its period (it happened: assembly, exam duty) but
@@ -528,8 +539,13 @@ def _reflow(store: CurriculumStore, audit_log: AuditLog, *, academic_year_id: st
         return [], []
     held = Counter(l.date for l in on_or_after if l.status in RECORDED_STATUSES)
 
-    days = calendar_mod.teaching_slots_for_book(store, academic_year_id, book_id, periods_per_week,
-                                                section_id)
+    school_id = store.school_id_for_book(book_id) or ""
+    days = macro_store.year_slots_for_book(store, school_id=school_id, academic_year_id=academic_year_id,
+                                           book_id=book_id, section_id=section_id,
+                                           periods_per_week=periods_per_week)
+    # MS-5/MS-8: a moved lesson never lands on a buffer or PA period either.
+    reserved = macro_store.reserved_slot_indexes(store, school_id=school_id, academic_year_id=academic_year_id,
+                                                 book_id=book_id, section_id=section_id, slots=days)
     slots = [d.isoformat() for d in days]
     start = next((i for i, d in enumerate(days) if d >= from_day), None)
     if start is None:
@@ -541,9 +557,12 @@ def _reflow(store: CurriculumStore, audit_log: AuditLog, *, academic_year_id: st
             start += 1
 
     free: list[str] = []
-    for d in slots[start:]:
+    for i in range(start, len(slots)):
+        d = slots[i]
         if held[d] > 0:
             held[d] -= 1        # a taught/skipped lesson already holds this period
+            continue
+        if i in reserved:
             continue
         free.append(d)
 
