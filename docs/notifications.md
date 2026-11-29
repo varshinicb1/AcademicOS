@@ -20,6 +20,8 @@ Lesson rescheduled onto me | ✅ | A principal reschedules onto the teacher's ca
 Register not taken | ✅ | 11:00 on a school day, a class with students and no register: its class teacher; the principal gets one line naming every such class | The register is the class teacher's next action; parents' absence notices depend on it |
 Lessons still to mark | ✅ at most one per teaching day | 16:00 IST, only when the teacher's own lessons from the last week are unmarked (TA-1) | An unmarked lesson never reflows the plan, so the plan and coverage go wrong in silence. Marking is the teacher's next action; My day lists them with Mark all taught. |
 Fee falling due / overdue | ✅ | 10:00, to a student's parents: 3 days before a fee with a balance is due, and the day after it is missed; once per student and fee | The parent's next action is a payment at the office; a fee paid in between is never chased. Students are not told |
+Make-up period booked | ✅ | The school's rule books a lost period into a free slot (afternoon automation, opt-in in Cover > Leave and check-in rules) | Adds a period to the teacher's day; the principal gets one line a day for all of them, naming any with no free slot |
+Substitution passed on | ✅ | A proposed substitute did not answer in the school's set minutes (opt-in); the next candidate is asked | The silent teacher must not walk into a class that is now someone else's |
 Overdue summary | ✅ one per week | **Principal only**, Monday morning | A management cadence, not a nudge. |
 New feature available | ❌ | — | Product marketing inside an operations tool. |
 "Continue where you left off" | ❌ | — | Engagement-driven. |

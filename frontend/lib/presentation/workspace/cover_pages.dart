@@ -293,7 +293,14 @@ class _CoverPageState extends State<CoverPage> {
                               'minutes': _policy!['checkInGraceMinutes']})} '
                             '${_policy!['checkInReminder'] == true
                                 ? tr('Teachers not in by 9:00 are reminded, and you are told.')
-                                : tr('No check-in reminder.')}'),
+                                : tr('No check-in reminder.')} '
+                            '${_policy!['autoCompensate'] == true
+                                ? tr('Lost periods are booked into make-up periods each afternoon.')
+                                : tr('You book make-up periods.')} '
+                            '${((_policy!['substituteAnswerMinutes'] as num?) ?? 0) > 0
+                                ? trf('A substitution not answered in {minutes} minutes goes to the next teacher.',
+                                    {'minutes': _policy!['substituteAnswerMinutes']})
+                                : ''}'.trim()),
                         trailing: TextButton(onPressed: _editRules, child: Text(tr('Change'))),
                       ),
                     ),
@@ -327,10 +334,12 @@ class _CoverPageState extends State<CoverPage> {
     final p = Map<String, dynamic>.from(_policy!);
     var auto = p['autoApprove'] == true;
     var reminder = p['checkInReminder'] == true;
+    var makeup = p['autoCompensate'] == true;
     final maxDays = TextEditingController(text: _num(p['maxAutoDays']));
     final notice = TextEditingController(text: '${p['minNoticeDays']}');
     final allowance = TextEditingController(text: _num(p['annualAllowanceDays']));
     final grace = TextEditingController(text: '${p['checkInGraceMinutes']}');
+    final answer = TextEditingController(text: '${p['substituteAnswerMinutes'] ?? 0}');
     String? error;
     final saved = await showDialog<bool>(context: context, builder: (ctx) => StatefulBuilder(builder: (ctx, set) {
       Widget field(TextEditingController c, String label, String suffix) => Padding(
@@ -363,6 +372,16 @@ class _CoverPageState extends State<CoverPage> {
             title: Text(tr('Remind teachers not in by 9:00')),
             subtitle: Text(tr('And tell you who they are, once a day.')),
           ),
+          SwitchListTile(
+            key: const Key('rule-makeup'),
+            contentPadding: EdgeInsets.zero,
+            value: makeup,
+            onChanged: (v) => set(() => makeup = v),
+            title: Text(tr('Book make-up periods automatically')),
+            subtitle: Text(tr("Each afternoon a lost period goes into its class's first free period with its "
+                'teacher. The teacher and you are told.')),
+          ),
+          field(answer, tr('Pass a substitution on if not answered in'), tr('minutes, 0 for never')),
           if (error != null) Text(error!, style: TextStyle(color: Theme.of(ctx).colorScheme.error)),
         ]))),
         actions: [
@@ -374,7 +393,8 @@ class _CoverPageState extends State<CoverPage> {
               final ahead = int.tryParse(notice.text.trim());
               final year = double.tryParse(allowance.text.trim());
               final late = int.tryParse(grace.text.trim());
-              if (days == null || ahead == null || year == null || late == null) {
+              final wait = int.tryParse(answer.text.trim());
+              if (days == null || ahead == null || year == null || late == null || wait == null) {
                 set(() => error = tr('Type numbers: days may be a half, as 0.5.'));
                 return;
               }
@@ -386,6 +406,8 @@ class _CoverPageState extends State<CoverPage> {
                   'annualAllowanceDays': year,
                   'checkInGraceMinutes': late,
                   'checkInReminder': reminder,
+                  'autoCompensate': makeup,
+                  'substituteAnswerMinutes': wait,
                 });
                 if (ctx.mounted) Navigator.pop(ctx, true);
               } catch (e) {
