@@ -594,7 +594,7 @@ class _PlanningSettingsPageState extends State<PlanningSettingsPage> {
               onChanged: (_) => setState(() => _check = null)),
         ),
         SizedBox(
-          width: 120,
+          width: 148,
           child: TextField(key: ValueKey('macro-row-$i-periods'), controller: r.perWeek, maxLength: 8,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               decoration: InputDecoration(labelText: tr('Periods a week'), counterText: ''),
@@ -615,7 +615,7 @@ class _PlanningSettingsPageState extends State<PlanningSettingsPage> {
           ),
         ),
         SizedBox(
-          width: 160,
+          width: 180,
           child: TextField(key: ValueKey('macro-row-$i-group'), controller: r.group, maxLength: 30,
               decoration: InputDecoration(labelText: tr('Alternating group'), counterText: ''),
               onChanged: (_) => setState(() => _check = null)),
