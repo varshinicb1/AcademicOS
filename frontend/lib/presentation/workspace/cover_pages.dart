@@ -378,8 +378,7 @@ class _CoverPageState extends State<CoverPage> {
             value: makeup,
             onChanged: (v) => set(() => makeup = v),
             title: Text(tr('Book make-up periods automatically')),
-            subtitle: Text(tr("Each afternoon a lost period goes into its class's first free period with its "
-                'teacher. The teacher and you are told.')),
+            subtitle: Text(tr("Each afternoon a lost period goes into its class's first free period with its teacher. The teacher and you are told.")),
           ),
           field(answer, tr('Pass a substitution on if not answered in'), tr('minutes, 0 for never')),
           if (error != null) Text(error!, style: TextStyle(color: Theme.of(ctx).colorScheme.error)),
