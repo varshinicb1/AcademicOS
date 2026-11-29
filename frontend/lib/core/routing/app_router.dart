@@ -60,6 +60,9 @@ import '../../presentation/workspace/periods_owed_page.dart';
 import '../../presentation/workspace/school_profile_page.dart';
 import '../../presentation/workspace/planning_settings_page.dart';
 import '../../presentation/workspace/macro_calendar_page.dart';
+import '../../presentation/workspace/my_syllabus_page.dart';
+import '../../presentation/workspace/exam_syllabus_page.dart';
+import '../../presentation/workspace/class_syllabus_view.dart';
 import '../../presentation/onboarding/pages/setup_wizard_page.dart';
 import '../../presentation/workspace/report_cards_page.dart';
 import '../../presentation/workspace/owner_pages.dart';
@@ -317,6 +320,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               // The macro-scheduler (MS-1 .. MS-9): the planning settings and the year plan.
               GoRoute(path: 'planning-settings', builder: (context, state) => const PlanningSettingsPage()),
               GoRoute(path: 'macro-calendar', builder: (context, state) => const MacroCalendarPage()),
+              // Syllabus sign-off and the exam syllabus (MS-9 .. MS-17).
+              GoRoute(path: 'my-syllabus', builder: (context, state) => const MySyllabusPage()),
+              GoRoute(path: 'exam-syllabus', builder: (context, state) => const ExamSyllabusPage()),
+              GoRoute(path: 'my-syllabus-progress', builder: (context, state) => const MySyllabusProgressPage()),
               GoRoute(path: 'setup', builder: (context, state) => const SetupWizardPage()),
               GoRoute(path: 'report-cards', builder: (context, state) => const ReportCardsPage()),
               GoRoute(path: 'my-report-card', builder: (context, state) =>
@@ -513,9 +520,13 @@ const _replacedPages = {
 const _studentPages = [
   '/school/today', '/school/week', '/school/my-homework', '/school/my-learning', '/school/my-exams',
   '/school/my-report-card', '/school/inbox', '/school/guide', '/school/practice', '/practice', '/settings',
+  // Every page of a student's menu: the guard sent Attendance and Syllabus back home.
+  '/school/my-attendance', '/school/my-syllabus-progress',
 ];
 const _parentPages = [
   '/school/family', '/school/inbox', '/school/guide', '/school/my-exams', '/school/my-homework', '/settings',
+  // A parent's menu lists Messages (MSG-1); the guard sent it back home.
+  '/school/messages',
 ];
 
 /// What a teacher is never offered: the owner's overview, the principal's invitations and

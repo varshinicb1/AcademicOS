@@ -36,6 +36,13 @@ const appScreens = [
   'lib/presentation/workspace/admin_pages.dart',
   'lib/presentation/workspace/exams_page.dart',
   'lib/presentation/workspace/report_cards_page.dart',
+  // A teacher's syllabus sign-off, the exam syllabus an exams admin locks,
+  // and what a student or parent sees of the class's syllabus (MS-9 .. MS-17).
+  'lib/presentation/workspace/my_syllabus_page.dart',
+  'lib/presentation/workspace/exam_syllabus_page.dart',
+  'lib/presentation/workspace/class_syllabus_view.dart',
+  'lib/presentation/workspace/syllabus_shared.dart',
+  'lib/presentation/workspace/macro_month_card.dart',
   'lib/presentation/guide/guide_welcome.dart',
 ];
 

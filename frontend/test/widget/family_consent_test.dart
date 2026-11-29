@@ -25,6 +25,7 @@ import '../responsive/responsive_harness.dart' show useAppFonts;
 class _Server implements HttpClientAdapter {
   String consent = 'granted';
   final List<String> writes = [];
+  final List<Map<String, dynamic>> trackerQueries = [];
   static const _json = {Headers.contentTypeHeader: ['application/json']};
 
   @override
@@ -34,6 +35,7 @@ class _Server implements HttpClientAdapter {
       if (o.path == '/children/s1/consent') consent = o.method == 'DELETE' ? 'withdrawn' : 'granted';
       return ResponseBody.fromString('{"ok":true}', 200, headers: _json);
     }
+    if (o.path == '/curriculum/syllabus/class-tracker') trackerQueries.add(Map.of(o.queryParameters));
     final Object answer = switch (o.path) {
       '/my-children' => [
           {'studentId': 's1', 'name': 'Asha', 'sectionName': '10-A', 'grade': 10, 'consent': consent},
@@ -44,6 +46,20 @@ class _Server implements HttpClientAdapter {
           {'kind': 'exam', 'title': 'Science, Half-yearly', 'date': '2026-10-08', 'startTime': '09:30',
             'endTime': '12:30'},
         ],
+      '/curriculum/syllabus/class-tracker' => {
+          'sectionId': 'sec_a', 'section': 'A', 'grade': 10,
+          'measure': 'class completion: what the class has been taught, not what a student has mastered',
+          'books': [
+            {'bookId': 'b_sci', 'subject': 'Science', 'completedSubtopics': 3, 'totalSubtopics': 4, 'percent': 75,
+              'chapters': [
+                {'chapterId': 'ch1', 'name': 'Light', 'subtopics': 4, 'completed': 3, 'status': 'in_progress'},
+              ]},
+          ],
+          'lockedScopes': [
+            {'id': 'lk1', 'label': 'Half-yearly', 'subject': 'Science', 'status': 'locked', 'bookId': 'b_sci',
+              'cutoffDate': '2026-09-30', 'chapterIds': ['ch1'], 'grade': 10},
+          ],
+        },
       _ => <Object>[],
     };
     return ResponseBody.fromString(jsonEncode(answer), 200, headers: _json);
@@ -151,7 +167,7 @@ void main() {
   testWidgets('at 375 px every tab label is whole', (tester) async {
     await pumpFamily(tester);
     expect(tester.takeException(), isNull);
-    for (final label in ['Week', 'Today', 'Calendar', 'Homework', 'Progress', 'Attendance', 'Fees']) {
+    for (final label in ['Week', 'Today', 'Calendar', 'Homework', 'Progress', 'Syllabus', 'Attendance', 'Fees']) {
       final text = tester.renderObject<RenderParagraph>(
           find.descendant(of: find.byKey(const ValueKey('child-tabs')), matching: find.text(label)));
       expect(text.didExceedMaxLines, isFalse, reason: label);
@@ -167,6 +183,24 @@ void main() {
     expect(find.text('Friday 2 October'), findsOneWidget);
     expect(find.text('Science, Half-yearly'), findsOneWidget);
     expect(find.text('Thursday 8 October · 09:30-12:30'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets("the Syllabus tab shows the child's class completion and its locked exam syllabus (MS-16)",
+      (tester) async {
+    await pumpFamily(tester);
+    expect(find.descendant(of: find.byKey(const ValueKey('child-tabs')), matching: find.text('Syllabus')),
+        findsOneWidget);
+    final tab = find.descendant(of: find.byKey(const ValueKey('child-tabs')), matching: find.text('Syllabus'));
+    await tester.ensureVisible(tab);
+    await tester.pumpAndSettle();
+    await tester.tap(tab);
+    await settle(tester);
+    expect(server.trackerQueries.single, {'studentId': 's1'}, reason: 'the selected child, by id');
+    expect(find.text('Class completion: what the class has been taught, not what your child has mastered'), findsOneWidget);
+    expect(find.text('75% taught'), findsOneWidget);
+    expect(find.text('Half-yearly · Science'), findsOneWidget);
+    expect(find.text('• Light'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

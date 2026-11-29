@@ -453,7 +453,7 @@ void main() {
   test('every link the server sends opens a page', () {
     const links = ['/my-exams', '/my-homework/h1', '/assessments/a1', '/my-day?date=2026-10-01', '/week',
       '/dashboard', '/homework/h1', '/cover?date=2026-10-01', '/school/term-report', '/my-timetable',
-      '/my-children', '/leave', '/homework', '/my-learning'];
+      '/my-children', '/leave', '/homework', '/my-learning', '/my-syllabus'];
     for (final l in links) {
       expect(inboxRoute(l, 'teacher'), isNotNull, reason: l);
     }
@@ -462,5 +462,8 @@ void main() {
     expect(inboxRoute('/assessments/a1', 'teacher'), '/assessment/a1');
     expect(inboxRoute('/my-timetable', 'student'), '/school/week');
     expect(inboxRoute('/leave', 'teacher'), '/school/my-day');
+    expect(inboxRoute('/my-syllabus', 'student'), '/school/my-syllabus-progress');
+    expect(inboxRoute('/my-syllabus', 'parent'), '/school/family');
+    expect(inboxRoute('/my-syllabus', 'teacher'), '/school/my-syllabus');
   });
 }

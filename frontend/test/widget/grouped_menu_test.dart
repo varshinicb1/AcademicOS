@@ -20,7 +20,7 @@ import '../responsive/responsive_harness.dart';
 const _principalCore = ['Overview', 'Papers', 'Exams', 'Timetable', 'Lesson plans', 'Attendance and cover',
   'Term report', 'Inbox'];
 const _principalMore = ['Paper reviews', 'School insights', 'Periods owed', 'Homework', 'Class progress',
-  'Question bank', 'Macro calendar'];
+  'Class register', 'Messages', 'Question bank', 'Fees', 'Macro calendar', 'Exam syllabus'];
 const _principalSetup = ['Set up your school', 'Invite people', 'Staff and access', 'School profile', 'Import and export',
   'Calendar and terms', 'Planning settings'];
 
@@ -42,7 +42,9 @@ Widget _app(String initial) {
     '/school/periods-owed', '/school/homework', '/school/class-progress', '/school/question-bank', '/admin',
     '/school/grants', '/school/school-profile', '/school/import', '/school/setup', '/settings', '/home',
     '/school/my-day', '/school/week', '/evaluation', '/questions', '/school/my-exams', '/school/today',
-    '/school/my-homework', '/school/my-learning', '/school/macro-calendar', '/school/planning-settings'];
+    '/school/my-homework', '/school/my-learning', '/school/macro-calendar', '/school/planning-settings',
+    '/school/attendance', '/school/messages', '/school/fees', '/school/exam-syllabus', '/school/my-syllabus',
+    '/school/my-attendance', '/school/my-syllabus-progress'];
   final router = GoRouter(initialLocation: initial, routes: [
     ShellRoute(
       builder: (context, state, child) => MainShell(child: child),
@@ -210,13 +212,13 @@ void main() {
     expect(find.byTooltip('Hide More'), findsOneWidget);
   });
 
-  testWidgets('a teacher has eight core pages and a folded More; a student has no folds', (tester) async {
+  testWidgets('a teacher has their core pages and a folded More; a student has no folds', (tester) async {
     useScreen(tester, _tallLaptop);
     _signIn('teacher');
     await tester.pumpWidget(_app('/home'));
     await tester.pumpAndSettle();
-    for (final label in ['Today', 'My day', 'My week', 'Papers', 'Homework', 'Mark answer sheets', 'Class progress',
-      'Inbox']) {
+    for (final label in ['Today', 'My day', 'Class register', 'My week', 'Papers', 'Homework', 'Mark answer sheets',
+      'Class progress', 'My syllabus', 'Messages', 'Inbox']) {
       expect(_inNav(label), findsOneWidget, reason: '$label is a teacher core page');
     }
     expect(_inNav('Question bank'), findsNothing);
@@ -232,7 +234,7 @@ void main() {
     await tester.pumpWidget(_app('/school/today'));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('nav-group-More')), findsNothing);
-    for (final label in ['Today', 'My week', 'Homework', 'Progress', 'Exams', 'Inbox']) {
+    for (final label in ['Today', 'My week', 'Homework', 'Progress', 'Exams', 'Attendance', 'Syllabus', 'Inbox']) {
       expect(_inNav(label), findsOneWidget);
     }
   });

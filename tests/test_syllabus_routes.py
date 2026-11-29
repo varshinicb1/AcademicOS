@@ -247,3 +247,14 @@ def test_a_lock_the_bank_cannot_match_is_refused_not_narrowed(w, monkeypatch):
     _, locked = _locked(w, book, chapters)
     r = w.c.post(GEN, json={"templateId": PRESET10, "syllabusLockId": locked["id"]}, headers=w.t["ana"])
     assert r.status_code == 409 and "Chapter 1" in r.json()["detail"]
+
+
+def test_a_chapter_with_only_started_work_shows_in_progress(w):
+    """A chapter whose subtopics are signed off In progress or Partly done, with none
+    Done yet, is in progress for the teacher, the class and parents, not "not started"."""
+    book, _, subs = _book(w)
+    assert _sign(w, w.a10, subs[0][0], "in_progress").status_code == 200
+    assert _sign(w, w.a10, subs[1][0], "partial").status_code == 200
+    got = w.c.get(f"{SYL}/progress", params={"bookId": book, "sectionId": w.a10}, headers=w.t["ana"]).json()
+    assert [c["status"] for c in got["chapters"]] == ["in_progress", "in_progress"]
+    assert [c["completed"] for c in got["chapters"]] == [0, 0]
