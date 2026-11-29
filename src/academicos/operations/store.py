@@ -10,30 +10,35 @@ from typing import Optional
 
 from ..storage import pg_sqlite
 from ..storage.snapshot_sync import SnapshotSync
+from .attendance import ATTENDANCE_SCHEMA, AttendanceMixin
 from .automations import AUTOMATIONS_SCHEMA, AutomationsMixin
 from .exams import EXAMS_SCHEMA, ExamsMixin
+from .fees import FEES_SCHEMA, FeesMixin
 from .forget import ForgetMixin
 from .grants import GRANTS_SCHEMA, GrantsMixin
 from .calendar_feed import FEEDS_SCHEMA, FeedsMixin
 from .guardians import GUARDIANS_SCHEMA, GuardiansMixin
 from .homework_photos import PHOTOS_SCHEMA, PhotosMixin
+from .homework_ai import AI_SCHEMA, HomeworkAIMixin
 from .pilot_agreement import PILOT_SCHEMA, PilotMixin
 from .practice import PRACTICE_SCHEMA, PracticeMixin
 from .progress import PROGRESS_SCHEMA, ProgressMixin
 from .sign_in_codes import CODES_SCHEMA, CodesMixin
 from .homework import HOMEWORK_SCHEMA, HomeworkMixin
 from .learning import LEARNING_SCHEMA, LearningMixin
+from .messages import MESSAGES_SCHEMA, MessagesMixin
 from .notifications import NOTIFICATIONS_SCHEMA, NotificationsMixin
 from .owners import OWNERS_SCHEMA, OwnersMixin
 from .paper_marks import MARKS_SCHEMA, MarksMixin
 from .paper_reviews import REVIEWS_SCHEMA, ReviewsMixin
 from .question_reviews import QUESTION_REVIEWS_SCHEMA, QuestionReviewsMixin
+from .report_remarks import REMARKS_SCHEMA, RemarksMixin
 
 
 class OperationsStore(NotificationsMixin, HomeworkMixin, LearningMixin, GuardiansMixin, AutomationsMixin,
                       ReviewsMixin, MarksMixin, ExamsMixin, GrantsMixin,
                       FeedsMixin, PhotosMixin, PracticeMixin, CodesMixin, QuestionReviewsMixin, OwnersMixin,
-                      ProgressMixin, PilotMixin, ForgetMixin):
+                      ProgressMixin, PilotMixin, AttendanceMixin, MessagesMixin, FeesMixin, RemarksMixin, HomeworkAIMixin, ForgetMixin):
     _SNAPSHOT_KEY = "operations.sqlite"
     _SNAPSHOT_DEBOUNCE_SECONDS = 20.0
 
@@ -66,7 +71,8 @@ class OperationsStore(NotificationsMixin, HomeworkMixin, LearningMixin, Guardian
         return (NOTIFICATIONS_SCHEMA + HOMEWORK_SCHEMA + LEARNING_SCHEMA + GUARDIANS_SCHEMA + AUTOMATIONS_SCHEMA
                 + REVIEWS_SCHEMA + MARKS_SCHEMA + EXAMS_SCHEMA + GRANTS_SCHEMA
                 + FEEDS_SCHEMA + PHOTOS_SCHEMA + PRACTICE_SCHEMA
-                + CODES_SCHEMA + QUESTION_REVIEWS_SCHEMA + OWNERS_SCHEMA + PROGRESS_SCHEMA + PILOT_SCHEMA)
+                + CODES_SCHEMA + QUESTION_REVIEWS_SCHEMA + OWNERS_SCHEMA + PROGRESS_SCHEMA + PILOT_SCHEMA
+                + ATTENDANCE_SCHEMA + MESSAGES_SCHEMA + FEES_SCHEMA + REMARKS_SCHEMA + AI_SCHEMA)
 
     def _exec(self, sql: str, params: tuple = ()) -> None:
         with self._conn_lock:

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -24,7 +25,7 @@ class TeachingContext {
 
   static Future<TeachingContext> load() async {
     final years = await Ops.list('/curriculum/academic-years', query: {'school_id': CurrentSession.schoolId});
-    if (years.isEmpty) throw OpsError(409, 'Your school has no academic year set up yet.');
+    if (years.isEmpty) throw OpsError(409, tr('Your school has no academic year set up yet.'));
     years.sort((a, b) => (a['startDate'] as String).compareTo(b['startDate'] as String));
     final yearId = years.last['id'] as String;
     final sections = await Ops.list('/curriculum/academic-years/$yearId/sections');
@@ -63,7 +64,7 @@ class _TeacherHomeworkPageState extends State<TeacherHomeworkPage> {
       appBar: destinationAppBar(context, title: Text(tr('Homework'))),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () async {
-          final made = await showDialog<bool>(context: context, builder: (_) => const _CreateHomeworkDialog());
+          final made = await showSetHomework(context);
           if (made == true) _reload();
         },
         icon: const Icon(Icons.add),
@@ -76,8 +77,8 @@ class _TeacherHomeworkPageState extends State<TeacherHomeworkPage> {
           if (snap.hasError) return ErrorDisplay(message: serverErrorMessage(snap.error!), onRetry: _reload);
           final items = snap.data!;
           if (items.isEmpty) {
-            return const EmptyState(icon: Icons.assignment_outlined, title: 'No homework yet',
-                message: 'Set homework from the question bank for the sections you teach.');
+            return EmptyState(icon: Icons.assignment_outlined, title: tr('No homework yet'),
+                message: tr('Set homework from the question bank for the sections you teach.'));
           }
           return ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 96), children: [
             for (final h in items)
@@ -88,12 +89,14 @@ class _TeacherHomeworkPageState extends State<TeacherHomeworkPage> {
                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(h['title'], style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
                     const SizedBox(height: 4),
-                    Text('${h['subjectName']} · ${(h['sectionNames'] as List).join(', ')} · due ${readableDate(h['dueDate'])}',
+                    Text('${h['subjectName']} · ${(h['sectionNames'] as List).join(', ')} · '
+                        '${trf('due {date}', {'date': readableDate(h['dueDate'])})}',
                         style: theme.textTheme.bodySmall),
                   ])),
-                  ChipTag(label: '${h['submitted']}/${h['students']} in · ${h['graded']} marked'),
+                  ChipTag(label: trf('{in}/{of} in · {marked} marked',
+                      {'in': h['submitted'], 'of': h['students'], 'marked': h['graded']})),
                   const SizedBox(width: 8),
-                  if (h['status'] != 'published') ChipTag(label: h['status']),
+                  if (h['status'] != 'published') ChipTag(label: tr(h['status'] as String)),
                 ]),
               ),
           ]);
@@ -103,8 +106,18 @@ class _TeacherHomeworkPageState extends State<TeacherHomeworkPage> {
   }
 }
 
+/// The Set homework dialog. From a lesson (My day, TA-4) it opens on that
+/// lesson's class and subject and suggests from that lesson's day at once,
+/// so homework on what was just taught is two taps: Set homework, then Set.
+Future<bool?> showSetHomework(BuildContext context, {String? subjectId, String? sectionId, String? lessonDate}) =>
+    showDialog<bool>(context: context, builder: (_) =>
+        _CreateHomeworkDialog(subjectId: subjectId, sectionId: sectionId, lessonDate: lessonDate));
+
 class _CreateHomeworkDialog extends StatefulWidget {
-  const _CreateHomeworkDialog();
+  final String? subjectId;
+  final String? sectionId;
+  final String? lessonDate;
+  const _CreateHomeworkDialog({this.subjectId, this.sectionId, this.lessonDate});
 
   @override
   State<_CreateHomeworkDialog> createState() => _CreateHomeworkDialogState();
@@ -129,7 +142,21 @@ class _CreateHomeworkDialogState extends State<_CreateHomeworkDialog> {
   @override
   void initState() {
     super.initState();
-    TeachingContext.load().then((c) => setState(() => _ctx = c), onError: (e) => setState(() => _error = serverErrorMessage(e)));
+    TeachingContext.load().then((c) {
+      if (!mounted) return;
+      setState(() => _ctx = c);
+      final subject = widget.subjectId, section = widget.sectionId;
+      if (subject != null && section != null &&
+          c.allocations.any((a) => a['subjectId'] == subject && a['sectionId'] == section)) {
+        setState(() {
+          _subjectId = subject;
+          _sections.add(section);
+        });
+        _suggest();
+      }
+    }, onError: (e) {
+      if (mounted) setState(() => _error = serverErrorMessage(e));
+    });
   }
 
   List<Map<String, dynamic>> get _mine =>
@@ -139,7 +166,9 @@ class _CreateHomeworkDialogState extends State<_CreateHomeworkDialog> {
     if (_subjectId == null || _sections.isEmpty) return;
     setState(() => _busy = true);
     try {
-      final s = await Ops.map('/homework/suggestion', query: {'sectionId': _sections.first, 'subjectId': _subjectId});
+      final s = await Ops.map('/homework/suggestion', query: {'sectionId': _sections.first, 'subjectId': _subjectId,
+        if (widget.lessonDate != null) 'date': widget.lessonDate});
+      if (!mounted) return;
       setState(() {
         _suggestion = s;
         _chapters
@@ -150,12 +179,12 @@ class _CreateHomeworkDialogState extends State<_CreateHomeworkDialog> {
         _questions
           ..clear()
           ..addAll((s['questions'] as List).take(5).map((q) => q['id'] as String));
-        if (_title.text.isEmpty && s['subtopicName'] != null) _title.text = 'Practice: ${s['subtopicName']}';
+        if (_title.text.isEmpty && s['subtopicName'] != null) _title.text = trf('Practice: {topic}', {'topic': s['subtopicName']});
       });
     } catch (e) {
-      setState(() => _error = serverErrorMessage(e));
+      if (mounted) setState(() => _error = serverErrorMessage(e));
     } finally {
-      setState(() => _busy = false);
+      if (mounted) setState(() => _busy = false);
     }
   }
 
@@ -194,10 +223,10 @@ class _CreateHomeworkDialogState extends State<_CreateHomeworkDialog> {
             : SingleChildScrollView(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                   if (subjects.isEmpty)
-                    const Text('You have no teaching allocations this year. Ask the principal to allocate your subjects.'),
+                    Text(tr('You have no teaching allocations this year. Ask the principal to allocate your subjects.')),
                   DropdownButtonFormField<String>(
                     initialValue: _subjectId,
-                    decoration: const InputDecoration(labelText: 'Subject'),
+                    decoration: InputDecoration(labelText: tr('Subject')),
                     items: [for (final s in subjects)
                       DropdownMenuItem(value: s, child: Text(ctx.subjectNames[s] ?? s))],
                     onChanged: (v) => setState(() {
@@ -218,11 +247,11 @@ class _CreateHomeworkDialogState extends State<_CreateHomeworkDialog> {
                     ]),
                   ],
                   TextField(controller: _title, onChanged: (_) => setState(() {}),
-                      decoration: const InputDecoration(labelText: 'Title')),
-                  TextField(controller: _instructions, decoration: const InputDecoration(labelText: 'Instructions (optional)')),
+                      decoration: InputDecoration(labelText: tr('Title'))),
+                  TextField(controller: _instructions, decoration: InputDecoration(labelText: tr('Instructions (optional)'))),
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: Text('Due ${isoDate(_due)}'),
+                    title: Text(trf('Due {date}', {'date': isoDate(_due)})),
                     trailing: const Icon(Icons.edit_calendar),
                     onTap: () async {
                       final d = await showDatePicker(context: context, initialDate: _due,
@@ -233,17 +262,18 @@ class _CreateHomeworkDialogState extends State<_CreateHomeworkDialog> {
                   OutlinedButton.icon(
                     onPressed: _sections.isEmpty || _busy ? null : _suggest,
                     icon: const Icon(Icons.auto_awesome),
-                    label: const Text("Suggest from the lesson"),
+                    label: Text(tr('Suggest from the lesson')),
                   ),
                   if (_suggestion != null) ...[
                     const SizedBox(height: 8),
                     if (_suggestion!['lessonFound'] == true)
-                      Text('Lesson on ${_suggestion!['date']}: ${_suggestion!['chapterName']} · ${_suggestion!['subtopicName']}',
+                      Text(trf('Lesson on {date}: {chapter} · {topic}', {'date': _suggestion!['date'],
+                          'chapter': _suggestion!['chapterName'], 'topic': _suggestion!['subtopicName']}),
                           style: theme.textTheme.bodySmall),
                     if (_suggestion!['note'] != null)
                       Text(_suggestion!['note'], style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error)),
                     const SizedBox(height: 6),
-                    Text('Chapters', style: theme.textTheme.labelLarge),
+                    Text(tr('Chapters'), style: theme.textTheme.labelLarge),
                     Wrap(spacing: 6, runSpacing: 4, children: [
                       for (final c in (_suggestion!['bankChapters'] as List).cast<Map>())
                         FilterChip(
@@ -254,20 +284,21 @@ class _CreateHomeworkDialogState extends State<_CreateHomeworkDialog> {
                     ]),
                     if ((_suggestion!['questions'] as List).isNotEmpty) ...[
                       const SizedBox(height: 6),
-                      Text('Questions (or leave none ticked to pick $_count from the chapters)', style: theme.textTheme.labelLarge),
+                      Text(trf('Questions (or leave none ticked to pick {n} from the chapters)', {'n': _count}),
+                          style: theme.textTheme.labelLarge),
                       for (final q in (_suggestion!['questions'] as List).cast<Map>())
                         CheckboxListTile(
                           dense: true,
                           value: _questions.contains(q['id']),
                           onChanged: (on) => setState(() => on == true ? _questions.add(q['id']) : _questions.remove(q['id'])),
                           title: Text(q['stem'], maxLines: 2, overflow: TextOverflow.ellipsis),
-                          subtitle: Text('${q['type']} · ${q['marks']} marks'),
+                          subtitle: Text('${q['type']} · ${plural((q['marks'] as num).toInt(), 'mark')}'),
                         ),
                     ],
                     Wrap(spacing: 6, children: [
                       for (final t in const [('mcq', 'MCQ'), ('very_short_answer', 'Very short'),
                         ('short_answer', 'Short'), ('long_answer', 'Long')])
-                        FilterChip(label: Text(t.$2), selected: _types.contains(t.$1),
+                        FilterChip(label: Text(tr(t.$2)), selected: _types.contains(t.$1),
                             onSelected: (on) => setState(() => on ? _types.add(t.$1) : _types.remove(t.$1))),
                     ]),
                     // TA-4: how hard; none ticked means any.
@@ -278,7 +309,7 @@ class _CreateHomeworkDialogState extends State<_CreateHomeworkDialog> {
                             onSelected: (on) => setState(() => on ? _difficulties.add(d.$1) : _difficulties.remove(d.$1))),
                     ]),
                     Row(children: [
-                      const Text('Pick'),
+                      Text(tr('Pick')),
                       Expanded(child: Slider(value: _count.toDouble(), min: 1, max: 20, divisions: 19,
                           label: '$_count', onChanged: (v) => setState(() => _count = v.round()))),
                       Text('$_count'),
@@ -297,7 +328,7 @@ class _CreateHomeworkDialogState extends State<_CreateHomeworkDialog> {
                   (_questions.isEmpty && _chapters.isEmpty)
               ? null
               : _create,
-          child: const Text('Set and notify students'),
+          child: Text(tr('Set and notify students')),
         ),
       ],
     );
@@ -340,7 +371,7 @@ class _TeacherHomeworkDetailPageState extends State<TeacherHomeworkDetailPage> {
     try {
       final r = await Ops.post('/homework/${widget.homeworkId}/$what');
       if (mounted && what == 'remind') {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Reminded ${r['reminded']} students')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(trf('Reminded {n} students', {'n': r['reminded']}))));
       }
       _load();
     } catch (e) {
@@ -357,30 +388,31 @@ class _TeacherHomeworkDetailPageState extends State<TeacherHomeworkDetailPage> {
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(hw['title']), actions: [
-        if (hw['status'] == 'draft') TextButton(onPressed: () => _act('publish'), child: const Text('Publish')),
+        if (hw['status'] == 'draft') TextButton(onPressed: () => _act('publish'), child: Text(tr('Publish'))),
         if (hw['status'] == 'published') ...[
-          TextButton(onPressed: () => _act('remind'), child: const Text('Remind')),
-          TextButton(onPressed: () => _act('close'), child: const Text('Close')),
+          TextButton(onPressed: () => _act('remind'), child: Text(tr('Remind'))),
+          TextButton(onPressed: () => _act('close'), child: Text(tr('Close'))),
         ],
       ]),
       body: ListView(padding: const EdgeInsets.all(16), children: [
-        Text('${hw['subjectName']} · ${(hw['sectionNames'] as List).join(', ')} · due ${readableDate(hw['dueDate'])} · '
-            '${hw['questionCount']} questions, ${hw['totalMarks']} marks · ${hw['status']}'),
+        Text('${hw['subjectName']} · ${(hw['sectionNames'] as List).join(', ')} · '
+            '${trf('due {date}', {'date': readableDate(hw['dueDate'])})} · '
+            '${trf('{q} questions, {m} marks', {'q': hw['questionCount'], 'm': hw['totalMarks']})} · ${tr(hw['status'] as String)}'),
         const SizedBox(height: 12),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
-          child: DataTable(columns: const [
-            DataColumn(label: Text('Student')), DataColumn(label: Text('Status')),
-            DataColumn(label: Text('Marks')), DataColumn(label: Text('To check')), DataColumn(label: Text('')),
+          child: DataTable(columns: [
+            DataColumn(label: Text(tr('Student'))), DataColumn(label: Text(tr('Status'))),
+            DataColumn(label: Text(tr('Marks'))), DataColumn(label: Text(tr('To check'))), const DataColumn(label: Text('')),
           ], rows: [
             for (final r in _rows)
               DataRow(cells: [
                 DataCell(Text(r['studentName'])),
-                DataCell(Text({'not_submitted': 'Not submitted', 'submitted': 'Submitted', 'graded': 'Marked'}[r['status']]! +
-                    (r['late'] == true ? ' (late)' : ''))),
+                DataCell(Text(tr({'not_submitted': 'Not submitted', 'submitted': 'Submitted', 'graded': 'Marked'}[r['status']]!) +
+                    (r['late'] == true ? ' (${tr('late')})' : ''))),
                 DataCell(Text(r['status'] == 'graded'
                     ? '${r['marks']}/${r['maxMarks']}'
-                    : (r['autoMarks'] != null ? '${r['autoMarks']} so far' : '-'))),
+                    : (r['autoMarks'] != null ? trf('{n} so far', {'n': r['autoMarks']}) : '-'))),
                 DataCell(Text(r['needsReview'] > 0 ? '${r['needsReview']}' : '')),
                 DataCell(r['status'] == 'not_submitted'
                     ? const SizedBox()
@@ -390,11 +422,11 @@ class _TeacherHomeworkDetailPageState extends State<TeacherHomeworkDetailPage> {
                               builder: (_) => _GradeDialog(homework: hw, row: r));
                           if (done == true) _load();
                         },
-                        child: Text(r['status'] == 'graded' ? 'Review' : 'Mark'))),
+                        child: Text(r['status'] == 'graded' ? tr('Review') : tr('Mark')))),
               ]),
           ]),
         ),
-        if (_rows.isEmpty) Text('No students in these sections yet.', style: theme.textTheme.bodySmall),
+        if (_rows.isEmpty) Text(tr('No students in these sections yet.'), style: theme.textTheme.bodySmall),
       ]),
     );
   }
@@ -414,12 +446,124 @@ class _GradeDialogState extends State<_GradeDialog> {
   late final _feedback = TextEditingController(text: widget.row['feedback'] ?? '');
   String? _error;
 
+  /// What AI read from the photos, and the marks it suggests (TA-4). A
+  /// suggestion fills a mark box only while the work is unmarked and the
+  /// student typed nothing for that question; the teacher's save is the mark.
+  Map<String, dynamic>? _reading;
+  final Set<String> _suggested = {};
+  String? _readError;
+  Timer? _poll;
+
+  String get _readingPath =>
+      '/homework/${widget.homework['id']}/submissions/${widget.row['studentId']}';
+
   @override
   void initState() {
     super.initState();
     for (final e in (widget.row['evaluations'] as List).cast<Map>()) {
       _marks[e['questionId']] = TextEditingController(text: '${e['awardedMarks']}');
     }
+    final r = widget.row['photoReading'];
+    if (r is Map) _useReading(Map<String, dynamic>.from(r));
+  }
+
+  @override
+  void dispose() {
+    _poll?.cancel();
+    super.dispose();
+  }
+
+  Map<String, Map> get _readByQuestion => {
+        for (final x in ((_reading?['readings'] as List?) ?? const []).cast<Map>()) x['questionId'] as String: x
+      };
+
+  void _useReading(Map<String, dynamic> r) {
+    _reading = r;
+    if (r['status'] == 'reading') {
+      _poll ??= Timer.periodic(const Duration(seconds: 5), (_) => _refreshReading());
+      return;
+    }
+    _poll?.cancel();
+    _poll = null;
+    if (r['status'] != 'done' || widget.row['status'] == 'graded') return;
+    final answers = Map<String, dynamic>.from(widget.row['answers'] as Map);
+    for (final e in _readByQuestion.entries) {
+      final typed = (answers[e.key] ?? '').toString().trim();
+      final box = _marks[e.key];
+      if (typed.isNotEmpty || box == null) continue;
+      box.text = '${e.value['awardedMarks']}';
+      _suggested.add(e.key);
+    }
+  }
+
+  Future<void> _refreshReading() async {
+    try {
+      final r = await Ops.get('$_readingPath/photo-reading');
+      if (mounted) setState(() => _useReading(Map<String, dynamic>.from(r as Map)));
+    } catch (e) {
+      _poll?.cancel();
+      _poll = null;
+      if (mounted) setState(() => _readError = serverErrorMessage(e));
+    }
+  }
+
+  Future<void> _readPhotos() async {
+    setState(() => _readError = null);
+    try {
+      final r = await Ops.post('$_readingPath/read-photos');
+      if (mounted) setState(() => _useReading(Map<String, dynamic>.from(r as Map)));
+    } catch (e) {
+      if (mounted) setState(() => _readError = serverErrorMessage(e));
+    }
+  }
+
+  Widget _photoReadingPanel(ThemeData theme) {
+    final status = _reading?['status'];
+    final reading = status == 'reading';
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const SizedBox(height: 8),
+      Wrap(spacing: 12, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+        OutlinedButton.icon(
+          key: const Key('read-photos'),
+          onPressed: reading ? null : _readPhotos,
+          icon: const Icon(Icons.document_scanner_outlined, size: 18),
+          label: Text(status == null ? tr('Read the photos for me') : tr('Read the photos again')),
+        ),
+        if (reading) ...[
+          const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+          Text(tr('Reading the photos. This takes a minute or two.'), style: theme.textTheme.bodySmall),
+        ],
+        if (status == 'done')
+          Text(tr('Read. Suggested marks are filled in below; check each one before saving.'),
+              style: theme.textTheme.bodySmall),
+      ]),
+      if (status == 'failed' && (_reading?['note'] ?? '').toString().isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Text(tr(_reading!['note'].toString()), style: TextStyle(color: theme.colorScheme.error)),
+        ),
+      if (_readError != null)
+        Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Text(_readError!, style: TextStyle(color: theme.colorScheme.error)),
+        ),
+    ]);
+  }
+
+  Widget _readFromPhoto(ThemeData theme, Map x) {
+    final warnings = ((x['warnings'] as List?) ?? const []).cast<String>();
+    final text = (x['answerText'] ?? '').toString().trim();
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text('${tr('Read from the photo')}: ${text.isEmpty ? tr('(nothing found)') : text}',
+            style: theme.textTheme.bodySmall),
+        Text('${tr('AI suggests')} ${x['awardedMarks']}/${x['maxMarks']}: ${x['reasoning'] ?? ''}',
+            style: theme.textTheme.bodySmall?.copyWith(fontStyle: FontStyle.italic)),
+        for (final w in warnings)
+          Text(tr(w), style: theme.textTheme.bodySmall?.copyWith(color: AppColors.warning)),
+      ]),
+    );
   }
 
   Future<void> _save() async {
@@ -427,7 +571,7 @@ class _GradeDialogState extends State<_GradeDialog> {
     for (final e in _marks.entries) {
       final v = double.tryParse(e.value.text.trim());
       if (v == null) {
-        setState(() => _error = 'Enter a number for every question');
+        setState(() => _error = tr('Enter a number for every question'));
         return;
       }
       marks[e.key] = v;
@@ -435,7 +579,7 @@ class _GradeDialogState extends State<_GradeDialog> {
     try {
       await Ops.send('POST', '/homework/${widget.homework['id']}/submissions/${widget.row['studentId']}/grade',
           body: {'marks': marks, if (_feedback.text.trim().isNotEmpty) 'feedback': _feedback.text.trim()},
-          label: 'Marks for ${widget.row['studentName'] ?? 'a student'}');
+          label: trf('Marks for {name}', {'name': widget.row['studentName'] ?? tr('a student')}));
       if (mounted) Navigator.pop(context, true);
     } on OpsQueued catch (e) {
       if (!mounted) return;
@@ -458,35 +602,44 @@ class _GradeDialogState extends State<_GradeDialog> {
         child: SingleChildScrollView(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           for (final e in (widget.row['evaluations'] as List).cast<Map>()) ...[
             Text(questions[e['questionId']]?['stem'] ?? e['questionId'], style: theme.textTheme.bodyMedium),
-            Text('Answer: ${answers[e['questionId']] ?? '(blank)'}', style: theme.textTheme.bodySmall),
+            Text(trf('Answer: {answer}', {'answer': answers[e['questionId']] ?? tr('(blank)')}), style: theme.textTheme.bodySmall),
+            if (_readByQuestion[e['questionId']] != null) _readFromPhoto(theme, _readByQuestion[e['questionId']]!),
             if ((e['modelAnswer'] ?? '').toString().isNotEmpty)
-              Text('Model: ${e['modelAnswer']}', style: theme.textTheme.bodySmall?.copyWith(fontStyle: FontStyle.italic)),
+              Text(trf('Model: {answer}', {'answer': e['modelAnswer']}),
+                  style: theme.textTheme.bodySmall?.copyWith(fontStyle: FontStyle.italic)),
             Row(children: [
               SizedBox(width: 90, child: TextField(controller: _marks[e['questionId']],
                   decoration: InputDecoration(suffixText: '/${e['maxMarks']}'))),
               const SizedBox(width: 12),
-              if (e['needsReview'] == true) const ChipTag(label: 'Check this', color: AppColors.warning),
-              const SizedBox(width: 8),
-              Expanded(child: Text(e['reasoning'] ?? '', style: theme.textTheme.bodySmall, maxLines: 2)),
+              // A Wrap, not a Row: on a phone the tag and the reason did not
+              // fit beside the mark box together and overflowed.
+              Expanded(child: Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                if (_suggested.contains(e['questionId']))
+                  ChipTag(label: tr('AI suggestion: check it'), color: AppColors.info)
+                else if (e['needsReview'] == true)
+                  ChipTag(label: tr('Check this'), color: AppColors.warning),
+                Text(e['reasoning'] ?? '', style: theme.textTheme.bodySmall, maxLines: 2),
+              ])),
             ]),
             const Divider(),
           ],
           if ((widget.row['photoIds'] as List? ?? const []).isNotEmpty) ...[
-            Text('Written work', style: theme.textTheme.titleSmall),
+            Text(tr('Written work'), style: theme.textTheme.titleSmall),
             const SizedBox(height: 6),
             Wrap(spacing: 8, runSpacing: 8, children: [
               for (final id in (widget.row['photoIds'] as List).cast<String>())
                 PhotoThumb(path: '/homework/${widget.homework['id']}/submissions/${widget.row['studentId']}/photos/$id'),
             ]),
+            _photoReadingPanel(theme),
             const Divider(),
           ],
-          TextField(controller: _feedback, decoration: const InputDecoration(labelText: 'Feedback (optional)')),
+          TextField(controller: _feedback, decoration: InputDecoration(labelText: tr('Feedback (optional)'))),
           if (_error != null) Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
         ])),
       ),
       actions: [
         TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Cancel'))),
-        FilledButton(onPressed: _save, child: const Text('Save marks')),
+        FilledButton(onPressed: _save, child: Text(tr('Save marks'))),
       ],
     );
   }

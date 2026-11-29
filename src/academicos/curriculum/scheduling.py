@@ -20,6 +20,7 @@ from typing import Optional
 
 from ..assessment.audit_log import AuditLog
 from . import calendar as calendar_mod
+from . import macro_plan_store as macro_store
 from .calendar import working_days_for_year
 from .models import RECORDED_STATUSES
 from .store import CurriculumStore
@@ -187,6 +188,26 @@ def schedule_book(
     periods_per_week: int, force: bool = False, from_date: Optional[str] = None,
     section_id: Optional[str] = None, fit_to_periods_left: bool = False,
 ) -> ScheduleResult:
+    """One plan is made by one caller at a time (_schedule_book has the details). Making a plan reads
+    its lessons, deletes what is still to teach and writes the new ones: two at once (a double click,
+    or "Make the plans" on two instances) both deleted, then both wrote, and the plan had every lesson
+    twice (#143). The second caller is told to wait (a ValueError, as for a plan that exists) rather
+    than queued, since the first is making the same plan. Across instances this holds on Postgres
+    (an advisory lock, pg_sqlite.exclusive); a SQLite store is one instance by design."""
+    from ..storage.pg_sqlite import exclusive
+    with exclusive(store.conn, f"plan:{academic_year_id}:{book_id}:{section_id or '*'}") as mine:
+        if not mine:
+            raise ValueError("this plan is being made right now; wait a moment and reload it")
+        return _schedule_book(store, school_id=school_id, academic_year_id=academic_year_id, book_id=book_id,
+                              periods_per_week=periods_per_week, force=force, from_date=from_date,
+                              section_id=section_id, fit_to_periods_left=fit_to_periods_left)
+
+
+def _schedule_book(
+    store: CurriculumStore, *, school_id: str, academic_year_id: str, book_id: str,
+    periods_per_week: int, force: bool = False, from_date: Optional[str] = None,
+    section_id: Optional[str] = None, fit_to_periods_left: bool = False,
+) -> ScheduleResult:
     """Schedules every real, approved Subtopic in a book's real delivery
     order (Unit.seq -> Chapter.seq -> Topic.seq -> Subtopic.seq -- §13's
     independently-reorderable sequence, already respected by store.py's own
@@ -272,12 +293,22 @@ def schedule_book(
     # skip in March left the rest of the syllabus to fit after March.
     held = Counter(l.date for l in kept)
     slots = []
-    for d in calendar_mod.teaching_slots_for_book(store, academic_year_id, book_id, periods_per_week,
-                                                  section_id):
+    # MS-4/MS-5/MS-8: the macro plan's buffer and PA periods take no lesson.
+    # With no macro settings for the class, none are reserved and the plan is
+    # laid exactly as before. A kept lesson holds its period first: one taught
+    # in a buffer period has used that buffer.
+    year_slots = macro_store.year_slots_for_book(store, school_id=school_id, academic_year_id=academic_year_id,
+                                                 book_id=book_id, section_id=section_id,
+                                                 periods_per_week=periods_per_week)
+    reserved = macro_store.reserved_slot_indexes(store, school_id=school_id, academic_year_id=academic_year_id,
+                                                 book_id=book_id, section_id=section_id, slots=year_slots)
+    for i, d in enumerate(year_slots):
         if from_date is not None and d.isoformat() < from_date:
             continue        # a day that has passed: nothing new can be taught on it
         if held[d.isoformat()] > 0:
             held[d.isoformat()] -= 1
+            continue
+        if i in reserved:
             continue
         slots.append(d)
     # A skipped lesson keeps its period (it happened: assembly, exam duty) but
@@ -285,6 +316,10 @@ def schedule_book(
     # otherwise a subtopic whose lessons were all skipped comes back "fully
     # scheduled" with nothing left to teach (review of 2026-09-22).
     kept_per_subtopic = Counter(l.subtopic_id for l in kept if l.status != "skipped")
+    # MS-13: a subtopic the teacher signed off as done needs no more lessons,
+    # whatever its dated lessons say; a regenerate never re-plans it.
+    signed_off = ({sid for sid, p in store.subtopic_progress(section_id, book_id).items() if p.status == "completed"}
+                  if section_id is not None else set())
 
     ordered: list[tuple[str, int]] = []   # (subtopic_id, periods still needed)
     without_estimate: list[str] = []
@@ -304,7 +339,7 @@ def schedule_book(
                         without_estimate.append(subtopic.id)
                         continue
                     needed = max(1, est.estimated_periods) - kept_per_subtopic[subtopic.id]
-                    if needed <= 0:
+                    if needed <= 0 or subtopic.id in signed_off:
                         already_covered += 1
                         continue
                     ordered.append((subtopic.id, needed))
@@ -528,8 +563,13 @@ def _reflow(store: CurriculumStore, audit_log: AuditLog, *, academic_year_id: st
         return [], []
     held = Counter(l.date for l in on_or_after if l.status in RECORDED_STATUSES)
 
-    days = calendar_mod.teaching_slots_for_book(store, academic_year_id, book_id, periods_per_week,
-                                                section_id)
+    school_id = store.school_id_for_book(book_id) or ""
+    days = macro_store.year_slots_for_book(store, school_id=school_id, academic_year_id=academic_year_id,
+                                           book_id=book_id, section_id=section_id,
+                                           periods_per_week=periods_per_week)
+    # MS-5/MS-8: a moved lesson never lands on a buffer or PA period either.
+    reserved = macro_store.reserved_slot_indexes(store, school_id=school_id, academic_year_id=academic_year_id,
+                                                 book_id=book_id, section_id=section_id, slots=days)
     slots = [d.isoformat() for d in days]
     start = next((i for i, d in enumerate(days) if d >= from_day), None)
     if start is None:
@@ -541,9 +581,12 @@ def _reflow(store: CurriculumStore, audit_log: AuditLog, *, academic_year_id: st
             start += 1
 
     free: list[str] = []
-    for d in slots[start:]:
+    for i in range(start, len(slots)):
+        d = slots[i]
         if held[d] > 0:
             held[d] -= 1        # a taught/skipped lesson already holds this period
+            continue
+        if i in reserved:
             continue
         free.append(d)
 

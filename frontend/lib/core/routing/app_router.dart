@@ -37,7 +37,10 @@ import '../../presentation/guide/guide_page.dart';
 import '../../presentation/guide/guide_welcome.dart';
 import '../../presentation/workspace/admin_pages.dart';
 import '../../presentation/workspace/app_mode.dart';
+import '../../presentation/workspace/attendance_page.dart';
 import '../../presentation/workspace/class_progress_page.dart';
+import '../../presentation/workspace/messages_page.dart';
+import '../../presentation/workspace/fees_page.dart';
 import '../../presentation/workspace/question_bank_console.dart';
 import '../../presentation/workspace/term_report_page.dart';
 import '../../presentation/workspace/cover_pages.dart';
@@ -55,6 +58,8 @@ import '../../presentation/workspace/timetable_admin_page.dart';
 import '../../presentation/workspace/lesson_plan_page.dart';
 import '../../presentation/workspace/periods_owed_page.dart';
 import '../../presentation/workspace/school_profile_page.dart';
+import '../../presentation/workspace/planning_settings_page.dart';
+import '../../presentation/workspace/macro_calendar_page.dart';
 import '../../presentation/onboarding/pages/setup_wizard_page.dart';
 import '../../presentation/workspace/report_cards_page.dart';
 import '../../presentation/workspace/owner_pages.dart';
@@ -309,6 +314,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(path: 'lesson-plans', builder: (context, state) => const LessonPlanPage()),
               GoRoute(path: 'periods-owed', builder: (context, state) => const PeriodsOwedPage()),
               GoRoute(path: 'school-profile', builder: (context, state) => const SchoolProfilePage()),
+              // The macro-scheduler (MS-1 .. MS-9): the planning settings and the year plan.
+              GoRoute(path: 'planning-settings', builder: (context, state) => const PlanningSettingsPage()),
+              GoRoute(path: 'macro-calendar', builder: (context, state) => const MacroCalendarPage()),
               GoRoute(path: 'setup', builder: (context, state) => const SetupWizardPage()),
               GoRoute(path: 'report-cards', builder: (context, state) => const ReportCardsPage()),
               GoRoute(path: 'my-report-card', builder: (context, state) =>
@@ -316,6 +324,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(path: 'today', builder: (context, state) => const StudentTodayPage()),
               GoRoute(path: 'week', builder: (context, state) => const WeekPage()),
               GoRoute(path: 'class-progress', builder: (context, state) => const ClassProgressPage()),
+              // ATT-1: a class's daily register, and a student's own record.
+              GoRoute(path: 'attendance', builder: (context, state) => const AttendanceRegisterPage()),
+              GoRoute(path: 'my-attendance', builder: (context, state) => const MyAttendancePage()),
+              // MSG-1: teacher-parent messages.
+              GoRoute(path: 'messages', builder: (context, state) => const MessagesPage()),
+              GoRoute(path: 'messages/:id',
+                  builder: (context, state) => ConversationPage(conversationId: state.pathParameters['id']!)),
+              // FEE-1: the school's fees, and a student's own.
+              GoRoute(path: 'fees', builder: (context, state) => const FeesAdminPage()),
+              GoRoute(path: 'my-fees', builder: (context, state) => const MyFeesPage()),
               GoRoute(path: 'question-bank',
                   builder: (context, state) => QuestionBankConsolePage(canReview: state.uri.queryParameters['review'] == '1')),
               GoRoute(path: 'term-report', builder: (context, state) => const TermReportPage()),

@@ -173,7 +173,12 @@ List<NavSection> navSectionsFor(String role, {Set<String> grants = const {}}) {
           _item(Icons.restore_outlined, Icons.restore, 'Periods owed', '/school/periods-owed'),
           _item(Icons.assignment_turned_in_outlined, Icons.assignment_turned_in, 'Homework', '/school/homework'),
           _item(Icons.trending_up_outlined, Icons.trending_up, 'Class progress', '/school/class-progress'),
+          _item(Icons.fact_check_outlined, Icons.fact_check, 'Class register', '/school/attendance'),
+          _item(Icons.forum_outlined, Icons.forum, 'Messages', '/school/messages'),
           _item(Icons.library_books_outlined, Icons.library_books, 'Question bank', '/school/question-bank'),
+          _item(Icons.receipt_long_outlined, Icons.receipt_long, 'Fees', '/school/fees'),
+          // The year plan of each section's subject, month by month (MS-7 .. MS-9).
+          _item(Icons.date_range_outlined, Icons.date_range, 'Macro calendar', '/school/macro-calendar'),
         ]),
         _group('Setup', [
           // The guided setup (onboarding/pages/setup_wizard_page.dart): the whole
@@ -190,6 +195,8 @@ List<NavSection> navSectionsFor(String role, {Set<String> grants = const {}}) {
           // console's Calendar & Setup tab, until now reached only by its tab.
           _item(Icons.calendar_month_outlined, Icons.calendar_month, 'Calendar and terms',
               '/admin?tab=calendar-setup'),
+          // The week's norms and each subject's periods the year plan is laid from (MS-1 .. MS-6).
+          _item(Icons.tune_outlined, Icons.tune, 'Planning settings', '/school/planning-settings'),
         ]),
       ];
     case 'teacher':
@@ -207,6 +214,7 @@ List<NavSection> navSectionsFor(String role, {Set<String> grants = const {}}) {
           _item(Icons.upload_file_outlined, Icons.upload_file, 'Import and export', '/school/import'),
         if (grants.contains('reports'))
           _item(Icons.assessment_outlined, Icons.assessment, 'Term report', '/school/term-report'),
+        if (grants.contains('fees')) _item(Icons.receipt_long_outlined, Icons.receipt_long, 'Fees', '/school/fees'),
         if (grants.contains('qbank_review'))
           _item(Icons.library_books_outlined, Icons.library_books, 'Review answers', '/school/question-bank'),
       ];
@@ -217,11 +225,13 @@ List<NavSection> navSectionsFor(String role, {Set<String> grants = const {}}) {
           // teacher and their leave: the teacher app's first tab. It was
           // listed as "Leave", which is one card on it.
           _item(Icons.wb_sunny_outlined, Icons.wb_sunny, 'My day', '/school/my-day'),
+          _item(Icons.how_to_reg_outlined, Icons.how_to_reg, 'Class register', '/school/attendance'),
           _item(Icons.calendar_view_week_outlined, Icons.calendar_view_week, 'My week', '/school/week'),
           _item(Icons.assignment_outlined, Icons.assignment, 'Papers', '/assessment'),
           _item(Icons.assignment_turned_in_outlined, Icons.assignment_turned_in, 'Homework', '/school/homework'),
           _item(Icons.fact_check_outlined, Icons.fact_check, 'Mark answer sheets', '/evaluation'),
           _item(Icons.trending_up_outlined, Icons.trending_up, 'Class progress', '/school/class-progress'),
+          _item(Icons.forum_outlined, Icons.forum, 'Messages', '/school/messages'),
           _inbox,
         ]),
         _group('More', [
@@ -240,6 +250,7 @@ List<NavSection> navSectionsFor(String role, {Set<String> grants = const {}}) {
           _item(Icons.assignment_outlined, Icons.assignment, 'Homework', '/school/my-homework'),
           _item(Icons.trending_up_outlined, Icons.trending_up, 'Progress', '/school/my-learning'),
           _item(Icons.event_note_outlined, Icons.event_note, 'Exams', '/school/my-exams'),
+          _item(Icons.how_to_reg_outlined, Icons.how_to_reg, 'Attendance', '/school/my-attendance'),
           _inbox,
         ]),
       ];
@@ -247,6 +258,7 @@ List<NavSection> navSectionsFor(String role, {Set<String> grants = const {}}) {
       return [
         _core([
           _item(Icons.family_restroom_outlined, Icons.family_restroom, 'My children', '/school/family', '/school'),
+          _item(Icons.forum_outlined, Icons.forum, 'Messages', '/school/messages'),
           _inbox,
         ]),
       ];

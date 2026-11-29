@@ -96,11 +96,14 @@ class _WorkspacePageState extends State<WorkspacePage> {
           (icon: Icons.insights_outlined, title: tr('My progress'), subtitle: tr('Subjects, chapters and what to revise'), path: '/school/my-learning'),
           (icon: Icons.event_note_outlined, title: tr('My exams'), subtitle: tr('Your datesheet'), path: '/school/my-exams'),
           (icon: Icons.grading_outlined, title: tr('My report card'), subtitle: tr('This term\'s marks by subject'), path: '/school/my-report-card'),
+          (icon: Icons.how_to_reg_outlined, title: tr('My attendance'), subtitle: tr('Days attended, and days away or late'), path: '/school/my-attendance'),
+          (icon: Icons.receipt_long_outlined, title: tr('My fees'), subtitle: tr('What is paid and still to pay'), path: '/school/my-fees'),
           inbox,
         ];
       case 'parent':
         return [
           (icon: Icons.family_restroom_outlined, title: tr('My children'), subtitle: tr('Timetable, homework, progress and consent'), path: '/school/family'),
+          (icon: Icons.forum_outlined, title: tr('Messages'), subtitle: tr("Write to your child's teachers"), path: '/school/messages'),
           inbox,
         ];
       case 'principal':
@@ -111,10 +114,15 @@ class _WorkspacePageState extends State<WorkspacePage> {
           (icon: Icons.restore_outlined, title: tr('Periods owed'), subtitle: tr('Make up or waive lost periods; close a day at short notice'), path: '/school/periods-owed'),
           (icon: Icons.assignment_outlined, title: tr('Homework'), subtitle: tr('Set, mark and follow up'), path: '/school/homework'),
           (icon: Icons.insights_outlined, title: tr('Class progress'), subtitle: tr('Mastery by section and chapter'), path: '/school/class-progress'),
+          (icon: Icons.fact_check_outlined, title: tr('Class register'), subtitle: tr("Students' attendance for any class"), path: '/school/attendance'),
+          (icon: Icons.forum_outlined, title: tr('Messages'), subtitle: tr('Conversations with parents'), path: '/school/messages'),
           (icon: Icons.table_chart_outlined, title: tr('Timetable'), subtitle: tr('Allocations, rooms, the bell; generate and publish'), path: '/school/timetable'),
           (icon: Icons.menu_book_outlined, title: tr('Lesson plans'), subtitle: tr("Date each section's lessons from its book and timetable"), path: '/school/lesson-plans'),
+          (icon: Icons.date_range_outlined, title: tr('Macro calendar'), subtitle: tr("The year month by month, and each section's plan on it"), path: '/school/macro-calendar'),
+          (icon: Icons.tune_outlined, title: tr('Planning settings'), subtitle: tr('The week and each subject\'s periods the year plan uses'), path: '/school/planning-settings'),
           (icon: Icons.badge_outlined, title: tr('School profile'), subtitle: tr('The name and logo printed on papers'), path: '/school/school-profile'),
           (icon: Icons.grading_outlined, title: tr('Report cards'), subtitle: tr('A term\'s marks for a section, as a PDF'), path: '/school/report-cards'),
+          (icon: Icons.receipt_long_outlined, title: tr('Fees'), subtitle: tr('Fees per class, payments and dues'), path: '/school/fees'),
           (icon: Icons.event_note_outlined, title: tr('Exams'), subtitle: tr('Datesheets and invigilation'), path: '/school/exams'),
           (icon: Icons.rate_review_outlined, title: tr('Paper reviews'), subtitle: tr('Papers waiting for review or approval'), path: '/school/reviews'),
           (icon: Icons.upload_file_outlined, title: tr('Import & export'), subtitle: tr('Sections, people, allocations, holidays'), path: '/school/import'),
@@ -140,12 +148,16 @@ class _WorkspacePageState extends State<WorkspacePage> {
             (icon: Icons.library_books_outlined, title: tr('Question bank'), subtitle: tr('You review its answers'), path: '/school/question-bank?review=1')
           else
             (icon: Icons.library_books_outlined, title: tr('Question bank'), subtitle: tr('Coverage by chapter and topic'), path: '/school/question-bank'),
+          if (_caps.contains('fees'))
+            (icon: Icons.receipt_long_outlined, title: tr('Fees'), subtitle: tr('You record fee payments'), path: '/school/fees'),
           if (_caps.contains('reports'))
             (icon: Icons.assessment_outlined, title: tr('Term report'), subtitle: tr('You manage reports'), path: '/school/term-report'),
           (icon: Icons.today_outlined, title: tr('My day'), subtitle: tr('Periods, duties and check-in'), path: '/school/my-day'),
+          (icon: Icons.fact_check_outlined, title: tr('Class register'), subtitle: tr("Take today's attendance for your classes"), path: '/school/attendance'),
           (icon: Icons.calendar_view_week_outlined, title: tr('My week'), subtitle: tr('The timetable, with times'), path: '/school/week'),
           (icon: Icons.assignment_outlined, title: tr('Homework'), subtitle: tr('Set, mark and follow up'), path: '/school/homework'),
           (icon: Icons.insights_outlined, title: tr('Class progress'), subtitle: tr('Your sections, and who needs help'), path: '/school/class-progress'),
+          (icon: Icons.forum_outlined, title: tr('Messages'), subtitle: tr('Conversations with parents'), path: '/school/messages'),
           (icon: Icons.rate_review_outlined, title: tr('Paper reviews'), subtitle: tr('Papers others asked you to review'), path: '/school/reviews'),
           (icon: Icons.event_note_outlined, title: tr('My exam duties'), subtitle: tr('Invigilation roster'), path: '/school/my-exams'),
           (icon: Icons.grading_outlined, title: tr('Report cards'), subtitle: tr('For your class, as its class teacher'), path: '/school/report-cards'),
@@ -179,7 +191,7 @@ class _WorkspacePageState extends State<WorkspacePage> {
           IconButton(tooltip: tr('Switch profile'), icon: const Icon(Icons.switch_account_outlined),
               onPressed: () => showProfileSwitcher(context)),
         if (CurrentSession.role != 'parent')
-          IconButton(tooltip: 'Copy my calendar link', icon: const Icon(Icons.event_available),
+          IconButton(tooltip: tr('Copy my calendar link'), icon: const Icon(Icons.event_available),
               onPressed: () => copyCalendarLink(context)),
       ]),
       // Keyed by school, so the dashboard reloads after an owner's switch.

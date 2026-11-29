@@ -123,6 +123,10 @@ class GenerateFromTemplateRequest(Camel):
     # the bank cannot fill is a 409 carrying the gaps.
     allow_gaps: bool = False
     fill_from_outside_scope: bool = False
+    # MS-9: a paper for an exam whose syllabus the school locked draws only on
+    # that scope's chapters. It replaces `scope`, and borrowing from outside it
+    # is refused, never quietly switched off.
+    syllabus_lock_id: Optional[str] = Field(None, max_length=80)
     # "Make another like this": the last paper's questions, printed again
     # only where the bank has nothing else (`paper_templates.plan`'s
     # `stale`). Without it the generator is deterministic and the same
@@ -413,7 +417,18 @@ def generate_from_template(
     if _assessments is None or _papers is None:
         raise HTTPException(503, "paper template module not initialized")
     template = _load(req.template_id, current)
-    if req.scope is not None:
+    lock_note = None
+    if req.syllabus_lock_id is not None:
+        from ..curriculum.syllabus_routes import locked_paper_scope
+        if req.scope is not None:
+            raise HTTPException(422, "a paper from a locked syllabus takes its chapters from the lock; leave scope out")
+        if req.fill_from_outside_scope:
+            raise HTTPException(422, "a paper from a locked syllabus cannot borrow questions from outside it")
+        chapters, label = locked_paper_scope(current.school_id, req.syllabus_lock_id,
+                                             grade=template.grade, subject=template.subject)
+        template = template.model_copy(update={"scope": TemplateScope(chapter_ids=chapters)})
+        lock_note = f"Questions drawn only from the locked syllabus: {label}."
+    elif req.scope is not None:
         _checked_scope(req.scope)
         template = template.model_copy(update={"scope": req.scope})
     # A new paper prints questions the teacher's recent papers for this class
@@ -467,7 +482,7 @@ def generate_from_template(
     branding = _branding(template, current.school_id)
     _papers.save_generated(paper, branding, school_id=current.school_id)
 
-    notes = [n for p in plans for n in p.notes] + list(report.scope_notes) + _tier_notes(
+    notes = ([lock_note] if lock_note else []) + [n for p in plans for n in p.notes] + list(report.scope_notes) + _tier_notes(
         req.tier, report, plans, template, stale, req.fill_from_outside_scope, current.school_id)
     now = _now()
     _assessments.save(Assessment(

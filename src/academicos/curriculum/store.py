@@ -414,6 +414,8 @@ from .staff_policy import POLICY_SCHEMA, StaffPolicyMixin
 from .school_model import SCHOOL_MODEL_SCHEMA, SchoolModelMixin
 from .school_profile import SCHOOL_PROFILE_SCHEMA, SchoolProfileMixin
 from .teaching_groups import TEACHING_GROUPS_SCHEMA, TeachingGroupsMixin
+from .macro_plan_store import MACRO_SCHEMA, MacroPlanMixin
+from .syllabus_progress import PROGRESS_SCHEMA, SyllabusProgressMixin
 
 
 class SectionInUse(Exception):
@@ -421,7 +423,8 @@ class SectionInUse(Exception):
     its grade's last. The route's 409."""
 
 
-class CurriculumStore(SchoolModelMixin, TeachingGroupsMixin, CoverMixin, SchoolProfileMixin, StaffPolicyMixin):
+class CurriculumStore(SchoolModelMixin, TeachingGroupsMixin, CoverMixin, SchoolProfileMixin, StaffPolicyMixin,
+                      MacroPlanMixin, SyllabusProgressMixin):
     _SNAPSHOT_KEY = "curriculum.sqlite"
     _SNAPSHOT_DEBOUNCE_SECONDS = 30.0
 
@@ -462,7 +465,7 @@ class CurriculumStore(SchoolModelMixin, TeachingGroupsMixin, CoverMixin, SchoolP
         wrote. Executes only; the caller commits."""
         with self._conn_lock:
             self.conn.executescript(SCHEMA + SCHOOL_MODEL_SCHEMA + TEACHING_GROUPS_SCHEMA + COVER_SCHEMA
-                                    + SCHOOL_PROFILE_SCHEMA + POLICY_SCHEMA)
+                                    + SCHOOL_PROFILE_SCHEMA + POLICY_SCHEMA + MACRO_SCHEMA + PROGRESS_SCHEMA)
             self._migrate()
 
     def _migrate(self) -> None:
@@ -527,6 +530,13 @@ class CurriculumStore(SchoolModelMixin, TeachingGroupsMixin, CoverMixin, SchoolP
                 self._exec(f"ALTER TABLE teaching_allocations ADD COLUMN {col} {ddl}")
         self._exec("CREATE INDEX IF NOT EXISTS idx_tt_co_teacher "
                    "ON timetable_entries(co_teacher_id, day_of_week, period)")
+        # SCH-6/SCH-7 automation: the school's rules for make-up periods and
+        # unanswered substitutions (staff_policy.StaffPolicy).
+        policy_cols = {r["name"] for r in self._fetchall("PRAGMA table_info(staff_policies)")}
+        for col, ddl in (("auto_compensate", "INTEGER NOT NULL DEFAULT 0"),
+                         ("substitute_answer_minutes", "INTEGER NOT NULL DEFAULT 0")):
+            if policy_cols and col not in policy_cols:
+                self._exec(f"ALTER TABLE staff_policies ADD COLUMN {col} {ddl}")
 
     def _migrate_sections(self) -> None:
         """Give every grade that has no section its first one, and place

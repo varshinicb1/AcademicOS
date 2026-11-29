@@ -50,7 +50,8 @@ PRINCIPAL = "principal"
 OWNER = "owner"
 # Delegable principal actions (M1.4): the principal, or a teacher granted
 # that capability (auth_routes.require_admin). ADMIN["leave"] == "admin:leave".
-ADMIN = {c: f"admin:{c}" for c in ("users", "calendar", "timetable", "leave", "exams", "qbank_review", "reports")}
+ADMIN = {c: f"admin:{c}" for c in ("users", "calendar", "timetable", "leave", "exams", "qbank_review", "reports",
+                                     "fees")}
 
 LEVELS = (PUBLIC, API_KEY, ANY_USER, SELF_OR_STAFF, STAFF, PRINCIPAL, OWNER, *ADMIN.values())
 
@@ -90,6 +91,8 @@ ROUTE_POLICY: dict[tuple[str, str], Policy] = {
     ("GET", "/api/v1/report-cards/students/{student_id}"): _p(ANY_USER, "the student, their linked parent, a reports admin or the class teacher; logged"),
     ("GET", "/api/v1/report-cards/students/{student_id}/pdf"): _p(ANY_USER, "as above; logged"),
     ("GET", "/api/v1/report-cards/sections/{section_id}/pdf"): _p(ANY_USER, "a reports admin or the section's class teacher; logged"),
+    ("GET", "/api/v1/report-cards/sections/{section_id}/remarks"): _p(ANY_USER, "a reports admin or the section's class teacher; each student's remark and a draft from their marks; logged"),
+    ("PUT", "/api/v1/report-cards/sections/{section_id}/remarks"): _p(ANY_USER, "a reports admin or the section's class teacher; students of the section with consent; audited"),
     ("GET", "/v1/registry/stats"): _p(ANY_USER, "one corpus-wide document count"),
     ("POST", "/v1/search"): _p(ANY_USER, "shared NCERT corpus, no school data"),
     ("POST", "/v1/agent/doubt"): _p(ANY_USER, "a student asking a doubt is the intended user"),
@@ -297,6 +300,24 @@ ROUTE_POLICY: dict[tuple[str, str], Policy] = {
     ("PUT", "/api/v1/curriculum/staff-policy"): _p(ADMIN["leave"], "the principal or a leave admin; audited"),
     ("GET", "/api/v1/curriculum/my-leave-balance"): _p(STAFF, "the callers own leave this year"),
     ("GET", "/api/v1/curriculum/leave-balances"): _p(ADMIN["leave"], "every teacher of the callers school"),
+    # The macro-scheduler (curriculum/macro_plan_routes.py).
+    ("GET", "/api/v1/curriculum/macro/settings"): _p(STAFF, "the callers own schools planning settings"),
+    ("POST", "/api/v1/curriculum/macro/settings/check"): _p(ADMIN["calendar"], "a preview; saves nothing"),
+    ("PUT", "/api/v1/curriculum/macro/settings"): _p(ADMIN["calendar"], "versioned, refused on a stale version; audited"),
+    ("GET", "/api/v1/curriculum/macro/calendar-summary"): _p(STAFF, "the callers own schools calendar"),
+    ("GET", "/api/v1/curriculum/macro/plan"): _p(STAFF, "the class's own teacher, a reports admin for it, or the principal"),
+    ("POST", "/api/v1/curriculum/macro/summative-blocks"): _p(ADMIN["calendar"], "a preview, or exam windows on the calendar; audited"),
+    # Sign-off, recalculation, the class tracker and syllabus locks (curriculum/syllabus_routes.py).
+    ("GET", "/api/v1/curriculum/syllabus/progress"): _p(STAFF, "the class's own teacher, a reports admin for it, or the principal"),
+    ("PUT", "/api/v1/curriculum/syllabus/progress"): _p(STAFF, "the class's own teacher, a reports admin for it, or the principal; idempotent by opId; audited"),
+    ("POST", "/api/v1/curriculum/syllabus/recalculate"): _p(STAFF, "the class's own teacher, a reports admin for it, or the principal; audited"),
+    ("GET", "/api/v1/curriculum/syllabus/class-tracker"): _p(ANY_USER, "a student their own class, a parent a linked child's, staff any section of the school"),
+    ("GET", "/api/v1/curriculum/syllabus/locks"): _p(STAFF, "the callers own schools exam scopes"),
+    ("GET", "/api/v1/curriculum/syllabus/locks/{lock_id}"): _p(STAFF, "the callers own schools exam scope"),
+    ("POST", "/api/v1/curriculum/syllabus/locks"): _p(ADMIN["exams"], "a draft scope; audited"),
+    ("PUT", "/api/v1/curriculum/syllabus/locks/{lock_id}"): _p(ADMIN["exams"], "drafts only; audited"),
+    ("POST", "/api/v1/curriculum/syllabus/locks/{lock_id}/lock"): _p(ADMIN["exams"], "locks the scope and tells the class; audited"),
+    ("POST", "/api/v1/curriculum/syllabus/locks/{lock_id}/unlock"): _p(ADMIN["exams"], "needs a reason, keeps the locked version; audited"),
     # M3 notifications (operations/routes.py): every route is the caller's own.
     ("GET", "/api/v1/notifications"): _p(ANY_USER, "the callers own inbox"),
     ("POST", "/api/v1/notifications/{notification_id}/read"): _p(ANY_USER, "only the recipient"),
@@ -359,6 +380,8 @@ ROUTE_POLICY: dict[tuple[str, str], Policy] = {
     ("POST", "/api/v1/homework/{homework_id}/close"): _p(STAFF, "the teacher of the subject in its sections, or the principal"),
     ("GET", "/api/v1/homework/{homework_id}/submissions"): _p(STAFF, "the teacher of the subject in its sections, or the principal"),
     ("POST", "/api/v1/homework/{homework_id}/submissions/{student_id}/grade"): _p(STAFF, "the teacher of the subject in its sections, or the principal; needs consent"),
+    ("POST", "/api/v1/homework/{homework_id}/submissions/{student_id}/read-photos"): _p(STAFF, "the teacher of the subject in its sections, or the principal; needs consent; sends the photos to the OCR provider; audited"),
+    ("GET", "/api/v1/homework/{homework_id}/submissions/{student_id}/photo-reading"): _p(STAFF, "the teacher of the subject in its sections, or the principal; logged"),
     ("POST", "/api/v1/homework/{homework_id}/remind"): _p(STAFF, "the teacher of the subject in its sections, or the principal"),
     ("GET", "/api/v1/my-homework"): _p(ANY_USER, "handler admits students only, their own section"),
     ("GET", "/api/v1/my-homework/{homework_id}"): _p(ANY_USER, "handler admits students only, their own section; no answers before marking"),
@@ -382,6 +405,36 @@ ROUTE_POLICY: dict[tuple[str, str], Policy] = {
     ("GET", "/api/v1/children/{student_id}/consent"): _p(ANY_USER, "handler admits the childs linked guardians only"),
     ("POST", "/api/v1/children/{student_id}/consent"): _p(ANY_USER, "the linked guardians own consent"),
     ("DELETE", "/api/v1/children/{student_id}/consent"): _p(ANY_USER, "the linked guardians own consent"),
+    # ATT-1 student attendance.
+    ("GET", "/api/v1/sections/{section_id}/attendance"): _p(STAFF, "the section's teachers, a reports admin or the principal; logged"),
+    ("PUT", "/api/v1/sections/{section_id}/attendance"): _p(STAFF, "the section's teachers or the principal; needs consent; audited"),
+    ("GET", "/api/v1/my-attendance-record"): _p(ANY_USER, "students only, their own record; logged"),
+    ("GET", "/api/v1/children/{student_id}/attendance"): _p(ANY_USER, "handler admits the childs linked guardians only"),
+    ("GET", "/api/v1/students/{student_id}/attendance"): _p(STAFF, "the student's teachers or the principal; logged"),
+    ("GET", "/api/v1/admin/attendance/overview"): _p(ADMIN["reports"], "sections in the grant's scope; names read are logged"),
+    # MSG-1 teacher-parent messaging.
+    ("GET", "/api/v1/children/{student_id}/contacts"): _p(ANY_USER, "handler admits the childs linked guardians only"),
+    ("GET", "/api/v1/conversations"): _p(ANY_USER, "parents and staff; the callers own conversations"),
+    ("POST", "/api/v1/conversations"): _p(ANY_USER, "a linked parent to the childs teachers, or staff to a parent of a student they teach; audited"),
+    ("GET", "/api/v1/conversations/{conversation_id}"): _p(ANY_USER, "the two people in the conversation only"),
+    ("POST", "/api/v1/conversations/{conversation_id}/messages"): _p(ANY_USER, "the two people in the conversation only; audited"),
+    ("GET", "/api/v1/message-contacts"): _p(STAFF, "the linked parents of students the caller teaches (principal: the school)"),
+    # FEE-1 fees.
+    ("GET", "/api/v1/fees/heads"): _p(ADMIN["fees"]),
+    ("POST", "/api/v1/fees/heads"): _p(ADMIN["fees"]),
+    ("DELETE", "/api/v1/fees/heads/{head_id}"): _p(ADMIN["fees"], "only a fee nobody has paid against"),
+    ("POST", "/api/v1/fees/payments"): _p(ADMIN["fees"], "audited; the childs parents are told"),
+    ("PUT", "/api/v1/fees/concessions"): _p(ADMIN["fees"], "audited"),
+    ("GET", "/api/v1/fees/students/{student_id}"): _p(ADMIN["fees"]),
+    ("GET", "/api/v1/fees/sections/{section_id}"): _p(ADMIN["fees"], "what each student of one class owes"),
+    ("GET", "/api/v1/fees/overview"): _p(ADMIN["fees"], "the year's totals per class and the overdue list; names read are logged"),
+    ("GET", "/api/v1/fees/defaulters/export"): _p(ADMIN["fees"], "CSV or Excel of the overdue list; audited and logged"),
+    ("GET", "/api/v1/children/{student_id}/fees"): _p(ANY_USER, "handler admits the childs linked guardians only"),
+    ("GET", "/api/v1/my-fees"): _p(ANY_USER, "students only, their own statement"),
+    ("POST", "/api/v1/fees/payments/{payment_id}/reverse"): _p(ADMIN["fees"], "the receipt stays, marked cancelled; audited; the childs parents are told"),
+    ("GET", "/api/v1/fees/payments/{payment_id}/receipt"): _p(ADMIN["fees"], "the receipt as a PDF"),
+    ("GET", "/api/v1/children/{student_id}/fees/receipts/{payment_id}"): _p(ANY_USER, "handler admits the childs linked guardians only"),
+    ("GET", "/api/v1/my-fees/receipts/{payment_id}"): _p(ANY_USER, "students only, their own receipt"),
     ("POST", "/api/v1/admin/import/{kind}"): _p(ADMIN["users"]),
     ("GET", "/api/v1/admin/import/{kind}/template"): _p(ADMIN["users"]),
     ("GET", "/api/v1/admin/export/{kind}"): _p(ADMIN["users"]),
@@ -570,6 +623,15 @@ PARENT_PATHS = frozenset({
     "/api/v1/children/{student_id}/homework/{homework_id}/submit",
     "/api/v1/children/{student_id}/learning",
     "/api/v1/children/{student_id}/consent",
+    "/api/v1/children/{student_id}/attendance",
+    "/api/v1/children/{student_id}/contacts",
+    "/api/v1/conversations",
+    "/api/v1/conversations/{conversation_id}",
+    "/api/v1/conversations/{conversation_id}/messages",
+    "/api/v1/children/{student_id}/fees",
+    "/api/v1/children/{student_id}/fees/receipts/{payment_id}",
+    # MS-16: a linked child's class syllabus tracker and locked exam scopes (checked in the handler).
+    "/api/v1/curriculum/syllabus/class-tracker",
 })
 
 

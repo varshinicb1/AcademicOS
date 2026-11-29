@@ -44,7 +44,7 @@ from ..curriculum import routes as curriculum_routes
 from ..curriculum import school_model_routes
 from ..curriculum import teaching_group_routes
 from ..curriculum import school_setup_routes
-from ..curriculum import cover_routes, staff_policy_routes
+from ..curriculum import cover_routes, macro_plan_routes, staff_policy_routes, syllabus_routes
 from ..assessment import api_key_routes
 from ..assessment import marks_routes
 from ..assessment import paper_review_routes
@@ -54,7 +54,7 @@ from ..operations import question_reviews
 from ..operations import exam_routes
 from ..operations import grant_routes
 from ..operations import owner_routes
-from ..operations import guardian_routes
+from ..operations import attendance_report, attendance_routes, fee_routes, fees_report, guardian_routes, message_routes
 from ..operations import homework_routes
 from ..operations import import_routes
 from ..operations import learning_routes
@@ -292,6 +292,7 @@ _cors_origins = getattr(_cfg, "cors_origins", ["*"])
 if "*" in _cors_origins:
     app.add_middleware(
         CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"],
+        expose_headers=["X-Request-ID"],
     )
 else:
     app.add_middleware(
@@ -304,7 +305,16 @@ else:
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
+        # R-A4: the web client may read the request id to quote it in an error report.
+        expose_headers=["X-Request-ID"],
     )
+
+# R-A4, NFR-7: a request id on every request and response, the signed-in
+# school on every log line, and one access line per request. Added after CORS
+# so it is the outermost middleware: its duration covers every layer.
+from .request_logging import RequestContextMiddleware  # noqa: E402
+
+app.add_middleware(RequestContextMiddleware)
 app.include_router(assessment_routes.router)
 app.include_router(pillar_routes.router)
 app.include_router(mobile_routes.router)
@@ -318,10 +328,17 @@ app.include_router(teaching_group_routes.router)
 app.include_router(school_setup_routes.router)
 app.include_router(cover_routes.router)
 app.include_router(staff_policy_routes.router)
+app.include_router(macro_plan_routes.router)
+app.include_router(syllabus_routes.router)
 app.include_router(operations_routes.router)
 app.include_router(homework_routes.router)
 app.include_router(learning_routes.router)
 app.include_router(guardian_routes.router)
+app.include_router(attendance_routes.router)
+app.include_router(attendance_report.router)
+app.include_router(message_routes.router)
+app.include_router(fee_routes.router)
+app.include_router(fees_report.router)
 app.include_router(grant_routes.router)
 app.include_router(owner_routes.router)
 app.include_router(import_routes.router)
