@@ -76,6 +76,9 @@ UNFILLED_PARAMS = {
     "leave_id", "lesson_id", "lost_id", "page_no", "paper_id", "photo_id", "practice_id", "question_id",
     "run_id", "session_id", "slug", "sub_id", "subject", "subtopic_id", "template_id",
     "webhook_id",
+    # Added by the routes merged on 2026-11-29: a conversation (MSG-1), a fee payment (FEE-1) and an
+    # exam syllabus scope (MS-9). Each handler checks the school itself; their own tests hold the 403s.
+    "conversation_id", "payment_id", "lock_id",
 }
 SIGNED_IN_GETS = sorted(p for (m, p), pol in ROUTE_POLICY.items()
                         if m == "GET" and pol.level not in (PUBLIC, API_KEY, OWNER))
