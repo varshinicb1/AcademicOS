@@ -347,6 +347,7 @@ class _PairViewState extends State<_PairView> {
     final chapters = [for (final c in (p['chapters'] as List? ?? const [])) Map<String, dynamic>.from(c as Map)];
     if (chapters.isEmpty) return Text(tr('This book has no chapters yet.'));
     final theme = Theme.of(context);
+    final current = chapters.where((c) => c['status'] != 'completed').firstOrNull?['chapterId'];
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       if (_conflict) ...[
         Notice(
@@ -368,8 +369,8 @@ class _PairViewState extends State<_PairView> {
           padding: EdgeInsets.zero,
           child: ExpansionTile(
             shape: const Border(),
-            // The chapter under way opens on its own: it is the one being signed off.
-            initiallyExpanded: c['status'] == 'in_progress',
+            // The first chapter not yet done opens on its own: it is the one being signed off.
+            initiallyExpanded: c['chapterId'] == current,
             title: Text('${c['name']}'),
             subtitle: Text(trf('{done} of {total} done', {'done': c['completed'], 'total': c['subtopics']})),
             trailing: ChapterStatusChip(status: '${c['status']}'),
