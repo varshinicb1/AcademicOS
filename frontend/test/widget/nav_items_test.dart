@@ -40,6 +40,7 @@ void main() {
     expect([for (final i in sections[1].items) i.label], ['Paper reviews', 'School insights', 'Periods owed',
         'Homework', 'Class progress', 'Class register', 'Question bank']);
         'Homework', 'Class progress', 'Messages', 'Question bank']);
+        'Homework', 'Class progress', 'Question bank', 'Fees']);
     expect([for (final i in sections[2].items) i.label], ['Set up your school', 'Invite people', 'Staff and access',
         'School profile', 'Import and export', 'Calendar and terms']);
     for (final s in sections.skip(1)) {

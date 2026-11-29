@@ -56,6 +56,7 @@ from ..operations import grant_routes
 from ..operations import owner_routes
 from ..operations import attendance_report, attendance_routes, guardian_routes
 from ..operations import guardian_routes, message_routes
+from ..operations import fee_routes, guardian_routes
 from ..operations import homework_routes
 from ..operations import import_routes
 from ..operations import learning_routes
@@ -336,6 +337,7 @@ app.include_router(guardian_routes.router)
 app.include_router(attendance_routes.router)
 app.include_router(attendance_report.router)
 app.include_router(message_routes.router)
+app.include_router(fee_routes.router)
 app.include_router(grant_routes.router)
 app.include_router(owner_routes.router)
 app.include_router(import_routes.router)

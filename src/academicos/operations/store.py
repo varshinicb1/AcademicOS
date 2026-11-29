@@ -13,6 +13,7 @@ from ..storage.snapshot_sync import SnapshotSync
 from .attendance import ATTENDANCE_SCHEMA, AttendanceMixin
 from .automations import AUTOMATIONS_SCHEMA, AutomationsMixin
 from .exams import EXAMS_SCHEMA, ExamsMixin
+from .fees import FEES_SCHEMA, FeesMixin
 from .forget import ForgetMixin
 from .grants import GRANTS_SCHEMA, GrantsMixin
 from .calendar_feed import FEEDS_SCHEMA, FeedsMixin
@@ -35,7 +36,7 @@ from .question_reviews import QUESTION_REVIEWS_SCHEMA, QuestionReviewsMixin
 class OperationsStore(NotificationsMixin, HomeworkMixin, LearningMixin, GuardiansMixin, AutomationsMixin,
                       ReviewsMixin, MarksMixin, ExamsMixin, GrantsMixin,
                       FeedsMixin, PhotosMixin, PracticeMixin, CodesMixin, QuestionReviewsMixin, OwnersMixin,
-                      ProgressMixin, PilotMixin, AttendanceMixin, MessagesMixin, ForgetMixin):
+                      ProgressMixin, PilotMixin, AttendanceMixin, MessagesMixin, FeesMixin, ForgetMixin):
     _SNAPSHOT_KEY = "operations.sqlite"
     _SNAPSHOT_DEBOUNCE_SECONDS = 20.0
 
@@ -69,7 +70,7 @@ class OperationsStore(NotificationsMixin, HomeworkMixin, LearningMixin, Guardian
                 + REVIEWS_SCHEMA + MARKS_SCHEMA + EXAMS_SCHEMA + GRANTS_SCHEMA
                 + FEEDS_SCHEMA + PHOTOS_SCHEMA + PRACTICE_SCHEMA
                 + CODES_SCHEMA + QUESTION_REVIEWS_SCHEMA + OWNERS_SCHEMA + PROGRESS_SCHEMA + PILOT_SCHEMA
-                + ATTENDANCE_SCHEMA + MESSAGES_SCHEMA)
+                + ATTENDANCE_SCHEMA + MESSAGES_SCHEMA + FEES_SCHEMA)
 
     def _exec(self, sql: str, params: tuple = ()) -> None:
         with self._conn_lock:

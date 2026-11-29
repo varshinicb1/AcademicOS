@@ -40,6 +40,7 @@ import '../../presentation/workspace/app_mode.dart';
 import '../../presentation/workspace/attendance_page.dart';
 import '../../presentation/workspace/class_progress_page.dart';
 import '../../presentation/workspace/messages_page.dart';
+import '../../presentation/workspace/fees_page.dart';
 import '../../presentation/workspace/question_bank_console.dart';
 import '../../presentation/workspace/term_report_page.dart';
 import '../../presentation/workspace/cover_pages.dart';
@@ -325,6 +326,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(path: 'messages', builder: (context, state) => const MessagesPage()),
               GoRoute(path: 'messages/:id',
                   builder: (context, state) => ConversationPage(conversationId: state.pathParameters['id']!)),
+              // FEE-1: the school's fees, and a student's own.
+              GoRoute(path: 'fees', builder: (context, state) => const FeesAdminPage()),
+              GoRoute(path: 'my-fees', builder: (context, state) => const MyFeesPage()),
               GoRoute(path: 'question-bank',
                   builder: (context, state) => QuestionBankConsolePage(canReview: state.uri.queryParameters['review'] == '1')),
               GoRoute(path: 'term-report', builder: (context, state) => const TermReportPage()),

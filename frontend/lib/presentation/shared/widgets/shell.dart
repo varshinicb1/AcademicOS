@@ -176,6 +176,7 @@ List<NavSection> navSectionsFor(String role, {Set<String> grants = const {}}) {
           _item(Icons.fact_check_outlined, Icons.fact_check, 'Class register', '/school/attendance'),
           _item(Icons.forum_outlined, Icons.forum, 'Messages', '/school/messages'),
           _item(Icons.library_books_outlined, Icons.library_books, 'Question bank', '/school/question-bank'),
+          _item(Icons.receipt_long_outlined, Icons.receipt_long, 'Fees', '/school/fees'),
         ]),
         _group('Setup', [
           // The guided setup (onboarding/pages/setup_wizard_page.dart): the whole
@@ -209,6 +210,7 @@ List<NavSection> navSectionsFor(String role, {Set<String> grants = const {}}) {
           _item(Icons.upload_file_outlined, Icons.upload_file, 'Import and export', '/school/import'),
         if (grants.contains('reports'))
           _item(Icons.assessment_outlined, Icons.assessment, 'Term report', '/school/term-report'),
+        if (grants.contains('fees')) _item(Icons.receipt_long_outlined, Icons.receipt_long, 'Fees', '/school/fees'),
         if (grants.contains('qbank_review'))
           _item(Icons.library_books_outlined, Icons.library_books, 'Review answers', '/school/question-bank'),
       ];

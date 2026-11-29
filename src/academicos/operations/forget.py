@@ -44,6 +44,8 @@ ERASED = {
     "student_attendance": "the student's daily attendance register rows (ATT-1)",
     "conversations": "teacher-parent conversations about the student, or the parent's (MSG-1)",
     "conversation_messages": "the messages in those conversations",
+    "fee_payments": "the student's fee payments and receipts (FEE-1)",
+    "fee_concessions": "the student's fee concessions",
 }
 
 KEPT = {
@@ -61,6 +63,8 @@ KEPT = {
     "owner_sessions": "which linked school an owner has chosen (ROLE-4); no student or parent",
     "question_facility": "a question's measured difficulty, summed over papers; aggregates, no student named (EX-3)",
     "question_facility_parts": "the same, one row per question and paper; aggregates, no student named (EX-3)",
+    "fee_heads": "the school's fees per class; no student or parent",
+    "fee_receipt_counters": "the school's last receipt number; no student or parent",
     "pilot_agreements": "the school's acceptance of the pilot agreement, a legal record; names the staff member "
                         "who accepted it, no student or parent",
 }
@@ -99,6 +103,8 @@ class ForgetMixin:
             ("conversation_messages", "conversation_id IN (SELECT id FROM conversations WHERE student_id=?)",
              (student_id,)),
             ("conversations", "student_id=?", (student_id,)),
+            ("fee_payments", "student_id=?", (student_id,)),
+            ("fee_concessions", "student_id=?", (student_id,)),
             ("guardianships", "student_id=?", (student_id,)),
             ("guardian_invites", f"school_id=? AND (student_id=? OR {by_email})",
              (school_id, student_id, *((email,) if email else ()))),
