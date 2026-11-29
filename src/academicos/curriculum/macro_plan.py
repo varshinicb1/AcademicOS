@@ -283,6 +283,10 @@ class PaCushion:
 class Assessment:
     label: str
     on: date          # the day the subject's paper is written
+    # The paper's own period is already off the subject's periods (the
+    # calendar's exam window, or the cover engine's "class sitting a paper",
+    # took it): only the revision is reserved, so it is not counted twice.
+    exam_already_out: bool = False
 
 
 @dataclass
@@ -308,13 +312,15 @@ def reserve_pa_cushions(slots: Sequence[date], assessments: Iterable[Assessment]
     taken: dict[int, tuple[str, str]] = {}
     warnings: list[str] = []
     for a in sorted(assessments, key=lambda a: (a.on, a.label)):
-        free = [i for i, d in enumerate(slots) if d <= a.on and i not in taken]
-        want = cushion.exam + cushion.revision
+        exam = 0 if a.exam_already_out else cushion.exam
+        free = [i for i, d in enumerate(slots) if (d < a.on if a.exam_already_out else d <= a.on)
+                and i not in taken]
+        want = exam + cushion.revision
         if len(free) < want:
             warnings.append(f"{a.label} on {a.on.isoformat()}: the subject has {len(free)} free "
                             f"period(s) before it and the cushion needs {want}")
         chosen = free[-want:] if want else []
-        n_rev = max(0, len(chosen) - cushion.exam)
+        n_rev = max(0, len(chosen) - exam)
         for j, i in enumerate(chosen):
             taken[i] = (PA_REVISION if j < n_rev else PA_EXAM, a.label)
     return taken, warnings

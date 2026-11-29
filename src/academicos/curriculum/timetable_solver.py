@@ -180,6 +180,7 @@ def check_feasibility(store, academic_year_id: str, options: SolveOptions) -> li
     problems: list[str] = []
     sections = {s.id: s for s in store.sections_for_year(academic_year_id)}
     allocs = [a for a in store.allocations_for_year(academic_year_id) if a.section_id in sections]
+    caps = configured_day_caps(store, academic_year_id)
     unavailable = store.teacher_unavailability_for_year(academic_year_id)
     grids = {sid: _section_grid(store, s) for sid, s in sections.items()}   # each bell read once
     need_by_section: dict[str, int] = defaultdict(int)
@@ -210,6 +211,20 @@ def check_feasibility(store, academic_year_id: str, options: SolveOptions) -> li
         week_slots = max(week_slots, have)
         if need > have:
             problems.append(f"{label} needs {need} periods a week; its bell gives {have}")
+    # MS-6: the school's own daily limit, against the section's days.
+    for a in allocs:
+        grid = grids[a.section_id]
+        if grid is None or (a.section_id, a.subject_id) not in caps:
+            continue
+        cap = caps[(a.section_id, a.subject_id)]
+        if a.periods_per_week > cap * len(grid[0]):
+            problems.append(
+                f"{_cell(store, a, sections)} needs {a.periods_per_week} periods a week but the school allows "
+                f"at most {cap} a day over the section's {len(grid[0])} days; raise the daily limit or lower "
+                f"the periods a week")
+        elif a.double_periods and cap < 2:
+            problems.append(f"{_cell(store, a, sections)} has double periods but a daily limit of {cap}; "
+                            f"a double needs a limit of 2")
     # Spread: a subject gets at most ceil(periods / days) a day, so it needs
     # its teacher free on enough of the section's days.
     for a in allocs:
@@ -219,7 +234,7 @@ def check_feasibility(store, academic_year_id: str, options: SolveOptions) -> li
         days, periods = grid
         blocked = set().union(*(unavailable.get(t, set()) for t in _teachers_of(a)))
         free_days = [d for d in days if any((d, p) not in blocked for p in periods)]
-        cap = _day_cap(a, days)
+        cap = _day_cap(a, days, caps)
         if a.periods_per_week > cap * len(free_days):
             who = "its teachers are" if a.co_teacher_id else "its teacher is"
             problems.append(
@@ -241,7 +256,7 @@ def check_feasibility(store, academic_year_id: str, options: SolveOptions) -> li
                 days, periods = grid
                 open_days = [d for d in days if any((d, p) not in closed.get(r.id, set())
                                                     for r in of_kind for p in periods)]
-                cap = _day_cap(a, days)
+                cap = _day_cap(a, days, caps)
                 if a.periods_per_week > cap * len(open_days):
                     problems.append(f"{_cell(store, a, sections)} needs {a.periods_per_week} periods, at most "
                                     f"{cap} a day, but a {a.room_kind} is open on only {len(open_days)} of the "
@@ -275,9 +290,34 @@ def _teachers_of(a) -> list[str]:
     return [t for t in (a.teacher_id, getattr(a, "co_teacher_id", None)) if t]
 
 
-def _day_cap(a, days) -> int:
-    """Most periods of one subject in a section's day: its share of the
+def configured_day_caps(store, academic_year_id: str) -> dict[tuple[str, str], int]:
+    """{(section id, subject id): the school's daily limit} from the macro
+    plan's workload matrix (MS-6): "English at most once a day". Matched by
+    subject name within the section's grade; a grade with no settings, or a
+    subject with no limit, is absent and keeps the spread rule below."""
+    out: dict[tuple[str, str], int] = {}
+    year = store.get_academic_year(academic_year_id)
+    if year is None:
+        return out
+    for section in store.sections_for_year(academic_year_id):
+        grade = store.get_grade(section.grade_id)
+        config = store.macro_config(year.school_id, academic_year_id, grade.number if grade else 0)
+        if config is None:
+            continue
+        for subject in store.subjects_for_grade(section.grade_id):
+            load = config.load_for(subject.name)
+            if load is not None and load.daily_cap:
+                out[(section.id, subject.id)] = load.daily_cap
+    return out
+
+
+def _day_cap(a, days, caps: Optional[dict] = None) -> int:
+    """Most periods of one subject in a section's day: the school's own
+    daily limit when it set one (a hard rule: a week that cannot keep it is
+    reported by check_feasibility, never bent); otherwise its share of the
     week, and at least two when it has a double period."""
+    if caps and (a.section_id, a.subject_id) in caps:
+        return caps[(a.section_id, a.subject_id)]
     cap = max(1, math.ceil(a.periods_per_week / len(days)))
     return max(cap, 2) if getattr(a, "double_periods", 0) else cap
 
@@ -298,6 +338,7 @@ def solve(store, academic_year_id: str, options: Optional[SolveOptions] = None) 
 
     sections = {s.id: s for s in store.sections_for_year(academic_year_id)}
     allocs = [a for a in store.allocations_for_year(academic_year_id) if a.section_id in sections]
+    caps = configured_day_caps(store, academic_year_id)
     groups = [g for g in store.teaching_groups_for_year(academic_year_id)
               if g.section_ids and all(sid in sections for sid in g.section_ids)]
     if not allocs and not groups:
@@ -381,7 +422,7 @@ def solve(store, academic_year_id: str, options: Optional[SolveOptions] = None) 
     for a in alloc_by_id.values():
         days, _ = grids[a.section_id]
         model.Add(sum(v for _, _, v in x_of[a.id]) == a.periods_per_week)
-        cap = _day_cap(a, days)
+        cap = _day_cap(a, days, caps)
         on_day: dict[int, list] = defaultdict(list)
         for d, _, v in x_of[a.id]:
             on_day[d].append(v)

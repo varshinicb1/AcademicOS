@@ -347,3 +347,32 @@ def test_forty_sections_are_solved_inside_a_minute(store):
     assert elapsed < 60
     store.apply_solved_timetable(year, result.entries, {s.id for s in store.sections_for_year(year)})
     assert _violations(store, year) == []
+
+
+def _caps(store, year_id, grade, subjects):
+    store.save_macro_config("s1", year_id, grade, {
+        "norms": {"workingDaysPerWeek": 6, "periodsPerDay": 8, "periodMinutes": 45},
+        "subjects": [{"name": n, "periodsPerWeek": str(p), "dailyCap": c} for n, p, c in subjects]},
+        expected_version=0, updated_by="p")
+
+
+def test_a_daily_limit_the_week_cannot_keep_is_named_before_solving(store):
+    """MS-6: English at most once a day with 7 a week over 6 days cannot work."""
+    year_id, _, _ = _school(store, grades=(9,), sections=("A",),
+                            subjects=(("English", 7), ("Maths", 7)))
+    _caps(store, year_id, 9, [("English", 7, 1)])
+    r = solve(store, year_id, SolveOptions(time_limit_seconds=20))
+    assert r.status == "infeasible"
+    assert any("English" in p and "at most 1 a day" in p for p in r.problems)
+
+
+def test_the_solved_week_keeps_the_schools_daily_limit(store):
+    year_id, _, _ = _school(store, grades=(9,), sections=("A",),
+                            subjects=(("English", 6), ("Maths", 9), ("Science", 6)))
+    _caps(store, year_id, 9, [("English", 6, 1), ("Maths", 9, 2)])
+    r = solve(store, year_id, SolveOptions(time_limit_seconds=20))
+    assert r.status == "solved", r.problems
+    per_day = Counter((e.subject_id, e.day_of_week) for e in r.entries)
+    subjects = {s.name: s.id for g in store.grades_for_year(year_id) for s in store.subjects_for_grade(g.id)}
+    assert max(n for (s, _), n in per_day.items() if s == subjects["English"]) == 1
+    assert max(n for (s, _), n in per_day.items() if s == subjects["Maths"]) <= 2

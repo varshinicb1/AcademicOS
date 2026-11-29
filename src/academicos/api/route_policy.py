@@ -300,6 +300,13 @@ ROUTE_POLICY: dict[tuple[str, str], Policy] = {
     ("PUT", "/api/v1/curriculum/staff-policy"): _p(ADMIN["leave"], "the principal or a leave admin; audited"),
     ("GET", "/api/v1/curriculum/my-leave-balance"): _p(STAFF, "the callers own leave this year"),
     ("GET", "/api/v1/curriculum/leave-balances"): _p(ADMIN["leave"], "every teacher of the callers school"),
+    # The macro-scheduler (curriculum/macro_plan_routes.py).
+    ("GET", "/api/v1/curriculum/macro/settings"): _p(STAFF, "the callers own schools planning settings"),
+    ("POST", "/api/v1/curriculum/macro/settings/check"): _p(ADMIN["calendar"], "a preview; saves nothing"),
+    ("PUT", "/api/v1/curriculum/macro/settings"): _p(ADMIN["calendar"], "versioned, refused on a stale version; audited"),
+    ("GET", "/api/v1/curriculum/macro/calendar-summary"): _p(STAFF, "the callers own schools calendar"),
+    ("GET", "/api/v1/curriculum/macro/plan"): _p(STAFF, "the class's own teacher, a reports admin for it, or the principal"),
+    ("POST", "/api/v1/curriculum/macro/summative-blocks"): _p(ADMIN["calendar"], "a preview, or exam windows on the calendar; audited"),
     # M3 notifications (operations/routes.py): every route is the caller's own.
     ("GET", "/api/v1/notifications"): _p(ANY_USER, "the callers own inbox"),
     ("POST", "/api/v1/notifications/{notification_id}/read"): _p(ANY_USER, "only the recipient"),
