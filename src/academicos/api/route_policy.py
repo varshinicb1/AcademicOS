@@ -409,6 +409,10 @@ ROUTE_POLICY: dict[tuple[str, str], Policy] = {
     ("GET", "/api/v1/fees/defaulters/export"): _p(ADMIN["fees"], "CSV or Excel of the overdue list; audited and logged"),
     ("GET", "/api/v1/children/{student_id}/fees"): _p(ANY_USER, "handler admits the childs linked guardians only"),
     ("GET", "/api/v1/my-fees"): _p(ANY_USER, "students only, their own statement"),
+    ("POST", "/api/v1/fees/payments/{payment_id}/reverse"): _p(ADMIN["fees"], "the receipt stays, marked cancelled; audited; the childs parents are told"),
+    ("GET", "/api/v1/fees/payments/{payment_id}/receipt"): _p(ADMIN["fees"], "the receipt as a PDF"),
+    ("GET", "/api/v1/children/{student_id}/fees/receipts/{payment_id}"): _p(ANY_USER, "handler admits the childs linked guardians only"),
+    ("GET", "/api/v1/my-fees/receipts/{payment_id}"): _p(ANY_USER, "students only, their own receipt"),
     ("POST", "/api/v1/admin/import/{kind}"): _p(ADMIN["users"]),
     ("GET", "/api/v1/admin/import/{kind}/template"): _p(ADMIN["users"]),
     ("GET", "/api/v1/admin/export/{kind}"): _p(ADMIN["users"]),
@@ -603,6 +607,7 @@ PARENT_PATHS = frozenset({
     "/api/v1/conversations/{conversation_id}",
     "/api/v1/conversations/{conversation_id}/messages",
     "/api/v1/children/{student_id}/fees",
+    "/api/v1/children/{student_id}/fees/receipts/{payment_id}",
 })
 
 

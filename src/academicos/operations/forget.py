@@ -46,6 +46,7 @@ ERASED = {
     "conversation_messages": "the messages in those conversations",
     "fee_payments": "the student's fee payments and receipts (FEE-1)",
     "fee_concessions": "the student's fee concessions",
+    "fee_reversals": "which of the student's fee payments were reversed, and why",
 }
 
 KEPT = {
@@ -103,6 +104,7 @@ class ForgetMixin:
             ("conversation_messages", "conversation_id IN (SELECT id FROM conversations WHERE student_id=?)",
              (student_id,)),
             ("conversations", "student_id=?", (student_id,)),
+            ("fee_reversals", "student_id=?", (student_id,)),
             ("fee_payments", "student_id=?", (student_id,)),
             ("fee_concessions", "student_id=?", (student_id,)),
             ("guardianships", "student_id=?", (student_id,)),

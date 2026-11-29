@@ -316,6 +316,10 @@ API_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("GET", "/api/v1/fees/defaulters/export"),
     ("GET", "/api/v1/children/{student_id}/fees"),
     ("GET", "/api/v1/my-fees"),
+    ("POST", "/api/v1/fees/payments/{payment_id}/reverse"),
+    ("GET", "/api/v1/fees/payments/{payment_id}/receipt"),
+    ("GET", "/api/v1/children/{student_id}/fees/receipts/{payment_id}"),
+    ("GET", "/api/v1/my-fees/receipts/{payment_id}"),
     ("POST", "/api/v1/admin/import/{kind}"),
     ("GET", "/api/v1/admin/import/{kind}/template"),
     ("GET", "/api/v1/admin/export/{kind}"),
@@ -705,6 +709,10 @@ AUTH_FIRST_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("GET", "/api/v1/fees/defaulters/export"),
     ("GET", "/api/v1/children/{student_id}/fees"),
     ("GET", "/api/v1/my-fees"),
+    ("POST", "/api/v1/fees/payments/{payment_id}/reverse"),
+    ("GET", "/api/v1/fees/payments/{payment_id}/receipt"),
+    ("GET", "/api/v1/children/{student_id}/fees/receipts/{payment_id}"),
+    ("GET", "/api/v1/my-fees/receipts/{payment_id}"),
     ("POST", "/api/v1/admin/import/{kind}"),
     ("GET", "/api/v1/admin/import/{kind}/template"),
     ("GET", "/api/v1/admin/export/{kind}"),
@@ -1148,6 +1156,8 @@ def test_canonical_route_inventory_matches_live_app():
     # statement for the school, a class's dues, a parent's child's and a student's own.
     # 367: FEE-1 oversight: the school's fees overview and the overdue list as CSV or Excel.
     assert len(API_ROUTES) == 367
+    # 369: FEE-1 reverse a payment, and the receipt PDF for the school, a parent and the student.
+    assert len(API_ROUTES) == 369
 
 
 def test_docs_routes_present():
