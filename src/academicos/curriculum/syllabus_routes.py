@@ -191,7 +191,7 @@ def _class_teacher(store, user: User, section_id: str, book) -> None:
 
 
 def _chapter_status(c: sp.ChapterState) -> str:
-    return sp.COMPLETED if c.done else (sp.IN_PROGRESS if c.completed else sp.NOT_STARTED)
+    return sp.COMPLETED if c.done else (sp.IN_PROGRESS if c.completed or c.started else sp.NOT_STARTED)
 
 
 def _chapters_out(states: list[sp.ChapterState]) -> list[ChapterProgressResponse]:

@@ -150,6 +150,7 @@ class ChapterState:
     subtopics: int
     completed: int
     planned_by_cutoff: int = 0
+    started: int = 0          # subtopics begun (in progress, partly done or done) in every section
 
     @property
     def done(self) -> bool:
@@ -250,6 +251,9 @@ class SyllabusProgressMixin:
         `section_ids` (a class-wide exam needs every section to have done
         it), and those every section's dated plan finishes by `cutoff`."""
         done_by = [self.completed_subtopic_ids(s, book_id) for s in section_ids]
+        begun = (IN_PROGRESS, PARTIAL, COMPLETED)
+        started_by = [done | {sid for sid, p in self.subtopic_progress(s, book_id).items() if p.status in begun}
+                      for s, done in zip(section_ids, done_by)]
         planned_by: list[set[str]] = []
         if cutoff and academic_year_id:
             for s in section_ids:
@@ -263,7 +267,9 @@ class SyllabusProgressMixin:
             ids = {s.id for s in subs}
             completed = set.intersection(*(d & ids for d in done_by)) if done_by else set()
             planned = set.intersection(*(p & ids for p in planned_by)) if planned_by else set()
-            out.append(ChapterState(chapter.id, chapter.name, len(ids), len(completed), len(planned | completed)))
+            started = set.intersection(*(d & ids for d in started_by)) if started_by else set()
+            out.append(ChapterState(chapter.id, chapter.name, len(ids), len(completed), len(planned | completed),
+                                    started=len(started)))
         return out
 
     # ---------------- locks ----------------
