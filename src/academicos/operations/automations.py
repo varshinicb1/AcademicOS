@@ -914,7 +914,8 @@ JOBS: list[tuple[str, int, str, Optional[int], Callable[..., int]]] = [
 PER_SCHOOL_JOBS = frozenset({
     "homework_due_tomorrow", "homework_overdue", "substitution_escalation", "teacher_daily_digest",
     "principal_weekly_digest", "principal_alerts", "staff_check_in", "marking_due", "exam_reminders",
-    "term_report", "period_starting",
+    "term_report", "period_starting", "lessons_unmarked", "attendance_not_taken", "fee_reminders",
+    "substitution_timeout", "auto_compensate",
 })
 
 

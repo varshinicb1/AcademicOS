@@ -217,8 +217,7 @@ void main() {
 
   // FEE-1 oversight: the principal's view of the whole school's fees.
   testWidgets('the principal sees the year at a glance and downloads who is overdue', (tester) async {
-    final saver = _Saver();
-    GetIt.instance.registerSingleton<PdfSaver>(saver);
+    // setUp registers the saver (#185), so this test uses that one.
     await pump(tester, const FeesOverviewView());
     expect(tester.takeException(), isNull);
     expect(find.text('Rs 17,000'), findsOneWidget, reason: 'billed');
