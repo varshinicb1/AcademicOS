@@ -1,6 +1,7 @@
 // The router's role guard: a person is not left on a page the server will refuse them, and the
 // v2 pages with a v3 replacement send a signed-in person to it (audit 2026-10-04).
 import 'package:academicos/core/routing/app_router.dart';
+import 'package:academicos/presentation/shared/widgets/shell.dart';
 import 'package:academicos/presentation/workspace/app_mode.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -17,6 +18,16 @@ void main() {
     for (final no in ['/admin', '/owner', '/school/timetable', '/school/question-bank', '/school/homework',
       '/school/grants', '/assessment', '/scan', '/school/family']) {
       expect(go(no, 'student'), '/home', reason: no);
+    }
+  });
+
+  test('every page of a student\'s and a parent\'s menu is one the guard lets them open', () {
+    // The student's Attendance and Syllabus, and the parent's Messages, were listed in the menu
+    // and sent back home by the guard (local run, 2026-11-29).
+    for (final role in ['student', 'parent']) {
+      for (final item in navItemsFor(role)) {
+        expect(go(item.path, role), isNull, reason: '$role: ${item.label} (${item.path})');
+      }
     }
   });
 
