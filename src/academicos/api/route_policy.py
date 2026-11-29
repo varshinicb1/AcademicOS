@@ -307,6 +307,17 @@ ROUTE_POLICY: dict[tuple[str, str], Policy] = {
     ("GET", "/api/v1/curriculum/macro/calendar-summary"): _p(STAFF, "the callers own schools calendar"),
     ("GET", "/api/v1/curriculum/macro/plan"): _p(STAFF, "the class's own teacher, a reports admin for it, or the principal"),
     ("POST", "/api/v1/curriculum/macro/summative-blocks"): _p(ADMIN["calendar"], "a preview, or exam windows on the calendar; audited"),
+    # Sign-off, recalculation, the class tracker and syllabus locks (curriculum/syllabus_routes.py).
+    ("GET", "/api/v1/curriculum/syllabus/progress"): _p(STAFF, "the class's own teacher, a reports admin for it, or the principal"),
+    ("PUT", "/api/v1/curriculum/syllabus/progress"): _p(STAFF, "the class's own teacher, a reports admin for it, or the principal; idempotent by opId; audited"),
+    ("POST", "/api/v1/curriculum/syllabus/recalculate"): _p(STAFF, "the class's own teacher, a reports admin for it, or the principal; audited"),
+    ("GET", "/api/v1/curriculum/syllabus/class-tracker"): _p(ANY_USER, "a student their own class, a parent a linked child's, staff any section of the school"),
+    ("GET", "/api/v1/curriculum/syllabus/locks"): _p(STAFF, "the callers own schools exam scopes"),
+    ("GET", "/api/v1/curriculum/syllabus/locks/{lock_id}"): _p(STAFF, "the callers own schools exam scope"),
+    ("POST", "/api/v1/curriculum/syllabus/locks"): _p(ADMIN["exams"], "a draft scope; audited"),
+    ("PUT", "/api/v1/curriculum/syllabus/locks/{lock_id}"): _p(ADMIN["exams"], "drafts only; audited"),
+    ("POST", "/api/v1/curriculum/syllabus/locks/{lock_id}/lock"): _p(ADMIN["exams"], "locks the scope and tells the class; audited"),
+    ("POST", "/api/v1/curriculum/syllabus/locks/{lock_id}/unlock"): _p(ADMIN["exams"], "needs a reason, keeps the locked version; audited"),
     # M3 notifications (operations/routes.py): every route is the caller's own.
     ("GET", "/api/v1/notifications"): _p(ANY_USER, "the callers own inbox"),
     ("POST", "/api/v1/notifications/{notification_id}/read"): _p(ANY_USER, "only the recipient"),
@@ -619,6 +630,8 @@ PARENT_PATHS = frozenset({
     "/api/v1/conversations/{conversation_id}/messages",
     "/api/v1/children/{student_id}/fees",
     "/api/v1/children/{student_id}/fees/receipts/{payment_id}",
+    # MS-16: a linked child's class syllabus tracker and locked exam scopes (checked in the handler).
+    "/api/v1/curriculum/syllabus/class-tracker",
 })
 
 

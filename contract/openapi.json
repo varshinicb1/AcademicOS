@@ -2224,6 +2224,50 @@
         "title": "Body_upload_school_logo_api_v1_curriculum_school_profile_logo_post",
         "type": "object"
       },
+      "BookProgressResponse": {
+        "properties": {
+          "bookId": {
+            "title": "Bookid",
+            "type": "string"
+          },
+          "chapters": {
+            "items": {
+              "$ref": "#/components/schemas/ChapterProgressResponse"
+            },
+            "title": "Chapters",
+            "type": "array"
+          },
+          "completedSubtopics": {
+            "title": "Completedsubtopics",
+            "type": "integer"
+          },
+          "sectionId": {
+            "title": "Sectionid",
+            "type": "string"
+          },
+          "subtopics": {
+            "items": {
+              "$ref": "#/components/schemas/academicos__curriculum__syllabus_routes__ProgressResponse"
+            },
+            "title": "Subtopics",
+            "type": "array"
+          },
+          "totalSubtopics": {
+            "title": "Totalsubtopics",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "bookId",
+          "sectionId",
+          "subtopics",
+          "chapters",
+          "completedSubtopics",
+          "totalSubtopics"
+        ],
+        "title": "BookProgressResponse",
+        "type": "object"
+      },
       "BookResponse": {
         "properties": {
           "boardId": {
@@ -2889,6 +2933,39 @@
           "topics"
         ],
         "title": "ChapterProgress",
+        "type": "object"
+      },
+      "ChapterProgressResponse": {
+        "properties": {
+          "chapterId": {
+            "title": "Chapterid",
+            "type": "string"
+          },
+          "completed": {
+            "title": "Completed",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "subtopics": {
+            "title": "Subtopics",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "chapterId",
+          "name",
+          "subtopics",
+          "completed",
+          "status"
+        ],
+        "title": "ChapterProgressResponse",
         "type": "object"
       },
       "ChapterProgressRow": {
@@ -4390,6 +4467,79 @@
         "title": "CreateCalendarRequest",
         "type": "object"
       },
+      "CreateLockRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "basis": {
+            "default": "completed",
+            "enum": [
+              "completed",
+              "planned"
+            ],
+            "title": "Basis",
+            "type": "string"
+          },
+          "bookId": {
+            "title": "Bookid",
+            "type": "string"
+          },
+          "chapterIds": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 60,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chapterids"
+          },
+          "cutoffDate": {
+            "title": "Cutoffdate",
+            "type": "string"
+          },
+          "examId": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Examid"
+          },
+          "label": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "sectionId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sectionid"
+          }
+        },
+        "required": [
+          "label",
+          "bookId",
+          "cutoffDate"
+        ],
+        "title": "CreateLockRequest",
+        "type": "object"
+      },
       "CreateScanSessionRequest": {
         "properties": {
           "assessmentId": {
@@ -5097,6 +5247,24 @@
           "sectionId"
         ],
         "title": "DutyChange",
+        "type": "object"
+      },
+      "EditLockRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "chapterIds": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 60,
+            "title": "Chapterids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "chapterIds"
+        ],
+        "title": "EditLockRequest",
         "type": "object"
       },
       "EnrollStudentRequest": {
@@ -6222,6 +6390,18 @@
             "minimum": 1.0,
             "title": "Setcount",
             "type": "integer"
+          },
+          "syllabusLockId": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Syllabuslockid"
           },
           "teacherSeconds": {
             "anyOf": [
@@ -8575,6 +8755,240 @@
           "periodsPerWeek"
         ],
         "title": "LoadRow",
+        "type": "object"
+      },
+      "LockChapterResponse": {
+        "properties": {
+          "bankChapterId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bankchapterid"
+          },
+          "chapterId": {
+            "title": "Chapterid",
+            "type": "string"
+          },
+          "completed": {
+            "title": "Completed",
+            "type": "integer"
+          },
+          "inScope": {
+            "title": "Inscope",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "plannedByCutoff": {
+            "title": "Plannedbycutoff",
+            "type": "integer"
+          },
+          "subtopics": {
+            "title": "Subtopics",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "chapterId",
+          "name",
+          "subtopics",
+          "completed",
+          "plannedByCutoff",
+          "inScope"
+        ],
+        "title": "LockChapterResponse",
+        "type": "object"
+      },
+      "LockResponse": {
+        "properties": {
+          "basis": {
+            "title": "Basis",
+            "type": "string"
+          },
+          "bookId": {
+            "title": "Bookid",
+            "type": "string"
+          },
+          "chapterIds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Chapterids",
+            "type": "array"
+          },
+          "chapters": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/LockChapterResponse"
+            },
+            "title": "Chapters",
+            "type": "array"
+          },
+          "createdAt": {
+            "title": "Createdat",
+            "type": "string"
+          },
+          "createdBy": {
+            "title": "Createdby",
+            "type": "string"
+          },
+          "cutoffDate": {
+            "title": "Cutoffdate",
+            "type": "string"
+          },
+          "examId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Examid"
+          },
+          "grade": {
+            "title": "Grade",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "lineageId": {
+            "title": "Lineageid",
+            "type": "string"
+          },
+          "lockedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lockedat"
+          },
+          "lockedBy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lockedby"
+          },
+          "partialChapters": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Partialchapters",
+            "type": "array"
+          },
+          "sectionId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sectionid"
+          },
+          "sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sha256"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          },
+          "subjectId": {
+            "title": "Subjectid",
+            "type": "string"
+          },
+          "unlockReason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unlockreason"
+          },
+          "unlockedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unlockedat"
+          },
+          "unlockedBy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unlockedby"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "lineageId",
+          "version",
+          "label",
+          "grade",
+          "subjectId",
+          "subject",
+          "bookId",
+          "cutoffDate",
+          "basis",
+          "status",
+          "chapterIds",
+          "createdBy",
+          "createdAt"
+        ],
+        "title": "LockResponse",
         "type": "object"
       },
       "LoginRequest": {
@@ -11682,22 +12096,6 @@
         "title": "ProgressEntry",
         "type": "object"
       },
-      "ProgressResponse": {
-        "properties": {
-          "items": {
-            "additionalProperties": {
-              "$ref": "#/components/schemas/ProgressEntry"
-            },
-            "title": "Items",
-            "type": "object"
-          }
-        },
-        "required": [
-          "items"
-        ],
-        "title": "ProgressResponse",
-        "type": "object"
-      },
       "ProgressRow": {
         "properties": {
           "developing": {
@@ -13117,6 +13515,87 @@
           "grade"
         ],
         "title": "QuickPaperRequest",
+        "type": "object"
+      },
+      "RecalculateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "bookId": {
+            "title": "Bookid",
+            "type": "string"
+          },
+          "fitToPeriodsLeft": {
+            "default": false,
+            "title": "Fittoperiodsleft",
+            "type": "boolean"
+          },
+          "sectionId": {
+            "title": "Sectionid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "bookId",
+          "sectionId"
+        ],
+        "title": "RecalculateRequest",
+        "type": "object"
+      },
+      "RecalculateResponse": {
+        "properties": {
+          "lastScheduledDate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lastscheduleddate"
+          },
+          "lessonsCreated": {
+            "title": "Lessonscreated",
+            "type": "integer"
+          },
+          "lessonsKept": {
+            "title": "Lessonskept",
+            "type": "integer"
+          },
+          "pace": {
+            "$ref": "#/components/schemas/PaceResponse"
+          },
+          "subtopicsCompressed": {
+            "title": "Subtopicscompressed",
+            "type": "integer"
+          },
+          "subtopicsUnscheduled": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Subtopicsunscheduled",
+            "type": "array"
+          },
+          "warning": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Warning"
+          }
+        },
+        "required": [
+          "lessonsCreated",
+          "lessonsKept",
+          "subtopicsUnscheduled",
+          "subtopicsCompressed",
+          "pace"
+        ],
+        "title": "RecalculateResponse",
         "type": "object"
       },
       "RecordConsentRequest": {
@@ -16370,6 +16849,114 @@
           "periodMinutes"
         ],
         "title": "SetPeriodConfigurationRequest",
+        "type": "object"
+      },
+      "SetProgressRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "expectedVersion": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expectedversion"
+          },
+          "opId": {
+            "maxLength": 80,
+            "minLength": 8,
+            "title": "Opid",
+            "type": "string"
+          },
+          "periodsUsed": {
+            "default": 0,
+            "maximum": 200.0,
+            "minimum": 0.0,
+            "title": "Periodsused",
+            "type": "integer"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "sectionId": {
+            "title": "Sectionid",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "not_started",
+              "in_progress",
+              "partial",
+              "completed",
+              "deferred"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "subtopicId": {
+            "title": "Subtopicid",
+            "type": "string"
+          },
+          "taughtOn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Taughton"
+          }
+        },
+        "required": [
+          "sectionId",
+          "subtopicId",
+          "status",
+          "opId"
+        ],
+        "title": "SetProgressRequest",
+        "type": "object"
+      },
+      "SetProgressResponse": {
+        "properties": {
+          "applied": {
+            "title": "Applied",
+            "type": "boolean"
+          },
+          "chapterCompleted": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chaptercompleted"
+          },
+          "progress": {
+            "$ref": "#/components/schemas/academicos__curriculum__syllabus_routes__ProgressResponse"
+          }
+        },
+        "required": [
+          "progress",
+          "applied"
+        ],
+        "title": "SetProgressResponse",
         "type": "object"
       },
       "SetSequenceRequest": {
@@ -19969,6 +20556,98 @@
         "title": "TopicWithSubtopicsResponse",
         "type": "object"
       },
+      "TrackerBookResponse": {
+        "properties": {
+          "bookId": {
+            "title": "Bookid",
+            "type": "string"
+          },
+          "chapters": {
+            "items": {
+              "$ref": "#/components/schemas/ChapterProgressResponse"
+            },
+            "title": "Chapters",
+            "type": "array"
+          },
+          "completedSubtopics": {
+            "title": "Completedsubtopics",
+            "type": "integer"
+          },
+          "percent": {
+            "title": "Percent",
+            "type": "integer"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          },
+          "totalSubtopics": {
+            "title": "Totalsubtopics",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "bookId",
+          "subject",
+          "chapters",
+          "completedSubtopics",
+          "totalSubtopics",
+          "percent"
+        ],
+        "title": "TrackerBookResponse",
+        "type": "object"
+      },
+      "TrackerResponse": {
+        "properties": {
+          "books": {
+            "items": {
+              "$ref": "#/components/schemas/TrackerBookResponse"
+            },
+            "title": "Books",
+            "type": "array"
+          },
+          "grade": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grade"
+          },
+          "lockedScopes": {
+            "items": {
+              "$ref": "#/components/schemas/LockResponse"
+            },
+            "title": "Lockedscopes",
+            "type": "array"
+          },
+          "measure": {
+            "default": "class completion: what the class has been taught, not what a student has mastered",
+            "title": "Measure",
+            "type": "string"
+          },
+          "section": {
+            "title": "Section",
+            "type": "string"
+          },
+          "sectionId": {
+            "title": "Sectionid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sectionId",
+          "section",
+          "grade",
+          "books",
+          "lockedScopes"
+        ],
+        "title": "TrackerResponse",
+        "type": "object"
+      },
       "UnavailableSlot": {
         "additionalProperties": false,
         "properties": {
@@ -20104,6 +20783,22 @@
           "seq"
         ],
         "title": "UnitResponse",
+        "type": "object"
+      },
+      "UnlockRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "maxLength": 300,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "UnlockRequest",
         "type": "object"
       },
       "UnscheduledLessonResponse": {
@@ -20863,6 +21558,115 @@
           "dates"
         ],
         "title": "WorkingDaysResponse",
+        "type": "object"
+      },
+      "academicos__curriculum__syllabus_routes__ProgressResponse": {
+        "properties": {
+          "chapterId": {
+            "title": "Chapterid",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "periodsEstimated": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Periodsestimated"
+          },
+          "periodsUsed": {
+            "default": 0,
+            "title": "Periodsused",
+            "type": "integer"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "subtopicId": {
+            "title": "Subtopicid",
+            "type": "string"
+          },
+          "taughtOn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Taughton"
+          },
+          "updatedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updatedat"
+          },
+          "updatedBy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updatedby"
+          },
+          "version": {
+            "default": 0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "subtopicId",
+          "name",
+          "chapterId",
+          "status"
+        ],
+        "title": "ProgressResponse",
+        "type": "object"
+      },
+      "academicos__operations__progress_routes__ProgressResponse": {
+        "properties": {
+          "items": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ProgressEntry"
+            },
+            "title": "Items",
+            "type": "object"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "ProgressResponse",
         "type": "object"
       }
     },
@@ -30091,6 +30895,614 @@
         "summary": "Get Teaching Time Estimate"
       }
     },
+    "/api/v1/curriculum/syllabus/class-tracker": {
+      "get": {
+        "description": "A class's syllabus completion, book by book, and the exam scopes that\nare locked for it (MS-16, MS-17). A student sees their own class; a\nparent, a linked child's (`studentId`); staff, any section of the school\n(`sectionId`). Drafts are never shown to students or parents.",
+        "operationId": "class_tracker_api_v1_curriculum_syllabus_class_tracker_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "studentId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Studentid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sectionId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sectionid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrackerResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Class Tracker"
+      }
+    },
+    "/api/v1/curriculum/syllabus/locks": {
+      "get": {
+        "description": "The year's exam syllabus scopes, every version, drafts included.",
+        "operationId": "list_locks_api_v1_curriculum_syllabus_locks_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "grade",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 12,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Grade"
+            }
+          },
+          {
+            "in": "query",
+            "name": "subjectId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Subjectid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "academicYearId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Academicyearid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LockResponse"
+                  },
+                  "title": "Response List Locks Api V1 Curriculum Syllabus Locks Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Locks"
+      },
+      "post": {
+        "description": "A draft scope for an exam (MS-9). Without `chapterIds` it proposes the\nchapters fully completed (basis `completed`), or fully planned (basis\n`planned`), by the cutoff, in every section it covers. Audited.",
+        "operationId": "create_lock_api_v1_curriculum_syllabus_locks_post",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "academicYearId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Academicyearid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLockRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LockResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Lock"
+      }
+    },
+    "/api/v1/curriculum/syllabus/locks/{lock_id}": {
+      "get": {
+        "description": "One scope with each chapter's completion by its cutoff and which\nchapters are only partly taught (listed, never in the scope).",
+        "operationId": "get_lock_api_v1_curriculum_syllabus_locks__lock_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lock_id",
+            "required": true,
+            "schema": {
+              "title": "Lock Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LockResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Lock"
+      },
+      "put": {
+        "description": "Change a draft scope's chapters. A locked scope is refused (409):\nreopen it, which keeps the locked version. Audited.",
+        "operationId": "edit_lock_api_v1_curriculum_syllabus_locks__lock_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lock_id",
+            "required": true,
+            "schema": {
+              "title": "Lock Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditLockRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LockResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Edit Lock"
+      }
+    },
+    "/api/v1/curriculum/syllabus/locks/{lock_id}/lock": {
+      "post": {
+        "description": "Lock a draft scope. From then papers made from it draw only on its\nchapters, and the class's students and parents are told the scope once.\nAudited with the scope's SHA-256.",
+        "operationId": "lock_scope_api_v1_curriculum_syllabus_locks__lock_id__lock_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lock_id",
+            "required": true,
+            "schema": {
+              "title": "Lock Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LockResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Lock Scope"
+      }
+    },
+    "/api/v1/curriculum/syllabus/locks/{lock_id}/unlock": {
+      "post": {
+        "description": "Reopen a locked scope, with a reason. The locked version is kept as\nsuperseded; the response is the new draft version to edit and lock.\nAudited.",
+        "operationId": "unlock_scope_api_v1_curriculum_syllabus_locks__lock_id__unlock_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lock_id",
+            "required": true,
+            "schema": {
+              "title": "Lock Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnlockRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LockResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Unlock Scope"
+      }
+    },
+    "/api/v1/curriculum/syllabus/progress": {
+      "get": {
+        "description": "Every subtopic of one class's book with its sign-off, and each\nchapter's completion (MS-13).",
+        "operationId": "get_progress_api_v1_curriculum_syllabus_progress_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "bookId",
+            "required": true,
+            "schema": {
+              "title": "Bookid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sectionId",
+            "required": true,
+            "schema": {
+              "title": "Sectionid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "academicYearId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Academicyearid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookProgressResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Progress"
+      },
+      "put": {
+        "description": "Sign a subtopic off as not started, in progress, partly done, done, or\ndeferred (with a reason). `opId` makes a retry harmless: the same id\nchanges the record once. With `expectedVersion`, a save over someone\nelse's newer change is refused (409). Audited; when it completes a\nchapter, the class's students and parents are told once.",
+        "operationId": "set_progress_api_v1_curriculum_syllabus_progress_put",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "academicYearId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Academicyearid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetProgressRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetProgressResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Progress"
+      }
+    },
+    "/api/v1/curriculum/syllabus/recalculate": {
+      "post": {
+        "description": "One-click re-plan of the rest of the year for one class's book (MS-15):\ntaught and signed-off work stays, the rest is laid from today on the\nperiods left, skipping the school's buffer and assessment periods.\nAudited.",
+        "operationId": "recalculate_api_v1_curriculum_syllabus_recalculate_post",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "academicYearId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Academicyearid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecalculateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecalculateResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Recalculate"
+      }
+    },
     "/api/v1/curriculum/teacher-assignments": {
       "post": {
         "description": "Principal-gated: only a school's own principal decides who teaches\nwhat. Verifies both the target teacher and the book actually belong to\nthe principal's own school -- a principal cannot assign a book to a\nteacher from a different school, nor assign one of their own teachers\nto another school's book.",
@@ -32976,7 +34388,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ProgressResponse"
+                  "$ref": "#/components/schemas/academicos__operations__progress_routes__ProgressResponse"
                 }
               }
             },

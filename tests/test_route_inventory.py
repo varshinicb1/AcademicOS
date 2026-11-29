@@ -224,6 +224,16 @@ API_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("GET", "/api/v1/curriculum/macro/calendar-summary"),
     ("GET", "/api/v1/curriculum/macro/plan"),
     ("POST", "/api/v1/curriculum/macro/summative-blocks"),
+    ("GET", "/api/v1/curriculum/syllabus/progress"),
+    ("PUT", "/api/v1/curriculum/syllabus/progress"),
+    ("POST", "/api/v1/curriculum/syllabus/recalculate"),
+    ("GET", "/api/v1/curriculum/syllabus/class-tracker"),
+    ("GET", "/api/v1/curriculum/syllabus/locks"),
+    ("GET", "/api/v1/curriculum/syllabus/locks/{lock_id}"),
+    ("POST", "/api/v1/curriculum/syllabus/locks"),
+    ("PUT", "/api/v1/curriculum/syllabus/locks/{lock_id}"),
+    ("POST", "/api/v1/curriculum/syllabus/locks/{lock_id}/lock"),
+    ("POST", "/api/v1/curriculum/syllabus/locks/{lock_id}/unlock"),
     ("GET", "/api/v1/notifications"),
     ("POST", "/api/v1/notifications/{notification_id}/read"),
     ("POST", "/api/v1/notifications/read-all"),
@@ -635,6 +645,16 @@ AUTH_FIRST_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("GET", "/api/v1/curriculum/macro/calendar-summary"),
     ("GET", "/api/v1/curriculum/macro/plan"),
     ("POST", "/api/v1/curriculum/macro/summative-blocks"),
+    ("GET", "/api/v1/curriculum/syllabus/progress"),
+    ("PUT", "/api/v1/curriculum/syllabus/progress"),
+    ("POST", "/api/v1/curriculum/syllabus/recalculate"),
+    ("GET", "/api/v1/curriculum/syllabus/class-tracker"),
+    ("GET", "/api/v1/curriculum/syllabus/locks"),
+    ("GET", "/api/v1/curriculum/syllabus/locks/{lock_id}"),
+    ("POST", "/api/v1/curriculum/syllabus/locks"),
+    ("PUT", "/api/v1/curriculum/syllabus/locks/{lock_id}"),
+    ("POST", "/api/v1/curriculum/syllabus/locks/{lock_id}/lock"),
+    ("POST", "/api/v1/curriculum/syllabus/locks/{lock_id}/unlock"),
     ("GET", "/api/v1/notifications"),
     ("POST", "/api/v1/notifications/{notification_id}/read"),
     ("POST", "/api/v1/notifications/read-all"),
@@ -1183,7 +1203,10 @@ def test_canonical_route_inventory_matches_live_app():
     assert len(API_ROUTES) == 358
     # 362: MS-1..MS-9 the macro-scheduler (settings read, check, save; the
     # calendar month by month; a class's subject plan; summative blocks).
-    assert len(API_ROUTES) == 362
+    # 372: MS-9..MS-17 subtopic sign-off (read, write), one-click
+    # recalculation, the class syllabus tracker, and exam syllabus scopes
+    # (list, read, draft, edit, lock, unlock).
+    assert len(API_ROUTES) == 372
 
 
 def test_docs_routes_present():

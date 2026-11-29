@@ -3415,6 +3415,177 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/curriculum/syllabus/class-tracker": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Class Tracker
+         * @description A class's syllabus completion, book by book, and the exam scopes that
+         *     are locked for it (MS-16, MS-17). A student sees their own class; a
+         *     parent, a linked child's (`studentId`); staff, any section of the school
+         *     (`sectionId`). Drafts are never shown to students or parents.
+         */
+        get: operations["class_tracker_api_v1_curriculum_syllabus_class_tracker_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/curriculum/syllabus/locks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Locks
+         * @description The year's exam syllabus scopes, every version, drafts included.
+         */
+        get: operations["list_locks_api_v1_curriculum_syllabus_locks_get"];
+        put?: never;
+        /**
+         * Create Lock
+         * @description A draft scope for an exam (MS-9). Without `chapterIds` it proposes the
+         *     chapters fully completed (basis `completed`), or fully planned (basis
+         *     `planned`), by the cutoff, in every section it covers. Audited.
+         */
+        post: operations["create_lock_api_v1_curriculum_syllabus_locks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/curriculum/syllabus/locks/{lock_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Lock
+         * @description One scope with each chapter's completion by its cutoff and which
+         *     chapters are only partly taught (listed, never in the scope).
+         */
+        get: operations["get_lock_api_v1_curriculum_syllabus_locks__lock_id__get"];
+        /**
+         * Edit Lock
+         * @description Change a draft scope's chapters. A locked scope is refused (409):
+         *     reopen it, which keeps the locked version. Audited.
+         */
+        put: operations["edit_lock_api_v1_curriculum_syllabus_locks__lock_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/curriculum/syllabus/locks/{lock_id}/lock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Lock Scope
+         * @description Lock a draft scope. From then papers made from it draw only on its
+         *     chapters, and the class's students and parents are told the scope once.
+         *     Audited with the scope's SHA-256.
+         */
+        post: operations["lock_scope_api_v1_curriculum_syllabus_locks__lock_id__lock_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/curriculum/syllabus/locks/{lock_id}/unlock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Unlock Scope
+         * @description Reopen a locked scope, with a reason. The locked version is kept as
+         *     superseded; the response is the new draft version to edit and lock.
+         *     Audited.
+         */
+        post: operations["unlock_scope_api_v1_curriculum_syllabus_locks__lock_id__unlock_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/curriculum/syllabus/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Progress
+         * @description Every subtopic of one class's book with its sign-off, and each
+         *     chapter's completion (MS-13).
+         */
+        get: operations["get_progress_api_v1_curriculum_syllabus_progress_get"];
+        /**
+         * Set Progress
+         * @description Sign a subtopic off as not started, in progress, partly done, done, or
+         *     deferred (with a reason). `opId` makes a retry harmless: the same id
+         *     changes the record once. With `expectedVersion`, a save over someone
+         *     else's newer change is refused (409). Audited; when it completes a
+         *     chapter, the class's students and parents are told once.
+         */
+        put: operations["set_progress_api_v1_curriculum_syllabus_progress_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/curriculum/syllabus/recalculate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Recalculate
+         * @description One-click re-plan of the rest of the year for one class's book (MS-15):
+         *     taught and signed-off work stays, the rest is laid from today on the
+         *     periods left, skipping the school's buffer and assessment periods.
+         *     Audited.
+         */
+        post: operations["recalculate_api_v1_curriculum_syllabus_recalculate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/curriculum/teacher-assignments": {
         parameters: {
             query?: never;
@@ -7526,6 +7697,21 @@ export interface components {
             /** File */
             file: string;
         };
+        /** BookProgressResponse */
+        BookProgressResponse: {
+            /** Bookid */
+            bookId: string;
+            /** Chapters */
+            chapters: components["schemas"]["ChapterProgressResponse"][];
+            /** Completedsubtopics */
+            completedSubtopics: number;
+            /** Sectionid */
+            sectionId: string;
+            /** Subtopics */
+            subtopics: components["schemas"]["academicos__curriculum__syllabus_routes__ProgressResponse"][];
+            /** Totalsubtopics */
+            totalSubtopics: number;
+        };
         /** BookResponse */
         BookResponse: {
             /** Boardid */
@@ -7805,6 +7991,19 @@ export interface components {
             status: string;
             /** Topics */
             topics: components["schemas"]["TopicProgress"][];
+        };
+        /** ChapterProgressResponse */
+        ChapterProgressResponse: {
+            /** Chapterid */
+            chapterId: string;
+            /** Completed */
+            completed: number;
+            /** Name */
+            name: string;
+            /** Status */
+            status: string;
+            /** Subtopics */
+            subtopics: number;
         };
         /** ChapterProgressRow */
         ChapterProgressRow: {
@@ -8393,6 +8592,27 @@ export interface components {
             /** Weeklyoffdays */
             weeklyOffDays?: string[];
         };
+        /** CreateLockRequest */
+        CreateLockRequest: {
+            /**
+             * Basis
+             * @default completed
+             * @enum {string}
+             */
+            basis: "completed" | "planned";
+            /** Bookid */
+            bookId: string;
+            /** Chapterids */
+            chapterIds?: string[] | null;
+            /** Cutoffdate */
+            cutoffDate: string;
+            /** Examid */
+            examId?: string | null;
+            /** Label */
+            label: string;
+            /** Sectionid */
+            sectionId?: string | null;
+        };
         /** CreateScanSessionRequest */
         CreateScanSessionRequest: {
             /** Assessmentid */
@@ -8628,6 +8848,11 @@ export interface components {
             sectionId: string;
             /** Teacherid */
             teacherId?: string | null;
+        };
+        /** EditLockRequest */
+        EditLockRequest: {
+            /** Chapterids */
+            chapterIds: string[];
         };
         /**
          * EnrollStudentRequest
@@ -9058,6 +9283,8 @@ export interface components {
              * @default 1
              */
             setCount: number;
+            /** Syllabuslockid */
+            syllabusLockId?: string | null;
             /** Teacherseconds */
             teacherSeconds?: number | null;
             /** Templateid */
@@ -9924,6 +10151,80 @@ export interface components {
             sectionName: string;
             /** Subjectname */
             subjectName: string;
+        };
+        /** LockChapterResponse */
+        LockChapterResponse: {
+            /** Bankchapterid */
+            bankChapterId?: string | null;
+            /** Chapterid */
+            chapterId: string;
+            /** Completed */
+            completed: number;
+            /** Inscope */
+            inScope: boolean;
+            /** Name */
+            name: string;
+            /** Plannedbycutoff */
+            plannedByCutoff: number;
+            /** Subtopics */
+            subtopics: number;
+        };
+        /** LockResponse */
+        LockResponse: {
+            /** Basis */
+            basis: string;
+            /** Bookid */
+            bookId: string;
+            /** Chapterids */
+            chapterIds: string[];
+            /**
+             * Chapters
+             * @default []
+             */
+            chapters: components["schemas"]["LockChapterResponse"][];
+            /** Createdat */
+            createdAt: string;
+            /** Createdby */
+            createdBy: string;
+            /** Cutoffdate */
+            cutoffDate: string;
+            /** Examid */
+            examId?: string | null;
+            /** Grade */
+            grade: number;
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Lineageid */
+            lineageId: string;
+            /** Lockedat */
+            lockedAt?: string | null;
+            /** Lockedby */
+            lockedBy?: string | null;
+            /**
+             * Partialchapters
+             * @default []
+             */
+            partialChapters: string[];
+            /** Sectionid */
+            sectionId?: string | null;
+            /** Sha256 */
+            sha256?: string | null;
+            /** Status */
+            status: string;
+            /** Subject */
+            subject: string;
+            /** Subjectid */
+            subjectId: string;
+            /** Unlockreason */
+            unlockReason?: string | null;
+            /** Unlockedat */
+            unlockedAt?: string | null;
+            /** Unlockedby */
+            unlockedBy?: string | null;
+            /** Version */
+            version: number;
         };
         /** LoginRequest */
         LoginRequest: {
@@ -11122,13 +11423,6 @@ export interface components {
             /** Value */
             value?: unknown;
         };
-        /** ProgressResponse */
-        ProgressResponse: {
-            /** Items */
-            items: {
-                [key: string]: components["schemas"]["ProgressEntry"];
-            };
-        };
         /** ProgressRow */
         ProgressRow: {
             /** Developing */
@@ -11611,6 +11905,34 @@ export interface components {
              * @default 80
              */
             totalMarks: number;
+        };
+        /** RecalculateRequest */
+        RecalculateRequest: {
+            /** Bookid */
+            bookId: string;
+            /**
+             * Fittoperiodsleft
+             * @default false
+             */
+            fitToPeriodsLeft: boolean;
+            /** Sectionid */
+            sectionId: string;
+        };
+        /** RecalculateResponse */
+        RecalculateResponse: {
+            /** Lastscheduleddate */
+            lastScheduledDate?: string | null;
+            /** Lessonscreated */
+            lessonsCreated: number;
+            /** Lessonskept */
+            lessonsKept: number;
+            pace: components["schemas"]["PaceResponse"];
+            /** Subtopicscompressed */
+            subtopicsCompressed: number;
+            /** Subtopicsunscheduled */
+            subtopicsUnscheduled: string[];
+            /** Warning */
+            warning?: string | null;
         };
         /** RecordConsentRequest */
         RecordConsentRequest: {
@@ -12925,6 +13247,39 @@ export interface components {
         SetPeriodConfigurationRequest: {
             /** Periodminutes */
             periodMinutes: number;
+        };
+        /** SetProgressRequest */
+        SetProgressRequest: {
+            /** Expectedversion */
+            expectedVersion?: number | null;
+            /** Opid */
+            opId: string;
+            /**
+             * Periodsused
+             * @default 0
+             */
+            periodsUsed: number;
+            /** Reason */
+            reason?: string | null;
+            /** Sectionid */
+            sectionId: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "not_started" | "in_progress" | "partial" | "completed" | "deferred";
+            /** Subtopicid */
+            subtopicId: string;
+            /** Taughton */
+            taughtOn?: string | null;
+        };
+        /** SetProgressResponse */
+        SetProgressResponse: {
+            /** Applied */
+            applied: boolean;
+            /** Chaptercompleted */
+            chapterCompleted?: string | null;
+            progress: components["schemas"]["academicos__curriculum__syllabus_routes__ProgressResponse"];
         };
         /** SetSequenceRequest */
         SetSequenceRequest: {
@@ -14307,6 +14662,39 @@ export interface components {
             /** Subtopics */
             subtopics?: components["schemas"]["SubtopicResponse"][];
         };
+        /** TrackerBookResponse */
+        TrackerBookResponse: {
+            /** Bookid */
+            bookId: string;
+            /** Chapters */
+            chapters: components["schemas"]["ChapterProgressResponse"][];
+            /** Completedsubtopics */
+            completedSubtopics: number;
+            /** Percent */
+            percent: number;
+            /** Subject */
+            subject: string;
+            /** Totalsubtopics */
+            totalSubtopics: number;
+        };
+        /** TrackerResponse */
+        TrackerResponse: {
+            /** Books */
+            books: components["schemas"]["TrackerBookResponse"][];
+            /** Grade */
+            grade: number | null;
+            /** Lockedscopes */
+            lockedScopes: components["schemas"]["LockResponse"][];
+            /**
+             * Measure
+             * @default class completion: what the class has been taught, not what a student has mastered
+             */
+            measure: string;
+            /** Section */
+            section: string;
+            /** Sectionid */
+            sectionId: string;
+        };
         /** UnavailableSlot */
         UnavailableSlot: {
             /** Dayofweek */
@@ -14354,6 +14742,11 @@ export interface components {
             seq: number;
             /** Unitno */
             unitNo: string;
+        };
+        /** UnlockRequest */
+        UnlockRequest: {
+            /** Reason */
+            reason: string;
         };
         /**
          * UnscheduledLessonResponse
@@ -14660,6 +15053,44 @@ export interface components {
             weeklyOffCount: number;
             /** Workingdays */
             workingDays: number;
+        };
+        /** ProgressResponse */
+        academicos__curriculum__syllabus_routes__ProgressResponse: {
+            /** Chapterid */
+            chapterId: string;
+            /** Name */
+            name: string;
+            /** Periodsestimated */
+            periodsEstimated?: number | null;
+            /**
+             * Periodsused
+             * @default 0
+             */
+            periodsUsed: number;
+            /** Reason */
+            reason?: string | null;
+            /** Status */
+            status: string;
+            /** Subtopicid */
+            subtopicId: string;
+            /** Taughton */
+            taughtOn?: string | null;
+            /** Updatedat */
+            updatedAt?: string | null;
+            /** Updatedby */
+            updatedBy?: string | null;
+            /**
+             * Version
+             * @default 0
+             */
+            version: number;
+        };
+        /** ProgressResponse */
+        academicos__operations__progress_routes__ProgressResponse: {
+            /** Items */
+            items: {
+                [key: string]: components["schemas"]["ProgressEntry"];
+            };
         };
     };
     responses: never;
@@ -20680,6 +21111,341 @@ export interface operations {
             };
         };
     };
+    class_tracker_api_v1_curriculum_syllabus_class_tracker_get: {
+        parameters: {
+            query?: {
+                studentId?: string | null;
+                sectionId?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrackerResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_locks_api_v1_curriculum_syllabus_locks_get: {
+        parameters: {
+            query?: {
+                grade?: number | null;
+                subjectId?: string | null;
+                academicYearId?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LockResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_lock_api_v1_curriculum_syllabus_locks_post: {
+        parameters: {
+            query?: {
+                academicYearId?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateLockRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LockResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_lock_api_v1_curriculum_syllabus_locks__lock_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lock_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LockResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    edit_lock_api_v1_curriculum_syllabus_locks__lock_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lock_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EditLockRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LockResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    lock_scope_api_v1_curriculum_syllabus_locks__lock_id__lock_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lock_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LockResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unlock_scope_api_v1_curriculum_syllabus_locks__lock_id__unlock_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lock_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UnlockRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LockResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_progress_api_v1_curriculum_syllabus_progress_get: {
+        parameters: {
+            query: {
+                bookId: string;
+                sectionId: string;
+                academicYearId?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookProgressResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_progress_api_v1_curriculum_syllabus_progress_put: {
+        parameters: {
+            query?: {
+                academicYearId?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetProgressRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SetProgressResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    recalculate_api_v1_curriculum_syllabus_recalculate_post: {
+        parameters: {
+            query?: {
+                academicYearId?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecalculateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecalculateResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     assign_teacher_api_v1_curriculum_teacher_assignments_post: {
         parameters: {
             query?: never;
@@ -22501,7 +23267,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProgressResponse"];
+                    "application/json": components["schemas"]["academicos__operations__progress_routes__ProgressResponse"];
                 };
             };
         };

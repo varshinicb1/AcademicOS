@@ -415,6 +415,7 @@ from .school_model import SCHOOL_MODEL_SCHEMA, SchoolModelMixin
 from .school_profile import SCHOOL_PROFILE_SCHEMA, SchoolProfileMixin
 from .teaching_groups import TEACHING_GROUPS_SCHEMA, TeachingGroupsMixin
 from .macro_plan_store import MACRO_SCHEMA, MacroPlanMixin
+from .syllabus_progress import PROGRESS_SCHEMA, SyllabusProgressMixin
 
 
 class SectionInUse(Exception):
@@ -423,7 +424,7 @@ class SectionInUse(Exception):
 
 
 class CurriculumStore(SchoolModelMixin, TeachingGroupsMixin, CoverMixin, SchoolProfileMixin, StaffPolicyMixin,
-                      MacroPlanMixin):
+                      MacroPlanMixin, SyllabusProgressMixin):
     _SNAPSHOT_KEY = "curriculum.sqlite"
     _SNAPSHOT_DEBOUNCE_SECONDS = 30.0
 
@@ -464,7 +465,7 @@ class CurriculumStore(SchoolModelMixin, TeachingGroupsMixin, CoverMixin, SchoolP
         wrote. Executes only; the caller commits."""
         with self._conn_lock:
             self.conn.executescript(SCHEMA + SCHOOL_MODEL_SCHEMA + TEACHING_GROUPS_SCHEMA + COVER_SCHEMA
-                                    + SCHOOL_PROFILE_SCHEMA + POLICY_SCHEMA + MACRO_SCHEMA)
+                                    + SCHOOL_PROFILE_SCHEMA + POLICY_SCHEMA + MACRO_SCHEMA + PROGRESS_SCHEMA)
             self._migrate()
 
     def _migrate(self) -> None:

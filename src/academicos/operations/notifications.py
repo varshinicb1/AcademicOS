@@ -148,6 +148,13 @@ CATALOGUE: dict[str, Kind] = {k.key: k for k in (
     Kind("homework_assigned", "New homework", True, False,
          ("New homework: {subject}", "{title}. Due {due}."),
          ("नया गृहकार्य: {subject}", "{title}। अंतिम तिथि {due}।")),
+    # MS-16/MS-17: a class's syllabus tracker, and an exam's locked scope.
+    Kind("chapter_completed", "A chapter your class finished", False, False,
+         ("Chapter finished: {chapter}", "{section} has finished {chapter} in {subject}."),
+         ("अध्याय पूरा: {chapter}", "{section} ने {subject} में {chapter} पूरा किया।")),
+    Kind("exam_syllabus_published", "The syllabus for an exam", True, False,
+         ("Syllabus: {label}", "{subject}: {chapters}."),
+         ("पाठ्यक्रम: {label}", "{subject}: {chapters}।")),
     Kind("homework_due", "Homework due soon", True, False,
          ("Homework due {due}", "{title} is due {due} and is not submitted yet."),
          ("गृहकार्य {due} तक", "{title} {due} तक जमा करना है।")),
