@@ -985,16 +985,6 @@ const _hi = <String, String>{
       'अभिभावक की सहमति दर्ज नहीं है, इसलिए फ़ोटो पढ़ने के लिए नहीं भेजी गईं',
   'the photos could not be read just now; try again, or mark them by hand':
       'फ़ोटो अभी पढ़ी नहीं जा सकीं; फिर से कोशिश करें, या स्वयं अंक दें',
-  // Cover automations (cover_pages.dart)
-  'A substitution not answered in {minutes} minutes goes to the next teacher.':
-      '{minutes} मिनट में उत्तर न मिलने पर स्थानापन्न का अनुरोध अगले शिक्षक को जाता है।',
-  'Book make-up periods automatically': 'भरपाई पीरियड अपने आप तय करें',
-  'Each afternoon a lost period goes into its class\'s first free period with its teacher. The teacher and you are told.':
-      'हर दोपहर छूटा हुआ पीरियड उसी शिक्षक के साथ कक्षा के पहले खाली पीरियड में रखा जाता है। शिक्षक को और आपको बताया जाता है।',
-  'Lost periods are booked into make-up periods each afternoon.': 'छूटे हुए पीरियड हर दोपहर भरपाई पीरियड में रखे जाते हैं।',
-  'Pass a substitution on if not answered in': 'उत्तर न मिलने पर स्थानापन्न का अनुरोध आगे भेजें, इतने में:',
-  'You book make-up periods.': 'आप भरपाई पीरियड तय करते हैं।',
-  'minutes, 0 for never': 'मिनट, कभी नहीं के लिए 0',
   // Syllabus sign-off, the year plan and the exam syllabus (MS-9 .. MS-17)
   'My syllabus': 'मेरा पाठ्यक्रम',
   'Syllabus': 'पाठ्यक्रम',
