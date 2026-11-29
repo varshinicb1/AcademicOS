@@ -41,8 +41,9 @@ void main() {
         'Homework', 'Class progress', 'Class register', 'Question bank']);
         'Homework', 'Class progress', 'Messages', 'Question bank']);
         'Homework', 'Class progress', 'Question bank', 'Fees']);
+        'Homework', 'Class progress', 'Question bank', 'Macro calendar']);
     expect([for (final i in sections[2].items) i.label], ['Set up your school', 'Invite people', 'Staff and access',
-        'School profile', 'Import and export', 'Calendar and terms']);
+        'School profile', 'Import and export', 'Calendar and terms', 'Planning settings']);
     for (final s in sections.skip(1)) {
       expect(s.collapsible, isTrue, reason: '${s.title} folds away');
       expect(s.openByDefault, isFalse, reason: '${s.title} starts folded');

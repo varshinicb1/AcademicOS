@@ -20,9 +20,9 @@ import '../responsive/responsive_harness.dart';
 const _principalCore = ['Overview', 'Papers', 'Exams', 'Timetable', 'Lesson plans', 'Attendance and cover',
   'Term report', 'Inbox'];
 const _principalMore = ['Paper reviews', 'School insights', 'Periods owed', 'Homework', 'Class progress',
-  'Question bank'];
+  'Question bank', 'Macro calendar'];
 const _principalSetup = ['Set up your school', 'Invite people', 'Staff and access', 'School profile', 'Import and export',
-  'Calendar and terms'];
+  'Calendar and terms', 'Planning settings'];
 
 void _signIn(String role) => LocalStore.instance.authUser = {
       'id': 'user_$role', 'schoolId': 'school_a', 'name': 'Test $role', 'email': '$role@example.com', 'role': role,
@@ -42,7 +42,7 @@ Widget _app(String initial) {
     '/school/periods-owed', '/school/homework', '/school/class-progress', '/school/question-bank', '/admin',
     '/school/grants', '/school/school-profile', '/school/import', '/school/setup', '/settings', '/home',
     '/school/my-day', '/school/week', '/evaluation', '/questions', '/school/my-exams', '/school/today',
-    '/school/my-homework', '/school/my-learning'];
+    '/school/my-homework', '/school/my-learning', '/school/macro-calendar', '/school/planning-settings'];
   final router = GoRouter(initialLocation: initial, routes: [
     ShellRoute(
       builder: (context, state, child) => MainShell(child: child),

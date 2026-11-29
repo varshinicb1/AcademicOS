@@ -205,6 +205,10 @@ const _hi = <String, String>{
   'Make up or waive lost periods': 'छूटे कालांश पूरे करें या माफ़ करें',
   'Lesson plans': 'पाठ योजनाएँ',
   "Date each section's lessons from its book and timetable": 'हर वर्ग के पाठ उसकी पुस्तक और समय-सारणी से तिथिवार करें',
+  'Macro calendar': 'वार्षिक योजना कैलेंडर',
+  "The year month by month, and each section's plan on it": 'महीनेवार वर्ष, और उस पर हर वर्ग की योजना',
+  'Planning settings': 'योजना सेटिंग्स',
+  "The week and each subject's periods the year plan uses": 'सप्ताह और हर विषय के कालांश, जिनसे वार्षिक योजना बनती है',
   // phone app tabs
   'Today': 'आज',
   'Progress': 'प्रगति',
