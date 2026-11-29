@@ -272,6 +272,8 @@ API_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("POST", "/api/v1/homework/{homework_id}/close"),
     ("GET", "/api/v1/homework/{homework_id}/submissions"),
     ("POST", "/api/v1/homework/{homework_id}/submissions/{student_id}/grade"),
+    ("POST", "/api/v1/homework/{homework_id}/submissions/{student_id}/read-photos"),
+    ("GET", "/api/v1/homework/{homework_id}/submissions/{student_id}/photo-reading"),
     ("POST", "/api/v1/homework/{homework_id}/remind"),
     ("GET", "/api/v1/my-homework"),
     ("GET", "/api/v1/my-homework/{homework_id}"),
@@ -669,6 +671,8 @@ AUTH_FIRST_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("POST", "/api/v1/homework/{homework_id}/close"),
     ("GET", "/api/v1/homework/{homework_id}/submissions"),
     ("POST", "/api/v1/homework/{homework_id}/submissions/{student_id}/grade"),
+    ("POST", "/api/v1/homework/{homework_id}/submissions/{student_id}/read-photos"),
+    ("GET", "/api/v1/homework/{homework_id}/submissions/{student_id}/photo-reading"),
     ("POST", "/api/v1/homework/{homework_id}/remind"),
     ("GET", "/api/v1/my-homework"),
     ("GET", "/api/v1/my-homework/{homework_id}"),
@@ -1163,6 +1167,7 @@ def test_canonical_route_inventory_matches_live_app():
     # 369: FEE-1 reverse a payment, and the receipt PDF for the school, a parent and the student.
     assert len(API_ROUTES) == 369
     # 358: EX-8 the class teacher's report-card remarks (read with drafts, save).
+    # 358: TA-4 AI reading of homework photos (ask for a reading, see it).
     assert len(API_ROUTES) == 358
 
 
