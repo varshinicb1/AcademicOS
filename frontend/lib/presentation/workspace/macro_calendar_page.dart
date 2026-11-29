@@ -6,6 +6,7 @@ import '../../data/datasources/api/api_error.dart';
 import '../shared/readable.dart';
 import '../shared/widgets/common_widgets.dart';
 import '../shared/widgets/shell.dart';
+import 'macro_month_card.dart';
 import 'macro_shared.dart';
 import 'notice.dart';
 import 'ops_api.dart';
@@ -285,12 +286,6 @@ class _PlanBody extends StatelessWidget {
     final warnings = [for (final w in (plan['warnings'] as List? ?? const [])) '$w'];
     final provisional = [for (final p in (plan['provisional'] as List? ?? const [])) '$p'];
     final pace = Map<String, dynamic>.from(plan['pace'] as Map? ?? const {});
-    final (paceKind, paceTitle) = switch (pace['status']) {
-      'on_track' => (NoticeKind.success, tr('On track')),
-      'using_buffer' => (NoticeKind.warning, tr('Using the buffer')),
-      'behind' => (NoticeKind.danger, tr('Behind the plan')),
-      _ => (NoticeKind.info, tr('Pace')),
-    };
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(
         tr('{p} periods in the year: {t} teaching, {b} buffer, {a} for assessments. The book needs {n}.')
@@ -303,16 +298,7 @@ class _PlanBody extends StatelessWidget {
         style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
       ),
       const Gap(8),
-      if (pace.isNotEmpty)
-        Notice(
-          key: ValueKey('macro-pace-${pace['status']}'),
-          kind: paceKind,
-          title: paceTitle,
-          lines: [
-            if ('${pace['explanation'] ?? ''}'.isNotEmpty) '${pace['explanation']}',
-            if (pace['action'] != null && '${pace['action']}'.isNotEmpty) '${pace['action']}',
-          ],
-        ),
+      if (pace.isNotEmpty) MacroPaceNotice(pace: pace),
       if (provisional.isNotEmpty) ...[
         const Gap(8),
         Notice(key: const ValueKey('macro-plan-provisional'), kind: NoticeKind.info,
@@ -334,77 +320,8 @@ class _PlanBody extends StatelessWidget {
             title: tr('Worth a look:'), lines: warnings),
       ],
       const Gap(12),
-      if (months.isEmpty) Text(tr('No periods are planned in any month yet.')),
-      LayoutBuilder(builder: (context, c) {
-        final width = c.maxWidth >= 900 ? (c.maxWidth - 12) / 2 : c.maxWidth;
-        return Wrap(spacing: 12, runSpacing: 12, children: [
-          for (final m in months) SizedBox(width: width, child: _MonthCard(month: m)),
-        ]);
-      }),
+      MacroMonthGrid(months: months),
     ]);
-  }
-}
-
-class _MonthCard extends StatelessWidget {
-  final Map<String, dynamic> month;
-  const _MonthCard({required this.month});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final lessons = [for (final l in (month['lessons'] as List? ?? const [])) Map<String, dynamic>.from(l as Map)];
-    int n(String k) => (month[k] as num?)?.toInt() ?? 0;
-    final pa = n('paRevision') + n('paExam');
-    return AppCard(
-      key: ValueKey('macro-month-${month['month']}'),
-      margin: EdgeInsets.zero,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(monthLabel('${month['month']}'), style: theme.textTheme.titleSmall),
-        const Gap(4),
-        Text(
-          [
-            tr('{n} teaching').replaceAll('{n}', '${n('teaching')}'),
-            tr('{n} buffer').replaceAll('{n}', '${n('buffer')}'),
-            tr('{n} assessment').replaceAll('{n}', '$pa'),
-            if (n('unusedTeaching') > 0) tr('{n} unused').replaceAll('{n}', '${n('unusedTeaching')}'),
-          ].join(' · '),
-          style: theme.textTheme.bodySmall,
-        ),
-        const Gap(8),
-        if (lessons.isEmpty)
-          Text(tr('No lessons this month.'), style: theme.textTheme.bodySmall)
-        else
-          for (final l in lessons)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(
-                  tr('{name}: {p} of {t} periods')
-                      .replaceAll('{name}', '${l['name']}')
-                      .replaceAll('{p}', '${l['periods']}')
-                      .replaceAll('{t}', '${l['totalPeriods']}'),
-                  style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
-                ),
-                Text(
-                  l['firstSubtopic'] == l['lastSubtopic']
-                      ? '${l['firstSubtopic']}'
-                      : tr('{a} to {b}').replaceAll('{a}', '${l['firstSubtopic']}').replaceAll('{b}', '${l['lastSubtopic']}'),
-                  style: theme.textTheme.bodySmall,
-                ),
-                if (l['continuesFrom'] != null || l['continuesInto'] != null)
-                  Text(
-                    [
-                      if (l['continuesFrom'] != null)
-                        tr('continues from {m}').replaceAll('{m}', monthLabel('${l['continuesFrom']}')),
-                      if (l['continuesInto'] != null)
-                        tr('continues into {m}').replaceAll('{m}', monthLabel('${l['continuesInto']}')),
-                    ].join('; '),
-                    style: theme.textTheme.bodySmall?.copyWith(fontStyle: FontStyle.italic),
-                  ),
-              ]),
-            ),
-      ]),
-    );
   }
 }
 
