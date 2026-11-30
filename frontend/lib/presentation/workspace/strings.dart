@@ -1105,4 +1105,211 @@ const _hi = <String, String>{
   'planned by the cutoff': 'अंतिम तिथि तक योजना में',
   'Make the draft': 'मसौदा बनाएँ',
   'This class has no subjects yet.': 'इस कक्षा में अभी कोई विषय नहीं है।',
+  // The Planning settings and Macro calendar pages (MS-1 .. MS-8).
+  'The year month by month, and the plan of one section\'s subject laid on it.':
+      'वर्ष महीने दर महीने, और उस पर रखी गई एक सेक्शन के विषय की योजना।',
+  'Days for':
+      'किसके दिन',
+  'Summative exam days':
+      'सत्रांत परीक्षा के दिन',
+  'A section\'s year plan':
+      'एक सेक्शन की वार्षिक योजना',
+  'The year has no months yet: set its start and end dates under Calendar and terms.':
+      'वर्ष में अभी कोई महीना नहीं है: Calendar and terms में इसकी शुरू और खत्म होने की तारीखें तय करें।',
+  'Days':
+      'दिन',
+  'Weekly offs':
+      'साप्ताहिक अवकाश',
+  'Holidays':
+      'छुट्टियाँ',
+  'Exam days':
+      'परीक्षा के दिन',
+  'Working days':
+      'कार्य दिवस',
+  'Teaching days':
+      'पढ़ाई के दिन',
+  'Half days':
+      'आधे दिन',
+  'Make-up days':
+      'भरपाई के दिन',
+  'Events':
+      'कार्यक्रम',
+  'Month':
+      'महीना',
+  'Year':
+      'वर्ष',
+  '{n} teaching days in the year. Save planning settings to see them as teaching weeks.':
+      'वर्ष में पढ़ाई के {n} दिन। इन्हें पढ़ाई के सप्ताहों के रूप में देखने के लिए योजना सेटिंग्स सहेजें।',
+  '{n} teaching days in the year: {w} weeks of {d} working days.':
+      'वर्ष में पढ़ाई के {n} दिन: {d} कार्य दिवसों के {w} सप्ताह।',
+  'Choose its edition under Book editions on the admin console\'s Roster tab, then come back.':
+      'एडमिन कंसोल के Roster टैब में Book editions के अंतर्गत इसका संस्करण चुनें, फिर लौटें।',
+  '{p} periods in the year: {t} teaching, {b} buffer, {a} for assessments. The book needs {n}.':
+      'वर्ष में {p} पीरियड: {t} पढ़ाई, {b} अतिरिक्त, {a} आकलन के लिए। पुस्तक को {n} चाहिए।',
+  'This plan uses suggested values the school has not confirmed:':
+      'यह योजना ऐसे सुझाए गए मान उपयोग करती है जिनकी स्कूल ने पुष्टि नहीं की है:',
+  'Does not fit in the year: give the subject more periods or fewer subtopics.':
+      'वर्ष में नहीं समाता: विषय को अधिक पीरियड दें या कम उप-विषय रखें।',
+  'Worth a look:':
+      'देखने लायक:',
+  'Choose the first exam day.':
+      'परीक्षा का पहला दिन चुनें।',
+  'The exam days are on the calendar.':
+      'परीक्षा के दिन कैलेंडर पर हैं।',
+  'Put these days on the calendar?':
+      'ये दिन कैलेंडर पर रखें?',
+  'No class is taught on these days, and every plan is laid again around them.':
+      'इन दिनों कोई कक्षा नहीं पढ़ाई जाती, और हर योजना इनके आसपास फिर से रखी जाती है।',
+  'These days stop teaching for {who}, and their plans are laid again around them.':
+      'इन दिनों {who} की पढ़ाई रुकती है, और उनकी योजनाएँ इनके आसपास फिर से रखी जाती हैं।',
+  '{who}':
+      '{who}',
+  'Revision: {r} ({n} working days).':
+      'दोहराई: {r} ({n} कार्य दिवस)।',
+  'Exam: {r} ({n} working days).':
+      'परीक्षा: {r} ({n} कार्य दिवस)।',
+  'Revision days come just before the first exam day; both are counted on working days, as the planning settings say.':
+      'दोहराई के दिन परीक्षा के पहले दिन से ठीक पहले आते हैं; दोनों योजना सेटिंग्स के अनुसार कार्य दिवसों में गिने जाते हैं।',
+  'Choose the first exam day':
+      'परीक्षा का पहला दिन चुनें',
+  'First exam day: {d}':
+      'परीक्षा का पहला दिन: {d}',
+  'Classes (none ticked: every class)':
+      'कक्षाएँ (कोई न चुनें: हर कक्षा)',
+  'Nothing is saved yet. These would be the days:':
+      'अभी कुछ सहेजा नहीं गया है। ये दिन होंगे:',
+  'Preview':
+      'पूर्वावलोकन',
+  'Buffer periods':
+      'अतिरिक्त पीरियड',
+  'Periodic assessment cushion':
+      'आवधिक आकलन के लिए रखे पीरियड',
+  'Alternating subjects':
+      'बारी-बारी वाले विषय',
+  'A planning policy':
+      'एक योजना नियम',
+  'Provisional - not yet confirmed by the school':
+      'अस्थायी - स्कूल ने अभी पुष्टि नहीं की',
+  'Choose the working days a week, the periods a day and how long a period is.':
+      'सप्ताह के कार्य दिवस, दिन के पीरियड और एक पीरियड की अवधि चुनें।',
+  'Row {n} has no subject name: give it one or remove the row.':
+      'पंक्ति {n} में विषय का नाम नहीं है: नाम दें या पंक्ति हटाएँ।',
+  '{name}: periods a week must be a number such as 3, 0.5 or 1/2.':
+      '{name}: सप्ताह के पीरियड एक संख्या होनी चाहिए, जैसे 3, 0.5 या 1/2।',
+  '{name}':
+      '{name}',
+  'Fix these first:':
+      'पहले इन्हें ठीक करें:',
+  'Saved as version {n}. Plans made from now on use these settings.':
+      'संस्करण {n} के रूप में सहेजा गया। अब से बनने वाली योजनाएँ ये सेटिंग्स उपयोग करती हैं।',
+  'Not saved: someone saved these settings after you opened them. Reload to see their version, then make your change again.':
+      'सहेजा नहीं गया: आपके खोलने के बाद किसी और ने ये सेटिंग्स सहेजीं। उनका संस्करण देखने के लिए फिर से लोड करें, फिर अपना बदलाव दोबारा करें।',
+  'Not saved. Fix these and save again:':
+      'सहेजा नहीं गया। इन्हें ठीक करके फिर से सहेजें:',
+  'Set to 5 days of 10 periods of 40 minutes. Add each subject and its periods yourself.':
+      '40 मिनट के 10 पीरियड वाले 5 दिन तय किए गए। हर विषय और उसके पीरियड खुद जोड़ें।',
+  'How each class\'s week runs and how many periods each subject gets. The year plan on the Macro calendar is laid out from these.':
+      'हर कक्षा का सप्ताह कैसे चलता है और हर विषय को कितने पीरियड मिलते हैं। Macro calendar पर वार्षिक योजना इन्हीं से बनती है।',
+  'Settings for':
+      'किसकी सेटिंग्स',
+  'School default (every class without its own)':
+      'स्कूल का डिफ़ॉल्ट (हर वह कक्षा जिसकी अपनी सेटिंग नहीं)',
+  'No planning settings yet. Set the week and the subjects, then save.':
+      'अभी कोई योजना सेटिंग नहीं। सप्ताह और विषय तय करें, फिर सहेजें।',
+  'Neither this class nor the school has planning settings yet.':
+      'अभी न इस कक्षा की और न स्कूल की कोई योजना सेटिंग है।',
+  'This class uses the school default. Saving here gives it settings of its own.':
+      'यह कक्षा स्कूल का डिफ़ॉल्ट उपयोग करती है। यहाँ सहेजने से इसकी अपनी सेटिंग्स बनती हैं।',
+  'The week':
+      'सप्ताह',
+  'Working days a week':
+      'सप्ताह के कार्य दिवस',
+  'Periods a day':
+      'दिन के पीरियड',
+  'Period length':
+      'पीरियड की अवधि',
+  '{n} minutes':
+      '{n} मिनट',
+  'Blank 50-period week':
+      'खाली 50-पीरियड सप्ताह',
+  'Subjects':
+      'विषय',
+  'Periods a week may be a half (0.5 is one period every two weeks). Subjects in the same alternating group take turns in one timetable subject\'s periods.':
+      'सप्ताह के पीरियड आधा भी हो सकता है (0.5 यानी हर दो सप्ताह में एक पीरियड)। एक ही बारी-बारी समूह के विषय समय-सारणी के एक विषय के पीरियड में बारी लेते हैं।',
+  'No subjects yet.':
+      'अभी कोई विषय नहीं।',
+  'Add a subject':
+      'विषय जोड़ें',
+  '{a} periods a week allocated. Choose the week above to compare.':
+      'सप्ताह में {a} पीरियड दिए गए। तुलना के लिए ऊपर सप्ताह चुनें।',
+  '{a} of {c} periods a week allocated':
+      'सप्ताह के {c} में से {a} पीरियड दिए गए',
+  'That is more than the week holds: take periods off a subject or add periods to the day.':
+      'यह सप्ताह की क्षमता से अधिक है: किसी विषय के पीरियड कम करें या दिन में पीरियड जोड़ें।',
+  'Alternating groups':
+      'बारी-बारी समूह',
+  '"{g}" takes turns in the periods of (timetable subject)':
+      '"{g}" इनके पीरियड में बारी लेता है (समय-सारणी का विषय)',
+  'Policies':
+      'नियम',
+  'A policy the school has not confirmed uses the plan\'s suggested value. Turn on "Confirmed" to set the school\'s own.':
+      'जिस नियम की स्कूल ने पुष्टि नहीं की, वह योजना का सुझाया मान उपयोग करता है। स्कूल का अपना मान रखने के लिए "पुष्टि की गई" चालू करें।',
+  'Teaching periods':
+      'पढ़ाई के पीरियड',
+  'then buffer periods':
+      'फिर अतिरिक्त पीरियड',
+  'After every {n} teaching periods, {m} spare for catching up.':
+      'हर {n} पढ़ाई के पीरियड के बाद, पीछे की भरपाई के लिए {m} खाली।',
+  'Revision periods':
+      'दोहराई के पीरियड',
+  'Test periods':
+      'टेस्ट के पीरियड',
+  'Periods of each subject kept for revision and the test before each periodic assessment.':
+      'हर आवधिक आकलन से पहले दोहराई और टेस्ट के लिए हर विषय के रखे गए पीरियड।',
+  'Revision days':
+      'दोहराई के दिन',
+  'Working days of revision before a summative exam, and the days the exam takes.':
+      'सत्रांत परीक्षा से पहले दोहराई के कार्य दिवस, और परीक्षा में लगने वाले दिन।',
+  'Subjects in a group take turns':
+      'समूह के विषय बारी लेते हैं',
+  'Each time the period comes round':
+      'हर बार जब पीरियड आता है',
+  'First week: from the start of the year':
+      'पहला सप्ताह: वर्ष की शुरुआत से',
+  'First week starts {d}':
+      'पहला सप्ताह {d} से शुरू',
+  'How subjects that share periods alternate.':
+      'पीरियड साझा करने वाले विषय कैसे बारी लेते हैं।',
+  'Saved versions':
+      'सहेजे गए संस्करण',
+  'Nothing saved yet.':
+      'अभी कुछ सहेजा नहीं गया।',
+  'Nothing saved for this class yet.':
+      'इस कक्षा के लिए अभी कुछ सहेजा नहीं गया।',
+  'Version {n}':
+      'संस्करण {n}',
+  'Saved {when}':
+      '{when} सहेजा गया',
+  '{when}':
+      '{when}',
+  'Periods a week':
+      'सप्ताह के पीरियड',
+  'Daily limit':
+      'दैनिक सीमा',
+  'None':
+      'कोई नहीं',
+  'Alternating group':
+      'बारी-बारी समूह',
+  'Remove this subject':
+      'यह विषय हटाएँ',
+  'Confirmed':
+      'पुष्टि की गई',
+  'No problems found. {s}.':
+      'कोई समस्या नहीं मिली। {s}।',
+  'These must be fixed before the settings can be saved:':
+      'सेटिंग्स सहेजने से पहले इन्हें ठीक करना होगा:',
+  'Worth a look (saving is still allowed):':
+      'देखने लायक (सहेजना फिर भी संभव है):',
+  'current':
+      'वर्तमान',
 };

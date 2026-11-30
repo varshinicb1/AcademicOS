@@ -43,6 +43,9 @@ const appScreens = [
   'lib/presentation/workspace/class_syllabus_view.dart',
   'lib/presentation/workspace/syllabus_shared.dart',
   'lib/presentation/workspace/macro_month_card.dart',
+  'lib/presentation/workspace/macro_calendar_page.dart',
+  'lib/presentation/workspace/macro_shared.dart',
+  'lib/presentation/workspace/planning_settings_page.dart',
   'lib/presentation/guide/guide_welcome.dart',
 ];
 
