@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/session/current_session.dart';
 import '../../data/datasources/api/api_error.dart';
@@ -56,6 +57,11 @@ class _MacroCalendarPageState extends State<MacroCalendarPage> {
     if (applied == true && mounted) setState(() { _summary = _loadSummary(); });
   }
 
+  Future<void> _openImport() async {
+    final added = await context.push<bool>('/school/calendar-import');
+    if (added == true && mounted) setState(() { _summary = _loadSummary(); });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -97,6 +103,14 @@ class _MacroCalendarPageState extends State<MacroCalendarPage> {
                   onPressed: () => _openSummative(school),
                   icon: const Icon(Icons.event_busy_outlined),
                   label: Text(tr('Summative exam days')),
+                ),
+              if (CurrentSession.role == 'principal')
+                OutlinedButton.icon(
+                  key: const ValueKey('macro-calimp-open'),
+                  style: phoneTapTarget(context),
+                  onPressed: _openImport,
+                  icon: const Icon(Icons.fact_check_outlined),
+                  label: Text(tr('Read a calendar')),
                 ),
             ]),
             const Gap(12),

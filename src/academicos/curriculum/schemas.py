@@ -86,6 +86,8 @@ class BookResponse(Camel):
     board_id: str
     title: str
     publisher: Optional[str] = None
+    edition: Optional[str] = None
+    source_note: Optional[str] = None
     status: str
     # Whether this is the subject's edition for its year (PRD 12.7). `status`
     # is the book's content state and says nothing about the choice.
@@ -95,7 +97,10 @@ class BookResponse(Camel):
 class AddBookRequest(Camel):
     title: str = Field(min_length=1)
     # Publisher and/or edition, free text ("NCERT, 2026 reprint").
-    publisher: Optional[str] = None
+    publisher: Optional[str] = Field(default=None, max_length=120)
+    # The edition or reprint as printed ("2026-27 reprint"), and where the contents came from.
+    edition: Optional[str] = Field(default=None, max_length=80)
+    source_note: Optional[str] = Field(default=None, max_length=300)
     board_id: str = Field(min_length=1)
 
 

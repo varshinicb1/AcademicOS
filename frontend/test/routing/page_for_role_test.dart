@@ -52,7 +52,7 @@ void main() {
   });
 
   test('a teacher is kept out of the principal\'s pages and the owner overview only', () {
-    for (final no in ['/admin', '/admin?tab=calendar-setup', '/owner', '/school/grants']) {
+    for (final no in ['/admin', '/admin?tab=calendar-setup', '/owner', '/school/grants', '/school/calendar-import']) {
       expect(go(no, 'teacher'), '/home', reason: no);
     }
     for (final ok in ['/home', '/school/my-day', '/assessment', '/school/timetable', '/school/import',

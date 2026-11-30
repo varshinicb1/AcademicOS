@@ -307,6 +307,8 @@ ROUTE_POLICY: dict[tuple[str, str], Policy] = {
     ("GET", "/api/v1/curriculum/macro/calendar-summary"): _p(STAFF, "the callers own schools calendar"),
     ("GET", "/api/v1/curriculum/macro/plan"): _p(STAFF, "the class's own teacher, a reports admin for it, or the principal"),
     ("POST", "/api/v1/curriculum/macro/summative-blocks"): _p(ADMIN["calendar"], "a preview, or exam windows on the calendar; audited"),
+    ("POST", "/api/v1/curriculum/macro/calendar-import/read"): _p(ADMIN["calendar"], "reads calendar text into entries to review; writes nothing"),
+    ("POST", "/api/v1/curriculum/macro/calendar-import/apply"): _p(ADMIN["calendar"], "puts the reviewed entries on the calendar; each is checked again; audited"),
     # Sign-off, recalculation, the class tracker and syllabus locks (curriculum/syllabus_routes.py).
     ("GET", "/api/v1/curriculum/syllabus/progress"): _p(STAFF, "the class's own teacher, a reports admin for it, or the principal"),
     ("PUT", "/api/v1/curriculum/syllabus/progress"): _p(STAFF, "the class's own teacher, a reports admin for it, or the principal; idempotent by opId; audited"),

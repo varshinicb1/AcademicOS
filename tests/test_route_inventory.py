@@ -224,6 +224,8 @@ API_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("GET", "/api/v1/curriculum/macro/calendar-summary"),
     ("GET", "/api/v1/curriculum/macro/plan"),
     ("POST", "/api/v1/curriculum/macro/summative-blocks"),
+    ("POST", "/api/v1/curriculum/macro/calendar-import/read"),
+    ("POST", "/api/v1/curriculum/macro/calendar-import/apply"),
     ("GET", "/api/v1/curriculum/syllabus/progress"),
     ("PUT", "/api/v1/curriculum/syllabus/progress"),
     ("POST", "/api/v1/curriculum/syllabus/recalculate"),
@@ -645,6 +647,8 @@ AUTH_FIRST_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("GET", "/api/v1/curriculum/macro/calendar-summary"),
     ("GET", "/api/v1/curriculum/macro/plan"),
     ("POST", "/api/v1/curriculum/macro/summative-blocks"),
+    ("POST", "/api/v1/curriculum/macro/calendar-import/read"),
+    ("POST", "/api/v1/curriculum/macro/calendar-import/apply"),
     ("GET", "/api/v1/curriculum/syllabus/progress"),
     ("PUT", "/api/v1/curriculum/syllabus/progress"),
     ("POST", "/api/v1/curriculum/syllabus/recalculate"),
@@ -1195,10 +1199,11 @@ def test_canonical_route_inventory_matches_live_app():
     # EX-8 the class teacher's report-card remarks (read with drafts, save).
     # TA-4 AI reading of homework photos (ask for a reading, see it).
     # MS-1..MS-9 the macro-scheduler (settings read, check, save; the calendar month by
-    # month; a class's subject plan; summative blocks).
+    # month; a class's subject plan; summative blocks; reading a calendar and applying
+    # the reviewed entries).
     # MS-9..MS-17 subtopic sign-off (read, write), one-click recalculation, the class
     # syllabus tracker, and exam syllabus scopes (list, read, draft, edit, lock, unlock).
-    assert len(API_ROUTES) == 403
+    assert len(API_ROUTES) == 405
 
 
 def test_docs_routes_present():

@@ -2616,6 +2616,51 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/curriculum/macro/calendar-import/apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Apply Calendar
+         * @description Put the reviewed entries on the calendar (MS-1). Each is checked again here as the calendar's own
+         *     holiday route checks it, and nothing is written unless every entry passes. An entry already on the
+         *     calendar is skipped. Lessons on a new closed day move, and the people affected are told, as for any
+         *     holiday. Audited.
+         */
+        post: operations["apply_calendar_api_v1_curriculum_macro_calendar_import_apply_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/curriculum/macro/calendar-import/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Read Calendar
+         * @description Read the school's calendar into entries to review (MS-1). Writes nothing: each entry says what it
+         *     looks like, what is unsure and what to fix, and the calendar changes only when the reviewed entries
+         *     are sent to `calendar-import/apply`.
+         */
+        post: operations["read_calendar_api_v1_curriculum_macro_calendar_import_read_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/curriculum/macro/calendar-summary": {
         parameters: {
             query?: never;
@@ -7443,8 +7488,12 @@ export interface components {
         AddBookRequest: {
             /** Boardid */
             boardId: string;
+            /** Edition */
+            edition?: string | null;
             /** Publisher */
             publisher?: string | null;
+            /** Sourcenote */
+            sourceNote?: string | null;
             /** Title */
             title: string;
         };
@@ -8238,6 +8287,8 @@ export interface components {
         BookResponse: {
             /** Boardid */
             boardId: string;
+            /** Edition */
+            edition?: string | null;
             /** Id */
             id: string;
             /** Publisher */
@@ -8247,6 +8298,8 @@ export interface components {
              * @default false
              */
             selected: boolean;
+            /** Sourcenote */
+            sourceNote?: string | null;
             /** Status */
             status: string;
             /** Subjectid */
@@ -8345,6 +8398,37 @@ export interface components {
              */
             updated: number;
         };
+        /** CalendarApplyRequest */
+        CalendarApplyRequest: {
+            /** Entries */
+            entries: components["schemas"]["CalendarEntryBody"][];
+        };
+        /** CalendarApplyResponse */
+        CalendarApplyResponse: {
+            /** Added */
+            added: number;
+            /** Alreadythere */
+            alreadyThere: number;
+            /** Labels */
+            labels: string[];
+        };
+        /** CalendarEntryBody */
+        CalendarEntryBody: {
+            /** Date */
+            date: string;
+            /** Enddate */
+            endDate?: string | null;
+            /** Grades */
+            grades?: number[] | null;
+            /** Kind */
+            kind: string;
+            /** Label */
+            label: string;
+            /** Lastperiod */
+            lastPeriod?: number | null;
+            /** Timetableweekday */
+            timetableWeekday?: number | null;
+        };
         /** CalendarItem */
         CalendarItem: {
             /** Date */
@@ -8359,6 +8443,62 @@ export interface components {
             startTime?: string | null;
             /** Title */
             title: string;
+        };
+        /** CalendarProposalOut */
+        CalendarProposalOut: {
+            /** Confidence */
+            confidence: string;
+            /** Date */
+            date?: string | null;
+            /** Enddate */
+            endDate?: string | null;
+            /** Grades */
+            grades?: number[] | null;
+            /** Include */
+            include: boolean;
+            /** Issues */
+            issues: string[];
+            /** Kind */
+            kind?: string | null;
+            /** Label */
+            label: string;
+            /** Lastperiod */
+            lastPeriod?: number | null;
+            /** Line */
+            line: number;
+            /** Notes */
+            notes: string[];
+            /** Source */
+            source: string;
+            /** Timetableweekday */
+            timetableWeekday?: number | null;
+        };
+        /**
+         * CalendarReadRequest
+         * @description The calendar as text (pasted, or a CSV), or an Excel workbook (.xlsx, base64): its first sheet, a row a line.
+         */
+        CalendarReadRequest: {
+            /** Text */
+            text?: string | null;
+            /** Xlsx */
+            xlsx?: string | null;
+        };
+        /** CalendarReadResponse */
+        CalendarReadResponse: {
+            /** Academicyearid */
+            academicYearId: string;
+            /** Leftout */
+            leftOut: number;
+            /** Needafix */
+            needAFix: number;
+            /** Proposals */
+            proposals: components["schemas"]["CalendarProposalOut"][];
+            /** Ready */
+            ready: number;
+            /** Yearend */
+            yearEnd: string;
+            /** Yearstart */
+            yearStart: string;
         };
         /** CalendarResponse */
         CalendarResponse: {
@@ -20899,6 +21039,76 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LostPeriodResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    apply_calendar_api_v1_curriculum_macro_calendar_import_apply_post: {
+        parameters: {
+            query?: {
+                academicYearId?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CalendarApplyRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarApplyResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_calendar_api_v1_curriculum_macro_calendar_import_read_post: {
+        parameters: {
+            query?: {
+                academicYearId?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CalendarReadRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarReadResponse"];
                 };
             };
             /** @description Validation Error */
