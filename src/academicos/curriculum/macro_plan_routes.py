@@ -474,3 +474,148 @@ def summative_blocks(req: SummativeRequest, academic_year_id: Optional[str] = Qu
         revision=BlockResponse(label=f"{req.label} revision", start=revision[0], end=revision[1]) if revision else None,
         exam=BlockResponse(label=req.label, start=exam[0], end=exam[1]), applied=req.apply,
         revision_days=rev_days, exam_days=exam_days)
+
+
+# ----------------------------------------------------------- calendar import (MS-1)
+
+class CalendarReadRequest(CamelRequest):
+    """The calendar as text (pasted, or a CSV), or an Excel workbook (.xlsx, base64): its first sheet, a row a line."""
+    text: Optional[str] = Field(default=None, max_length=200_000)
+    xlsx: Optional[str] = Field(default=None, max_length=3_000_000)
+
+
+class CalendarProposalOut(Camel):
+    line: int
+    source: str
+    date: Optional[str] = None
+    end_date: Optional[str] = None
+    label: str
+    kind: Optional[str] = None
+    last_period: Optional[int] = None
+    timetable_weekday: Optional[int] = None
+    grades: Optional[list[int]] = None
+    confidence: str
+    include: bool
+    issues: list[str]
+    notes: list[str]
+
+
+class CalendarReadResponse(Camel):
+    academic_year_id: str
+    year_start: str
+    year_end: str
+    proposals: list[CalendarProposalOut]
+    ready: int            # entries the reader would add as they stand
+    need_a_fix: int       # entries with something to fix first
+    left_out: int         # already there, or not a calendar block
+
+
+class CalendarEntryBody(CamelRequest):
+    date: str = Field(max_length=10)
+    end_date: Optional[str] = Field(default=None, max_length=10)
+    label: str = Field(min_length=1, max_length=120)
+    kind: str = Field(max_length=30)
+    last_period: Optional[int] = Field(default=None, ge=1, le=20)
+    timetable_weekday: Optional[int] = Field(default=None, ge=0, le=6)
+    grades: Optional[list[int]] = Field(default=None, max_length=12)
+
+
+class CalendarApplyRequest(CamelRequest):
+    entries: list[CalendarEntryBody] = Field(min_length=1, max_length=400)
+
+
+class CalendarApplyResponse(Camel):
+    added: int
+    already_there: int
+    labels: list[str]
+
+
+def _calendar_lines(req: CalendarReadRequest) -> str:
+    if (req.text is None) == (req.xlsx is None):
+        raise HTTPException(422, "send the calendar as text or as an Excel file, one of the two")
+    if req.text is not None:
+        return req.text
+    import base64
+    import binascii
+    from ..operations.xlsx import XlsxError, read_rows
+    try:
+        data = base64.b64decode(req.xlsx, validate=True)
+        rows = read_rows(data)
+    except (binascii.Error, ValueError):
+        raise HTTPException(422, "the Excel file did not arrive whole; choose it again")
+    except XlsxError as e:
+        raise HTTPException(422, str(e))
+    return "\n".join("  ".join(c.strip() for c in row if c and c.strip()) for row in rows)
+
+
+@router.post("/calendar-import/read", response_model=CalendarReadResponse)
+def read_calendar(req: CalendarReadRequest,
+                  academic_year_id: Optional[str] = Query(default=None, alias="academicYearId"),
+                  principal: User = Depends(require_admin("calendar"))) -> CalendarReadResponse:
+    """Read the school's calendar into entries to review (MS-1). Writes nothing: each entry says what it
+    looks like, what is unsure and what to fix, and the calendar changes only when the reviewed entries
+    are sent to `calendar-import/apply`."""
+    from . import calendar_ingest as ci
+    store, year = _year(principal, academic_year_id)
+    cal = store.get_calendar_for_year(year.id)
+    if cal is None:
+        raise HTTPException(409, "this academic year has no calendar yet; set up its weekly offs first")
+    proposals = ci.read_calendar(_calendar_lines(req), year_start=year.start_date, year_end=year.end_date)
+    existing = store.holidays_for_calendar(cal.id)
+    year_grades = {g.number for g in store.grades_for_year(year.id)}
+    for p in proposals:
+        ci.check(p, year_start=year.start_date, year_end=year.end_date, calendar=cal,
+                 year_grades=year_grades, existing=existing)
+    fixes = sum(1 for p in proposals if p.issues)
+    ready = sum(1 for p in proposals if p.include and not p.issues)
+    return CalendarReadResponse(
+        academic_year_id=year.id, year_start=year.start_date, year_end=year.end_date,
+        proposals=[CalendarProposalOut(**{k: getattr(p, k) for k in CalendarProposalOut.model_fields}) for p in proposals],
+        ready=ready, need_a_fix=fixes, left_out=len(proposals) - ready - fixes)
+
+
+@router.post("/calendar-import/apply", response_model=CalendarApplyResponse)
+def apply_calendar(req: CalendarApplyRequest,
+                   academic_year_id: Optional[str] = Query(default=None, alias="academicYearId"),
+                   principal: User = Depends(require_admin("calendar"))) -> CalendarApplyResponse:
+    """Put the reviewed entries on the calendar (MS-1). Each is checked again here as the calendar's own
+    holiday route checks it, and nothing is written unless every entry passes. An entry already on the
+    calendar is skipped. Lessons on a new closed day move, and the people affected are told, as for any
+    holiday. Audited."""
+    from ..assessment.audit_log import get_audit_log
+    from . import calendar as calendar_mod
+    store, year = _year(principal, academic_year_id)
+    cal = store.get_calendar_for_year(year.id)
+    if cal is None:
+        raise HTTPException(409, "this academic year has no calendar yet; set up its weekly offs first")
+    existing = store.holidays_for_calendar(cal.id)
+    year_grades = {g.number for g in store.grades_for_year(year.id)}
+    todo, skipped, errors = [], 0, []
+    for i, e in enumerate(req.entries, start=1):
+        try:
+            calendar_mod.validate_holiday(
+                date_=e.date, end_date=e.end_date or None, kind=e.kind, year_start=year.start_date,
+                year_end=year.end_date, last_period=e.last_period, grades=e.grades,
+                timetable_weekday=e.timetable_weekday, calendar=cal, year_grades=year_grades)
+        except ValueError as err:
+            errors.append(f"Entry {i} ({e.label}): {err}")
+            continue
+        end = e.end_date or e.date
+        if any(h.date == e.date and (h.end_date or h.date) == end and h.kind == e.kind
+               and h.label.strip().lower() == e.label.strip().lower() for h in existing) \
+                or any(t.date == e.date and (t.end_date or t.date) == end and t.kind == e.kind
+                       and t.label.strip().lower() == e.label.strip().lower() for t in todo):
+            skipped += 1
+            continue
+        todo.append(e)
+    if errors:
+        raise HTTPException(422, "Nothing was added. " + " ".join(errors))
+    for e in todo:
+        cr.declare_holiday(store, year, cal, date=e.date, label=e.label.strip(), kind=e.kind,
+                           end_date=e.end_date or None, principal=principal, last_period=e.last_period,
+                           grades=sorted(e.grades) if e.grades else None, timetable_weekday=e.timetable_weekday)
+    get_audit_log(cr._cfg.data_root).append(
+        "macro_calendar_imported", actor=principal.id,
+        details={"schoolId": principal.school_id, "academicYearId": year.id, "added": len(todo),
+                 "skipped": skipped, "entries": [[e.date, e.end_date, e.label, e.kind] for e in todo][:100]})
+    return CalendarApplyResponse(added=len(todo), already_there=skipped, labels=[e.label for e in todo])

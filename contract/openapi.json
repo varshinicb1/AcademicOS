@@ -2526,6 +2526,132 @@
         "title": "BulkAwardResponse",
         "type": "object"
       },
+      "CalendarApplyRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/CalendarEntryBody"
+            },
+            "maxItems": 400,
+            "minItems": 1,
+            "title": "Entries",
+            "type": "array"
+          }
+        },
+        "required": [
+          "entries"
+        ],
+        "title": "CalendarApplyRequest",
+        "type": "object"
+      },
+      "CalendarApplyResponse": {
+        "properties": {
+          "added": {
+            "title": "Added",
+            "type": "integer"
+          },
+          "alreadyThere": {
+            "title": "Alreadythere",
+            "type": "integer"
+          },
+          "labels": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Labels",
+            "type": "array"
+          }
+        },
+        "required": [
+          "added",
+          "alreadyThere",
+          "labels"
+        ],
+        "title": "CalendarApplyResponse",
+        "type": "object"
+      },
+      "CalendarEntryBody": {
+        "additionalProperties": false,
+        "properties": {
+          "date": {
+            "maxLength": 10,
+            "title": "Date",
+            "type": "string"
+          },
+          "endDate": {
+            "anyOf": [
+              {
+                "maxLength": 10,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enddate"
+          },
+          "grades": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "maxItems": 12,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grades"
+          },
+          "kind": {
+            "maxLength": 30,
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "lastPeriod": {
+            "anyOf": [
+              {
+                "maximum": 20.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lastperiod"
+          },
+          "timetableWeekday": {
+            "anyOf": [
+              {
+                "maximum": 6.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timetableweekday"
+          }
+        },
+        "required": [
+          "date",
+          "label",
+          "kind"
+        ],
+        "title": "CalendarEntryBody",
+        "type": "object"
+      },
       "CalendarItem": {
         "properties": {
           "date": {
@@ -2580,6 +2706,202 @@
           "date"
         ],
         "title": "CalendarItem",
+        "type": "object"
+      },
+      "CalendarProposalOut": {
+        "properties": {
+          "confidence": {
+            "title": "Confidence",
+            "type": "string"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "endDate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enddate"
+          },
+          "grades": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grades"
+          },
+          "include": {
+            "title": "Include",
+            "type": "boolean"
+          },
+          "issues": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "lastPeriod": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lastperiod"
+          },
+          "line": {
+            "title": "Line",
+            "type": "integer"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "timetableWeekday": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timetableweekday"
+          }
+        },
+        "required": [
+          "line",
+          "source",
+          "label",
+          "confidence",
+          "include",
+          "issues",
+          "notes"
+        ],
+        "title": "CalendarProposalOut",
+        "type": "object"
+      },
+      "CalendarReadRequest": {
+        "additionalProperties": false,
+        "description": "The calendar as text (pasted, or a CSV), or an Excel workbook (.xlsx, base64): its first sheet, a row a line.",
+        "properties": {
+          "text": {
+            "anyOf": [
+              {
+                "maxLength": 200000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          },
+          "xlsx": {
+            "anyOf": [
+              {
+                "maxLength": 3000000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Xlsx"
+          }
+        },
+        "title": "CalendarReadRequest",
+        "type": "object"
+      },
+      "CalendarReadResponse": {
+        "properties": {
+          "academicYearId": {
+            "title": "Academicyearid",
+            "type": "string"
+          },
+          "leftOut": {
+            "title": "Leftout",
+            "type": "integer"
+          },
+          "needAFix": {
+            "title": "Needafix",
+            "type": "integer"
+          },
+          "proposals": {
+            "items": {
+              "$ref": "#/components/schemas/CalendarProposalOut"
+            },
+            "title": "Proposals",
+            "type": "array"
+          },
+          "ready": {
+            "title": "Ready",
+            "type": "integer"
+          },
+          "yearEnd": {
+            "title": "Yearend",
+            "type": "string"
+          },
+          "yearStart": {
+            "title": "Yearstart",
+            "type": "string"
+          }
+        },
+        "required": [
+          "academicYearId",
+          "yearStart",
+          "yearEnd",
+          "proposals",
+          "ready",
+          "needAFix",
+          "leftOut"
+        ],
+        "title": "CalendarReadResponse",
         "type": "object"
       },
       "CalendarResponse": {
@@ -30798,6 +31120,130 @@
           }
         ],
         "summary": "Waive"
+      }
+    },
+    "/api/v1/curriculum/macro/calendar-import/apply": {
+      "post": {
+        "description": "Put the reviewed entries on the calendar (MS-1). Each is checked again here as the calendar's own\nholiday route checks it, and nothing is written unless every entry passes. An entry already on the\ncalendar is skipped. Lessons on a new closed day move, and the people affected are told, as for any\nholiday. Audited.",
+        "operationId": "apply_calendar_api_v1_curriculum_macro_calendar_import_apply_post",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "academicYearId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Academicyearid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CalendarApplyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalendarApplyResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Apply Calendar"
+      }
+    },
+    "/api/v1/curriculum/macro/calendar-import/read": {
+      "post": {
+        "description": "Read the school's calendar into entries to review (MS-1). Writes nothing: each entry says what it\nlooks like, what is unsure and what to fix, and the calendar changes only when the reviewed entries\nare sent to `calendar-import/apply`.",
+        "operationId": "read_calendar_api_v1_curriculum_macro_calendar_import_read_post",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "academicYearId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Academicyearid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CalendarReadRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalendarReadResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Calendar"
       }
     },
     "/api/v1/curriculum/macro/calendar-summary": {
