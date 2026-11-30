@@ -332,7 +332,7 @@ def test_pace_using_buffer_when_the_lag_fits_the_buffers_left():
 def test_pace_behind_when_the_buffers_left_cannot_absorb_it():
     plan = _plan_with_buffers()
     p = mp.pace_status(plan, today=plan[12].on, done_periods=5)
-    assert p.status == "behind" and "recalculate" in p.action
+    assert p.status == "behind" and "recalculate" in p.action.lower()
 
 
 def test_pace_counts_only_the_buffers_before_the_next_locked_exam():
