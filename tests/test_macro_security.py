@@ -106,3 +106,27 @@ def test_a_student_never_receives_a_draft_scope_or_another_section(w):
     assert w.c.get(f"{SYL}/locks/{draft['id']}", headers=w.stu).status_code == 403
     named = w.c.get(f"{SYL}/class-tracker", params={"sectionId": w.a10}, headers=w.stu)
     assert named.status_code == 200 and named.json()["sectionId"] == w.b10      # naming another section changes nothing
+
+
+def test_two_taps_at_once_change_a_subtopic_once(w):
+    """Concurrent completion updates (the mandate's list): the same tap sent twice at once is recorded
+    once, and two different taps that both started from the same version cannot both win."""
+    from concurrent.futures import ThreadPoolExecutor
+    book, _, subs = _book(w)
+    sub = subs[0][0]
+
+    def tap(op, expected=None):
+        extra = {} if expected is None else {"expectedVersion": expected}
+        return _sign(w, w.a10, sub, "completed", op=op, **extra)
+
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        same = list(pool.map(lambda _: tap("one-tap-0001"), range(6)))
+    assert {r.status_code for r in same} == {200}
+    assert sum(1 for r in same if r.json()["applied"]) == 1                        # recorded once
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        racing = list(pool.map(lambda op: _sign(w, w.a10, sub, "partial", op=op, expectedVersion=1),
+                               ["race-a-0001", "race-b-0001"]))
+    assert sorted(r.status_code for r in racing) == [200, 409]                      # one wins; the other reloads
+    got = w.c.get(f"{SYL}/progress", params={"bookId": book, "sectionId": w.a10}, headers=w.t["ana"]).json()
+    row = next(r for r in got["subtopics"] if r["subtopicId"] == sub)
+    assert row["version"] == 2
