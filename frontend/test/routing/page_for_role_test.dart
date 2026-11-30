@@ -3,6 +3,7 @@
 import 'package:academicos/core/routing/app_router.dart';
 import 'package:academicos/presentation/shared/widgets/shell.dart';
 import 'package:academicos/presentation/workspace/app_mode.dart';
+import 'package:academicos/presentation/workspace/workspace_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 String? go(String loc, String role, {bool offline = false}) =>
@@ -27,6 +28,15 @@ void main() {
     for (final role in ['student', 'parent']) {
       for (final item in navItemsFor(role)) {
         expect(go(item.path, role), isNull, reason: '$role: ${item.label} (${item.path})');
+      }
+    }
+  });
+
+  test('every tile of a student\'s and a parent\'s workspace is one the guard lets them open', () {
+    // The student's My fees tile was shown and sent back home by the guard (2026-11-30).
+    for (final role in ['student', 'parent']) {
+      for (final path in workspaceTilePaths(role)) {
+        expect(go(path, role), isNull, reason: '$role: $path');
       }
     }
   });

@@ -25,6 +25,99 @@ class WorkspacePage extends StatefulWidget {
 
 typedef _Tile = ({IconData icon, String title, String subtitle, String path});
 
+/// The paths of a role's workspace tiles. A test holds each one to the router's role guard:
+/// the student's My fees tile was listed and the guard sent it back home.
+@visibleForTesting
+List<String> workspaceTilePaths(String role, {Set<String> caps = const {}}) =>
+    [for (final t in _tilesFor(role, caps)) t.path];
+
+/// Each role's tiles. [caps] are the admin areas the principal gave a teacher (M1.4).
+List<_Tile> _tilesFor(String role, Set<String> caps) {
+  final inbox = (icon: Icons.notifications_outlined, title: tr('Notifications'), subtitle: tr('Your inbox, quiet hours and alerts'), path: '/school/inbox');
+  switch (role) {
+    case 'student':
+      return [
+        (icon: Icons.today_outlined, title: tr('Today'), subtitle: tr('Your periods, homework due and the next exam'), path: '/school/today'),
+        (icon: Icons.calendar_view_week_outlined, title: tr('My week'), subtitle: tr('The timetable, with times'), path: '/school/week'),
+        (icon: Icons.assignment_outlined, title: tr('My homework'), subtitle: tr('Due work, answers and marks'), path: '/school/my-homework'),
+        (icon: Icons.insights_outlined, title: tr('My progress'), subtitle: tr('Subjects, chapters and what to revise'), path: '/school/my-learning'),
+        (icon: Icons.event_note_outlined, title: tr('My exams'), subtitle: tr('Your datesheet'), path: '/school/my-exams'),
+        (icon: Icons.grading_outlined, title: tr('My report card'), subtitle: tr('This term\'s marks by subject'), path: '/school/my-report-card'),
+        (icon: Icons.how_to_reg_outlined, title: tr('My attendance'), subtitle: tr('Days attended, and days away or late'), path: '/school/my-attendance'),
+        (icon: Icons.menu_book_outlined, title: tr('Class syllabus'), subtitle: tr('What your class has been taught, and the exam syllabus'), path: '/school/my-syllabus-progress'),
+        (icon: Icons.receipt_long_outlined, title: tr('My fees'), subtitle: tr('What is paid and still to pay'), path: '/school/my-fees'),
+        inbox,
+      ];
+    case 'parent':
+      return [
+        (icon: Icons.family_restroom_outlined, title: tr('My children'), subtitle: tr('Timetable, homework, progress and consent'), path: '/school/family'),
+        (icon: Icons.forum_outlined, title: tr('Messages'), subtitle: tr("Write to your child's teachers"), path: '/school/messages'),
+        inbox,
+      ];
+    case 'principal':
+      return [
+        (icon: Icons.library_books_outlined, title: tr('Question bank'), subtitle: tr('Coverage by chapter and topic; review answers'), path: '/school/question-bank'),
+        (icon: Icons.assessment_outlined, title: tr('Term report'), subtitle: tr('The term by class, section and subject; Excel or PDF'), path: '/school/term-report'),
+        (icon: Icons.how_to_reg_outlined, title: tr('Attendance & cover'), subtitle: tr('Mark absences, leave and substitutions'), path: '/school/cover'),
+        (icon: Icons.restore_outlined, title: tr('Periods owed'), subtitle: tr('Make up or waive lost periods; close a day at short notice'), path: '/school/periods-owed'),
+        (icon: Icons.assignment_outlined, title: tr('Homework'), subtitle: tr('Set, mark and follow up'), path: '/school/homework'),
+        (icon: Icons.insights_outlined, title: tr('Class progress'), subtitle: tr('Mastery by section and chapter'), path: '/school/class-progress'),
+        (icon: Icons.fact_check_outlined, title: tr('Class register'), subtitle: tr("Students' attendance for any class"), path: '/school/attendance'),
+        (icon: Icons.forum_outlined, title: tr('Messages'), subtitle: tr('Conversations with parents'), path: '/school/messages'),
+        (icon: Icons.table_chart_outlined, title: tr('Timetable'), subtitle: tr('Allocations, rooms, the bell; generate and publish'), path: '/school/timetable'),
+        (icon: Icons.menu_book_outlined, title: tr('Lesson plans'), subtitle: tr("Date each section's lessons from its book and timetable"), path: '/school/lesson-plans'),
+        (icon: Icons.date_range_outlined, title: tr('Macro calendar'), subtitle: tr("The year month by month, and each section's plan on it"), path: '/school/macro-calendar'),
+        (icon: Icons.rule_folder_outlined, title: tr('Exam syllabus'), subtitle: tr('Which chapters each exam covers; lock and publish'), path: '/school/exam-syllabus'),
+        (icon: Icons.tune_outlined, title: tr('Planning settings'), subtitle: tr('The week and each subject\'s periods the year plan uses'), path: '/school/planning-settings'),
+        (icon: Icons.badge_outlined, title: tr('School profile'), subtitle: tr('The name and logo printed on papers'), path: '/school/school-profile'),
+        (icon: Icons.grading_outlined, title: tr('Report cards'), subtitle: tr('A term\'s marks for a section, as a PDF'), path: '/school/report-cards'),
+        (icon: Icons.receipt_long_outlined, title: tr('Fees'), subtitle: tr('Fees per class, payments and dues'), path: '/school/fees'),
+        (icon: Icons.event_note_outlined, title: tr('Exams'), subtitle: tr('Datesheets and invigilation'), path: '/school/exams'),
+        (icon: Icons.rate_review_outlined, title: tr('Paper reviews'), subtitle: tr('Papers waiting for review or approval'), path: '/school/reviews'),
+        (icon: Icons.upload_file_outlined, title: tr('Import & export'), subtitle: tr('Sections, people, allocations, holidays'), path: '/school/import'),
+        (icon: Icons.admin_panel_settings_outlined, title: tr('Staff permissions'), subtitle: tr('Make a teacher an admin for one area'), path: '/school/grants'),
+        inbox,
+      ];
+    default:
+      // A teacher the principal made an admin sees those tools too (M1.4).
+      return [
+        if (caps.contains('leave'))
+          (icon: Icons.how_to_reg_outlined, title: tr('Attendance & cover'), subtitle: tr('You manage leave and cover'), path: '/school/cover'),
+        if (caps.contains('leave'))
+          (icon: Icons.restore_outlined, title: tr('Periods owed'), subtitle: tr('Make up or waive lost periods'), path: '/school/periods-owed'),
+        if (caps.contains('exams'))
+          (icon: Icons.event_note_outlined, title: tr('Exams'), subtitle: tr('You manage exam planning'), path: '/school/exams'),
+        if (caps.contains('exams'))
+          (icon: Icons.rule_folder_outlined, title: tr('Exam syllabus'), subtitle: tr('Which chapters each exam covers; lock and publish'), path: '/school/exam-syllabus'),
+        if (caps.contains('timetable'))
+          (icon: Icons.table_chart_outlined, title: tr('Timetable'), subtitle: tr('You manage the timetable'), path: '/school/timetable'),
+        if (caps.contains('timetable'))
+          (icon: Icons.menu_book_outlined, title: tr('Lesson plans'), subtitle: tr("Date each section's lessons from its book and timetable"), path: '/school/lesson-plans'),
+        if (caps.contains('users'))
+          (icon: Icons.upload_file_outlined, title: tr('Import & export'), subtitle: tr('You manage people'), path: '/school/import'),
+        if (caps.contains('qbank_review'))
+          (icon: Icons.library_books_outlined, title: tr('Question bank'), subtitle: tr('You review its answers'), path: '/school/question-bank?review=1')
+        else
+          (icon: Icons.library_books_outlined, title: tr('Question bank'), subtitle: tr('Coverage by chapter and topic'), path: '/school/question-bank'),
+        if (caps.contains('fees'))
+          (icon: Icons.receipt_long_outlined, title: tr('Fees'), subtitle: tr('You record fee payments'), path: '/school/fees'),
+        if (caps.contains('reports'))
+          (icon: Icons.assessment_outlined, title: tr('Term report'), subtitle: tr('You manage reports'), path: '/school/term-report'),
+        (icon: Icons.today_outlined, title: tr('My day'), subtitle: tr('Periods, duties and check-in'), path: '/school/my-day'),
+        (icon: Icons.fact_check_outlined, title: tr('Class register'), subtitle: tr("Take today's attendance for your classes"), path: '/school/attendance'),
+        (icon: Icons.calendar_view_week_outlined, title: tr('My week'), subtitle: tr('The timetable, with times'), path: '/school/week'),
+        (icon: Icons.assignment_outlined, title: tr('Homework'), subtitle: tr('Set, mark and follow up'), path: '/school/homework'),
+        (icon: Icons.insights_outlined, title: tr('Class progress'), subtitle: tr('Your sections, and who needs help'), path: '/school/class-progress'),
+        (icon: Icons.menu_book_outlined, title: tr('My syllabus'), subtitle: tr('Sign off what is taught; pace and the year plan'), path: '/school/my-syllabus'),
+        (icon: Icons.forum_outlined, title: tr('Messages'), subtitle: tr('Conversations with parents'), path: '/school/messages'),
+        (icon: Icons.rate_review_outlined, title: tr('Paper reviews'), subtitle: tr('Papers others asked you to review'), path: '/school/reviews'),
+        (icon: Icons.event_note_outlined, title: tr('My exam duties'), subtitle: tr('Invigilation roster'), path: '/school/my-exams'),
+        (icon: Icons.grading_outlined, title: tr('Report cards'), subtitle: tr('For your class, as its class teacher'), path: '/school/report-cards'),
+        inbox,
+      ];
+  }
+}
+
 class _WorkspacePageState extends State<WorkspacePage> {
   int _unread = 0;
   Set<String> _caps = {};
@@ -85,96 +178,10 @@ class _WorkspacePageState extends State<WorkspacePage> {
     }
   }
 
-  List<_Tile> _tiles(String role) {
-    final inbox = (icon: Icons.notifications_outlined, title: tr('Notifications'), subtitle: tr('Your inbox, quiet hours and alerts'), path: '/school/inbox');
-    switch (role) {
-      case 'student':
-        return [
-          (icon: Icons.today_outlined, title: tr('Today'), subtitle: tr('Your periods, homework due and the next exam'), path: '/school/today'),
-          (icon: Icons.calendar_view_week_outlined, title: tr('My week'), subtitle: tr('The timetable, with times'), path: '/school/week'),
-          (icon: Icons.assignment_outlined, title: tr('My homework'), subtitle: tr('Due work, answers and marks'), path: '/school/my-homework'),
-          (icon: Icons.insights_outlined, title: tr('My progress'), subtitle: tr('Subjects, chapters and what to revise'), path: '/school/my-learning'),
-          (icon: Icons.event_note_outlined, title: tr('My exams'), subtitle: tr('Your datesheet'), path: '/school/my-exams'),
-          (icon: Icons.grading_outlined, title: tr('My report card'), subtitle: tr('This term\'s marks by subject'), path: '/school/my-report-card'),
-          (icon: Icons.how_to_reg_outlined, title: tr('My attendance'), subtitle: tr('Days attended, and days away or late'), path: '/school/my-attendance'),
-          (icon: Icons.menu_book_outlined, title: tr('Class syllabus'), subtitle: tr('What your class has been taught, and the exam syllabus'), path: '/school/my-syllabus-progress'),
-          (icon: Icons.receipt_long_outlined, title: tr('My fees'), subtitle: tr('What is paid and still to pay'), path: '/school/my-fees'),
-          inbox,
-        ];
-      case 'parent':
-        return [
-          (icon: Icons.family_restroom_outlined, title: tr('My children'), subtitle: tr('Timetable, homework, progress and consent'), path: '/school/family'),
-          (icon: Icons.forum_outlined, title: tr('Messages'), subtitle: tr("Write to your child's teachers"), path: '/school/messages'),
-          inbox,
-        ];
-      case 'principal':
-        return [
-          (icon: Icons.library_books_outlined, title: tr('Question bank'), subtitle: tr('Coverage by chapter and topic; review answers'), path: '/school/question-bank'),
-          (icon: Icons.assessment_outlined, title: tr('Term report'), subtitle: tr('The term by class, section and subject; Excel or PDF'), path: '/school/term-report'),
-          (icon: Icons.how_to_reg_outlined, title: tr('Attendance & cover'), subtitle: tr('Mark absences, leave and substitutions'), path: '/school/cover'),
-          (icon: Icons.restore_outlined, title: tr('Periods owed'), subtitle: tr('Make up or waive lost periods; close a day at short notice'), path: '/school/periods-owed'),
-          (icon: Icons.assignment_outlined, title: tr('Homework'), subtitle: tr('Set, mark and follow up'), path: '/school/homework'),
-          (icon: Icons.insights_outlined, title: tr('Class progress'), subtitle: tr('Mastery by section and chapter'), path: '/school/class-progress'),
-          (icon: Icons.fact_check_outlined, title: tr('Class register'), subtitle: tr("Students' attendance for any class"), path: '/school/attendance'),
-          (icon: Icons.forum_outlined, title: tr('Messages'), subtitle: tr('Conversations with parents'), path: '/school/messages'),
-          (icon: Icons.table_chart_outlined, title: tr('Timetable'), subtitle: tr('Allocations, rooms, the bell; generate and publish'), path: '/school/timetable'),
-          (icon: Icons.menu_book_outlined, title: tr('Lesson plans'), subtitle: tr("Date each section's lessons from its book and timetable"), path: '/school/lesson-plans'),
-          (icon: Icons.date_range_outlined, title: tr('Macro calendar'), subtitle: tr("The year month by month, and each section's plan on it"), path: '/school/macro-calendar'),
-          (icon: Icons.rule_folder_outlined, title: tr('Exam syllabus'), subtitle: tr('Which chapters each exam covers; lock and publish'), path: '/school/exam-syllabus'),
-          (icon: Icons.tune_outlined, title: tr('Planning settings'), subtitle: tr('The week and each subject\'s periods the year plan uses'), path: '/school/planning-settings'),
-          (icon: Icons.badge_outlined, title: tr('School profile'), subtitle: tr('The name and logo printed on papers'), path: '/school/school-profile'),
-          (icon: Icons.grading_outlined, title: tr('Report cards'), subtitle: tr('A term\'s marks for a section, as a PDF'), path: '/school/report-cards'),
-          (icon: Icons.receipt_long_outlined, title: tr('Fees'), subtitle: tr('Fees per class, payments and dues'), path: '/school/fees'),
-          (icon: Icons.event_note_outlined, title: tr('Exams'), subtitle: tr('Datesheets and invigilation'), path: '/school/exams'),
-          (icon: Icons.rate_review_outlined, title: tr('Paper reviews'), subtitle: tr('Papers waiting for review or approval'), path: '/school/reviews'),
-          (icon: Icons.upload_file_outlined, title: tr('Import & export'), subtitle: tr('Sections, people, allocations, holidays'), path: '/school/import'),
-          (icon: Icons.admin_panel_settings_outlined, title: tr('Staff permissions'), subtitle: tr('Make a teacher an admin for one area'), path: '/school/grants'),
-          inbox,
-        ];
-      default:
-        // A teacher the principal made an admin sees those tools too (M1.4).
-        return [
-          if (_caps.contains('leave'))
-            (icon: Icons.how_to_reg_outlined, title: tr('Attendance & cover'), subtitle: tr('You manage leave and cover'), path: '/school/cover'),
-          if (_caps.contains('leave'))
-            (icon: Icons.restore_outlined, title: tr('Periods owed'), subtitle: tr('Make up or waive lost periods'), path: '/school/periods-owed'),
-          if (_caps.contains('exams'))
-            (icon: Icons.event_note_outlined, title: tr('Exams'), subtitle: tr('You manage exam planning'), path: '/school/exams'),
-          if (_caps.contains('exams'))
-            (icon: Icons.rule_folder_outlined, title: tr('Exam syllabus'), subtitle: tr('Which chapters each exam covers; lock and publish'), path: '/school/exam-syllabus'),
-          if (_caps.contains('timetable'))
-            (icon: Icons.table_chart_outlined, title: tr('Timetable'), subtitle: tr('You manage the timetable'), path: '/school/timetable'),
-          if (_caps.contains('timetable'))
-            (icon: Icons.menu_book_outlined, title: tr('Lesson plans'), subtitle: tr("Date each section's lessons from its book and timetable"), path: '/school/lesson-plans'),
-          if (_caps.contains('users'))
-            (icon: Icons.upload_file_outlined, title: tr('Import & export'), subtitle: tr('You manage people'), path: '/school/import'),
-          if (_caps.contains('qbank_review'))
-            (icon: Icons.library_books_outlined, title: tr('Question bank'), subtitle: tr('You review its answers'), path: '/school/question-bank?review=1')
-          else
-            (icon: Icons.library_books_outlined, title: tr('Question bank'), subtitle: tr('Coverage by chapter and topic'), path: '/school/question-bank'),
-          if (_caps.contains('fees'))
-            (icon: Icons.receipt_long_outlined, title: tr('Fees'), subtitle: tr('You record fee payments'), path: '/school/fees'),
-          if (_caps.contains('reports'))
-            (icon: Icons.assessment_outlined, title: tr('Term report'), subtitle: tr('You manage reports'), path: '/school/term-report'),
-          (icon: Icons.today_outlined, title: tr('My day'), subtitle: tr('Periods, duties and check-in'), path: '/school/my-day'),
-          (icon: Icons.fact_check_outlined, title: tr('Class register'), subtitle: tr("Take today's attendance for your classes"), path: '/school/attendance'),
-          (icon: Icons.calendar_view_week_outlined, title: tr('My week'), subtitle: tr('The timetable, with times'), path: '/school/week'),
-          (icon: Icons.assignment_outlined, title: tr('Homework'), subtitle: tr('Set, mark and follow up'), path: '/school/homework'),
-          (icon: Icons.insights_outlined, title: tr('Class progress'), subtitle: tr('Your sections, and who needs help'), path: '/school/class-progress'),
-          (icon: Icons.menu_book_outlined, title: tr('My syllabus'), subtitle: tr('Sign off what is taught; pace and the year plan'), path: '/school/my-syllabus'),
-          (icon: Icons.forum_outlined, title: tr('Messages'), subtitle: tr('Conversations with parents'), path: '/school/messages'),
-          (icon: Icons.rate_review_outlined, title: tr('Paper reviews'), subtitle: tr('Papers others asked you to review'), path: '/school/reviews'),
-          (icon: Icons.event_note_outlined, title: tr('My exam duties'), subtitle: tr('Invigilation roster'), path: '/school/my-exams'),
-          (icon: Icons.grading_outlined, title: tr('Report cards'), subtitle: tr('For your class, as its class teacher'), path: '/school/report-cards'),
-          inbox,
-        ];
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final tiles = _tiles(CurrentSession.role);
+    final tiles = _tilesFor(CurrentSession.role, _caps);
     return Scaffold(
       appBar: destinationAppBar(context, title: Text(tr('School')), actions: [
         // English / हिन्दी for these pages, per device (TA-9): the same

@@ -441,14 +441,17 @@ def plan_for_book(store, *, school_id: str, academic_year_id: str, book_id: str,
     plan = mp.classify_slots(slots, config.buffer if config else None, reserved)
     lessons, names, lnames, est, order, missing = _lessons_of(store, academic_year_id, book_id)
     if missing:
-        warnings.append(f"{len(missing)} subtopic(s) have no teaching-time estimate and are not in the plan")
+        verb = "has" if len(missing) == 1 else "have"
+        warnings.append(f"{mp.counted(len(missing), 'part')} of the book {verb} no teaching-time estimate, "
+                        "so they are not in the plan")
     shortfall = mp.lay_lessons(plan, lessons)
     if shortfall:
         lacking = sum(s.periods for s in shortfall)
-        warnings.append(f"the year's teaching periods are {lacking} short of the syllabus's estimates; "
-                        f"{len(shortfall)} subtopic(s) do not fit")
+        verb = "does" if len(shortfall) == 1 else "do"
+        warnings.append(f"The year is {mp.counted(lacking, 'teaching period')} short of the syllabus's "
+                        f"estimates; {mp.counted(len(shortfall), 'part')} of the book {verb} not fit")
     if config is None:
-        warnings.append("no macro-plan settings for this class yet: no buffers or PA cushions are reserved")
+        warnings.append("No planning settings for this class yet, so no buffer or assessment periods are kept free")
     return BookPlan(book_id=book_id, section_id=section_id, grade_number=grade,
                     config_version=config.version if config else 0,
                     provisional=config.provisional if config else (), slots=plan,

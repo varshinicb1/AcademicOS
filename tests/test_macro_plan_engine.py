@@ -332,7 +332,7 @@ def test_pace_using_buffer_when_the_lag_fits_the_buffers_left():
 def test_pace_behind_when_the_buffers_left_cannot_absorb_it():
     plan = _plan_with_buffers()
     p = mp.pace_status(plan, today=plan[12].on, done_periods=5)
-    assert p.status == "behind" and "recalculate" in p.action
+    assert p.status == "behind" and "recalculate" in p.action.lower()
 
 
 def test_pace_counts_only_the_buffers_before_the_next_locked_exam():
@@ -341,3 +341,30 @@ def test_pace_counts_only_the_buffers_before_the_next_locked_exam():
     assert p.buffer_remaining == 1 and p.status == "using_buffer"
     p = mp.pace_status(plan, today=plan[12].on, done_periods=8, until=plan[17].on)
     assert p.status == "behind"
+
+
+def test_pace_texts_read_as_sentences_with_the_right_plurals():
+    plan = _plan_with_buffers()
+    p = mp.pace_status(plan, today=plan[12].on, done_periods=9)
+    assert p.explanation == "1 period behind the plan; 2 buffer periods are left to absorb it"
+    assert p.action == "Use the coming buffer periods to catch up."
+    p = mp.pace_status(plan, today=plan[12].on, done_periods=1)
+    assert p.explanation == "9 periods behind the plan and only 2 buffer periods are left"
+    assert p.action == "Recalculate the remaining plan, or find extra periods."
+    p = mp.pace_status(plan, today=plan[1].on, done_periods=1)
+    assert p.explanation == "1 period of teaching done; the plan expected 1 by today"
+    assert "(s)" not in p.explanation
+
+
+def test_a_month_names_a_lesson_or_part_with_no_name_without_showing_its_id():
+    slots = _days("2026-04-01", 6)
+    plan = mp.classify_slots(slots, mp.BufferPolicy(5, 1), {})
+    mp.lay_lessons(plan, _lessons([5]))
+    lesson = mp.monthly_rollup(plan, {}, {})[0].lessons[0]
+    assert lesson.name == "Unnamed chapter"
+    assert lesson.first_subtopic == "Unnamed part" and lesson.last_subtopic == "Unnamed part"
+
+
+def test_counted_says_one_or_many():
+    assert mp.counted(1, "period") == "1 period" and mp.counted(0, "period") == "0 periods"
+    assert mp.counted(3, "buffer period") == "3 buffer periods"

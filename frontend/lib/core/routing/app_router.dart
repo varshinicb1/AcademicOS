@@ -522,6 +522,8 @@ const _studentPages = [
   '/school/my-report-card', '/school/inbox', '/school/guide', '/school/practice', '/practice', '/settings',
   // Every page of a student's menu: the guard sent Attendance and Syllabus back home.
   '/school/my-attendance', '/school/my-syllabus-progress',
+  // The My fees tile (FEE-1); the guard sent it back home.
+  '/school/my-fees',
 ];
 const _parentPages = [
   '/school/family', '/school/inbox', '/school/guide', '/school/my-exams', '/school/my-homework', '/settings',
