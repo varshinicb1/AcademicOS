@@ -15,7 +15,12 @@ means on `master` (code and tests); it is live only once CI deploys it and `/hea
 | MS-12, MS-15 | Teacher roadmap, sign-off, exam view | P0 | built | frontend | `my_syllabus_page.dart`, `macro_month_card.dart` | `syllabus_pages_test.dart` | #191 | no | none |
 | MS-16, MS-17 | Student/parent syllabus tracker and exam scope | P0 | built | backend + frontend | `syllabus_routes.py` (`/class-tracker`), `class_syllabus_view.dart`, `family_page.dart` | `test_syllabus_routes.py`, `syllabus_pages_test.dart` | #188, #191 | no | none |
 | MS-18 | Chapter-complete and scope-published notifications | P1 | merged | backend | `operations/notifications.py`, `syllabus_routes.py` | `test_syllabus_routes.py` | #188 (via #190) | no | none |
-| MS-1 | AI-assisted calendar extraction with review | P1 | to do | backend | | | | | the calendar file (OQ-11) |
-| MS-19 | Textbook registry fields; Altura books | P1 | to do | data | | | | | OQ-9 |
-| — | Staging environment and deploy | P0 | blocked | infra | [infrastructure.md](infrastructure.md) | | | | owner: new Google Cloud project, then the GitHub variables |
+| MS-1 | Read a calendar from text into entries to review, then apply the reviewed ones (fixed rules, no AI) | P1 | built | backend + app | `curriculum/calendar_ingest.py`, `macro_plan_routes.py`, `calendar_import_page.dart` | `test_calendar_import.py`, `calendar_import_page_test.dart` | this branch | no | none |
+| MS-1 | OCR or AI reading of a scanned or PDF calendar, behind the review step | P2 | to do | backend | | | | | the real calendar file (OQ-11) to test against |
+| MS-19 | Book edition and source note | P1 | built | backend | `curriculum/models.py`, `store.py`, `routes.py` | `test_curriculum_book_selection.py` | this branch | no | none |
+| MS-19 | Altura books for classes 1-5 | P1 | blocked | data | | | | | OQ-9: the contents pages |
+| — | First deploy to the new Google project | P0 | done | infra | [infrastructure.md](infrastructure.md) | | run 46325661100 | backend and web console, commit 017d4f0 | owner: remove FRESH_INSTALL |
+| — | Staging environment, budget alert, smoke test | P0 | plan written | infra | [staging-and-budget.md](staging-and-budget.md) | | | no | owner decision (`deploy/`, workflows, billing) |
+| — | Security, malformed-input and concurrency checks on the macro, calendar and syllabus routes | P0 | built | QA | `tests/test_macro_security.py` | same | this branch | no | none |
+| — | The demo as one end-to-end test | P0 | built | QA | `tests/test_macro_end_to_end.py` | same | #193 | no | none |
 | — | End-to-end demo script (20 steps) | P0 | written | QA | [demo.md](demo.md) | | this PR | | the screens in #191 for steps 11-20 |
