@@ -317,8 +317,8 @@ def reserve_pa_cushions(slots: Sequence[date], assessments: Iterable[Assessment]
                 and i not in taken]
         want = exam + cushion.revision
         if len(free) < want:
-            warnings.append(f"{a.label} on {a.on.isoformat()}: the subject has {len(free)} free "
-                            f"period(s) before it and the cushion needs {want}")
+            warnings.append(f"{a.label} on {a.on.isoformat()}: the subject has {counted(len(free), 'free period')} "
+                            f"before it and the cushion needs {want}")
         chosen = free[-want:] if want else []
         n_rev = max(0, len(chosen) - exam)
         for j, i in enumerate(chosen):
@@ -418,6 +418,15 @@ class MonthPlan:
     lessons: list[MonthLesson] = field(default_factory=list)
 
 
+# Shown in place of an internal id when the book has no name for a chapter or part.
+UNNAMED_LESSON, UNNAMED_PART = "Unnamed chapter", "Unnamed part"
+
+
+def counted(count: int, noun: str) -> str:
+    """'1 period', '2 periods': readable counts for the principal's screens."""
+    return f"{count} {noun}{'' if count == 1 else 's'}"
+
+
 def monthly_rollup(plan: Sequence[SlotPlan], names: dict[str, str],
                    lesson_names: dict[str, str]) -> list[MonthPlan]:
     """The plan month by month, with each lesson's periods in the month, its
@@ -450,9 +459,10 @@ def monthly_rollup(plan: Sequence[SlotPlan], names: dict[str, str],
         ms = spans[lid]
         k = ms.index(m)
         months[m].lessons.append(MonthLesson(
-            lesson_id=lid, name=lesson_names.get(lid, lid), periods=len(slots), total_periods=total[lid],
-            first_subtopic=names.get(slots[0].subtopic_id, slots[0].subtopic_id),
-            last_subtopic=names.get(slots[-1].subtopic_id, slots[-1].subtopic_id),
+            lesson_id=lid, name=lesson_names.get(lid) or UNNAMED_LESSON, periods=len(slots),
+            total_periods=total[lid],
+            first_subtopic=names.get(slots[0].subtopic_id) or UNNAMED_PART,
+            last_subtopic=names.get(slots[-1].subtopic_id) or UNNAMED_PART,
             continues_from=ms[0] if k > 0 else None,
             continues_into=ms[k + 1] if k + 1 < len(ms) else None))
     return list(months.values())
@@ -498,11 +508,13 @@ def pace_status(plan: Sequence[SlotPlan], *, today: date, done_periods: int,
     lag = expected - done_periods
     if lag <= 0:
         return Pace(ON_TRACK, expected, done_periods, lag, planned, elapsed, remaining,
-                    f"{done_periods} period(s) of teaching done; the plan expected {expected} by today")
+                    f"{counted(done_periods, 'period')} of teaching done; the plan expected {expected} by today")
     if lag <= remaining:
         return Pace(USING_BUFFER, expected, done_periods, lag, planned, elapsed, remaining,
-                    f"{lag} period(s) behind the plan; {remaining} buffer period(s) are left to absorb it",
-                    "use the coming buffer periods to catch up")
+                    f"{counted(lag, 'period')} behind the plan; {counted(remaining, 'buffer period')} "
+                    f"{'is' if remaining == 1 else 'are'} left to absorb it",
+                    "Use the coming buffer periods to catch up.")
     return Pace(BEHIND, expected, done_periods, lag, planned, elapsed, remaining,
-                f"{lag} period(s) behind the plan and only {remaining} buffer period(s) are left",
-                "recalculate the remaining plan, or find extra periods")
+                f"{counted(lag, 'period')} behind the plan and only {counted(remaining, 'buffer period')} "
+                f"{'is' if remaining == 1 else 'are'} left",
+                "Recalculate the remaining plan, or find extra periods.")
