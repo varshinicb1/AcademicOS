@@ -59,6 +59,7 @@ import '../../presentation/workspace/lesson_plan_page.dart';
 import '../../presentation/workspace/periods_owed_page.dart';
 import '../../presentation/workspace/school_profile_page.dart';
 import '../../presentation/workspace/planning_settings_page.dart';
+import '../../presentation/workspace/calendar_import_page.dart';
 import '../../presentation/workspace/macro_calendar_page.dart';
 import '../../presentation/workspace/my_syllabus_page.dart';
 import '../../presentation/workspace/exam_syllabus_page.dart';
@@ -320,6 +321,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               // The macro-scheduler (MS-1 .. MS-9): the planning settings and the year plan.
               GoRoute(path: 'planning-settings', builder: (context, state) => const PlanningSettingsPage()),
               GoRoute(path: 'macro-calendar', builder: (context, state) => const MacroCalendarPage()),
+              GoRoute(path: 'calendar-import', builder: (context, state) => const CalendarImportPage()),
               // Syllabus sign-off and the exam syllabus (MS-9 .. MS-17).
               GoRoute(path: 'my-syllabus', builder: (context, state) => const MySyllabusPage()),
               GoRoute(path: 'exam-syllabus', builder: (context, state) => const ExamSyllabusPage()),
@@ -533,7 +535,7 @@ const _parentPages = [
 
 /// What a teacher is never offered: the owner's overview, the principal's invitations and
 /// the principal's staff permissions.
-const _principalOnly = ['/owner', '/admin', '/school/grants'];
+const _principalOnly = ['/owner', '/admin', '/school/grants', '/school/calendar-import'];
 
 bool _under(String location, String page) => location == page || location.startsWith('$page/');
 
