@@ -65,4 +65,4 @@ Set on the Cloud Run service (already in the workflow: `--max-instances=1`); add
 Production: `gcloud run services update-traffic academicos-backend --region=asia-south1 --to-revisions=<previous>=100`
 (each deploy is a revision; list them with `gcloud run revisions list`). Web: Firebase Hosting keeps
 releases; roll back from the console's Hosting page. Database: point-in-time recovery is on
-(`bootstrap.sh` step "Cloud SQL"); the restore drill is `docs/` R-A2.
+(`SQL_PITR=1`, the default in `bootstrap.sh`); the restore steps are in `docs/incident-response-runbook.md`.
