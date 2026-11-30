@@ -504,7 +504,8 @@ def list_subjects(grade_id: str,
 
 def _book_response(b, selected_id: Optional[str]) -> BookResponse:
     return BookResponse(id=b.id, subject_id=b.subject_id, board_id=b.board_id, title=b.title,
-                        publisher=b.publisher, status=b.status, selected=b.id == selected_id)
+                        publisher=b.publisher, edition=b.edition, source_note=b.source_note,
+                        status=b.status, selected=b.id == selected_id)
 
 
 @router.get("/subjects/{subject_id}/books", response_model=list[BookResponse])
@@ -536,7 +537,9 @@ def add_book(subject_id: str, req: AddBookRequest,
     publisher = (req.publisher or "").strip() or None
     # 'processing': no chapters yet -- they arrive via /books/{id}/toc/ingest.
     b = store.create_book(subject_id=subject_id, board_id=req.board_id, title=title,
-                          publisher=publisher, status="processing")
+                          publisher=publisher, status="processing",
+                          edition=(req.edition or "").strip() or None,
+                          source_note=(req.source_note or "").strip() or None)
     selected = store.selected_book_for_subject(subject_id)
     return _book_response(b, selected.id if selected is not None else None)
 

@@ -187,7 +187,9 @@ CREATE TABLE IF NOT EXISTS books (
   title        TEXT NOT NULL,
   publisher    TEXT,
   source_doc_ids TEXT,   -- json list
-  status       TEXT NOT NULL DEFAULT 'selected'
+  status       TEXT NOT NULL DEFAULT 'selected',
+  edition      TEXT,
+  source_note  TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_books_subject ON books(subject_id);
 
@@ -530,6 +532,11 @@ class CurriculumStore(SchoolModelMixin, TeachingGroupsMixin, CoverMixin, SchoolP
                 self._exec(f"ALTER TABLE teaching_allocations ADD COLUMN {col} {ddl}")
         self._exec("CREATE INDEX IF NOT EXISTS idx_tt_co_teacher "
                    "ON timetable_entries(co_teacher_id, day_of_week, period)")
+        # MS-19: a book's edition and where its contents came from.
+        book_cols = {r["name"] for r in self._fetchall("PRAGMA table_info(books)")}
+        for col in ("edition", "source_note"):
+            if book_cols and col not in book_cols:
+                self._exec(f"ALTER TABLE books ADD COLUMN {col} TEXT")
         # SCH-6/SCH-7 automation: the school's rules for make-up periods and
         # unanswered substitutions (staff_policy.StaffPolicy).
         policy_cols = {r["name"] for r in self._fetchall("PRAGMA table_info(staff_policies)")}
@@ -994,9 +1001,11 @@ class CurriculumStore(SchoolModelMixin, TeachingGroupsMixin, CoverMixin, SchoolP
     def create_book(self, *, subject_id: str, board_id: str, title: str,
                     publisher: Optional[str] = None,
                     source_doc_ids: Optional[list[str]] = None,
-                    status: str = "selected") -> "Any":
+                    status: str = "selected", edition: Optional[str] = None,
+                    source_note: Optional[str] = None) -> "Any":
         b = Book(id=new_id("book"), subject_id=subject_id, board_id=board_id, title=title,
-                publisher=publisher, source_doc_ids=source_doc_ids or [], status=status)
+                publisher=publisher, source_doc_ids=source_doc_ids or [], status=status,
+                edition=edition, source_note=source_note)
         with self._conn_lock:
             # A subject's one book is its edition only implicitly (no
             # book_selections row). Before a second book arrives, write that
@@ -1008,10 +1017,10 @@ class CurriculumStore(SchoolModelMixin, TeachingGroupsMixin, CoverMixin, SchoolP
                     and self._selection_row(year_id, subject_id) is None):
                 self._write_selection(year_id, subject_id, existing[0].id)
             self._exec(
-                "INSERT INTO books (id, subject_id, board_id, title, publisher, source_doc_ids, status) "
-                "VALUES (?,?,?,?,?,?,?)",
+                "INSERT INTO books (id, subject_id, board_id, title, publisher, source_doc_ids, status, "
+                "edition, source_note) VALUES (?,?,?,?,?,?,?,?,?)",
                 (b.id, b.subject_id, b.board_id, b.title, b.publisher,
-                 json.dumps(b.source_doc_ids), b.status))
+                 json.dumps(b.source_doc_ids), b.status, b.edition, b.source_note))
         self._commit()
         return b
 

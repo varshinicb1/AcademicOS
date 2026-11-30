@@ -7488,8 +7488,12 @@ export interface components {
         AddBookRequest: {
             /** Boardid */
             boardId: string;
+            /** Edition */
+            edition?: string | null;
             /** Publisher */
             publisher?: string | null;
+            /** Sourcenote */
+            sourceNote?: string | null;
             /** Title */
             title: string;
         };
@@ -8283,6 +8287,8 @@ export interface components {
         BookResponse: {
             /** Boardid */
             boardId: string;
+            /** Edition */
+            edition?: string | null;
             /** Id */
             id: string;
             /** Publisher */
@@ -8292,6 +8298,8 @@ export interface components {
              * @default false
              */
             selected: boolean;
+            /** Sourcenote */
+            sourceNote?: string | null;
             /** Status */
             status: string;
             /** Subjectid */

@@ -469,3 +469,40 @@ def test_delayed_topics_name_the_book_each_overdue_lesson_belongs_to(world):
     assert {row["bookTitle"] for row in rows} == {
         "CBSE Class 10 Mathematics — official curriculum (NCERT)", "New edition"}
     assert {row["isChosenEdition"] for row in rows} == {False, True}
+
+
+def test_a_book_keeps_its_publisher_edition_and_where_its_contents_came_from(world):
+    """MS-19, the textbook registry: a publisher-agnostic book carries its edition as printed and the
+    source of its contents, set by the principal and read back with the book."""
+    r = _add_book(world, publisher="Altura", edition="2026-27 reprint",
+                  sourceNote="contents page read by the principal")
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert (body["publisher"], body["edition"], body["sourceNote"]) == (
+        "Altura", "2026-27 reprint", "contents page read by the principal")
+    listed = {b["id"]: b for b in world.client.get(
+        f"{BASE}/subjects/{world.subject}/books", headers=world.p1).json()}
+    assert listed[body["id"]]["edition"] == "2026-27 reprint"
+    assert listed[world.seeded]["edition"] is None and listed[world.seeded]["sourceNote"] is None
+    blank = _add_book(world, edition="   ")
+    assert blank.json()["edition"] is None                          # whitespace is not an edition
+    assert _add_book(world, edition="x" * 81).status_code == 422
+
+
+def test_a_store_made_before_editions_gains_the_columns_and_keeps_its_books(tmp_path):
+    """The books table on a school's existing file has no edition or source_note column: opening it
+    adds them and the old book reads back with none."""
+    from academicos.curriculum.store import CurriculumStore
+    path = tmp_path / "old.db"
+    old = sqlite3.connect(path)
+    old.executescript(
+        "CREATE TABLE books (id TEXT PRIMARY KEY, subject_id TEXT NOT NULL, board_id TEXT NOT NULL, "
+        "title TEXT NOT NULL, publisher TEXT, source_doc_ids TEXT, status TEXT NOT NULL DEFAULT 'selected');"
+        "INSERT INTO books VALUES ('book_old', 'subj_1', 'board_1', 'Old title', 'NCERT', '[]', 'ready');")
+    old.commit()
+    old.close()
+    store = CurriculumStore(path)
+    book = store.get_book("book_old")
+    assert (book.title, book.publisher, book.edition, book.source_note) == ("Old title", "NCERT", None, None)
+    newer = store.create_book(subject_id="subj_1", board_id="board_1", title="New", edition="2026-27")
+    assert store.get_book(newer.id).edition == "2026-27"

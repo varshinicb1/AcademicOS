@@ -147,9 +147,22 @@
             "title": "Boardid",
             "type": "string"
           },
+          "edition": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edition"
+          },
           "publisher": {
             "anyOf": [
               {
+                "maxLength": 120,
                 "type": "string"
               },
               {
@@ -157,6 +170,18 @@
               }
             ],
             "title": "Publisher"
+          },
+          "sourceNote": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sourcenote"
           },
           "title": {
             "minLength": 1,
@@ -2324,6 +2349,17 @@
             "title": "Boardid",
             "type": "string"
           },
+          "edition": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edition"
+          },
           "id": {
             "title": "Id",
             "type": "string"
@@ -2343,6 +2379,17 @@
             "default": false,
             "title": "Selected",
             "type": "boolean"
+          },
+          "sourceNote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sourcenote"
           },
           "status": {
             "title": "Status",

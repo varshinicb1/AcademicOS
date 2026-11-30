@@ -113,6 +113,10 @@ class Book:
     publisher: Optional[str] = None
     source_doc_ids: list[str] = field(default_factory=list)
     status: str = "selected"   # selected | processing | ready
+    # MS-19, the textbook registry: the edition (or reprint) as printed, and where the contents came
+    # from ("read from the contents page, checked by the principal"). Both are the school's own words.
+    edition: Optional[str] = None
+    source_note: Optional[str] = None
 
 
 @dataclass
