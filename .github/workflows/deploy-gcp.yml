@@ -424,6 +424,7 @@ jobs:
             --project "$PROJECT_ID" \
             --region "$REGION" \
             --platform=managed \
+            --quiet \
             --allow-unauthenticated \
             --concurrency=40 \
             --timeout=300 \
@@ -443,8 +444,7 @@ jobs:
             --container=clamav \
             --image "$CLAM_IMAGE" \
             --cpu=1 --memory=3Gi \
-            --startup-probe=tcpSocket.port=3310,initialDelaySeconds=10,periodSeconds=10,timeoutSeconds=5,failureThreshold=30 \
-            --quiet
+            --startup-probe=tcpSocket.port=3310,initialDelaySeconds=10,periodSeconds=10,timeoutSeconds=5,failureThreshold=30
 
           URL="$(gcloud run services describe "$SERVICE" \
             --project "$PROJECT_ID" --region "$REGION" \

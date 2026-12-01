@@ -156,3 +156,13 @@ def test_uploads_stay_scan_required_and_the_scanner_image_is_built():
     assert "_CLAM_IMAGE" in build and "deploy/gcp/clamav" in build
     dockerfile = (WORKFLOW.parents[2] / "deploy" / "gcp" / "clamav" / "Dockerfile").read_text(encoding="utf-8")
     assert re.search(r"^FROM clamav/clamav:\d+\.\d+\.\d+$", dockerfile, re.M), "pin the ClamAV image tag"
+
+
+def test_service_level_flags_come_before_the_first_container():
+    """gcloud reads every flag after `--container=` as that container's; `--quiet` there is
+    "unrecognized arguments" (the deploy of the sidecar failed on it, 2026-12-01)."""
+    run = _deploy_script()
+    deploy = run[run.index('gcloud run deploy'):]
+    first = deploy.index("--container=")
+    assert "--quiet" in deploy[:first]
+    assert "--quiet" not in deploy[first:]
