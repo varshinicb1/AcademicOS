@@ -13115,10 +13115,25 @@ export interface components {
             fatherName: string;
             /** Gender */
             gender: string;
+            /**
+             * Login
+             * @default
+             */
+            login: string;
             /** Mothername */
             motherName: string;
+            /**
+             * Name
+             * @default
+             */
+            name: string;
             /** Parentphone */
             parentPhone: string;
+            /**
+             * Section
+             * @default
+             */
+            section: string;
             /** Status */
             status: string;
             /** Studentid */

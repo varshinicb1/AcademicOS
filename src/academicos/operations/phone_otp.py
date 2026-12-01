@@ -66,6 +66,11 @@ def enabled() -> bool:
     return os.environ.get("ACOS_PHONE_OTP", "").strip().lower() in ("on", "1", "true", "yes")
 
 
+def gateway_ready() -> bool:
+    """The platform's MSG91 key is set, and there is a platform template (a school may bring its own)."""
+    return bool(_cred("ACOS_SMS_AUTHKEY"))
+
+
 def _hash(phone: str, code: str) -> str:
     return hashlib.sha256(f"{phone}:{code}".encode("utf-8")).hexdigest()
 

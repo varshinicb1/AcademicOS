@@ -66,6 +66,7 @@ import '../../presentation/workspace/exam_syllabus_page.dart';
 import '../../presentation/workspace/class_syllabus_view.dart';
 import '../../presentation/onboarding/pages/setup_wizard_page.dart';
 import '../../presentation/workspace/onboarding_page.dart';
+import '../../presentation/workspace/student_records_page.dart';
 import '../../presentation/workspace/report_cards_page.dart';
 import '../../presentation/workspace/owner_pages.dart';
 import '../session/current_session.dart';
@@ -100,7 +101,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         name: 'login',
         builder: (context, state) => LoginPage(
             inviteCode: state.uri.queryParameters['invite'],
-            schoolId: state.uri.queryParameters['school']),
+            schoolId: state.uri.queryParameters['school'],
+            signInName: state.uri.queryParameters['u'],
+            pin: state.uri.queryParameters['p']),
       ),
       ShellRoute(
         // The teacher and student app builds get a phone shell (app_mode.dart).
@@ -329,6 +332,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(path: 'my-syllabus-progress', builder: (context, state) => const MySyllabusProgressPage()),
               GoRoute(path: 'setup', builder: (context, state) => const SetupWizardPage()),
               GoRoute(path: 'onboarding', builder: (context, state) => const OnboardingPage()),
+              GoRoute(path: 'students', builder: (context, state) => const StudentRecordsPage()),
               GoRoute(path: 'report-cards', builder: (context, state) => const ReportCardsPage()),
               GoRoute(path: 'my-report-card', builder: (context, state) =>
                   StudentReportCardPage(studentId: CurrentSession.userId, name: CurrentSession.name)),
@@ -537,7 +541,7 @@ const _parentPages = [
 
 /// What a teacher is never offered: the owner's overview, the principal's invitations and
 /// the principal's staff permissions.
-const _principalOnly = ['/owner', '/admin', '/school/grants', '/school/calendar-import', '/school/onboarding'];
+const _principalOnly = ['/owner', '/admin', '/school/grants', '/school/calendar-import', '/school/onboarding', '/school/students'];
 
 bool _under(String location, String page) => location == page || location.startsWith('$page/');
 

@@ -23,6 +23,9 @@ router = APIRouter(prefix="/api/v1/admin/students")
 
 class ProfileOut(Camel):
     student_id: str
+    name: str = ""
+    login: str = ""           # the sign-in name of a student with a PIN login; empty for an emailed student
+    section: str = ""
     admission_no: str
     gender: str
     dob: str
@@ -46,8 +49,10 @@ class ProfileIn(Camel):
     transport: Optional[bool] = None
 
 
-def _out(r: dict) -> ProfileOut:
-    return ProfileOut(student_id=r["student_id"], admission_no=r["admission_no"], gender=r["gender"], dob=r["dob"],
+def _out(r: dict, who: Optional[dict] = None) -> ProfileOut:
+    who = who or {}
+    return ProfileOut(student_id=r["student_id"], name=who.get("name", ""), login=who.get("login", ""),
+                      section=who.get("section", ""), admission_no=r["admission_no"], gender=r["gender"], dob=r["dob"],
                       father_name=r["father_name"], mother_name=r["mother_name"], parent_phone=r["parent_phone"],
                       status=r["status"], transport=bool(r["transport"]), updated_at=r["updated_at"])
 
@@ -55,6 +60,20 @@ def _out(r: dict) -> ProfileOut:
 def _audit(action: str, principal: User, details: dict) -> None:
     from ..curriculum.school_model_routes import _audit as audit
     audit(action, principal, details)
+
+
+def _who(users, cs, school_id: str, student_id: str) -> dict:
+    """The name, PIN-login name and class of a student, for the screen."""
+    u = users.get(student_id)
+    if u is None or u.school_id != school_id:
+        return {}
+    e = cs.enrollment_for_student(student_id)
+    section = ""
+    if e is not None and e.section_id:
+        sec = cs.get_section(e.section_id)
+        section = cs._section_label(sec) if sec else ""
+    return {"name": u.name, "login": u.email if u.email.endswith(f"@students.{school_id}") else "",
+            "section": section}
 
 
 def _student_of(principal: User, student_id: str) -> User:
@@ -67,7 +86,12 @@ def _student_of(principal: User, student_id: str) -> User:
 
 @router.get("/profiles", response_model=list[ProfileOut])
 def list_profiles(principal: User = Depends(require_principal)) -> list[ProfileOut]:
-    return [_out(r) for r in store().student_profiles(principal.school_id)]
+    from ..curriculum import routes as cr
+    users, cs = cr._require_users(), cr._require()
+    out = []
+    for r in store().student_profiles(principal.school_id):
+        out.append(_out(r, _who(users, cs, principal.school_id, r["student_id"])))
+    return out
 
 
 @router.get("/{student_id}/profile", response_model=ProfileOut)
@@ -76,7 +100,8 @@ def get_profile(student_id: str, principal: User = Depends(require_principal)) -
     r = store().student_profile(principal.school_id, student_id)
     if r is None:
         raise HTTPException(404, "this student has no profile yet; save one")
-    return _out(r)
+    from ..curriculum import routes as cr
+    return _out(r, _who(cr._require_users(), cr._require(), principal.school_id, student_id))
 
 
 @router.put("/{student_id}/profile", response_model=ProfileOut)
@@ -104,7 +129,8 @@ def put_profile(student_id: str, req: ProfileIn, principal: User = Depends(requi
     except ValueError as e:
         raise HTTPException(409, str(e)) from None
     _audit("student_profile_save", principal, {"studentId": student_id, "fields": sorted(fields)})
-    return _out(row)
+    from ..curriculum import routes as cr
+    return _out(row, _who(cr._require_users(), cr._require(), principal.school_id, student_id))
 
 
 class PinOut(Camel):
