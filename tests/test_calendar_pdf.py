@@ -67,13 +67,20 @@ def test_the_text_goes_through_the_reader_to_dated_proposals():
     assert (got["Unit Test Week"].date, got["Unit Test Week"].end_date) == ("2030-03-13", "2030-03-20")
 
 
+def _has_ocr() -> bool:
+    return shutil.which("tesseract") is not None and importlib.util.find_spec("pytesseract") is not None
+
+
 def test_a_pdf_with_no_grid_gives_its_plain_text_and_a_scan_gives_a_plain_instruction():
     doc = pymupdf.open()
     doc.new_page().insert_text((72, 100), "15 Aug 2030 Independence Day")
     assert "15 Aug 2030 Independence Day" in pdf_to_text(doc.tobytes())
     blank = pymupdf.open()
     blank.new_page()
-    with pytest.raises(PdfReadError, match="no text"):
+    # A blank page is a "scan": with the OCR engine it reads nothing ("no text"); without it the reader
+    # says there is no OCR. Which one applies depends on the machine, so each is held for its own case.
+    expected = "no text" if _has_ocr() else "no OCR"
+    with pytest.raises(PdfReadError, match=expected):
         pdf_to_text(blank.tobytes())
     with pytest.raises(PdfReadError, match="could not be opened"):
         pdf_to_text(b"not a pdf")
