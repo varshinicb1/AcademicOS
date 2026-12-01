@@ -10,6 +10,7 @@ import 'dashboard_card.dart' show friendlyDate;
 import 'fees_page.dart' show formatRupees;
 import 'grade_label.dart';
 import 'ops_api.dart';
+import '../../core/theme/motion.dart';
 import 'strings.dart';
 
 /// Whole rupees typed by a person to paise; null when it is not a number or is negative.
@@ -386,7 +387,7 @@ class _RolloverTabState extends State<RolloverTab> {
           key: const ValueKey('rollover-result'),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(trf('{n} students owe {amount} from last year, to be carried now.', {'n': p['carried'], 'amount': formatRupees(p['carriedPaise'] as int)}),
-                style: theme.textTheme.titleSmall),
+                style: theme.textTheme.titleSmall?.merge(Motion.figures)),
             if ((p['alreadyCarried'] as int) > 0)
               Text(trf('{n} were carried before and are left as they are.', {'n': p['alreadyCarried']}),
                   style: theme.textTheme.bodySmall),
