@@ -25,7 +25,8 @@ What it does
 
 What it does not do: it is not an antivirus engine. Without a configured scanner
 the answer says `scanned: "structural"`, never "clean". `ACOS_UPLOAD_SCAN=required`
-makes an unreachable scanner refuse the file instead of letting it through.
+(the default when ACOS_ENV=production) makes an unreachable scanner refuse the file instead of letting it
+through; `structural` opts out on purpose.
 """
 from __future__ import annotations
 
@@ -247,10 +248,19 @@ def _check_image(data: bytes, report: SafetyReport) -> None:
                             "image_unreadable") from None
 
 
+def scan_required() -> bool:
+    """Production refuses uploads when no scanner answers, unless the operator has said
+    ACOS_UPLOAD_SCAN=structural on purpose (ONB-3). Elsewhere the strict content checks stand alone."""
+    mode = os.environ.get("ACOS_UPLOAD_SCAN", "").strip().lower()
+    if mode:
+        return mode == "required"
+    return os.environ.get("ACOS_ENV", "").strip().lower() == "production"
+
+
 def _clamav(data: bytes, report: SafetyReport) -> None:
     """Scan with the operator's ClamAV daemon, when there is one."""
     sock_path, host = os.environ.get("ACOS_CLAMD_SOCKET"), os.environ.get("ACOS_CLAMD_HOST")
-    required = os.environ.get("ACOS_UPLOAD_SCAN", "").lower() == "required"
+    required = scan_required()
     if not sock_path and not host:
         if required:
             raise UploadRefused("uploads are paused: the virus scanner is not set up on this server. "

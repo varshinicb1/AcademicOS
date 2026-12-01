@@ -711,8 +711,9 @@ class FailedRow(Camel):
 class InviteOut(Camel):
     row: int
     name: str
-    email: str
-    code: str
+    email: str          # for a PIN login this is the sign-in name
+    code: str           # the invite code, or the one-time PIN
+    kind: str = "invite"  # "invite" or "pin"
 
 
 class ApplyOut(Camel):
@@ -767,7 +768,12 @@ def apply_upload(upload_id: str, req: ApplyRequest, principal: User = Depends(re
             done += 1
             if isinstance(code, str):
                 row = cells.get(p.line, {})
-                invites.append(InviteOut(row=p.line, name=row.get("name", ""), email=row.get("email", ""), code=code))
+                if code.startswith("pin:"):          # a PIN is shown here once and kept nowhere in clear
+                    _, login, pin = code.split(":", 2)
+                    invites.append(InviteOut(row=p.line, name=row.get("name", ""), email=login, code=pin, kind="pin"))
+                else:
+                    invites.append(InviteOut(row=p.line, name=row.get("name", ""), email=row.get("email", ""),
+                                             code=code))
         after_parsed, after_plan = _plan(principal, up)
         left = _counts(after_plan)
         finished = not stopped and not failed and not left["error"] and not left["ok"]

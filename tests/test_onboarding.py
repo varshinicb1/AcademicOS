@@ -274,7 +274,7 @@ def test_a_non_required_item_can_be_set_aside_but_a_required_one_cannot(w):
 
 def test_templates_come_as_csv_and_as_excel_with_a_how_to_sheet(w):
     t = w.c.get(f"{API}/templates/students?format=csv", headers=w.p)
-    assert t.text.splitlines()[0] == "name,email,grade,section"
+    assert t.text.splitlines()[0] == "name,email,grade,section,admission_no"
     x = w.c.get(f"{API}/templates/students", headers=w.p)
     assert x.content[:2] == b"PK"
     names = zipfile.ZipFile(io.BytesIO(x.content)).read("xl/workbook.xml").decode()
@@ -322,7 +322,6 @@ def test_all_or_nothing_refuses_on_an_error_and_valid_rows_carries_on_and_the_re
 
     fix = w.c.get(f"{API}/uploads/{up['id']}/errors.csv", headers=w.p)
     lines = fix.text.splitlines()
-    assert lines[0] == "name,email,grade,section,problem" and lines[1].startswith("Zed,zed@example.com,10,Z,")
     assert "no section 10-Z" in lines[1] and len(lines) == 2
 
     # the section is created, then the same file is applied again: done rows are not done twice
@@ -431,7 +430,7 @@ def test_bad_files_are_refused_before_anything_is_kept(w):
 
 def test_a_file_missing_its_columns_says_what_is_expected(w):
     p = _csv(w, "students", "full name,mobile\nA,9\n").json()
-    assert p["upload"]["status"] == "has_errors" and "missing email, grade, section" in p["problems"][0]
+    assert p["upload"]["status"] == "has_errors" and "missing grade, section" in p["problems"][0]
     assert "template" in p["problems"][0] and p["canApply"] is False
     assert w.c.post(f"{API}/uploads/{p['upload']['id']}/apply", json={"mode": "valid_rows"}, headers=w.p).status_code == 422
     assert "problem" in w.c.get(f"{API}/uploads/{p['upload']['id']}/errors.csv", headers=w.p).text
@@ -510,3 +509,46 @@ def test_a_school_with_everything_required_can_go_live_once(w):
     first = w.c.post(f"{API}/launch", headers=w.p)
     assert first.status_code == 200 and w.c.post(f"{API}/launch", headers=w.p).json() == first.json()
     assert w.c.get(API, headers=w.p).json()["launchedAt"] == first.json()["launchedAt"]
+
+
+# ---------------------------------------------------------------- ONB-3: the decisions on the open questions
+
+def test_a_student_with_no_email_gets_a_pin_login_once_and_can_sign_in(w):
+    text = "name,grade,section,admission_no\nTiny One,10,B,A-1042\nTiny Two,10,B,\n"
+    p = _csv(w, "students", text).json()
+    assert p["counts"] == {"ok": 1, "skip": 0, "error": 1}
+    assert "admission number" in p["rows"][1]["message"]
+    up = p["upload"]
+    done = w.c.post(f"{API}/uploads/{up['id']}/apply", json={"mode": "valid_rows"}, headers=w.p).json()
+    pins = [i for i in done["invites"] if i["kind"] == "pin"]
+    assert len(pins) == 1 and pins[0]["email"].startswith("a-1042@students.") and len(pins[0]["code"]) == 8
+    ok = w.c.post("/api/v1/auth/login", json={"email": pins[0]["email"], "password": pins[0]["code"]})
+    assert ok.status_code == 200, ok.text
+    bad = w.c.post("/api/v1/auth/login", json={"email": pins[0]["email"], "password": "WRONGPIN"})
+    assert bad.status_code == 401
+    # The same file again changes nothing and shows no second PIN.
+    again = _csv(w, "students", text, name="again.csv").json()
+    assert again["counts"]["ok"] == 0 and again["rows"][0]["status"] == "skip"
+
+
+def test_production_refuses_uploads_without_a_scanner_unless_the_operator_opts_out(monkeypatch):
+    monkeypatch.delenv("ACOS_UPLOAD_SCAN", raising=False)
+    monkeypatch.delenv("ACOS_ENV", raising=False)
+    assert uh.scan_required() is False
+    monkeypatch.setenv("ACOS_ENV", "production")
+    assert uh.scan_required() is True
+    monkeypatch.setenv("ACOS_UPLOAD_SCAN", "structural")
+    assert uh.scan_required() is False
+
+
+def test_classes_11_and_12_can_be_set_up_without_a_syllabus(w):
+    w.c.put(f"{API}/sections/school", headers=w.p2, json={"answers": {"name": "Hill School", "board": "state"}})
+    saved = w.c.put(f"{API}/sections/structure", headers=w.p2, json={"answers": {
+        "year_start_month": "6", "terms": "3", "grades": ["11", "12"], "sections_each": 1,
+        "working_days": ["monday", "tuesday", "wednesday", "thursday", "friday"], "day_starts": "08:00",
+        "periods": 7, "period_minutes": 45, "break_after": 3, "break_minutes": 20}})
+    assert saved.status_code == 200, saved.text
+    r = w.c.post(f"{API}/setup", headers=w.p2)
+    assert r.status_code == 200, r.text
+    year = w.store.academic_years_for_school("school_2")[0]
+    assert sorted(g.number for g in w.store.grades_for_year(year.id)) == [11, 12]

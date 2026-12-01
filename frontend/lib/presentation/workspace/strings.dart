@@ -58,6 +58,7 @@ const _hi = <String, String>{
   'Choose a file to keep': 'रखने के लिए फ़ाइल चुनें',
   'Choose a file': 'फ़ाइल चुनें',
   'Copy the invite list': 'निमंत्रण सूची कॉपी करें',
+  '{n} logins and invites were made. A PIN login works at once; an invite waits until the person accepts.': '{n} लॉगिन और निमंत्रण बने। PIN लॉगिन तुरंत काम करता है; निमंत्रण तब तक रुका रहता है जब तक व्यक्ति स्वीकार न करे।',
   'Do these first': 'पहले ये करें',
   'Done: {n} rows added.': 'हो गया: {n} पंक्तियाँ जोड़ी गईं।',
   'Download the rows to fix': 'सुधारने वाली पंक्तियाँ डाउनलोड करें',

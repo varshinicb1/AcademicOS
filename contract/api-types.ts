@@ -11208,6 +11208,11 @@ export interface components {
             code: string;
             /** Email */
             email: string;
+            /**
+             * Kind
+             * @default invite
+             */
+            kind: string;
             /** Name */
             name: string;
             /** Row */

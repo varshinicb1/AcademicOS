@@ -136,9 +136,9 @@ class _UploadPanelState extends State<UploadPanel> {
   }
 
   Future<void> _copyInvites(List<Map> invites) async {
-    final b = StringBuffer('name,email,invite_code\n');
+    final b = StringBuffer('name,sign_in_or_email,code_or_pin,kind\n');
     for (final i in invites) {
-      b.writeln('${_csv(i['name'])},${_csv(i['email'])},${i['code']}');
+      b.writeln('${_csv(i['name'])},${_csv(i['email'])},${i['code']},${i['kind'] ?? 'invite'}');
     }
     await Clipboard.setData(ClipboardData(text: b.toString()));
     if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Invite list copied'))));
@@ -386,7 +386,9 @@ class _UploadPanelState extends State<UploadPanel> {
             style: TextStyle(color: theme.colorScheme.error))),
       if (invites.isNotEmpty) ...[
         const SizedBox(height: 12),
-        Text(trf('{n} invites were made. Nobody has an account until they accept.', {'n': invites.length})),
+        Text(invites.any((i) => i['kind'] == 'pin')
+            ? trf('{n} logins and invites were made. A PIN login works at once; an invite waits until the person accepts.', {'n': invites.length})
+            : trf('{n} invites were made. Nobody has an account until they accept.', {'n': invites.length})),
         const SizedBox(height: 4),
         Text(tr('Send each person their code yourself, by phone or in person. The codes are shown only now.'),
             style: theme.textTheme.bodySmall),

@@ -116,7 +116,7 @@ def _c(*pairs) -> tuple[tuple[str, str], ...]:
     return tuple((p, p) if isinstance(p, str) else p for p in pairs)
 
 
-GRADE_CHOICES = tuple((str(n), f"Class {n}") for n in range(1, 11))
+GRADE_CHOICES = tuple((str(n), f"Class {n}") for n in range(1, 13))
 
 SECTIONS: tuple[Section, ...] = (
     Section("school", "About your school", "आपके स्कूल के बारे में",
@@ -159,8 +159,8 @@ SECTIONS: tuple[Section, ...] = (
                     default="2"),
              Field_("grades", "Classes you teach", "multi", True, choices=GRADE_CHOICES,
                     default=["6", "7", "8", "9", "10"],
-                    help="Nursery to UKG is not in AcademicOS yet. Classes 11 and 12 can be added with the "
-                         "'Classes and sections' upload; they have no syllabus loaded."),
+                    help="Nursery to UKG is not in AcademicOS yet. Classes 11 and 12 are made without a syllabus: "
+                         "add their subjects with the Subjects upload."),
              Field_("sections_each", "Sections in each class", "number", True, default=1, minimum=1, maximum=12,
                     help="1 gives section A; 3 gives A, B and C. Different counts per class: upload "
                          "'Classes and sections' later."),
@@ -214,11 +214,12 @@ SECTIONS: tuple[Section, ...] = (
     Section("communication", "Messages to parents", "अभिभावकों को संदेश",
             "Notices go in the app and, where you allow it, by SMS. We never ask for your gateway key here.",
             (Field_("sms_allowed", "Send SMS to parents", "bool", default=True),
-             Field_("sms_sender", "Your 6-letter SMS sender name", "text", pattern=r"^[A-Za-z]{6}$",
+             Field_("sms_sender", "Your own 6-letter SMS sender name (optional)", "text", pattern=r"^[A-Za-z]{6}$",
                     pattern_hint="exactly 6 letters", show_if=("sms_allowed", "true"), max_length=6,
-                    help="Indian SMS needs a sender name registered with your telecom operator (DLT). "
-                         "Our team registers it with MSG91 for you; if you already have one, give it here."),
-             Field_("dlt_entity", "DLT entity ID, if you have one", "text", pattern=r"^\d{0,20}$",
+                    help="Leave this empty to send through AcademicOS's shared sender, which works from day one. "
+                         "If you already have your own DLT-registered sender name, give it here and "
+                         "messages will show your school's name."),
+             Field_("dlt_entity", "Your DLT entity ID (only with your own sender)", "text", pattern=r"^\d{0,20}$",
                     pattern_hint="digits only", show_if=("sms_allowed", "true"), max_length=20),
              Field_("language", "Language for parent notices", "choice", default="en",
                     choices=(("en", "English"), ("hi", "Hindi"), ("both", "Both")),

@@ -9498,6 +9498,11 @@
             "title": "Email",
             "type": "string"
           },
+          "kind": {
+            "default": "invite",
+            "title": "Kind",
+            "type": "string"
+          },
           "name": {
             "title": "Name",
             "type": "string"

@@ -39,7 +39,7 @@ router = APIRouter(prefix="/api/v1/admin")
 COLUMNS: dict[str, list[str]] = {
     "sections": ["grade", "section", "class_teacher_email"],
     "teachers": ["name", "email"],
-    "students": ["name", "email", "grade", "section"],
+    "students": ["name", "email", "grade", "section", "admission_no"],
     "parents": ["name", "email", "student_email", "relation"],
     "allocations": ["grade", "section", "subject", "teacher_email", "periods_per_week"],
     "holidays": ["date", "end_date", "name", "kind"],
@@ -50,7 +50,7 @@ COLUMNS: dict[str, list[str]] = {
 REQUIRED: dict[str, set[str]] = {
     "sections": {"grade", "section"},
     "teachers": {"email"},
-    "students": {"email", "grade", "section"},
+    "students": {"grade", "section"},   # and an email or an admission_no on each row
     "parents": {"email", "student_email"},
     "allocations": {"grade", "section", "subject", "periods_per_week"},
     "holidays": {"date", "name"},
@@ -61,7 +61,7 @@ REQUIRED: dict[str, set[str]] = {
 EXAMPLES: dict[str, list[str]] = {
     "sections": ["10", "B", "anita@school.example"],
     "teachers": ["Anita Rao", "anita@school.example"],
-    "students": ["Asha Kumar", "asha@school.example", "10", "B"],
+    "students": ["Asha Kumar", "asha@school.example", "10", "B", "A1042"],
     "parents": ["Meena Kumar", "meena@example.com", "asha@school.example", "mother"],
     "allocations": ["10", "B", "Science", "anita@school.example", "6"],
     "holidays": ["2026-10-20", "2026-10-24", "Diwali break", "holiday"],
@@ -75,7 +75,8 @@ ALIASES: dict[str, dict[str, tuple[str, ...]]] = {
                  "class_teacher_email": ("class_teacher", "teacher_email", "teacher")},
     "teachers": {"name": ("teacher_name", "staff_name", "full_name"), "email": ("email_id", "e_mail", "mail", "email_address")},
     "students": {"name": ("student_name", "full_name"), "email": ("email_id", "student_email", "e_mail", "email_address"),
-                 "grade": ("class", "std", "standard"), "section": ("division", "div", "sec")},
+                 "grade": ("class", "std", "standard"), "section": ("division", "div", "sec"),
+                 "admission_no": ("admission_number", "adm_no", "admission_id", "adm_no.", "admission")},
     "parents": {"name": ("parent_name", "guardian_name", "full_name"),
                 "email": ("parent_email", "guardian_email", "email_id", "e_mail"),
                 "student_email": ("child_email", "ward_email", "student_email_id"),
@@ -319,8 +320,50 @@ def _plan_teachers(ctx: _Ctx, line: int, r: dict) -> _Row:
     return _Row(line, "ok", f"invite {r.get('name') or email} as a teacher", lambda: _invite(ctx, "teacher", email))
 
 
+def _plan_managed_student(ctx: _Ctx, line: int, r: dict) -> _Row:
+    """A student with no email (ONB-3): their account is the admission number, the school hands out a PIN
+    once, and a parent links by the parent upload. Nothing is emailed to a child."""
+    adm = r.get("admission_no", "").strip()
+    if not adm:
+        return _Row(line, "error", "give this student an email, or an admission number so the school can "
+                                   "issue a PIN login")
+    if not r.get("name", "").strip():
+        return _Row(line, "error", "a student with no email needs a name")
+    try:
+        login = ctx.users.managed_student_login(ctx.principal.school_id, adm)
+    except ValueError as e:
+        return _Row(line, "error", str(e))
+    if ("email", login) in ctx.planned:
+        return _Row(line, "skip", "this admission number is already earlier in this file")
+    ctx.planned.add(("email", login))
+    section = _section(ctx, r.get("grade", ""), r.get("section", ""))
+    if section is None:
+        return _Row(line, "error", f"there is no section {r.get('grade')}-{r.get('section')} this year; "
+                                   "import sections first")
+    label = ctx.cs._section_label(section)
+    u = ctx.users.get_by_email(login)
+    if u is not None:
+        if u.school_id != ctx.principal.school_id or u.role != "student":
+            return _Row(line, "error", "this admission number already has an account that is not this school's student")
+        e = ctx.cs.enrollment_for_student(u.id)
+        if e is not None and e.section_id == section.id:
+            return _Row(line, "skip", f"{u.name} is already in {label}")
+        return _Row(line, "ok", f"move {u.name} into {label}",
+                    lambda: ctx.cs.enroll_student(school_id=ctx.principal.school_id, student_id=u.id,
+                                                  section_id=section.id) and None)
+
+    def apply() -> str:
+        user, pin = ctx.users.register_managed_student(school_id=ctx.principal.school_id,
+                                                       name=r.get("name", ""), admission_no=adm)
+        ctx.cs.enroll_student(school_id=ctx.principal.school_id, student_id=user.id, section_id=section.id)
+        return f"pin:{login}:{pin}"
+    return _Row(line, "ok", f"make a PIN login for {r.get('name')} in {label}", apply)
+
+
 def _plan_students(ctx: _Ctx, line: int, r: dict) -> _Row:
     email = r.get("email", "").lower()
+    if not email and not r.get("email", "").strip():
+        return _plan_managed_student(ctx, line, r)
     if not _EMAIL.match(email):
         return _Row(line, "error", f"{r.get('email')!r} is not an email address")
     if ("email", email) in ctx.planned:
