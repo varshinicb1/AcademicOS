@@ -80,7 +80,10 @@ class OperationsStore(NotificationsMixin, HomeworkMixin, LearningMixin, Guardian
                 try:
                     self.conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {ddl}")
                 except sqlite3.OperationalError as e:
-                    if "duplicate column" not in str(e).lower():
+                    # SQLite says "duplicate column name"; Postgres (through pg_sqlite) says
+                    # 'column "x" of relation "y" already exists'. Both mean the column is there.
+                    msg = str(e).lower()
+                    if "duplicate column" not in msg and "already exists" not in msg:
                         raise
 
     @classmethod
