@@ -88,7 +88,9 @@ year rollover, a one-click India/state holiday sync, and pre-primary classes.
   (then set `ACOS_SMS_OTP_TEMPLATE_ID` and `ACOS_PHONE_OTP=on`).
 - Another thread (ERP rebuild) is building: transport fee heads, previous-year dues, assign-to-class, year
   rollover, staff and payroll, and pre-primary classes (LKG, UKG).
-- QR login: the PIN slip can carry a QR of the login; not built.
-- Screens for the student record, PIN reset, phone sign-in and the national-holiday button are not built yet;
-  the routes work.
+- QR login is built: a student's slip carries a QR that opens the sign-in page with the name and PIN filled in
+  (kept after the `#`, so a server never sees it; the page then clears it from the address).
+- Screens: Student records (`/school/students`, with PIN reset and slips), the mobile-code sign-in on the
+  sign-in page (shown only when `ACOS_PHONE_OTP=on` and the gateway key is set), the national-holiday card on
+  the calendar step.
 - Hindi covers wizard chrome and section titles; field labels are English.
