@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/theme/motion.dart';
 import 'strings.dart';
 
 /// The home of a class 1-5 student (SA-7): four large, coloured pictures
@@ -30,9 +31,9 @@ class YoungHome extends StatelessWidget {
         // A little taller than wide, so a two-line word fits at 375 px.
         childAspectRatio: 0.9,
         children: [
-          for (final t in _tiles)
+          for (final (i, t) in _tiles.indexed)
             // Read out as its one word, and announced as a button.
-            Semantics(
+            FadeSlideIn(index: i, child: PressScale(child: Semantics(
               button: true,
               child: Material(
                 color: t.color.withValues(alpha: 0.14),
@@ -54,7 +55,7 @@ class YoungHome extends StatelessWidget {
                   ),
                 ),
               ),
-            ),
+            ))),
         ],
       );
     });

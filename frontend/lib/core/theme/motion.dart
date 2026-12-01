@@ -86,6 +86,8 @@ class FadeSlideIn extends StatelessWidget {
       curve: _Delayed(delay.inMilliseconds / total.inMilliseconds),
       builder: (context, t, child) => Opacity(
         opacity: t,
+        // The words are there for a screen reader from the first frame; only the picture fades.
+        alwaysIncludeSemantics: true,
         child: Transform.translate(offset: Offset(0, reduced ? 0 : (1 - t) * 8), child: child),
       ),
       child: child,

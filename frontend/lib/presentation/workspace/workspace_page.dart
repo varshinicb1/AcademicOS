@@ -10,6 +10,7 @@ import 'setup_checklist.dart';
 import 'young_home.dart';
 import 'ops_api.dart';
 import 'profiles.dart';
+import '../../core/theme/motion.dart';
 import 'strings.dart';
 import '../shared/widgets/shell.dart';
 
@@ -238,7 +239,7 @@ class _WorkspacePageState extends State<WorkspacePage> {
                     // One column is a list, each tile as tall as its words: a
                     // fixed 4.2:1 tile cut a phone's two-line subtitles short.
                     sliver: cols == 1
-                        ? SliverList.list(children: [for (final t in tiles) _tile(context, theme, t)])
+                        ? SliverList.list(children: [for (final (i, t) in tiles.indexed) FadeSlideIn(index: i, child: _tile(context, theme, t))])
                         // A fixed height, not an aspect ratio: at 3:1 a desktop tile was
                         // 160 px tall for two lines of text (2026-10-04).
                         : SliverGrid(
@@ -248,7 +249,7 @@ class _WorkspacePageState extends State<WorkspacePage> {
                               crossAxisSpacing: 12,
                               mainAxisExtent: 116,
                             ),
-                            delegate: SliverChildListDelegate([for (final t in tiles) _tile(context, theme, t)]),
+                            delegate: SliverChildListDelegate([for (final (i, t) in tiles.indexed) FadeSlideIn(index: i, child: _tile(context, theme, t))]),
                           ),
                   ),
                 ]);
