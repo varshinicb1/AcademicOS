@@ -49,6 +49,7 @@ ERASED = {
     "conversation_messages": "the messages in those conversations",
     "fee_payments": "the student's fee payments and receipts (FEE-1)",
     "fee_concessions": "the student's fee concessions",
+    "fee_rollovers": "the dues carried for the student into a new year (ERP-2)",
     "fee_reversals": "which of the student's fee payments were reversed, and why",
     "student_profiles": "the student's office record: admission number, birth date, parents' names and mobile (ONB-4)",
 }
@@ -79,7 +80,8 @@ KEPT = {
     "owner_sessions": "which linked school an owner has chosen (ROLE-4); no student or parent",
     "question_facility": "a question's measured difficulty, summed over papers; aggregates, no student named (EX-3)",
     "question_facility_parts": "the same, one row per question and paper; aggregates, no student named (EX-3)",
-    "fee_heads": "the school's fees per class; no student or parent",
+    "fee_heads": "the school's fees per class; a charge made for one student alone (previous dues) is deleted "
+                 "with that student, the rest name no student or parent",
     "fee_receipt_counters": "the school's last receipt number; no student or parent",
     "pilot_agreements": "the school's acceptance of the pilot agreement, a legal record; names the staff member "
                         "who accepted it, no student or parent",
@@ -124,6 +126,8 @@ class ForgetMixin:
             ("fee_reversals", "student_id=?", (student_id,)),
             ("fee_payments", "student_id=?", (student_id,)),
             ("fee_concessions", "student_id=?", (student_id,)),
+            ("fee_rollovers", "student_id=?", (student_id,)),
+            ("fee_heads", "student_id=?", (student_id,)),
             ("report_card_remarks", "student_id=?", (student_id,)),
             ("guardianships", "student_id=?", (student_id,)),
             ("guardian_invites", f"school_id=? AND (student_id=? OR {by_email})",
