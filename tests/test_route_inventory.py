@@ -340,6 +340,21 @@ API_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("GET", "/api/v1/fees/payments/{payment_id}/receipt"),
     ("GET", "/api/v1/children/{student_id}/fees/receipts/{payment_id}"),
     ("GET", "/api/v1/my-fees/receipts/{payment_id}"),
+    ("GET", "/api/v1/payroll/staff"),
+    ("POST", "/api/v1/payroll/staff"),
+    ("PATCH", "/api/v1/payroll/staff/{staff_id}"),
+    ("GET", "/api/v1/payroll/months"),
+    ("GET", "/api/v1/payroll/months/export"),
+    ("POST", "/api/v1/payroll/months"),
+    ("POST", "/api/v1/payroll/months/copy"),
+    ("PATCH", "/api/v1/payroll/months/{payroll_id}"),
+    ("POST", "/api/v1/payroll/months/{payroll_id}/approve"),
+    ("POST", "/api/v1/payroll/months/{payroll_id}/reopen"),
+    ("POST", "/api/v1/payroll/months/{payroll_id}/pay"),
+    ("POST", "/api/v1/payroll/months/{payroll_id}/reverse"),
+    ("GET", "/api/v1/payroll/months/{payroll_id}/events"),
+    ("GET", "/api/v1/payroll/summary"),
+    ("GET", "/api/v1/my-payslips"),
     ("POST", "/api/v1/admin/import/{kind}"),
     ("GET", "/api/v1/admin/import/{kind}/template"),
     ("GET", "/api/v1/admin/export/{kind}"),
@@ -773,6 +788,21 @@ AUTH_FIRST_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("GET", "/api/v1/fees/payments/{payment_id}/receipt"),
     ("GET", "/api/v1/children/{student_id}/fees/receipts/{payment_id}"),
     ("GET", "/api/v1/my-fees/receipts/{payment_id}"),
+    ("GET", "/api/v1/payroll/staff"),
+    ("POST", "/api/v1/payroll/staff"),
+    ("PATCH", "/api/v1/payroll/staff/{staff_id}"),
+    ("GET", "/api/v1/payroll/months"),
+    ("GET", "/api/v1/payroll/months/export"),
+    ("POST", "/api/v1/payroll/months"),
+    ("POST", "/api/v1/payroll/months/copy"),
+    ("PATCH", "/api/v1/payroll/months/{payroll_id}"),
+    ("POST", "/api/v1/payroll/months/{payroll_id}/approve"),
+    ("POST", "/api/v1/payroll/months/{payroll_id}/reopen"),
+    ("POST", "/api/v1/payroll/months/{payroll_id}/pay"),
+    ("POST", "/api/v1/payroll/months/{payroll_id}/reverse"),
+    ("GET", "/api/v1/payroll/months/{payroll_id}/events"),
+    ("GET", "/api/v1/payroll/summary"),
+    ("GET", "/api/v1/my-payslips"),
     ("POST", "/api/v1/admin/import/{kind}"),
     ("GET", "/api/v1/admin/import/{kind}/template"),
     ("GET", "/api/v1/admin/export/{kind}"),
@@ -1238,7 +1268,9 @@ def test_canonical_route_inventory_matches_live_app():
     # ONB-1/ONB-2: the onboarding wizard (overview, save a step, set up, skip, launch) and the
     # upload harness (kinds, template, send, list, read, preview, apply, rows to fix, a stored
     # document, remove): 15.
-    assert len(API_ROUTES) == 420
+    # PAY-1 staff records and payroll: staff (list, add, change), a month (list, export, prepare, copy, edit,
+    # approve, reopen, pay, reverse, history), the summary tile and a staff member's own payslips: 15.
+    assert len(API_ROUTES) == 435
 
 
 def test_docs_routes_present():

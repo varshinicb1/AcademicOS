@@ -51,7 +51,7 @@ OWNER = "owner"
 # Delegable principal actions (M1.4): the principal, or a teacher granted
 # that capability (auth_routes.require_admin). ADMIN["leave"] == "admin:leave".
 ADMIN = {c: f"admin:{c}" for c in ("users", "calendar", "timetable", "leave", "exams", "qbank_review", "reports",
-                                     "fees")}
+                                     "fees", "payroll")}
 
 LEVELS = (PUBLIC, API_KEY, ANY_USER, SELF_OR_STAFF, STAFF, PRINCIPAL, OWNER, *ADMIN.values())
 
@@ -453,6 +453,22 @@ ROUTE_POLICY: dict[tuple[str, str], Policy] = {
     ("GET", "/api/v1/fees/payments/{payment_id}/receipt"): _p(ADMIN["fees"], "the receipt as a PDF"),
     ("GET", "/api/v1/children/{student_id}/fees/receipts/{payment_id}"): _p(ANY_USER, "handler admits the childs linked guardians only"),
     ("GET", "/api/v1/my-fees/receipts/{payment_id}"): _p(ANY_USER, "students only, their own receipt"),
+    # PAY-1 staff records and payroll: the principal or a teacher granted "payroll", never anyone else.
+    ("GET", "/api/v1/payroll/staff"): _p(ADMIN["payroll"], "the staff list; the read is logged"),
+    ("POST", "/api/v1/payroll/staff"): _p(ADMIN["payroll"], "audited"),
+    ("PATCH", "/api/v1/payroll/staff/{staff_id}"): _p(ADMIN["payroll"], "audited"),
+    ("GET", "/api/v1/payroll/months"): _p(ADMIN["payroll"], "salaries of one month; the read is logged"),
+    ("GET", "/api/v1/payroll/months/export"): _p(ADMIN["payroll"], "CSV of one month; audited and logged"),
+    ("POST", "/api/v1/payroll/months"): _p(ADMIN["payroll"], "a draft; audited"),
+    ("POST", "/api/v1/payroll/months/copy"): _p(ADMIN["payroll"], "drafts from last month; audited"),
+    ("PATCH", "/api/v1/payroll/months/{payroll_id}"): _p(ADMIN["payroll"], "drafts only; audited"),
+    ("POST", "/api/v1/payroll/months/{payroll_id}/approve"): _p(ADMIN["payroll"], "not by the person who prepared it unless principal; audited"),
+    ("POST", "/api/v1/payroll/months/{payroll_id}/reopen"): _p(ADMIN["payroll"], "audited"),
+    ("POST", "/api/v1/payroll/months/{payroll_id}/pay"): _p(ADMIN["payroll"], "records a payment made elsewhere; audited"),
+    ("POST", "/api/v1/payroll/months/{payroll_id}/reverse"): _p(ADMIN["payroll"], "needs a reason; the row stays; audited"),
+    ("GET", "/api/v1/payroll/months/{payroll_id}/events"): _p(ADMIN["payroll"], "the months history"),
+    ("GET", "/api/v1/payroll/summary"): _p(ADMIN["payroll"], "totals only"),
+    ("GET", "/api/v1/my-payslips"): _p(ANY_USER, "staff only, their own paid months"),
     ("POST", "/api/v1/admin/import/{kind}"): _p(ADMIN["users"]),
     ("GET", "/api/v1/admin/import/{kind}/template"): _p(ADMIN["users"]),
     ("GET", "/api/v1/admin/export/{kind}"): _p(ADMIN["users"]),

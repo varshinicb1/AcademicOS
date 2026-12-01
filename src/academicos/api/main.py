@@ -54,7 +54,7 @@ from ..operations import question_reviews
 from ..operations import exam_routes
 from ..operations import grant_routes
 from ..operations import owner_routes
-from ..operations import attendance_report, attendance_routes, fee_routes, fees_report, guardian_routes, message_routes
+from ..operations import attendance_report, attendance_routes, fee_routes, fees_report, guardian_routes, message_routes, payroll_routes
 from ..operations import homework_routes
 from ..operations import import_routes, onboarding_routes
 from ..operations import learning_routes
@@ -339,6 +339,7 @@ app.include_router(attendance_report.router)
 app.include_router(message_routes.router)
 app.include_router(fee_routes.router)
 app.include_router(fees_report.router)
+app.include_router(payroll_routes.router)
 app.include_router(grant_routes.router)
 app.include_router(owner_routes.router)
 app.include_router(import_routes.router)

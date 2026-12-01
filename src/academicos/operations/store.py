@@ -29,6 +29,7 @@ from .learning import LEARNING_SCHEMA, LearningMixin
 from .messages import MESSAGES_SCHEMA, MessagesMixin
 from .notifications import NOTIFICATIONS_SCHEMA, NotificationsMixin
 from .onboarding import ONBOARDING_SCHEMA, OnboardingMixin
+from .payroll import PAYROLL_SCHEMA, PayrollMixin
 from .owners import OWNERS_SCHEMA, OwnersMixin
 from .paper_marks import MARKS_SCHEMA, MarksMixin
 from .paper_reviews import REVIEWS_SCHEMA, ReviewsMixin
@@ -39,7 +40,7 @@ from .report_remarks import REMARKS_SCHEMA, RemarksMixin
 class OperationsStore(NotificationsMixin, HomeworkMixin, LearningMixin, GuardiansMixin, AutomationsMixin,
                       ReviewsMixin, MarksMixin, ExamsMixin, GrantsMixin,
                       FeedsMixin, PhotosMixin, PracticeMixin, CodesMixin, QuestionReviewsMixin, OwnersMixin,
-                      ProgressMixin, PilotMixin, AttendanceMixin, MessagesMixin, FeesMixin, RemarksMixin, HomeworkAIMixin, ForgetMixin, OnboardingMixin):
+                      ProgressMixin, PilotMixin, AttendanceMixin, MessagesMixin, FeesMixin, PayrollMixin, RemarksMixin, HomeworkAIMixin, ForgetMixin, OnboardingMixin):
     _SNAPSHOT_KEY = "operations.sqlite"
     _SNAPSHOT_DEBOUNCE_SECONDS = 20.0
 
@@ -74,7 +75,7 @@ class OperationsStore(NotificationsMixin, HomeworkMixin, LearningMixin, Guardian
                 + FEEDS_SCHEMA + PHOTOS_SCHEMA + PRACTICE_SCHEMA
                 + CODES_SCHEMA + QUESTION_REVIEWS_SCHEMA + OWNERS_SCHEMA + PROGRESS_SCHEMA + PILOT_SCHEMA
                 + ATTENDANCE_SCHEMA + MESSAGES_SCHEMA + FEES_SCHEMA + REMARKS_SCHEMA + AI_SCHEMA
-                + ONBOARDING_SCHEMA)
+                + ONBOARDING_SCHEMA + PAYROLL_SCHEMA)
 
     def _exec(self, sql: str, params: tuple = ()) -> None:
         with self._conn_lock:
