@@ -13310,6 +13310,43 @@
         "title": "PeriodResponse",
         "type": "object"
       },
+      "PhoneRequest": {
+        "properties": {
+          "phone": {
+            "maxLength": 20,
+            "minLength": 7,
+            "title": "Phone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "title": "PhoneRequest",
+        "type": "object"
+      },
+      "PhoneVerify": {
+        "properties": {
+          "code": {
+            "maxLength": 6,
+            "minLength": 6,
+            "title": "Code",
+            "type": "string"
+          },
+          "phone": {
+            "maxLength": 20,
+            "minLength": 7,
+            "title": "Phone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "phone",
+          "code"
+        ],
+        "title": "PhoneVerify",
+        "type": "object"
+      },
       "PhotoReading": {
         "properties": {
           "note": {
@@ -13485,6 +13522,24 @@
           "sha256"
         ],
         "title": "PilotAgreementResponse",
+        "type": "object"
+      },
+      "PinOut": {
+        "properties": {
+          "login": {
+            "title": "Login",
+            "type": "string"
+          },
+          "pin": {
+            "title": "Pin",
+            "type": "string"
+          }
+        },
+        "required": [
+          "login",
+          "pin"
+        ],
+        "title": "PinOut",
         "type": "object"
       },
       "PlanBuiltResponse": {
@@ -26195,6 +26250,51 @@
         "summary": "Put Profile"
       }
     },
+    "/api/v1/admin/students/{student_id}/reset-pin": {
+      "post": {
+        "description": "A new one-time PIN for a student who has no email, shown once. Their open sessions end.",
+        "operationId": "reset_pin_api_v1_admin_students__student_id__reset_pin_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "student_id",
+            "required": true,
+            "schema": {
+              "title": "Student Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reset Pin"
+      }
+    },
     "/api/v1/api-keys": {
       "get": {
         "operationId": "list_keys_api_v1_api_keys_get",
@@ -27570,6 +27670,82 @@
           }
         ],
         "summary": "Change Password"
+      }
+    },
+    "/api/v1/auth/phone/request": {
+      "post": {
+        "operationId": "request_code_api_v1_auth_phone_request_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhoneRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Request Code Api V1 Auth Phone Request Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Request Code"
+      }
+    },
+    "/api/v1/auth/phone/verify": {
+      "post": {
+        "operationId": "verify_code_api_v1_auth_phone_verify_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhoneVerify"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Verify Code"
       }
     },
     "/api/v1/auth/providers": {

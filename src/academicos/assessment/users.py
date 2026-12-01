@@ -463,6 +463,27 @@ class UserStore:
                                  email=login, password=pin, role="student")
         return user, pin
 
+    def register_phone_parent(self, *, school_id: str, login: str, name: str) -> User:
+        """The parent account a phone sign-in makes for a number the school holds (ONB-5). Its password
+        is random and thrown away: the only way in is a code to that mobile. Returns the one that exists."""
+        existing = self.get_by_email(login)
+        if existing is not None:
+            return existing
+        return self._insert_user(user_id=_new_user_id(), school_id=school_id, name=name, email=login,
+                                 password=secrets.token_urlsafe(24), role="parent")
+
+    def reset_managed_student_pin(self, user_id: str, school_id: str) -> str:
+        """A new PIN for a student who signs in with one (no email). Their open sessions end. ValueError
+        for anyone else: an emailed student resets by email, and another school's student is not found."""
+        u = self.get(user_id)
+        if u is None or u.school_id != school_id or u.role != "student" \
+                or not u.email.endswith(f"@students.{school_id}"):
+            raise ValueError("this student does not use a PIN login")
+        pin = "".join(secrets.choice(self._PIN_ALPHABET) for _ in range(8))
+        self.set_password(user_id, pin)
+        self.delete_sessions_for(user_id)
+        return pin
+
     @staticmethod
     def new_user_id() -> str:
         return _new_user_id()

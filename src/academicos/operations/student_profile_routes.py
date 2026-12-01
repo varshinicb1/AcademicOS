@@ -105,3 +105,21 @@ def put_profile(student_id: str, req: ProfileIn, principal: User = Depends(requi
         raise HTTPException(409, str(e)) from None
     _audit("student_profile_save", principal, {"studentId": student_id, "fields": sorted(fields)})
     return _out(row)
+
+
+class PinOut(Camel):
+    login: str
+    pin: str
+
+
+@router.post("/{student_id}/reset-pin", response_model=PinOut)
+def reset_pin(student_id: str, principal: User = Depends(require_principal)) -> PinOut:
+    """A new one-time PIN for a student who has no email, shown once. Their open sessions end."""
+    from ..curriculum import routes as cr
+    u = _student_of(principal, student_id)
+    try:
+        pin = cr._require_users().reset_managed_student_pin(u.id, principal.school_id)
+    except ValueError as e:
+        raise HTTPException(409, str(e)) from None
+    _audit("student_pin_reset", principal, {"studentId": u.id})
+    return PinOut(login=u.email, pin=pin)

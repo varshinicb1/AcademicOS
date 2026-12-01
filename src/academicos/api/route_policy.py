@@ -262,6 +262,10 @@ ROUTE_POLICY: dict[tuple[str, str], Policy] = {
     # personal data, so staff may read them, as they read /rooms.
     ("GET", "/api/v1/curriculum/academic-years/{academic_year_id}/room-unavailability"): _p(STAFF),
     ("PUT", "/api/v1/curriculum/academic-years/{academic_year_id}/room-unavailability/{room_id}"): _p(ADMIN["timetable"]),
+    # ONB-5: parent sign-in by a code to their mobile (operations/phone_otp.py), like /auth/code.
+    ("POST", "/api/v1/auth/phone/request"): _p(PUBLIC, "sign-in step: sends nothing to a number no school holds; rate-limited per client, number and day; off unless ACOS_PHONE_OTP=on"),
+    ("POST", "/api/v1/auth/phone/verify"): _p(PUBLIC, "sign-in step: a six-digit code, five tries, rate-limited per client and per number per day"),
+    ("POST", "/api/v1/admin/students/{student_id}/reset-pin"): _p(PRINCIPAL, "issues a new one-time PIN for a student who has no email; audited"),
     # ONB-4: the office record of a student (operations/student_profile.py).
     ("GET", "/api/v1/admin/students/profiles"): _p(PRINCIPAL, "every student profile of the principal's own school"),
     ("GET", "/api/v1/admin/students/{student_id}/profile"): _p(PRINCIPAL, "one student of the principal's own school"),
