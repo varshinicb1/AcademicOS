@@ -304,7 +304,7 @@ jobs:
           gcloud builds submit \
             --project "$PROJECT_ID" \
             --config deploy/gcp/cloudbuild.yaml \
-            --substitutions=_IMAGE="${AR_IMAGE}",_COMMIT_SHA=${GITHUB_SHA},_BUILT_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --substitutions=_IMAGE="${AR_IMAGE}",_CLAM_IMAGE="${AR_IMAGE%/*}/clamav",_COMMIT_SHA=${GITHUB_SHA},_BUILT_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
             .
 
       - name: Deploy to Cloud Run
@@ -410,23 +410,40 @@ jobs:
           # refusal; one instance is what prevents it. Lift this when
           # CurriculumStore moves to Cloud SQL like the JSONB stores.
 
+          # Two containers in one instance. The app ("backend") reaches ClamAV on the instance's own
+          # loopback (ACOS_CLAMD_HOST=127.0.0.1); nothing is exposed. the upload-scan setting stays at its
+          # production default, "required": if the scanner is down, uploads are refused, never
+          # waved through. The app starts only once clamd answers on 3310 (--depends-on plus the
+          # sidecar's startup probe); loading signatures takes a minute or two.
+          # clamd holds ~1.5 GiB of signatures, hence the sidecar's 3Gi. --no-cpu-throttling
+          # keeps CPU between requests so freshclam can update signatures (docs/clamav-sidecar.md).
+          CLAM_IMAGE="${AR_IMAGE%/*}/clamav:${GITHUB_SHA}"
+          ENV_VARS="$ENV_VARS@ACOS_CLAMD_HOST=127.0.0.1@ACOS_CLAMD_PORT=3310"
+
           gcloud run deploy "$SERVICE" \
             --project "$PROJECT_ID" \
             --region "$REGION" \
-            --image "${AR_IMAGE}:${GITHUB_SHA}" \
             --platform=managed \
             --allow-unauthenticated \
-            --port=8080 \
-            --cpu=1 --memory=1Gi \
             --concurrency=40 \
             --timeout=300 \
             --min-instances=1 \
             --max-instances=1 \
             --cpu-boost \
+            --no-cpu-throttling \
             --add-cloudsql-instances "${SQL_CONNECTION}" \
             --service-account "$RUNTIME_SA" \
+            --container=backend \
+            --image "${AR_IMAGE}:${GITHUB_SHA}" \
+            --port=8080 \
+            --cpu=1 --memory=1Gi \
+            --depends-on=clamav \
             --set-secrets "$SECRETS" \
             --set-env-vars "^@^$ENV_VARS" \
+            --container=clamav \
+            --image "$CLAM_IMAGE" \
+            --cpu=1 --memory=3Gi \
+            --startup-probe=tcpSocket.port=3310,initialDelaySeconds=10,periodSeconds=10,timeoutSeconds=5,failureThreshold=30 \
             --quiet
 
           URL="$(gcloud run services describe "$SERVICE" \

@@ -127,3 +127,32 @@ def test_the_gate_runs_before_anything_is_built_or_deployed() -> None:
             or ("ALLOW_UNVERIFIED_GCS" in s.get("run", "") and _fails(s))]
     assert len(gate) == 2
     assert max(gate) < build < deploy
+
+
+# ---- ClamAV sidecar (ONB-3, docs/clamav-sidecar.md) ----------------------------------------------
+
+def _deploy_script() -> str:
+    for step in _backend_steps():
+        if step.get("id") == "deploy":
+            return step["run"]
+    raise AssertionError("no deploy step")
+
+
+def test_the_service_runs_a_clamav_sidecar_the_app_waits_for():
+    run = _deploy_script()
+    assert "--container=backend" in run and "--container=clamav" in run
+    assert "--depends-on=clamav" in run
+    assert "tcpSocket.port=3310" in run, "the sidecar needs a startup probe so the app starts after clamd"
+    assert "ACOS_CLAMD_HOST=127.0.0.1" in run and "ACOS_CLAMD_PORT=3310" in run
+    assert "--no-cpu-throttling" in run, "freshclam needs CPU between requests"
+
+
+def test_uploads_stay_scan_required_and_the_scanner_image_is_built():
+    run = _deploy_script()
+    assert "ACOS_UPLOAD_SCAN" not in run, "the deploy must not opt out of scanning; production defaults to required"
+    wf = WORKFLOW.read_text(encoding="utf-8")
+    assert '_CLAM_IMAGE="${AR_IMAGE%/*}/clamav"' in wf
+    build = (WORKFLOW.parents[2] / "deploy" / "gcp" / "cloudbuild.yaml").read_text(encoding="utf-8")
+    assert "_CLAM_IMAGE" in build and "deploy/gcp/clamav" in build
+    dockerfile = (WORKFLOW.parents[2] / "deploy" / "gcp" / "clamav" / "Dockerfile").read_text(encoding="utf-8")
+    assert re.search(r"^FROM clamav/clamav:\d+\.\d+\.\d+$", dockerfile, re.M), "pin the ClamAV image tag"
