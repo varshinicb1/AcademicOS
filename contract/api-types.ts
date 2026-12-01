@@ -9201,9 +9201,12 @@ export interface components {
         };
         /**
          * CalendarReadRequest
-         * @description The calendar as text (pasted, or a CSV), or an Excel workbook (.xlsx, base64): its first sheet, a row a line.
+         * @description The calendar as text (pasted, or a CSV), an Excel workbook (.xlsx, base64: its first sheet, a row a line),
+         *     or a PDF (base64: a month-grid calendar's lists are read with their months, any other PDF as plain text).
          */
         CalendarReadRequest: {
+            /** Pdf */
+            pdf?: string | null;
             /** Text */
             text?: string | null;
             /** Xlsx */

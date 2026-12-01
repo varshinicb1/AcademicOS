@@ -152,3 +152,29 @@ def test_only_a_calendar_admin_reads_or_applies_and_only_for_their_school(w):
 @pytest.mark.parametrize("body", [{}, {"text": "x", "xlsx": "eA=="}, {"xlsx": "not base64!!"}, {"text": "a", "extra": 1}])
 def test_a_malformed_request_is_refused(w, body):
     assert w.c.post(READ, json=body, headers=w.p).status_code == 422
+
+
+def test_a_calendar_that_lists_its_saturday_off_and_its_start_and_exam_marks_is_read_without_noise():
+    """From the first real calendar a school sent (MS-1): alternate Saturdays are listed as dates, the session start
+    is a marker, 'P.A-1' has a dot, a PTM is a meeting and festivals carry no 'holiday' word. Labels made up here."""
+    text = "\n".join([
+        "13 Mar 2027 2nd Saturday", "27 Mar 2027 4th Saturday", "22 Mar 2027 Holi (2nd Saturday)",
+        "15 Mar 2027 New Academic Session Begins", "10 Jun 2027 School Reopens",
+        "13-20 Jul 2027 P.A-1 Exam", "31 Jul 2027 P.A-1 PTM", "20-28 Sep 2027 S.A-1 Exam",
+        "6 Mar 2027 Maha Shivaratri", "10 Mar 2027 Ramzan", "7 Apr 2027 Ugadi", "1 May 2027 May Day",
+        "14 Apr 2027 Dr. B.R. Ambedkar Jayanti", "2 Aug 2027 Bonalu", "25 Dec 2027 Christmas (4th Saturday)",
+    ])
+    got = {p.label: p for p in read_calendar(text, year_start="2027-03-01", year_end="2028-02-29")}
+    for label in ("2nd Saturday", "4th Saturday"):
+        sat = got[label]
+        assert not sat.include and any("alternate-Saturday" in n for n in sat.notes), label
+    assert got["Holi (2nd Saturday)"].include and got["Holi (2nd Saturday)"].kind == "public"
+    assert got["Christmas (4th Saturday)"].kind == "public"
+    for label in ("New Academic Session Begins", "School Reopens"):
+        assert (got[label].kind, got[label].include) == ("event", False), label
+    assert any("summer vacation" in n for n in got["School Reopens"].notes)
+    assert got["P.A-1 Exam"].kind == "periodic_assessment"                     # a paper, listed but never added
+    assert (got["P.A-1 PTM"].kind, got["P.A-1 PTM"].include) == ("event", True)  # a meeting, not a paper
+    assert (got["S.A-1 Exam"].kind, got["S.A-1 Exam"].end_date) == ("exam_window", "2027-09-28")
+    for label in ("Maha Shivaratri", "Ramzan", "Ugadi", "May Day", "Dr. B.R. Ambedkar Jayanti", "Bonalu"):
+        assert (got[label].kind, got[label].confidence) == ("public", "high"), label
