@@ -7,4 +7,4 @@
 # The official image starts clamd and freshclam. Signatures baked in at build are the floor;
 # freshclam (running while the instance lives, hence --no-cpu-throttling in the deploy) refreshes
 # them, and every deploy rebuilds the image with fresh ones. Pin the tag; bump it on purpose.
-FROM clamav/clamav:1.4.2
+FROM clamav/clamav:1.4.7
