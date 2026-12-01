@@ -344,6 +344,7 @@ API_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("GET", "/api/v1/admin/import/{kind}/template"),
     ("GET", "/api/v1/admin/export/{kind}"),
     # ONB-1/ONB-2 onboarding wizard and upload harness (operations/onboarding_routes.py).
+    ("POST", "/api/v1/admin/holidays/national"),
     ("POST", "/api/v1/auth/phone/request"),
     ("POST", "/api/v1/auth/phone/verify"),
     ("POST", "/api/v1/admin/students/{student_id}/reset-pin"),
@@ -783,6 +784,7 @@ AUTH_FIRST_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("GET", "/api/v1/admin/import/{kind}/template"),
     ("GET", "/api/v1/admin/export/{kind}"),
     # ONB-1/ONB-2 onboarding wizard and upload harness (operations/onboarding_routes.py).
+    ("POST", "/api/v1/admin/holidays/national"),
     ("POST", "/api/v1/auth/phone/request"),
     ("POST", "/api/v1/auth/phone/verify"),
     ("POST", "/api/v1/admin/students/{student_id}/reset-pin"),
@@ -1252,7 +1254,8 @@ def test_canonical_route_inventory_matches_live_app():
     # document, remove): 15.
     # ONB-4: a student's office record (list, read, save): 3.
     # ONB-5: parent sign-in by phone (request, verify) and a student PIN reset: 3.
-    assert len(API_ROUTES) == 426
+    # ONB-6: fixed-date national holidays in one press: 1.
+    assert len(API_ROUTES) == 427
 
 
 def test_docs_routes_present():

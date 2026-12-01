@@ -86,6 +86,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/holidays/national": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sync National */
+        post: operations["sync_national_api_v1_admin_holidays_national_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/import/{kind}": {
         parameters: {
             query?: never;
@@ -10992,6 +11009,17 @@ export interface components {
             /** Timetableweekday */
             timetableWeekday?: number | null;
         };
+        /** HolidaySyncOut */
+        HolidaySyncOut: {
+            /** Added */
+            added: string[];
+            /** Alreadythere */
+            alreadyThere: string[];
+            /** Notdone */
+            notDone: string[];
+            /** Note */
+            note: string;
+        };
         /** Homework */
         Homework: {
             /** Expected */
@@ -17305,6 +17333,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GrantResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sync_national_api_v1_admin_holidays_national_post: {
+        parameters: {
+            query?: {
+                academicYearId?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HolidaySyncOut"];
                 };
             };
             /** @description Validation Error */

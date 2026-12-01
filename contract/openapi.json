@@ -8793,6 +8793,43 @@
         "title": "HolidayResponse",
         "type": "object"
       },
+      "HolidaySyncOut": {
+        "properties": {
+          "added": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Added",
+            "type": "array"
+          },
+          "alreadyThere": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Alreadythere",
+            "type": "array"
+          },
+          "notDone": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notdone",
+            "type": "array"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "added",
+          "alreadyThere",
+          "notDone",
+          "note"
+        ],
+        "title": "HolidaySyncOut",
+        "type": "object"
+      },
       "Homework": {
         "properties": {
           "expected": {
@@ -25387,6 +25424,57 @@
           }
         ],
         "summary": "Revoke"
+      }
+    },
+    "/api/v1/admin/holidays/national": {
+      "post": {
+        "operationId": "sync_national_api_v1_admin_holidays_national_post",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "academicYearId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Academicyearid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HolidaySyncOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Sync National"
       }
     },
     "/api/v1/admin/import/{kind}": {

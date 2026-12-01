@@ -665,3 +665,22 @@ def test_a_student_pin_can_be_reset_once_shown_and_the_old_one_stops_working(w):
     assert w.c.post("/api/v1/auth/login", json={"email": pin["email"], "password": pin["code"]}).status_code == 401
     assert w.c.post("/api/v1/auth/login", json={"email": pin["email"], "password": r.json()["pin"]}).status_code == 200
     assert w.c.post(f"/api/v1/admin/students/{sid}/reset-pin", headers=w.p2).status_code == 404
+
+
+# ---------------------------------------------------------------- ONB-6: national holidays
+
+def test_the_national_holiday_button_adds_only_fixed_dates_once(w):
+    w.c.put(f"{API}/sections/school", headers=w.p2, json={"answers": {"name": "Hill School", "board": "state"}})
+    w.c.put(f"{API}/sections/structure", headers=w.p2, json={"answers": {
+        "year_start_month": "4", "terms": "2", "grades": ["9"], "sections_each": 1,
+        "working_days": ["monday", "tuesday", "wednesday", "thursday", "friday"], "day_starts": "08:00",
+        "periods": 6, "period_minutes": 45, "break_after": 3, "break_minutes": 20}})
+    assert w.c.post(f"{API}/setup", headers=w.p2).status_code == 200
+    first = w.c.post("/api/v1/admin/holidays/national", headers=w.p2)
+    assert first.status_code == 200, first.text
+    a = first.json()
+    assert a["notDone"] == [] and any("Republic Day" in x for x in a["added"]) and "Diwali" in a["note"]
+    assert not any("Diwali" in x for x in a["added"])
+    second = w.c.post("/api/v1/admin/holidays/national", headers=w.p2).json()
+    assert second["added"] == [] and len(second["alreadyThere"]) == len(a["added"]) + len(a["alreadyThere"])
+    assert w.c.post("/api/v1/admin/holidays/national", headers=w.ana).status_code == 403
