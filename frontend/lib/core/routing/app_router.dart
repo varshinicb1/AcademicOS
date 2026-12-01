@@ -65,6 +65,7 @@ import '../../presentation/workspace/my_syllabus_page.dart';
 import '../../presentation/workspace/exam_syllabus_page.dart';
 import '../../presentation/workspace/class_syllabus_view.dart';
 import '../../presentation/onboarding/pages/setup_wizard_page.dart';
+import '../../presentation/workspace/onboarding_page.dart';
 import '../../presentation/workspace/report_cards_page.dart';
 import '../../presentation/workspace/owner_pages.dart';
 import '../session/current_session.dart';
@@ -327,6 +328,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(path: 'exam-syllabus', builder: (context, state) => const ExamSyllabusPage()),
               GoRoute(path: 'my-syllabus-progress', builder: (context, state) => const MySyllabusProgressPage()),
               GoRoute(path: 'setup', builder: (context, state) => const SetupWizardPage()),
+              GoRoute(path: 'onboarding', builder: (context, state) => const OnboardingPage()),
               GoRoute(path: 'report-cards', builder: (context, state) => const ReportCardsPage()),
               GoRoute(path: 'my-report-card', builder: (context, state) =>
                   StudentReportCardPage(studentId: CurrentSession.userId, name: CurrentSession.name)),
@@ -535,7 +537,7 @@ const _parentPages = [
 
 /// What a teacher is never offered: the owner's overview, the principal's invitations and
 /// the principal's staff permissions.
-const _principalOnly = ['/owner', '/admin', '/school/grants', '/school/calendar-import'];
+const _principalOnly = ['/owner', '/admin', '/school/grants', '/school/calendar-import', '/school/onboarding'];
 
 bool _under(String location, String page) => location == page || location.startsWith('$page/');
 
