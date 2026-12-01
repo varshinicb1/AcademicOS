@@ -54,6 +54,12 @@ ERASED = {
 }
 
 KEPT = {
+    "staff_members": "the school's staff list (PAY-1): staff, never a student or parent. A staff member's own erasure "
+                     "is the school's request to the owner, because pay records may have to be kept (compliance "
+                     "review pending)",
+    "payroll_months": "what the school paid each staff member (PAY-1): staff only, kept as a financial record",
+    "payroll_events": "who prepared, approved, paid or reversed each pay month (PAY-1): staff and the school's "
+                      "administrators only",
     "onboarding_answers": "the school's own answers to the setup questions; names a grievance officer (staff), "
                           "no student or parent",
     "onboarding_uploads": "a school's uploaded file: its name, size, hash and counts of rows; a roster file's "
