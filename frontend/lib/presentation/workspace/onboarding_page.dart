@@ -216,6 +216,17 @@ class _OnboardingPageState extends State<OnboardingPage> {
               icon: const Icon(Icons.open_in_new),
               label: Text(tr('Open this screen'))),
         ),
+      if (s['key'] == 'calendar') _NationalHolidays(onDone: _load),
+      if (s['key'] == 'people')
+        Padding(
+          padding: const EdgeInsets.only(bottom: 16),
+          child: OutlinedButton.icon(
+              key: const ValueKey('open-student-records'),
+              style: phoneTapTarget(context),
+              onPressed: () => context.push('/school/students'),
+              icon: const Icon(Icons.badge_outlined),
+              label: Text(tr('Student records'))),
+        ),
       for (final k in (s['uploads'] as List).cast<String>())
         if (_kinds.any((x) => x.key == k))
           UploadPanel(
@@ -512,6 +523,71 @@ class _SetupActionState extends State<_SetupAction> {
         const SizedBox(width: 8),
         Expanded(child: Text(text)),
       ]));
+}
+
+/// One press adds the fixed-date national holidays in the school's year (ONB-6). Festivals that move every
+/// year and a state's own list are not guessed; the answer says where those come from.
+class _NationalHolidays extends StatefulWidget {
+  final Future<void> Function() onDone;
+  const _NationalHolidays({required this.onDone});
+
+  @override
+  State<_NationalHolidays> createState() => _NationalHolidaysState();
+}
+
+class _NationalHolidaysState extends State<_NationalHolidays> {
+  Map<String, dynamic>? _result;
+  String? _error;
+  bool _busy = false;
+
+  Future<void> _run() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final r = Map<String, dynamic>.from(await Ops.post('/admin/holidays/national', body: {}) as Map);
+      if (!mounted) return;
+      setState(() => _result = r);
+      await widget.onDone();
+    } catch (e) {
+      if (mounted) setState(() => _error = serverErrorMessage(e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final r = _result;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: AppCard(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(tr('National holidays'), style: theme.textTheme.titleMedium),
+          const SizedBox(height: 4),
+          Text(tr('Adds Republic Day, Independence Day, Gandhi Jayanti and Christmas for your year. Safe to press again.')),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+              key: const ValueKey('add-national-holidays'),
+              style: phoneTapTarget(context),
+              onPressed: _busy ? null : _run,
+              icon: const Icon(Icons.flag_outlined),
+              label: Text(_busy ? tr('Adding') : tr('Add national holidays'))),
+          if (_error != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_error!, style: TextStyle(color: theme.colorScheme.error))),
+          if (r != null) ...[
+            const SizedBox(height: 12),
+            for (final c in (r['added'] as List)) Text('+ $c'),
+            for (final c in (r['alreadyThere'] as List)) Text('= $c', style: TextStyle(color: theme.disabledColor)),
+            for (final c in (r['notDone'] as List)) Text('! $c', style: TextStyle(color: theme.colorScheme.error)),
+            const SizedBox(height: 8),
+            Text('${r['note']}', style: theme.textTheme.bodySmall),
+          ],
+        ]),
+      ),
+    );
+  }
 }
 
 // ------------------------------------------------------------------------------------------- the checklist

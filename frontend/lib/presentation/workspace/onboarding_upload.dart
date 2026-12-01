@@ -10,6 +10,7 @@ import '../../core/theme/app_theme.dart';
 import '../../data/datasources/api/api_error.dart';
 import '../shared/widgets/common_widgets.dart';
 import 'ops_api.dart';
+import 'pin_slip.dart';
 import 'strings.dart';
 
 const onboardingBase = '/admin/onboarding';
@@ -399,6 +400,16 @@ class _UploadPanelState extends State<UploadPanel> {
             onPressed: () => _copyInvites(invites),
             icon: const Icon(Icons.copy),
             label: Text(tr('Copy the invite list'))),
+        if (invites.any((i) => i['kind'] == 'pin'))
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: FilledButton.icon(
+                key: const ValueKey('show-pin-slips'),
+                style: phoneTapTarget(context),
+                onPressed: () => showPinSlips(context, [for (final i in invites) if (i['kind'] == 'pin') i]),
+                icon: const Icon(Icons.qr_code_2),
+                label: Text(tr('Show sign-in slips'))),
+          ),
       ],
     ]);
   }

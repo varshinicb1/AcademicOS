@@ -14906,12 +14906,27 @@
             "title": "Gender",
             "type": "string"
           },
+          "login": {
+            "default": "",
+            "title": "Login",
+            "type": "string"
+          },
           "motherName": {
             "title": "Mothername",
             "type": "string"
           },
+          "name": {
+            "default": "",
+            "title": "Name",
+            "type": "string"
+          },
           "parentPhone": {
             "title": "Parentphone",
+            "type": "string"
+          },
+          "section": {
+            "default": "",
+            "title": "Section",
             "type": "string"
           },
           "status": {
