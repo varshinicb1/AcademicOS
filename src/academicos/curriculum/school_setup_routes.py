@@ -24,8 +24,8 @@ router = APIRouter(prefix="/api/v1/curriculum")
 
 
 class SetupClassBody(CamelRequest):
-    """One class and its sections. Classes 6-10 can be set up here."""
-    grade: int = Field(ge=1, le=12)
+    """One class and its sections: Nursery (-2), LKG (-1), UKG (0) or classes 1 to 12."""
+    grade: int = Field(ge=-2, le=12)
     sections: list[str] = Field(default_factory=lambda: list(setup_mod.DEFAULT_SECTIONS),
                                 min_length=1, max_length=setup_mod.MAX_SECTIONS_PER_CLASS)
 

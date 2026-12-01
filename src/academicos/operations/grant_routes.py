@@ -25,6 +25,7 @@ CAPABILITY_LABELS = {
     "qbank_review": "Question bank review",
     "reports": "Reports and analytics",
     "fees": "Fees: fee heads, payments and concessions",
+    "payroll": "Staff and payroll: staff records and monthly salaries",
 }
 
 

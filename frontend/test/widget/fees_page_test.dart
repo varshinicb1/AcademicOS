@@ -164,7 +164,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('save-payment')));
     await settle(tester);
     expect(server.writes.single,
-        'POST /fees/payments {"studentId":"s1","feeHeadId":"h1","amountPaise":500000,"method":"cash","reference":""}');
+        'POST /fees/payments {"studentId":"s1","feeHeadId":"h1","amountPaise":500000,"method":"cash","reference":"","remarks":""}');
   });
 
   testWidgets('a cancelled receipt shows as cancelled, with its reason', (tester) async {

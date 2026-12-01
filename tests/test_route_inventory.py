@@ -340,6 +340,26 @@ API_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("GET", "/api/v1/fees/payments/{payment_id}/receipt"),
     ("GET", "/api/v1/children/{student_id}/fees/receipts/{payment_id}"),
     ("GET", "/api/v1/my-fees/receipts/{payment_id}"),
+    ("GET", "/api/v1/fees/report/export"),
+    ("PATCH", "/api/v1/fees/heads/{head_id}"),
+    ("PUT", "/api/v1/fees/master"),
+    ("POST", "/api/v1/fees/students/{student_id}/heads"),
+    ("POST", "/api/v1/fees/rollover"),
+    ("GET", "/api/v1/payroll/staff"),
+    ("POST", "/api/v1/payroll/staff"),
+    ("PATCH", "/api/v1/payroll/staff/{staff_id}"),
+    ("GET", "/api/v1/payroll/months"),
+    ("GET", "/api/v1/payroll/months/export"),
+    ("POST", "/api/v1/payroll/months"),
+    ("POST", "/api/v1/payroll/months/copy"),
+    ("PATCH", "/api/v1/payroll/months/{payroll_id}"),
+    ("POST", "/api/v1/payroll/months/{payroll_id}/approve"),
+    ("POST", "/api/v1/payroll/months/{payroll_id}/reopen"),
+    ("POST", "/api/v1/payroll/months/{payroll_id}/pay"),
+    ("POST", "/api/v1/payroll/months/{payroll_id}/reverse"),
+    ("GET", "/api/v1/payroll/months/{payroll_id}/events"),
+    ("GET", "/api/v1/payroll/summary"),
+    ("GET", "/api/v1/my-payslips"),
     ("POST", "/api/v1/admin/import/{kind}"),
     ("GET", "/api/v1/admin/import/{kind}/template"),
     ("GET", "/api/v1/admin/export/{kind}"),
@@ -780,6 +800,26 @@ AUTH_FIRST_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("GET", "/api/v1/fees/payments/{payment_id}/receipt"),
     ("GET", "/api/v1/children/{student_id}/fees/receipts/{payment_id}"),
     ("GET", "/api/v1/my-fees/receipts/{payment_id}"),
+    ("GET", "/api/v1/fees/report/export"),
+    ("PATCH", "/api/v1/fees/heads/{head_id}"),
+    ("PUT", "/api/v1/fees/master"),
+    ("POST", "/api/v1/fees/students/{student_id}/heads"),
+    ("POST", "/api/v1/fees/rollover"),
+    ("GET", "/api/v1/payroll/staff"),
+    ("POST", "/api/v1/payroll/staff"),
+    ("PATCH", "/api/v1/payroll/staff/{staff_id}"),
+    ("GET", "/api/v1/payroll/months"),
+    ("GET", "/api/v1/payroll/months/export"),
+    ("POST", "/api/v1/payroll/months"),
+    ("POST", "/api/v1/payroll/months/copy"),
+    ("PATCH", "/api/v1/payroll/months/{payroll_id}"),
+    ("POST", "/api/v1/payroll/months/{payroll_id}/approve"),
+    ("POST", "/api/v1/payroll/months/{payroll_id}/reopen"),
+    ("POST", "/api/v1/payroll/months/{payroll_id}/pay"),
+    ("POST", "/api/v1/payroll/months/{payroll_id}/reverse"),
+    ("GET", "/api/v1/payroll/months/{payroll_id}/events"),
+    ("GET", "/api/v1/payroll/summary"),
+    ("GET", "/api/v1/my-payslips"),
     ("POST", "/api/v1/admin/import/{kind}"),
     ("GET", "/api/v1/admin/import/{kind}/template"),
     ("GET", "/api/v1/admin/export/{kind}"),
@@ -1075,6 +1115,10 @@ def _valid_body_for(method: str, path: str) -> dict:
     if path in ("/api/v1/curriculum/academic-years/{academic_year_id}/terms",
                 "/api/v1/curriculum/terms/{term_id}"):  # POST / PUT
         return {"name": "Term 1", "startDate": "2026-04-01", "endDate": "2026-09-30"}
+    if path == "/api/v1/auth/phone/request":
+        return {"phone": "9876543210"}
+    if path == "/api/v1/auth/phone/verify":
+        return {"phone": "9876543210", "code": "123456"}
     if path == "/api/v1/auth/code/request":
         return {"email": "a@example.com"}
     if path == "/api/v1/auth/code/verify":
@@ -1255,7 +1299,10 @@ def test_canonical_route_inventory_matches_live_app():
     # ONB-4: a student's office record (list, read, save): 3.
     # ONB-5: parent sign-in by phone (request, verify) and a student PIN reset: 3.
     # ONB-6: fixed-date national holidays in one press: 1.
-    assert len(API_ROUTES) == 427
+    # PAY-1 staff records and payroll: staff (list, add, change), a month (list, export, prepare, copy, edit,
+    # approve, reopen, pay, reverse, history), the summary tile and a staff member's own payslips: 15.
+    # ERP-2 fees: correct a fee, the class fee master, a charge for one student, carrying dues into a new year, the detailed fee report: 5.
+    assert len(API_ROUTES) == 447
 
 
 def test_docs_routes_present():
