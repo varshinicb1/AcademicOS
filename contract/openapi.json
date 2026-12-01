@@ -5004,6 +5004,43 @@
         "title": "ConversationResponse",
         "type": "object"
       },
+      "CopyRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "fromMonth": {
+            "title": "Frommonth",
+            "type": "string"
+          },
+          "toMonth": {
+            "title": "Tomonth",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fromMonth",
+          "toMonth"
+        ],
+        "title": "CopyRequest",
+        "type": "object"
+      },
+      "CopyResult": {
+        "properties": {
+          "created": {
+            "title": "Created",
+            "type": "integer"
+          },
+          "skipped": {
+            "title": "Skipped",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "created",
+          "skipped"
+        ],
+        "title": "CopyResult",
+        "type": "object"
+      },
       "Cover": {
         "properties": {
           "compensated": {
@@ -7114,6 +7151,11 @@
             "title": "Amountpaise",
             "type": "integer"
           },
+          "appliesTo": {
+            "default": "all",
+            "title": "Appliesto",
+            "type": "string"
+          },
           "dueDate": {
             "title": "Duedate",
             "type": "string"
@@ -7136,6 +7178,17 @@
           "name": {
             "title": "Name",
             "type": "string"
+          },
+          "studentId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Studentid"
           }
         },
         "required": [
@@ -7146,6 +7199,34 @@
           "dueDate"
         ],
         "title": "FeeHead",
+        "type": "object"
+      },
+      "FeeHeadPatch": {
+        "additionalProperties": false,
+        "properties": {
+          "amountPaise": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 1000000000.0,
+            "title": "Amountpaise",
+            "type": "integer"
+          },
+          "dueDate": {
+            "title": "Duedate",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "amountPaise",
+          "dueDate"
+        ],
+        "title": "FeeHeadPatch",
         "type": "object"
       },
       "FeeHeadRequest": {
@@ -7161,6 +7242,15 @@
             "title": "Amountpaise",
             "type": "integer"
           },
+          "appliesTo": {
+            "default": "all",
+            "enum": [
+              "all",
+              "transport"
+            ],
+            "title": "Appliesto",
+            "type": "string"
+          },
           "dueDate": {
             "title": "Duedate",
             "type": "string"
@@ -7169,7 +7259,7 @@
             "anyOf": [
               {
                 "maximum": 12.0,
-                "minimum": 1.0,
+                "minimum": -2.0,
                 "type": "integer"
               },
               {
@@ -10782,6 +10872,72 @@
         "title": "MarksRequest",
         "type": "object"
       },
+      "MasterRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "academicYearId": {
+            "title": "Academicyearid",
+            "type": "string"
+          },
+          "dueDate": {
+            "title": "Duedate",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/MasterRow"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Rows",
+            "type": "array"
+          }
+        },
+        "required": [
+          "academicYearId",
+          "dueDate",
+          "rows"
+        ],
+        "title": "MasterRequest",
+        "type": "object"
+      },
+      "MasterRow": {
+        "additionalProperties": false,
+        "properties": {
+          "grade": {
+            "maximum": 12.0,
+            "minimum": -2.0,
+            "title": "Grade",
+            "type": "integer"
+          },
+          "otherPaise": {
+            "default": 0,
+            "maximum": 1000000000.0,
+            "minimum": 0.0,
+            "title": "Otherpaise",
+            "type": "integer"
+          },
+          "transportPaise": {
+            "default": 0,
+            "maximum": 1000000000.0,
+            "minimum": 0.0,
+            "title": "Transportpaise",
+            "type": "integer"
+          },
+          "tuitionPaise": {
+            "default": 0,
+            "maximum": 1000000000.0,
+            "minimum": 0.0,
+            "title": "Tuitionpaise",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "grade"
+        ],
+        "title": "MasterRow",
+        "type": "object"
+      },
       "MessageResponse": {
         "properties": {
           "body": {
@@ -13070,6 +13226,244 @@
         "title": "PathQuery",
         "type": "object"
       },
+      "PayEvent": {
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "actor": {
+            "title": "Actor",
+            "type": "string"
+          },
+          "at": {
+            "title": "At",
+            "type": "string"
+          },
+          "details": {
+            "additionalProperties": true,
+            "title": "Details",
+            "type": "object"
+          }
+        },
+        "required": [
+          "action",
+          "actor",
+          "at",
+          "details"
+        ],
+        "title": "PayEvent",
+        "type": "object"
+      },
+      "PayMonth": {
+        "properties": {
+          "allowancesPaise": {
+            "title": "Allowancespaise",
+            "type": "integer"
+          },
+          "basicPaise": {
+            "title": "Basicpaise",
+            "type": "integer"
+          },
+          "deductionsPaise": {
+            "title": "Deductionspaise",
+            "type": "integer"
+          },
+          "department": {
+            "default": "",
+            "title": "Department",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "month": {
+            "title": "Month",
+            "type": "string"
+          },
+          "netPaise": {
+            "title": "Netpaise",
+            "type": "integer"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "paidOn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paidon"
+          },
+          "payMethod": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paymethod"
+          },
+          "payReference": {
+            "default": "",
+            "title": "Payreference",
+            "type": "string"
+          },
+          "staffCode": {
+            "default": "",
+            "title": "Staffcode",
+            "type": "string"
+          },
+          "staffId": {
+            "title": "Staffid",
+            "type": "string"
+          },
+          "staffName": {
+            "default": "",
+            "title": "Staffname",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "staffId",
+          "month",
+          "basicPaise",
+          "allowancesPaise",
+          "deductionsPaise",
+          "netPaise",
+          "status",
+          "note"
+        ],
+        "title": "PayMonth",
+        "type": "object"
+      },
+      "PayMonthPatch": {
+        "additionalProperties": false,
+        "properties": {
+          "allowancesPaise": {
+            "default": 0,
+            "maximum": 1000000000.0,
+            "minimum": 0.0,
+            "title": "Allowancespaise",
+            "type": "integer"
+          },
+          "basicPaise": {
+            "maximum": 1000000000.0,
+            "minimum": 0.0,
+            "title": "Basicpaise",
+            "type": "integer"
+          },
+          "deductionsPaise": {
+            "default": 0,
+            "maximum": 1000000000.0,
+            "minimum": 0.0,
+            "title": "Deductionspaise",
+            "type": "integer"
+          },
+          "note": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "basicPaise"
+        ],
+        "title": "PayMonthPatch",
+        "type": "object"
+      },
+      "PayMonthRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "allowancesPaise": {
+            "default": 0,
+            "maximum": 1000000000.0,
+            "minimum": 0.0,
+            "title": "Allowancespaise",
+            "type": "integer"
+          },
+          "basicPaise": {
+            "maximum": 1000000000.0,
+            "minimum": 0.0,
+            "title": "Basicpaise",
+            "type": "integer"
+          },
+          "deductionsPaise": {
+            "default": 0,
+            "maximum": 1000000000.0,
+            "minimum": 0.0,
+            "title": "Deductionspaise",
+            "type": "integer"
+          },
+          "month": {
+            "title": "Month",
+            "type": "string"
+          },
+          "note": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Note",
+            "type": "string"
+          },
+          "staffId": {
+            "title": "Staffid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "staffId",
+          "month",
+          "basicPaise"
+        ],
+        "title": "PayMonthRequest",
+        "type": "object"
+      },
+      "PayRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "method": {
+            "enum": [
+              "bank",
+              "cash",
+              "cheque",
+              "upi",
+              "other"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "paidOn": {
+            "title": "Paidon",
+            "type": "string"
+          },
+          "reference": {
+            "default": "",
+            "maxLength": 80,
+            "title": "Reference",
+            "type": "string"
+          }
+        },
+        "required": [
+          "paidOn",
+          "method"
+        ],
+        "title": "PayRequest",
+        "type": "object"
+      },
       "PaymentRequest": {
         "additionalProperties": false,
         "properties": {
@@ -13089,6 +13483,7 @@
               "cheque",
               "bank",
               "upi",
+              "card",
               "other"
             ],
             "title": "Method",
@@ -13111,6 +13506,12 @@
             "title": "Reference",
             "type": "string"
           },
+          "remarks": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Remarks",
+            "type": "string"
+          },
           "studentId": {
             "title": "Studentid",
             "type": "string"
@@ -13123,6 +13524,44 @@
           "method"
         ],
         "title": "PaymentRequest",
+        "type": "object"
+      },
+      "PayrollSummary": {
+        "properties": {
+          "activeStaff": {
+            "title": "Activestaff",
+            "type": "integer"
+          },
+          "month": {
+            "title": "Month",
+            "type": "string"
+          },
+          "paidPaise": {
+            "title": "Paidpaise",
+            "type": "integer"
+          },
+          "staffWithPay": {
+            "title": "Staffwithpay",
+            "type": "integer"
+          },
+          "totalNetPaise": {
+            "title": "Totalnetpaise",
+            "type": "integer"
+          },
+          "unpaidPaise": {
+            "title": "Unpaidpaise",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "month",
+          "activeStaff",
+          "staffWithPay",
+          "totalNetPaise",
+          "paidPaise",
+          "unpaidPaise"
+        ],
+        "title": "PayrollSummary",
         "type": "object"
       },
       "PeriodChangeResponse": {
@@ -15852,6 +16291,22 @@
         "title": "QuickPaperRequest",
         "type": "object"
       },
+      "ReasonRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "ReasonRequest",
+        "type": "object"
+      },
       "RecalculateRequest": {
         "additionalProperties": false,
         "properties": {
@@ -15966,6 +16421,11 @@
           "reference": {
             "default": "",
             "title": "Reference",
+            "type": "string"
+          },
+          "remarks": {
+            "default": "",
+            "title": "Remarks",
             "type": "string"
           },
           "reversalReason": {
@@ -17161,6 +17621,74 @@
           }
         },
         "title": "RightsSchema",
+        "type": "object"
+      },
+      "RolloverRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "dryRun": {
+            "default": true,
+            "title": "Dryrun",
+            "type": "boolean"
+          },
+          "dueDate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duedate"
+          },
+          "fromYearId": {
+            "title": "Fromyearid",
+            "type": "string"
+          },
+          "toYearId": {
+            "title": "Toyearid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fromYearId",
+          "toYearId"
+        ],
+        "title": "RolloverRequest",
+        "type": "object"
+      },
+      "RolloverResult": {
+        "properties": {
+          "alreadyCarried": {
+            "title": "Alreadycarried",
+            "type": "integer"
+          },
+          "carried": {
+            "title": "Carried",
+            "type": "integer"
+          },
+          "carriedPaise": {
+            "title": "Carriedpaise",
+            "type": "integer"
+          },
+          "dryRun": {
+            "title": "Dryrun",
+            "type": "boolean"
+          },
+          "studentsWithDues": {
+            "title": "Studentswithdues",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "dryRun",
+          "studentsWithDues",
+          "carried",
+          "alreadyCarried",
+          "carriedPaise"
+        ],
+        "title": "RolloverResult",
         "type": "object"
       },
       "RoomRequest": {
@@ -19947,11 +20475,11 @@
       },
       "SetupClassBody": {
         "additionalProperties": false,
-        "description": "One class and its sections. Classes 6-10 can be set up here.",
+        "description": "One class and its sections: Nursery (-2), LKG (-1), UKG (0) or classes 1 to 12.",
         "properties": {
           "grade": {
             "maximum": 12.0,
-            "minimum": 1.0,
+            "minimum": -2.0,
             "title": "Grade",
             "type": "integer"
           },
@@ -20468,6 +20996,71 @@
         "title": "SolveResponse",
         "type": "object"
       },
+      "Staff": {
+        "properties": {
+          "department": {
+            "title": "Department",
+            "type": "string"
+          },
+          "designation": {
+            "title": "Designation",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "joiningDate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Joiningdate"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "phone": {
+            "title": "Phone",
+            "type": "string"
+          },
+          "staffCode": {
+            "title": "Staffcode",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "userId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Userid"
+          }
+        },
+        "required": [
+          "id",
+          "staffCode",
+          "name",
+          "department",
+          "designation",
+          "phone",
+          "status"
+        ],
+        "title": "Staff",
+        "type": "object"
+      },
       "StaffMember": {
         "properties": {
           "id": {
@@ -20489,6 +21082,99 @@
           "role"
         ],
         "title": "StaffMember",
+        "type": "object"
+      },
+      "StaffPatch": {
+        "additionalProperties": false,
+        "properties": {
+          "department": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department"
+          },
+          "designation": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Designation"
+          },
+          "joiningDate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Joiningdate"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "active",
+                  "left"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "userId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Userid"
+          }
+        },
+        "title": "StaffPatch",
         "type": "object"
       },
       "StaffPolicyBody": {
@@ -20627,6 +21313,69 @@
         "title": "StaffPolicyResponse",
         "type": "object"
       },
+      "StaffRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "department": {
+            "default": "",
+            "maxLength": 80,
+            "title": "Department",
+            "type": "string"
+          },
+          "designation": {
+            "default": "",
+            "maxLength": 80,
+            "title": "Designation",
+            "type": "string"
+          },
+          "joiningDate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Joiningdate"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "phone": {
+            "default": "",
+            "maxLength": 20,
+            "title": "Phone",
+            "type": "string"
+          },
+          "staffCode": {
+            "maxLength": 30,
+            "minLength": 1,
+            "title": "Staffcode",
+            "type": "string"
+          },
+          "userId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Userid"
+          }
+        },
+        "required": [
+          "staffCode",
+          "name"
+        ],
+        "title": "StaffRequest",
+        "type": "object"
+      },
       "StartConversationRequest": {
         "additionalProperties": false,
         "properties": {
@@ -20738,6 +21487,34 @@
           "recent"
         ],
         "title": "StudentAttendanceResponse",
+        "type": "object"
+      },
+      "StudentChargeRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "amountPaise": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 1000000000.0,
+            "title": "Amountpaise",
+            "type": "integer"
+          },
+          "dueDate": {
+            "title": "Duedate",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "amountPaise",
+          "dueDate"
+        ],
+        "title": "StudentChargeRequest",
         "type": "object"
       },
       "StudentConcern": {
@@ -38363,6 +39140,107 @@
           }
         ],
         "summary": "Delete Head"
+      },
+      "patch": {
+        "description": "Correct a fee's name, amount or due date. What students already paid stays; their balance\nfollows the new amount. The old and new values are in the audit log.",
+        "operationId": "change_head_api_v1_fees_heads__head_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "head_id",
+            "required": true,
+            "schema": {
+              "title": "Head Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeeHeadPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeeHead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Change Head"
+      }
+    },
+    "/api/v1/fees/master": {
+      "put": {
+        "description": "The school's fee master: for each class its tuition, transport and other charges for the year,\ncharged to every student of that class (transport only to those who use it). Running it again\nupdates the amounts in place; a class's charge set to 0 is left as it is, never deleted.",
+        "operationId": "set_master_api_v1_fees_master_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MasterRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FeeHead"
+                  },
+                  "title": "Response Set Master Api V1 Fees Master Put",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Master"
       }
     },
     "/api/v1/fees/overview": {
@@ -38528,6 +39406,135 @@
         "summary": "Reverse Payment"
       }
     },
+    "/api/v1/fees/report/export": {
+      "get": {
+        "description": "The school's detailed fee and due report: every student (or one class, or only those Paid, Partial or\nPending), as CSV or Excel. Names, admission numbers and parent phones are read, so the read is logged.",
+        "operationId": "export_fee_report_api_v1_fees_report_export_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "csv",
+              "enum": [
+                "csv",
+                "xlsx"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sectionId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sectionid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "paid",
+                    "partial",
+                    "pending"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Export Fee Report"
+      }
+    },
+    "/api/v1/fees/rollover": {
+      "post": {
+        "description": "Carry what each student still owes for one year into the next as \"Previous year dues\".\n\nPreview first (`dryRun`, the default). Applying twice carries each student once, because each\nstudent's carry is claimed by one insert. Students not yet in a class in the new year are\ncounted, and their dues are carried too, so they show once the student is placed.",
+        "operationId": "roll_over_api_v1_fees_rollover_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RolloverRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RolloverResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Roll Over"
+      }
+    },
     "/api/v1/fees/sections/{section_id}": {
       "get": {
         "description": "Each student of one class with what they owe: the school's way in to\na student's statement, and its list of who is behind.",
@@ -38619,6 +39626,61 @@
           }
         ],
         "summary": "Student Statement"
+      }
+    },
+    "/api/v1/fees/students/{student_id}/heads": {
+      "post": {
+        "description": "A charge for one student only: dues brought from last year, a one-off. It shows on their\nstatement and nobody else's.",
+        "operationId": "charge_student_api_v1_fees_students__student_id__heads_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "student_id",
+            "required": true,
+            "schema": {
+              "title": "Student Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StudentChargeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeeStatement"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Charge Student"
       }
     },
     "/api/v1/guardianships": {
@@ -40485,6 +41547,34 @@
         "summary": "My Load"
       }
     },
+    "/api/v1/my-payslips": {
+      "get": {
+        "description": "The signed-in staff member's own paid months, newest first. A draft is not shown until paid.",
+        "operationId": "my_payslips_api_v1_my_payslips_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PayMonth"
+                  },
+                  "title": "Response My Payslips Api V1 My Payslips Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Payslips"
+      }
+    },
     "/api/v1/my-practice": {
       "get": {
         "operationId": "list_practice_api_v1_my_practice_get",
@@ -42076,6 +43166,642 @@
           }
         ],
         "summary": "Swap Paper Question"
+      }
+    },
+    "/api/v1/payroll/months": {
+      "get": {
+        "operationId": "list_months_api_v1_payroll_months_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "month",
+            "required": true,
+            "schema": {
+              "title": "Month",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PayMonth"
+                  },
+                  "title": "Response List Months Api V1 Payroll Months Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Months"
+      },
+      "post": {
+        "operationId": "prepare_month_api_v1_payroll_months_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayMonthRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayMonth"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Prepare Month"
+      }
+    },
+    "/api/v1/payroll/months/copy": {
+      "post": {
+        "description": "Draft this month for every active staff member from their figures last month. Anyone who\nalready has a row this month is left alone, so running it twice adds nothing.",
+        "operationId": "copy_month_api_v1_payroll_months_copy_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CopyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopyResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Copy Month"
+      }
+    },
+    "/api/v1/payroll/months/export": {
+      "get": {
+        "description": "The month's register as CSV, for the school's bank upload or its auditor.",
+        "operationId": "export_month_api_v1_payroll_months_export_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "month",
+            "required": true,
+            "schema": {
+              "title": "Month",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Export Month"
+      }
+    },
+    "/api/v1/payroll/months/{payroll_id}": {
+      "patch": {
+        "operationId": "edit_month_api_v1_payroll_months__payroll_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "payroll_id",
+            "required": true,
+            "schema": {
+              "title": "Payroll Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayMonthPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayMonth"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Edit Month"
+      }
+    },
+    "/api/v1/payroll/months/{payroll_id}/approve": {
+      "post": {
+        "operationId": "approve_month_api_v1_payroll_months__payroll_id__approve_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "payroll_id",
+            "required": true,
+            "schema": {
+              "title": "Payroll Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayMonth"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Approve Month"
+      }
+    },
+    "/api/v1/payroll/months/{payroll_id}/events": {
+      "get": {
+        "operationId": "month_events_api_v1_payroll_months__payroll_id__events_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "payroll_id",
+            "required": true,
+            "schema": {
+              "title": "Payroll Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PayEvent"
+                  },
+                  "title": "Response Month Events Api V1 Payroll Months  Payroll Id  Events Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Month Events"
+      }
+    },
+    "/api/v1/payroll/months/{payroll_id}/pay": {
+      "post": {
+        "operationId": "pay_month_api_v1_payroll_months__payroll_id__pay_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "payroll_id",
+            "required": true,
+            "schema": {
+              "title": "Payroll Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayMonth"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Pay Month"
+      }
+    },
+    "/api/v1/payroll/months/{payroll_id}/reopen": {
+      "post": {
+        "operationId": "reopen_month_api_v1_payroll_months__payroll_id__reopen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "payroll_id",
+            "required": true,
+            "schema": {
+              "title": "Payroll Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayMonth"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reopen Month"
+      }
+    },
+    "/api/v1/payroll/months/{payroll_id}/reverse": {
+      "post": {
+        "operationId": "reverse_month_api_v1_payroll_months__payroll_id__reverse_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "payroll_id",
+            "required": true,
+            "schema": {
+              "title": "Payroll Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReasonRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayMonth"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reverse Month"
+      }
+    },
+    "/api/v1/payroll/staff": {
+      "get": {
+        "operationId": "list_staff_api_v1_payroll_staff_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Staff"
+                  },
+                  "title": "Response List Staff Api V1 Payroll Staff Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Staff"
+      },
+      "post": {
+        "operationId": "add_staff_api_v1_payroll_staff_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Staff"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Staff"
+      }
+    },
+    "/api/v1/payroll/staff/{staff_id}": {
+      "patch": {
+        "operationId": "change_staff_api_v1_payroll_staff__staff_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "staff_id",
+            "required": true,
+            "schema": {
+              "title": "Staff Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Staff"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Change Staff"
+      }
+    },
+    "/api/v1/payroll/summary": {
+      "get": {
+        "description": "The dashboard tile: staff, what the month costs, what is paid and what is still to pay.",
+        "operationId": "summary_api_v1_payroll_summary_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "month",
+            "required": true,
+            "schema": {
+              "title": "Month",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayrollSummary"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Summary"
       }
     },
     "/api/v1/pilot-agreement": {
