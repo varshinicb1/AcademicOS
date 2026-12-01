@@ -24,3 +24,5 @@ means on `master` (code and tests); it is live only once CI deploys it and `/hea
 | — | Security, malformed-input and concurrency checks on the macro, calendar and syllabus routes | P0 | built | QA | `tests/test_macro_security.py` | same | this branch | no | none |
 | — | The demo as one end-to-end test | P0 | built | QA | `tests/test_macro_end_to_end.py` | same | #193 | no | none |
 | — | End-to-end demo script (20 steps) | P0 | written | QA | [demo.md](demo.md) | | this PR | | the screens in #191 for steps 11-20 |
+| — | Read-only smoke test for a deployed backend (`/health` commit, protected routes answer 401, providers, web) | P0 | built | infra | `scripts/smoke_live.py` | `test_smoke_live.py` | this branch | no | the workflow step that runs it is the owner's (see [staging-and-budget.md](staging-and-budget.md)) |
+| — | Scale probe (10, 100, 1000 schools) and the cost-by-schools page | P1 | built | QA | `scripts/load_probe.py`, [scale-and-cost.md](scale-and-cost.md) | measured, see the page | this branch | no | concurrent load, Cloud SQL and cost beyond 10 schools need staging and R-A1 |
