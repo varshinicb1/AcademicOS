@@ -42,7 +42,7 @@ from .store import CurriculumStore
 
 # Classes 1-5 seed from their NCERT books' contents (ncert_books.json, N-3-2); until
 # 2026-10-04 that file was on no branch and only 6-10 could be set up.
-SETUP_GRADES = tuple(range(1, 11))
+SETUP_GRADES = tuple(range(1, 13))
 # With no classes given, the ones the question bank serves.
 DEFAULT_GRADES = (6, 7, 8, 9, 10)
 DEFAULT_SECTIONS = (DEFAULT_SECTION_NAME,)
@@ -90,6 +90,14 @@ class ClassResult:
     subjects: int
     chapters_added: int
     created: bool
+
+
+@dataclass
+class _Unseeded:
+    """What seed_cbse_grade answers, for a class made without a syllabus."""
+    grade_id: str
+    chapters_seeded: int = 0
+    subjects_skipped: list = field(default_factory=list)
 
 
 @dataclass
@@ -211,12 +219,17 @@ def set_up_school(store: CurriculumStore, *, school_id: str, today: date,
                   weekly_off_days: Optional[list[str]] = None,
                   alternate_saturday_rule: str = "none",
                   terms: Optional[list[TermSpec]] = None,
-                  bell: Optional[BellSpec] = None) -> SetupResult:
+                  bell: Optional[BellSpec] = None,
+                  seed_syllabus: bool = True) -> SetupResult:
     """Makes what `school_id` is missing and reports what it already had.
 
     Everything the request says is checked before anything is written
     (ValueError, the route's 422), so a refused request leaves the school as
-    it was. Pieces that exist are never changed."""
+    it was. Pieces that exist are never changed.
+
+    `seed_syllabus=False` (a school of another board than CBSE, ONB-1) makes the
+    classes and sections without loading CBSE subjects and chapters, so the
+    school adds its own rather than starting with another board's."""
     classes = [ClassSpec(g) for g in DEFAULT_GRADES] if classes is None else classes
     if not classes:
         raise ValueError("choose at least one class")
@@ -295,9 +308,14 @@ def set_up_school(store: CurriculumStore, *, school_id: str, today: date,
         # -- classes, their CBSE subjects and chapters, and their sections.
         for c in sorted(classes, key=lambda c: c.grade):
             existed = store.get_grade_by_number(year.id, c.grade) is not None
-            seeded = seed_cbse_grade(store, school_id=school_id, academic_year_label=year.label,
-                                     start_date=year.start_date, end_date=year.end_date,
-                                     grade_number=c.grade)
+            if seed_syllabus:
+                seeded = seed_cbse_grade(store, school_id=school_id, academic_year_label=year.label,
+                                         start_date=year.start_date, end_date=year.end_date,
+                                         grade_number=c.grade)
+            else:
+                grade = store.get_grade_by_number(year.id, c.grade) or store.create_grade(
+                    academic_year_id=year.id, number=c.grade)
+                seeded = _Unseeded(grade.id)
             wanted = wanted_sections[c.grade]
             have = store.sections_for_grade(seeded.grade_id)
             if (not existed and len(have) == 1 and have[0].name == DEFAULT_SECTION_NAME

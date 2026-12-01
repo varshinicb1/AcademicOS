@@ -262,6 +262,32 @@ ROUTE_POLICY: dict[tuple[str, str], Policy] = {
     # personal data, so staff may read them, as they read /rooms.
     ("GET", "/api/v1/curriculum/academic-years/{academic_year_id}/room-unavailability"): _p(STAFF),
     ("PUT", "/api/v1/curriculum/academic-years/{academic_year_id}/room-unavailability/{room_id}"): _p(ADMIN["timetable"]),
+    # ONB-6: the fixed-date national holidays in one press (operations/holiday_sync.py).
+    ("POST", "/api/v1/admin/holidays/national"): _p(ADMIN["calendar"], "adds only fixed-date national holidays, through the Holidays planner"),
+    # ONB-5: parent sign-in by a code to their mobile (operations/phone_otp.py), like /auth/code.
+    ("POST", "/api/v1/auth/phone/request"): _p(PUBLIC, "sign-in step: sends nothing to a number no school holds; rate-limited per client, number and day; off unless ACOS_PHONE_OTP=on"),
+    ("POST", "/api/v1/auth/phone/verify"): _p(PUBLIC, "sign-in step: a six-digit code, five tries, rate-limited per client and per number per day"),
+    ("POST", "/api/v1/admin/students/{student_id}/reset-pin"): _p(PRINCIPAL, "issues a new one-time PIN for a student who has no email; audited"),
+    # ONB-4: the office record of a student (operations/student_profile.py).
+    ("GET", "/api/v1/admin/students/profiles"): _p(PRINCIPAL, "every student profile of the principal's own school"),
+    ("GET", "/api/v1/admin/students/{student_id}/profile"): _p(PRINCIPAL, "one student of the principal's own school"),
+    ("PUT", "/api/v1/admin/students/{student_id}/profile"): _p(PRINCIPAL, "changes one student's profile; audited"),
+    # ONB-1/ONB-2: the onboarding wizard and the upload harness (operations/onboarding_routes.py).
+    ("GET", "/api/v1/admin/onboarding"): _p(PRINCIPAL, "steps, saved answers and the readiness checklist of the principal's own school"),
+    ("PUT", "/api/v1/admin/onboarding/sections/{section}"): _p(PRINCIPAL, "saves one step's answers; audited"),
+    ("POST", "/api/v1/admin/onboarding/setup"): _p(PRINCIPAL, "makes the year, classes, terms and bell from the answers; idempotent; audited"),
+    ("POST", "/api/v1/admin/onboarding/items/{key}/skip"): _p(PRINCIPAL, "sets a non-required checklist item aside"),
+    ("POST", "/api/v1/admin/onboarding/launch"): _p(PRINCIPAL, "records go-live when nothing required is missing; audited"),
+    ("GET", "/api/v1/admin/onboarding/kinds"): _p(PRINCIPAL, "what can be uploaded, with columns and help"),
+    ("GET", "/api/v1/admin/onboarding/templates/{kind}"): _p(PRINCIPAL, "a CSV or Excel template"),
+    ("POST", "/api/v1/admin/onboarding/uploads"): _p(PRINCIPAL, "checks, keeps and plans a file; writes nothing to the school's data except a logo; audited"),
+    ("GET", "/api/v1/admin/onboarding/uploads"): _p(PRINCIPAL),
+    ("GET", "/api/v1/admin/onboarding/uploads/{upload_id}"): _p(PRINCIPAL),
+    ("POST", "/api/v1/admin/onboarding/uploads/{upload_id}/preview"): _p(PRINCIPAL, "the plan again; writes nothing"),
+    ("POST", "/api/v1/admin/onboarding/uploads/{upload_id}/apply"): _p(PRINCIPAL, "applies a plan; claimed atomically; audited"),
+    ("GET", "/api/v1/admin/onboarding/uploads/{upload_id}/errors.csv"): _p(PRINCIPAL, "the rows to fix"),
+    ("GET", "/api/v1/admin/onboarding/uploads/{upload_id}/file"): _p(PRINCIPAL, "a stored document of the principal's own school"),
+    ("DELETE", "/api/v1/admin/onboarding/uploads/{upload_id}"): _p(PRINCIPAL, "removes a file and its record; audited"),
     # EX-5 / D41: the school's own name and logo, printed on its papers.
     ("GET", "/api/v1/curriculum/school-profile"): _p(ANY_USER, "the school's name; the apps show it"),
     ("PUT", "/api/v1/curriculum/school-profile"): _p(PRINCIPAL),

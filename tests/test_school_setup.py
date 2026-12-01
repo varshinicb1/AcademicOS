@@ -267,7 +267,7 @@ def test_saturday_as_a_weekly_off_leaves_it_out_of_the_bell(client):
 
 
 @pytest.mark.parametrize("body,reason", [
-    ({"classes": [{"grade": 11}]}, "class 11 cannot be set up here: choose classes 1 to 10"),
+    ({"classes": [{"grade": 13}]}, "less than or equal to 12"),
     ({"classes": [{"grade": 6}, {"grade": 6}]}, "class 6 is listed twice"),
     ({"classes": [{"grade": 6, "sections": ["  "]}]}, "a section needs a name"),
     ({"startDate": "2026-04-01", "endDate": "2026-03-01"}, "before it starts"),

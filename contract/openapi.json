@@ -922,6 +922,65 @@
         "title": "ApiKeyResponse",
         "type": "object"
       },
+      "ApplyOut": {
+        "properties": {
+          "applied": {
+            "title": "Applied",
+            "type": "integer"
+          },
+          "failed": {
+            "items": {
+              "$ref": "#/components/schemas/FailedRow"
+            },
+            "title": "Failed",
+            "type": "array"
+          },
+          "finished": {
+            "title": "Finished",
+            "type": "boolean"
+          },
+          "invites": {
+            "items": {
+              "$ref": "#/components/schemas/InviteOut"
+            },
+            "title": "Invites",
+            "type": "array"
+          },
+          "leftWithErrors": {
+            "title": "Leftwitherrors",
+            "type": "integer"
+          },
+          "upload": {
+            "$ref": "#/components/schemas/UploadOut"
+          }
+        },
+        "required": [
+          "upload",
+          "applied",
+          "failed",
+          "leftWithErrors",
+          "invites",
+          "finished"
+        ],
+        "title": "ApplyOut",
+        "type": "object"
+      },
+      "ApplyRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "mode": {
+            "default": "all_or_nothing",
+            "enum": [
+              "all_or_nothing",
+              "valid_rows"
+            ],
+            "title": "Mode",
+            "type": "string"
+          }
+        },
+        "title": "ApplyRequest",
+        "type": "object"
+      },
       "ApproveChapterTopicsResponse": {
         "description": "Result of \"Approve all for this chapter\" -- possibly several runs, since\na chapter can carry one template run per provenance.",
         "properties": {
@@ -7027,6 +7086,24 @@
         "title": "ExtractionRunWithProposalsResponse",
         "type": "object"
       },
+      "FailedRow": {
+        "properties": {
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "row": {
+            "title": "Row",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "row",
+          "message"
+        ],
+        "title": "FailedRow",
+        "type": "object"
+      },
       "FeeHead": {
         "properties": {
           "academicYearId": {
@@ -7257,6 +7334,99 @@
           "defaultersTotal"
         ],
         "title": "FeesOverview",
+        "type": "object"
+      },
+      "FieldOut": {
+        "properties": {
+          "choices": {
+            "items": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "title": "Choices",
+            "type": "array"
+          },
+          "default": {
+            "title": "Default"
+          },
+          "help": {
+            "title": "Help",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "maxLength": {
+            "title": "Maxlength",
+            "type": "integer"
+          },
+          "maximum": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maximum"
+          },
+          "minimum": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minimum"
+          },
+          "patternHint": {
+            "title": "Patternhint",
+            "type": "string"
+          },
+          "required": {
+            "title": "Required",
+            "type": "boolean"
+          },
+          "showIf": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Showif"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "type",
+          "required",
+          "choices",
+          "help",
+          "patternHint",
+          "maxLength"
+        ],
+        "title": "FieldOut",
         "type": "object"
       },
       "Filters": {
@@ -8623,6 +8793,43 @@
         "title": "HolidayResponse",
         "type": "object"
       },
+      "HolidaySyncOut": {
+        "properties": {
+          "added": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Added",
+            "type": "array"
+          },
+          "alreadyThere": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Alreadythere",
+            "type": "array"
+          },
+          "notDone": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notdone",
+            "type": "array"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "added",
+          "alreadyThere",
+          "notDone",
+          "note"
+        ],
+        "title": "HolidaySyncOut",
+        "type": "object"
+      },
       "Homework": {
         "properties": {
           "expected": {
@@ -9318,6 +9525,39 @@
         "title": "InviteCreateRequest",
         "type": "object"
       },
+      "InviteOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "kind": {
+            "default": "invite",
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "row": {
+            "title": "Row",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "row",
+          "name",
+          "email",
+          "code"
+        ],
+        "title": "InviteOut",
+        "type": "object"
+      },
       "InviteResponse": {
         "properties": {
           "code": {
@@ -9431,6 +9671,132 @@
         "title": "IssueResponse",
         "type": "object"
       },
+      "ItemOut": {
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "done": {
+            "title": "Done",
+            "type": "boolean"
+          },
+          "fix": {
+            "title": "Fix",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "level": {
+            "title": "Level",
+            "type": "string"
+          },
+          "owner": {
+            "title": "Owner",
+            "type": "string"
+          },
+          "section": {
+            "title": "Section",
+            "type": "string"
+          },
+          "skipped": {
+            "title": "Skipped",
+            "type": "boolean"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "section",
+          "title",
+          "level",
+          "done",
+          "skipped",
+          "detail",
+          "owner",
+          "fix"
+        ],
+        "title": "ItemOut",
+        "type": "object"
+      },
+      "KindOut": {
+        "properties": {
+          "accepts": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Accepts",
+            "type": "array"
+          },
+          "columns": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Columns",
+            "type": "array"
+          },
+          "example": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Example",
+            "type": "array"
+          },
+          "help": {
+            "title": "Help",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "maxBytes": {
+            "title": "Maxbytes",
+            "type": "integer"
+          },
+          "needs": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Needs",
+            "type": "array"
+          },
+          "requiredColumns": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Requiredcolumns",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "help",
+          "kind",
+          "columns",
+          "requiredColumns",
+          "example",
+          "accepts",
+          "maxBytes",
+          "needs"
+        ],
+        "title": "KindOut",
+        "type": "object"
+      },
       "KindPreference": {
         "properties": {
           "email": {
@@ -9493,6 +9859,19 @@
           "kind"
         ],
         "title": "KindPreferenceBody",
+        "type": "object"
+      },
+      "LaunchResponse": {
+        "properties": {
+          "launchedAt": {
+            "title": "Launchedat",
+            "type": "string"
+          }
+        },
+        "required": [
+          "launchedAt"
+        ],
+        "title": "LaunchResponse",
         "type": "object"
       },
       "LearningProgressResponse": {
@@ -11324,6 +11703,78 @@
         "title": "OtherEditionResponse",
         "type": "object"
       },
+      "OverviewOut": {
+        "properties": {
+          "blockers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Blockers",
+            "type": "array"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "launchedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Launchedat"
+          },
+          "next": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next"
+          },
+          "percent": {
+            "title": "Percent",
+            "type": "integer"
+          },
+          "readyToLaunch": {
+            "title": "Readytolaunch",
+            "type": "boolean"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/SectionOut"
+            },
+            "title": "Sections",
+            "type": "array"
+          },
+          "uploads": {
+            "items": {
+              "$ref": "#/components/schemas/UploadOut"
+            },
+            "title": "Uploads",
+            "type": "array"
+          }
+        },
+        "required": [
+          "sections",
+          "items",
+          "percent",
+          "readyToLaunch",
+          "blockers",
+          "uploads"
+        ],
+        "title": "OverviewOut",
+        "type": "object"
+      },
       "OwnerLinkCreateRequest": {
         "additionalProperties": false,
         "properties": {
@@ -12896,6 +13347,43 @@
         "title": "PeriodResponse",
         "type": "object"
       },
+      "PhoneRequest": {
+        "properties": {
+          "phone": {
+            "maxLength": 20,
+            "minLength": 7,
+            "title": "Phone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "title": "PhoneRequest",
+        "type": "object"
+      },
+      "PhoneVerify": {
+        "properties": {
+          "code": {
+            "maxLength": 6,
+            "minLength": 6,
+            "title": "Code",
+            "type": "string"
+          },
+          "phone": {
+            "maxLength": 20,
+            "minLength": 7,
+            "title": "Phone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "phone",
+          "code"
+        ],
+        "title": "PhoneVerify",
+        "type": "object"
+      },
       "PhotoReading": {
         "properties": {
           "note": {
@@ -13071,6 +13559,24 @@
           "sha256"
         ],
         "title": "PilotAgreementResponse",
+        "type": "object"
+      },
+      "PinOut": {
+        "properties": {
+          "login": {
+            "title": "Login",
+            "type": "string"
+          },
+          "pin": {
+            "title": "Pin",
+            "type": "string"
+          }
+        },
+        "required": [
+          "login",
+          "pin"
+        ],
+        "title": "PinOut",
         "type": "object"
       },
       "PlanBuiltResponse": {
@@ -13725,6 +14231,89 @@
         "title": "PreferencesResponse",
         "type": "object"
       },
+      "PreviewOut": {
+        "properties": {
+          "canApply": {
+            "title": "Canapply",
+            "type": "boolean"
+          },
+          "canApplyValidRows": {
+            "title": "Canapplyvalidrows",
+            "type": "boolean"
+          },
+          "columns": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Columns",
+            "type": "array"
+          },
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Counts",
+            "type": "object"
+          },
+          "ignored": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Ignored",
+            "type": "array"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "problems": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Problems",
+            "type": "array"
+          },
+          "renamed": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Renamed",
+            "type": "array"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/RowOut"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "truncated": {
+            "title": "Truncated",
+            "type": "boolean"
+          },
+          "upload": {
+            "$ref": "#/components/schemas/UploadOut"
+          }
+        },
+        "required": [
+          "upload",
+          "columns",
+          "renamed",
+          "ignored",
+          "notes",
+          "problems",
+          "counts",
+          "rows",
+          "truncated",
+          "canApply",
+          "canApplyValidRows"
+        ],
+        "title": "PreviewOut",
+        "type": "object"
+      },
       "ProcessSessionResponse": {
         "properties": {
           "items": {
@@ -13746,6 +14335,191 @@
           "items"
         ],
         "title": "ProcessSessionResponse",
+        "type": "object"
+      },
+      "ProfileIn": {
+        "additionalProperties": false,
+        "properties": {
+          "admissionNo": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Admissionno"
+          },
+          "dob": {
+            "anyOf": [
+              {
+                "maxLength": 10,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dob"
+          },
+          "fatherName": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fathername"
+          },
+          "gender": {
+            "anyOf": [
+              {
+                "enum": [
+                  "",
+                  "male",
+                  "female",
+                  "other"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gender"
+          },
+          "motherName": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mothername"
+          },
+          "parentPhone": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parentphone"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "active",
+                  "left",
+                  "transferred",
+                  "passed_out"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "transport": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transport"
+          }
+        },
+        "title": "ProfileIn",
+        "type": "object"
+      },
+      "ProfileOut": {
+        "properties": {
+          "admissionNo": {
+            "title": "Admissionno",
+            "type": "string"
+          },
+          "dob": {
+            "title": "Dob",
+            "type": "string"
+          },
+          "fatherName": {
+            "title": "Fathername",
+            "type": "string"
+          },
+          "gender": {
+            "title": "Gender",
+            "type": "string"
+          },
+          "login": {
+            "default": "",
+            "title": "Login",
+            "type": "string"
+          },
+          "motherName": {
+            "title": "Mothername",
+            "type": "string"
+          },
+          "name": {
+            "default": "",
+            "title": "Name",
+            "type": "string"
+          },
+          "parentPhone": {
+            "title": "Parentphone",
+            "type": "string"
+          },
+          "section": {
+            "default": "",
+            "title": "Section",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "studentId": {
+            "title": "Studentid",
+            "type": "string"
+          },
+          "transport": {
+            "title": "Transport",
+            "type": "boolean"
+          },
+          "updatedAt": {
+            "title": "Updatedat",
+            "type": "string"
+          }
+        },
+        "required": [
+          "studentId",
+          "admissionNo",
+          "gender",
+          "dob",
+          "fatherName",
+          "motherName",
+          "parentPhone",
+          "status",
+          "transport",
+          "updatedAt"
+        ],
+        "title": "ProfileOut",
         "type": "object"
       },
       "ProgressEntry": {
@@ -16648,6 +17422,36 @@
         "title": "RosterRequest",
         "type": "object"
       },
+      "RowOut": {
+        "properties": {
+          "cells": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Cells",
+            "type": "object"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "row": {
+            "title": "Row",
+            "type": "integer"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "row",
+          "status",
+          "message"
+        ],
+        "title": "RowOut",
+        "type": "object"
+      },
       "RowOutcome": {
         "properties": {
           "inviteCode": {
@@ -16713,6 +17517,43 @@
           "maxMarks"
         ],
         "title": "RubricLevelSchema",
+        "type": "object"
+      },
+      "SaveAnswersRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "answers": {
+            "additionalProperties": true,
+            "title": "Answers",
+            "type": "object"
+          },
+          "baseVersion": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Baseversion",
+            "type": "integer"
+          }
+        },
+        "title": "SaveAnswersRequest",
+        "type": "object"
+      },
+      "SaveAnswersResponse": {
+        "properties": {
+          "answers": {
+            "additionalProperties": true,
+            "title": "Answers",
+            "type": "object"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "answers"
+        ],
+        "title": "SaveAnswersResponse",
         "type": "object"
       },
       "SaveSettingsRequest": {
@@ -18274,6 +19115,96 @@
         "title": "SectionMergeResponse",
         "type": "object"
       },
+      "SectionOut": {
+        "properties": {
+          "action": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Action"
+          },
+          "answers": {
+            "additionalProperties": true,
+            "title": "Answers",
+            "type": "object"
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/FieldOut"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "intro": {
+            "title": "Intro",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "link": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "titleHi": {
+            "title": "Titlehi",
+            "type": "string"
+          },
+          "uploads": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Uploads",
+            "type": "array"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "titleHi",
+          "intro",
+          "fields",
+          "answers",
+          "version",
+          "uploads",
+          "status",
+          "items"
+        ],
+        "title": "SectionOut",
+        "type": "object"
+      },
       "SectionResponse": {
         "description": "One class of a grade (\"10-B\", M1.1). studentCount is how many\nstudents are enrolled in it now.",
         "properties": {
@@ -19188,6 +20119,38 @@
         "title": "SetupClassResponse",
         "type": "object"
       },
+      "SetupResponse": {
+        "properties": {
+          "alreadyExisted": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Alreadyexisted",
+            "type": "array"
+          },
+          "created": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Created",
+            "type": "array"
+          },
+          "skipped": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Skipped",
+            "type": "array"
+          }
+        },
+        "required": [
+          "created",
+          "alreadyExisted",
+          "skipped"
+        ],
+        "title": "SetupResponse",
+        "type": "object"
+      },
       "SetupStatus": {
         "properties": {
           "done": {
@@ -19447,6 +20410,18 @@
           "periods"
         ],
         "title": "ShortfallResponse",
+        "type": "object"
+      },
+      "SkipRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "skipped": {
+            "default": true,
+            "title": "Skipped",
+            "type": "boolean"
+          }
+        },
+        "title": "SkipRequest",
         "type": "object"
       },
       "SlotResponse": {
@@ -23287,6 +24262,134 @@
         "title": "UpdateSectionRequest",
         "type": "object"
       },
+      "UploadOut": {
+        "properties": {
+          "appliedTotal": {
+            "title": "Appliedtotal",
+            "type": "integer"
+          },
+          "contentType": {
+            "title": "Contenttype",
+            "type": "string"
+          },
+          "counts": {
+            "additionalProperties": true,
+            "title": "Counts",
+            "type": "object"
+          },
+          "createdAt": {
+            "title": "Createdat",
+            "type": "string"
+          },
+          "duplicate": {
+            "default": false,
+            "title": "Duplicate",
+            "type": "boolean"
+          },
+          "filePresent": {
+            "title": "Filepresent",
+            "type": "boolean"
+          },
+          "filename": {
+            "title": "Filename",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "lastRun": {
+            "additionalProperties": true,
+            "title": "Lastrun",
+            "type": "object"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "scanned": {
+            "title": "Scanned",
+            "type": "string"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "updatedAt": {
+            "title": "Updatedat",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "filename",
+          "size",
+          "contentType",
+          "status",
+          "scanned",
+          "notes",
+          "counts",
+          "appliedTotal",
+          "lastRun",
+          "filePresent",
+          "createdAt",
+          "updatedAt"
+        ],
+        "title": "UploadOut",
+        "type": "object"
+      },
+      "UploadRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "academicYearId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Academicyearid"
+          },
+          "contentBase64": {
+            "maxLength": 6667690,
+            "title": "Contentbase64",
+            "type": "string"
+          },
+          "filename": {
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Filename",
+            "type": "string"
+          },
+          "kind": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "filename",
+          "contentBase64"
+        ],
+        "title": "UploadRequest",
+        "type": "object"
+      },
       "UsageWindow": {
         "properties": {
           "count": {
@@ -24338,6 +25441,57 @@
         "summary": "Revoke"
       }
     },
+    "/api/v1/admin/holidays/national": {
+      "post": {
+        "operationId": "sync_national_api_v1_admin_holidays_national_post",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "academicYearId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Academicyearid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HolidaySyncOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Sync National"
+      }
+    },
     "/api/v1/admin/import/{kind}": {
       "post": {
         "description": "Plan (and with dryRun=false, apply) an import from CSV or an Excel\nworkbook. The year is the one named, else the school's latest.",
@@ -24460,6 +25614,788 @@
           }
         ],
         "summary": "Import Template"
+      }
+    },
+    "/api/v1/admin/onboarding": {
+      "get": {
+        "description": "Every step, the school's saved answers, and the checklist computed from its data.",
+        "operationId": "overview_api_v1_admin_onboarding_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OverviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Overview"
+      }
+    },
+    "/api/v1/admin/onboarding/items/{key}/skip": {
+      "post": {
+        "description": "Set an optional or recommended item aside, or bring it back. A required item cannot be skipped.",
+        "operationId": "skip_item_api_v1_admin_onboarding_items__key__skip_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SkipRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Skip Item"
+      }
+    },
+    "/api/v1/admin/onboarding/kinds": {
+      "get": {
+        "operationId": "kinds_api_v1_admin_onboarding_kinds_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/KindOut"
+                  },
+                  "title": "Response Kinds Api V1 Admin Onboarding Kinds Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Kinds"
+      }
+    },
+    "/api/v1/admin/onboarding/launch": {
+      "post": {
+        "description": "Record that the school is live. Refused while anything required is missing; pressing it again keeps the\nfirst time.",
+        "operationId": "launch_api_v1_admin_onboarding_launch_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LaunchResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Launch"
+      }
+    },
+    "/api/v1/admin/onboarding/sections/{section}": {
+      "put": {
+        "description": "Check and keep one step's answers. A wrong answer is a 422 naming each field; a step someone else\nsaved since `baseVersion` is a 409, so two people never silently overwrite each other.",
+        "operationId": "save_section_api_v1_admin_onboarding_sections__section__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "section",
+            "required": true,
+            "schema": {
+              "title": "Section",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveAnswersRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaveAnswersResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Save Section"
+      }
+    },
+    "/api/v1/admin/onboarding/setup": {
+      "post": {
+        "description": "Make the academic year, terms, classes, sections, calendar and bell from the saved answers. Safe to\npress again: it adds only what is missing.",
+        "operationId": "setup_structure_api_v1_admin_onboarding_setup_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetupResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Setup Structure"
+      }
+    },
+    "/api/v1/admin/onboarding/templates/{kind}": {
+      "get": {
+        "description": "The header and one example row. The Excel version has a second sheet saying what each column means. The\nexample row is not imported if it is left in.",
+        "operationId": "template_api_v1_admin_onboarding_templates__kind__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "xlsx",
+              "enum": [
+                "csv",
+                "xlsx"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Template"
+      }
+    },
+    "/api/v1/admin/onboarding/uploads": {
+      "get": {
+        "operationId": "list_uploads_api_v1_admin_onboarding_uploads_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/UploadOut"
+                  },
+                  "title": "Response List Uploads Api V1 Admin Onboarding Uploads Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Uploads"
+      },
+      "post": {
+        "description": "Check, keep and plan a file. The same file sent again for the same purpose is the same upload, with\nwhatever has happened to it since. Nothing in the school's data changes until Apply.",
+        "operationId": "send_file_api_v1_admin_onboarding_uploads_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Send File"
+      }
+    },
+    "/api/v1/admin/onboarding/uploads/{upload_id}": {
+      "delete": {
+        "description": "Remove a file and its record. What an apply already did stays; this does not undo it.",
+        "operationId": "remove_upload_api_v1_admin_onboarding_uploads__upload_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "upload_id",
+            "required": true,
+            "schema": {
+              "title": "Upload Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Remove Upload Api V1 Admin Onboarding Uploads  Upload Id  Delete",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Remove Upload"
+      },
+      "get": {
+        "description": "Where an upload stands; poll this while a long apply runs.",
+        "operationId": "get_upload_api_v1_admin_onboarding_uploads__upload_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "upload_id",
+            "required": true,
+            "schema": {
+              "title": "Upload Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Upload"
+      }
+    },
+    "/api/v1/admin/onboarding/uploads/{upload_id}/apply": {
+      "post": {
+        "description": "Apply the plan. `all_or_nothing` (the default) refuses while any row has an error; `valid_rows` applies\nthe rows that are fine and leaves the rest for you to fix and upload again. A row that fails while\napplying is reported and the others carry on. Run it again after a dropped connection: rows that were\ndone show as already there, so nothing is done twice.",
+        "operationId": "apply_upload_api_v1_admin_onboarding_uploads__upload_id__apply_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "upload_id",
+            "required": true,
+            "schema": {
+              "title": "Upload Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Apply Upload"
+      }
+    },
+    "/api/v1/admin/onboarding/uploads/{upload_id}/errors.csv": {
+      "get": {
+        "description": "The rows that have a problem, in the template's columns plus a `problem` column saying what to fix.\nFix the rows, delete the `problem` column, and upload it: the rows that were fine are already done.",
+        "operationId": "errors_file_api_v1_admin_onboarding_uploads__upload_id__errors_csv_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "upload_id",
+            "required": true,
+            "schema": {
+              "title": "Upload Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Errors File"
+      }
+    },
+    "/api/v1/admin/onboarding/uploads/{upload_id}/file": {
+      "get": {
+        "operationId": "stored_document_api_v1_admin_onboarding_uploads__upload_id__file_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "upload_id",
+            "required": true,
+            "schema": {
+              "title": "Upload Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Stored Document"
+      }
+    },
+    "/api/v1/admin/onboarding/uploads/{upload_id}/preview": {
+      "post": {
+        "description": "The plan again, against the school's data as it is now (it may have changed since the file was sent).",
+        "operationId": "preview_upload_api_v1_admin_onboarding_uploads__upload_id__preview_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "upload_id",
+            "required": true,
+            "schema": {
+              "title": "Upload Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Preview Upload"
+      }
+    },
+    "/api/v1/admin/students/profiles": {
+      "get": {
+        "operationId": "list_profiles_api_v1_admin_students_profiles_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ProfileOut"
+                  },
+                  "title": "Response List Profiles Api V1 Admin Students Profiles Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Profiles"
+      }
+    },
+    "/api/v1/admin/students/{student_id}/profile": {
+      "get": {
+        "operationId": "get_profile_api_v1_admin_students__student_id__profile_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "student_id",
+            "required": true,
+            "schema": {
+              "title": "Student Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Profile"
+      },
+      "put": {
+        "operationId": "put_profile_api_v1_admin_students__student_id__profile_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "student_id",
+            "required": true,
+            "schema": {
+              "title": "Student Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Profile"
+      }
+    },
+    "/api/v1/admin/students/{student_id}/reset-pin": {
+      "post": {
+        "description": "A new one-time PIN for a student who has no email, shown once. Their open sessions end.",
+        "operationId": "reset_pin_api_v1_admin_students__student_id__reset_pin_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "student_id",
+            "required": true,
+            "schema": {
+              "title": "Student Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reset Pin"
       }
     },
     "/api/v1/api-keys": {
@@ -25837,6 +27773,82 @@
           }
         ],
         "summary": "Change Password"
+      }
+    },
+    "/api/v1/auth/phone/request": {
+      "post": {
+        "operationId": "request_code_api_v1_auth_phone_request_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhoneRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Request Code Api V1 Auth Phone Request Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Request Code"
+      }
+    },
+    "/api/v1/auth/phone/verify": {
+      "post": {
+        "operationId": "verify_code_api_v1_auth_phone_verify_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhoneVerify"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Verify Code"
       }
     },
     "/api/v1/auth/providers": {

@@ -30,6 +30,7 @@ ERASED = {
     "contact_numbers": "the person's mobile number and messaging consent",
     "calendar_feeds": "the person's calendar link",
     "sign_in_codes": "an emailed sign-in code waiting for the person",
+    "phone_otps": "a sign-in code waiting for the person's mobile number (ONB-5)",
     "homework_submissions": "the student's answers, marks and the teacher's feedback",
     "homework_photos": "the student's photos of written work (the files are deleted by the caller)",
     "homework_photo_reads": "whether the student's homework photos were read by AI, and when",
@@ -50,9 +51,15 @@ ERASED = {
     "fee_payments": "the student's fee payments and receipts (FEE-1)",
     "fee_concessions": "the student's fee concessions",
     "fee_reversals": "which of the student's fee payments were reversed, and why",
+    "student_profiles": "the student's office record: admission number, birth date, parents' names and mobile (ONB-4)",
 }
 
 KEPT = {
+    "onboarding_answers": "the school's own answers to the setup questions; names a grievance officer (staff), "
+                          "no student or parent",
+    "onboarding_uploads": "a school's uploaded file: its name, size, hash and counts of rows; a roster file's "
+                          "contents are deleted when it is applied, removed or after 14 days, and documents hold "
+                          "the school's certificates, not a person's data",
     "homework": "set by a teacher; holds no student's data",
     "homework_sections": "which sections a homework is for",
     "exams": "the school's exams",
@@ -114,6 +121,7 @@ class ForgetMixin:
             ("fee_concessions", "student_id=?", (student_id,)),
             ("report_card_remarks", "student_id=?", (student_id,)),
             ("guardianships", "student_id=?", (student_id,)),
+            ("student_profiles", "student_id=?", (student_id,)),
             ("guardian_invites", f"school_id=? AND (student_id=? OR {by_email})",
              (school_id, student_id, *((email,) if email else ()))),
             ("pending_guardian_links", f"school_id=? AND {by_email}", (school_id, *((email,) if email else ()))),
@@ -153,6 +161,7 @@ class ForgetMixin:
             ("notification_digests", "user_id=?", (user_id,)),
             ("device_token_failures", "token IN (SELECT token FROM device_tokens WHERE user_id=?)", (user_id,)),
             ("device_tokens", "user_id=?", (user_id,)),
+            ("phone_otps", "phone IN (SELECT substr(phone, 4) FROM contact_numbers WHERE user_id=?)", (user_id,)),
             ("contact_numbers", "user_id=?", (user_id,)),
             ("calendar_feeds", "user_id=?", (user_id,)),
             ("sign_in_codes", "lower(email)=?" if email else "0", (email,) if email else ()),

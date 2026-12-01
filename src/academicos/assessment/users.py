@@ -437,6 +437,53 @@ class UserStore:
         return self._insert_user(user_id=user_id, school_id="", name=name, email=email,
                                  password=password, role=OWNER_ROLE)
 
+    # Letters and digits that cannot be misread when a PIN is read off a printed slip.
+    _PIN_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"
+
+    @staticmethod
+    def managed_student_login(school_id: str, admission_no: str) -> str:
+        """The sign-in name of a student who has no email (ONB-3): the admission number at
+        `students.<school>`. Deterministic, so uploading the same file twice finds the same account."""
+        adm = re.sub(r"[^a-z0-9._-]", "", admission_no.strip().lower())
+        if not adm or len(adm) > 40:
+            raise ValueError("the admission number must be 1 to 40 letters, digits, dots, dashes or underscores")
+        return f"{adm}@students.{school_id}"
+
+    def register_managed_student(self, *, school_id: str, name: str, admission_no: str) -> tuple[User, str]:
+        """An account for a student with no email (classes 1-5, ONB-3). The school issues the PIN
+        once; it is stored only as a salted hash like any password, so it cannot be shown again,
+        only reset. The same sign-in lockout as every account applies to it."""
+        if not school_id:
+            raise ValueError("a student needs a school")
+        login = self.managed_student_login(school_id, admission_no)
+        if self.get_by_email(login) is not None:
+            raise EmailAlreadyRegistered(login)
+        pin = "".join(secrets.choice(self._PIN_ALPHABET) for _ in range(8))
+        user = self._insert_user(user_id=_new_user_id(), school_id=school_id, name=name.strip(),
+                                 email=login, password=pin, role="student")
+        return user, pin
+
+    def register_phone_parent(self, *, school_id: str, login: str, name: str) -> User:
+        """The parent account a phone sign-in makes for a number the school holds (ONB-5). Its password
+        is random and thrown away: the only way in is a code to that mobile. Returns the one that exists."""
+        existing = self.get_by_email(login)
+        if existing is not None:
+            return existing
+        return self._insert_user(user_id=_new_user_id(), school_id=school_id, name=name, email=login,
+                                 password=secrets.token_urlsafe(24), role="parent")
+
+    def reset_managed_student_pin(self, user_id: str, school_id: str) -> str:
+        """A new PIN for a student who signs in with one (no email). Their open sessions end. ValueError
+        for anyone else: an emailed student resets by email, and another school's student is not found."""
+        u = self.get(user_id)
+        if u is None or u.school_id != school_id or u.role != "student" \
+                or not u.email.endswith(f"@students.{school_id}"):
+            raise ValueError("this student does not use a PIN login")
+        pin = "".join(secrets.choice(self._PIN_ALPHABET) for _ in range(8))
+        self.set_password(user_id, pin)
+        self.delete_sessions_for(user_id)
+        return pin
+
     @staticmethod
     def new_user_id() -> str:
         return _new_user_id()
