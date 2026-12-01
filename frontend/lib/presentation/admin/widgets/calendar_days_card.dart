@@ -3,6 +3,7 @@ import 'package:gap/gap.dart';
 
 import '../../../data/datasources/api/curriculum_api.dart';
 import '../../shared/widgets/common_widgets.dart';
+import '../../workspace/grade_label.dart';
 
 /// The days that run differently, on the principal's Calendar & Setup tab
 /// (v3 audit N-3-19): a half day, an exam window, or a weekly off made a
@@ -201,7 +202,7 @@ class _CalendarDaysCardState extends State<CalendarDaysCard> {
                 for (final g in widget.grades)
                   FilterChip(
                     key: ValueKey('day-grade-$g'),
-                    label: Text('Class $g'),
+                    label: Text(gradeLabel(g)),
                     selected: _grades.contains(g),
                     onSelected: _busy ? null : (on) => setState(() => on ? _grades.add(g) : _grades.remove(g)),
                   ),

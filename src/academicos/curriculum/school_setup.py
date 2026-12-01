@@ -37,12 +37,14 @@ from typing import Optional
 from . import calendar as calendar_mod
 from .models import DEFAULT_SECTION_NAME
 from .school_model import WEEKDAY_NAMES
+from .grade_labels import grade_label
 from .seed_cbse10 import seed_cbse_grade
 from .store import CurriculumStore
 
 # Classes 1-5 seed from their NCERT books' contents (ncert_books.json, N-3-2); until
 # 2026-10-04 that file was on no branch and only 6-10 could be set up.
-SETUP_GRADES = tuple(range(1, 13))
+# Nursery, LKG and UKG are -2, -1 and 0 (grade_labels.py); they have no NCERT syllabus to seed.
+SETUP_GRADES = tuple(range(-2, 13))
 # With no classes given, the ones the question bank serves.
 DEFAULT_GRADES = (6, 7, 8, 9, 10)
 DEFAULT_SECTIONS = (DEFAULT_SECTION_NAME,)
@@ -187,12 +189,16 @@ def _iso(value: str, what: str) -> date:
     return d
 
 
+def _cls(grade: int) -> str:
+    return f"Class {grade}" if grade >= 1 else grade_label(grade)
+
+
 def check_grades(classes: list[ClassSpec]) -> None:
     seen: set[int] = set()
     for c in classes:
         if c.grade not in SETUP_GRADES:
-            raise ValueError(f"class {c.grade} cannot be set up here: choose classes "
-                             f"{SETUP_GRADES[0]} to {SETUP_GRADES[-1]}")
+            raise ValueError(f"class {c.grade} cannot be set up here: choose Nursery, LKG, UKG or classes 1 to "
+                             f"{SETUP_GRADES[-1]}")
         if c.grade in seen:
             raise ValueError(f"class {c.grade} is listed twice")
         seen.add(c.grade)
@@ -308,7 +314,7 @@ def set_up_school(store: CurriculumStore, *, school_id: str, today: date,
         # -- classes, their CBSE subjects and chapters, and their sections.
         for c in sorted(classes, key=lambda c: c.grade):
             existed = store.get_grade_by_number(year.id, c.grade) is not None
-            if seed_syllabus:
+            if seed_syllabus and c.grade >= 1:
                 seeded = seed_cbse_grade(store, school_id=school_id, academic_year_label=year.label,
                                          start_date=year.start_date, end_date=year.end_date,
                                          grade_number=c.grade)
@@ -335,19 +341,19 @@ def set_up_school(store: CurriculumStore, *, school_id: str, today: date,
             result.classes.append(ClassResult(grade=c.grade, grade_id=seeded.grade_id, sections=sections,
                                               subjects=subjects, chapters_added=seeded.chapters_seeded,
                                               created=not existed))
-            listed = ", ".join(f"{c.grade}-{s}" for s in sections)
+            listed = ", ".join(f"{grade_label(c.grade)}-{s}" for s in sections)
             if not existed:
-                result.created.append(f"Class {c.grade}: {subjects} subjects, "
+                result.created.append(f"{_cls(c.grade)}: {subjects} subjects, "
                                       f"{seeded.chapters_seeded} chapters, sections {listed}")
             else:
-                result.already_existed.append(f"Class {c.grade}")
+                result.already_existed.append(f"{_cls(c.grade)}")
                 if added:
-                    result.created.append(f"Class {c.grade}: sections "
-                                          + ", ".join(f"{c.grade}-{s}" for s in added))
+                    result.created.append(f"{_cls(c.grade)}: sections "
+                                          + ", ".join(f"{grade_label(c.grade)}-{s}" for s in added))
                 if seeded.chapters_seeded:
-                    result.created.append(f"Class {c.grade}: {seeded.chapters_seeded} missing chapters")
+                    result.created.append(f"{_cls(c.grade)}: {seeded.chapters_seeded} missing chapters")
             if seeded.subjects_skipped:
-                result.skipped.append(f"Class {c.grade}: no syllabus yet for "
+                result.skipped.append(f"{_cls(c.grade)}: no syllabus yet for "
                                       + ", ".join(seeded.subjects_skipped))
 
         # -- the calendar: weekly offs and the Saturday rule.

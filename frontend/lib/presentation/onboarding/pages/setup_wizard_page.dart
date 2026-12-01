@@ -14,6 +14,7 @@ import '../../workspace/notice.dart';
 import '../../workspace/ops_api.dart';
 import '../../workspace/strings.dart';
 import '../setup_wizard_logic.dart';
+import '../../workspace/grade_label.dart';
 
 /// "Set up your school": one guided flow that captures what a school needs
 /// before its first paper and configures it as it goes, instead of five
@@ -625,7 +626,7 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
                   key: ValueKey('wizard-class-$g'),
                   contentPadding: EdgeInsets.zero,
                   value: _sections.containsKey(g),
-                  title: Text('${tr('Class')} $g'),
+                  title: Text(gradeLabel(g)),
                   onChanged: (on) => setState(() {
                     if (on == true) {
                       _sections[g] = 1;
@@ -748,7 +749,7 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
               title: tr('Your school is set up'),
               lines: [
                 for (final c in _classes)
-                  '${tr('Class')} ${c.grade}: ${c.sections.length} ${tr(c.sections.length == 1 ? 'section' : 'sections')}, '
+                  '${gradeLabel(c.grade)}: ${c.sections.length} ${tr(c.sections.length == 1 ? 'section' : 'sections')}, '
                   '${c.subjects.length} ${tr(c.subjects.length == 1 ? 'subject' : 'subjects')}',
               ]),
         const Gap(12),
@@ -794,7 +795,7 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
           key: const ValueKey('wizard-subjects-note'), style: theme.textTheme.bodySmall),
       const Gap(8),
       for (final c in _classes) ...[
-        Text('${tr('Class')} ${c.grade}', style: theme.textTheme.titleSmall),
+        Text(gradeLabel(c.grade), style: theme.textTheme.titleSmall),
         for (final load in _loads.where((l) => l.grade == c.grade))
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 2),
@@ -848,7 +849,7 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
             isExpanded: true,
             initialValue: offered.contains(_paperGrade) ? _paperGrade : offered.last,
             decoration: InputDecoration(labelText: tr('Class')),
-            items: [for (final g in offered) DropdownMenuItem(value: g, child: Text('${tr('Class')} $g'))],
+            items: [for (final g in offered) DropdownMenuItem(value: g, child: Text(gradeLabel(g)))],
             onChanged: _paperAssessmentId != null ? null : (v) => setState(() => _paperGrade = v ?? _paperGrade),
           ),
         ),
@@ -888,7 +889,7 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
   List<Widget> _doneStep(ThemeData theme) => [
         Notice(kind: NoticeKind.success, title: tr('Your school is ready'), lines: [
           if (_name.text.trim().isNotEmpty) _name.text.trim(),
-          for (final c in _classes) '${tr('Class')} ${c.grade}: ${c.sections.join(', ')}',
+          for (final c in _classes) '${gradeLabel(c.grade)}: ${c.sections.join(', ')}',
         ]),
         const Gap(12),
         Text(tr('Next, from the School page: give each subject its teacher on the Timetable page once teachers join, add students, and make papers from the Papers menu. The Guide in the menu walks through each.'),

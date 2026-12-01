@@ -81,6 +81,8 @@ UNFILLED_PARAMS = {
     "conversation_id", "payment_id", "lock_id",
     # ONB-2: an onboarding upload; tests/test_onboarding.py holds the cross-school 404s.
     "upload_id",
+    # PAY-1: a pay month; tests/test_payroll.py holds the cross-school 404s.
+    "payroll_id",
 }
 SIGNED_IN_GETS = sorted(p for (m, p), pol in ROUTE_POLICY.items()
                         if m == "GET" and pol.level not in (PUBLIC, API_KEY, OWNER))

@@ -13,7 +13,7 @@ from ..storage.snapshot_sync import SnapshotSync
 from .attendance import ATTENDANCE_SCHEMA, AttendanceMixin
 from .automations import AUTOMATIONS_SCHEMA, AutomationsMixin
 from .exams import EXAMS_SCHEMA, ExamsMixin
-from .fees import FEES_SCHEMA, FeesMixin
+from .fees import FEES_ADDED_COLUMNS, FEES_SCHEMA, FeesMixin
 from .forget import ForgetMixin
 from .grants import GRANTS_SCHEMA, GrantsMixin
 from .calendar_feed import FEEDS_SCHEMA, FeedsMixin
@@ -29,6 +29,7 @@ from .learning import LEARNING_SCHEMA, LearningMixin
 from .messages import MESSAGES_SCHEMA, MessagesMixin
 from .notifications import NOTIFICATIONS_SCHEMA, NotificationsMixin
 from .onboarding import ONBOARDING_SCHEMA, OnboardingMixin
+from .payroll import PAYROLL_SCHEMA, PayrollMixin
 from .phone_otp import PHONE_OTP_SCHEMA, PhoneOtpMixin
 from .student_profile import STUDENT_PROFILE_SCHEMA, StudentProfileMixin
 from .owners import OWNERS_SCHEMA, OwnersMixin
@@ -41,7 +42,7 @@ from .report_remarks import REMARKS_SCHEMA, RemarksMixin
 class OperationsStore(NotificationsMixin, HomeworkMixin, LearningMixin, GuardiansMixin, AutomationsMixin,
                       ReviewsMixin, MarksMixin, ExamsMixin, GrantsMixin,
                       FeedsMixin, PhotosMixin, PracticeMixin, CodesMixin, QuestionReviewsMixin, OwnersMixin,
-                      ProgressMixin, PilotMixin, AttendanceMixin, MessagesMixin, FeesMixin, RemarksMixin, HomeworkAIMixin, ForgetMixin, OnboardingMixin, StudentProfileMixin, PhoneOtpMixin):
+                      ProgressMixin, PilotMixin, AttendanceMixin, MessagesMixin, FeesMixin, PayrollMixin, RemarksMixin, HomeworkAIMixin, ForgetMixin, OnboardingMixin, StudentProfileMixin, PhoneOtpMixin):
     _SNAPSHOT_KEY = "operations.sqlite"
     _SNAPSHOT_DEBOUNCE_SECONDS = 20.0
 
@@ -69,6 +70,7 @@ class OperationsStore(NotificationsMixin, HomeworkMixin, LearningMixin, Guardian
     # so each is added once, and a file that has it already says "duplicate column" and is left alone.
     ADDED_COLUMNS = (
         ("pending_enrollments", "profile_json", "TEXT NOT NULL DEFAULT ''"),
+        *FEES_ADDED_COLUMNS,
     )
 
     def _bring_up_to_date(self) -> None:
@@ -78,7 +80,10 @@ class OperationsStore(NotificationsMixin, HomeworkMixin, LearningMixin, Guardian
                 try:
                     self.conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {ddl}")
                 except sqlite3.OperationalError as e:
-                    if "duplicate column" not in str(e).lower():
+                    # SQLite says "duplicate column name"; Postgres (through pg_sqlite) says
+                    # 'column "x" of relation "y" already exists'. Both mean the column is there.
+                    msg = str(e).lower()
+                    if "duplicate column" not in msg and "already exists" not in msg:
                         raise
 
     @classmethod
@@ -88,7 +93,7 @@ class OperationsStore(NotificationsMixin, HomeworkMixin, LearningMixin, Guardian
                 + FEEDS_SCHEMA + PHOTOS_SCHEMA + PRACTICE_SCHEMA
                 + CODES_SCHEMA + QUESTION_REVIEWS_SCHEMA + OWNERS_SCHEMA + PROGRESS_SCHEMA + PILOT_SCHEMA
                 + ATTENDANCE_SCHEMA + MESSAGES_SCHEMA + FEES_SCHEMA + REMARKS_SCHEMA + AI_SCHEMA
-                + ONBOARDING_SCHEMA + STUDENT_PROFILE_SCHEMA + PHONE_OTP_SCHEMA)
+                + ONBOARDING_SCHEMA + STUDENT_PROFILE_SCHEMA + PHONE_OTP_SCHEMA + PAYROLL_SCHEMA)
 
     def _exec(self, sql: str, params: tuple = ()) -> None:
         with self._conn_lock:

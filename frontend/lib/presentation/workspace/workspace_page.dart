@@ -72,6 +72,8 @@ List<_Tile> _tilesFor(String role, Set<String> caps) {
         (icon: Icons.badge_outlined, title: tr('School profile'), subtitle: tr('The name and logo printed on papers'), path: '/school/school-profile'),
         (icon: Icons.grading_outlined, title: tr('Report cards'), subtitle: tr('A term\'s marks for a section, as a PDF'), path: '/school/report-cards'),
         (icon: Icons.receipt_long_outlined, title: tr('Fees'), subtitle: tr('Fees per class, payments and dues'), path: '/school/fees'),
+        (icon: Icons.table_rows_outlined, title: tr('Fee set-up'), subtitle: tr('Fee master, dues carried over, fee report'), path: '/school/fee-tools'),
+        (icon: Icons.payments_outlined, title: tr('Payroll'), subtitle: tr('Staff pay: prepare, approve, pay'), path: '/school/payroll'),
         (icon: Icons.event_note_outlined, title: tr('Exams'), subtitle: tr('Datesheets and invigilation'), path: '/school/exams'),
         (icon: Icons.rate_review_outlined, title: tr('Paper reviews'), subtitle: tr('Papers waiting for review or approval'), path: '/school/reviews'),
         (icon: Icons.upload_file_outlined, title: tr('Import & export'), subtitle: tr('Sections, people, allocations, holidays'), path: '/school/import'),
@@ -101,8 +103,13 @@ List<_Tile> _tilesFor(String role, Set<String> caps) {
           (icon: Icons.library_books_outlined, title: tr('Question bank'), subtitle: tr('Coverage by chapter and topic'), path: '/school/question-bank'),
         if (caps.contains('fees'))
           (icon: Icons.receipt_long_outlined, title: tr('Fees'), subtitle: tr('You record fee payments'), path: '/school/fees'),
+        if (caps.contains('fees'))
+          (icon: Icons.table_rows_outlined, title: tr('Fee set-up'), subtitle: tr('Fee master, dues carried over, fee report'), path: '/school/fee-tools'),
+        if (caps.contains('payroll'))
+          (icon: Icons.payments_outlined, title: tr('Payroll'), subtitle: tr('You prepare and pay staff'), path: '/school/payroll'),
         if (caps.contains('reports'))
           (icon: Icons.assessment_outlined, title: tr('Term report'), subtitle: tr('You manage reports'), path: '/school/term-report'),
+        (icon: Icons.payments_outlined, title: tr('My payslips'), subtitle: tr('Your pay, month by month'), path: '/school/my-pay'),
         (icon: Icons.today_outlined, title: tr('My day'), subtitle: tr('Periods, duties and check-in'), path: '/school/my-day'),
         (icon: Icons.fact_check_outlined, title: tr('Class register'), subtitle: tr("Take today's attendance for your classes"), path: '/school/attendance'),
         (icon: Icons.calendar_view_week_outlined, title: tr('My week'), subtitle: tr('The timetable, with times'), path: '/school/week'),

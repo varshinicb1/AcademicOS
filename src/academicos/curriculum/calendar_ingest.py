@@ -43,21 +43,31 @@ _WEEKDAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday",
 
 # Order matters: the first rule that matches decides. (kind, strong?, pattern)
 _RULES: list[tuple[str, bool, re.Pattern]] = [
-    ("periodic_assessment", True, re.compile(r"periodic assessment|\bpa[- ]?\d\b|\bpt[- ]?\d\b|unit test|class test|cycle test", re.I)),
+    ("event", True, re.compile(r"\bptm\b|parent[- ]?teacher", re.I)),              # before the paper rule: "P.A-1 PTM" is a meeting
+    ("periodic_assessment", True, re.compile(r"periodic assessment|\bp\.?\s?a[- ]?\d\b|\bpt[- ]?\d\b|unit test|class test|cycle test", re.I)),
     ("half_day", True, re.compile(r"half[- ]?day|early dismissal|early closure|short day", re.I)),
     ("working_day", True, re.compile(r"compensat|working (?:saturday|sunday|day)|make[- ]?up (?:day|saturday|sunday)", re.I)),
-    ("exam_window", True, re.compile(r"summative|\bsa[- ]?\d\b|term[- ]?\d? exam|half[- ]?yearly|annual exam|final exam|"
+    ("exam_window", True, re.compile(r"summative|\bs\.?\s?a[- ]?\d\b|term[- ]?\d? exam|half[- ]?yearly|annual exam|final exam|"
                                     r"pre[- ]?board|board exam|revision|examination|\bexams?\b", re.I)),
-    ("event", True, re.compile(r"annual day|sports day|\bptm\b|parent[- ]?teacher|function|competition|\bfest\b|"
+    ("event", True, re.compile(r"annual day|sports day|function|competition|\bfest\b|"
                                r"workshop|orientation|\bevent\b|assembly|open house|field trip|excursion", re.I)),
-    ("public", True, re.compile(r"independence|republic day|gandhi|diwali|deepavali|dussehra|dasara|dussera|\bholi\b|"
-                                r"\beid\b|christmas|good friday|ram navami|janmashtami|raksha|ganesh|onam|pongal|"
-                                r"makar sankranti|lohri|baisakhi|vaisakhi|mahavir|buddha|guru nanak|muharram|ambedkar|"
-                                r"maha shivratri|public holiday|gazetted", re.I)),
+    ("public", True, re.compile(r"independence|republic day|gandhi|diwali|deepavali|dussehra|dasara|dussera|dusshera|\bholi\b|"
+                                r"\beid\b|christmas|good friday|ram navami|rama navami|janmashtami|raksha|ganesh|onam|pongal|"
+                                r"makar sankranti|lohri|baisakhi|vaisakhi|mahavir|buddha|guru nanak|muharram|ambedkar|jayanti|"
+                                r"shivaratri|shivratri|ramzan|ramadan|bakrid|ugadi|dasami|dashami|vinayaka|chavithi|chaturthi|"
+                                r"bathukamma|bonalu|vratham|vratam|boxing day|new year|may day|bhogi|karthika|"
+                                r"public holiday|gazetted", re.I)),
     ("school", True, re.compile(r"vacation|summer break|winter break|autumn break|term break|school holiday|"
                                 r"closed|no school|foundation day", re.I)),
     ("holiday", True, re.compile(r"holiday|\bbreak\b|\boff\b", re.I)),
 ]
+
+# A label that is only "2nd Saturday": the school's alternate-Saturday off, which the calendar already holds
+# as a rule, not a date to add one by one. A label that names a festival as well ("Holi (2nd Saturday)") is not this.
+_SATURDAY_RULE_LABEL = re.compile(r"^\s*(?:the\s+)?(?:\d(?:st|nd|rd|th)|first|second|third|fourth|fifth)\s+saturdays?\s*$", re.I)
+# A label that marks a date the school year turns on, not a day that is closed.
+_MARKER_LABEL = re.compile(r"new (?:academic )?(?:session|year)\s+begins|school\s+re-?opens?|re-?opening|session\s+(?:starts|begins)|"
+                           r"first day of school|last working day|last day of school", re.I)
 
 
 @dataclass
@@ -166,6 +176,21 @@ def _clean_label(rest: str) -> str:
 
 
 def _classify(label: str, prop: Proposal) -> None:
+    if _SATURDAY_RULE_LABEL.match(label):
+        prop.kind = "holiday"
+        prop.include = False
+        prop.notes.append("This is the school's alternate-Saturday off. Set the calendar's alternate-Saturday rule "
+                          "instead of adding each date; tick it only if one Saturday is a one-off.")
+        return
+    if _MARKER_LABEL.search(label) and not re.search(r"holiday|closed|vacation", label, re.I):
+        prop.kind = "event"
+        prop.include = False
+        prop.notes.append("This marks a date; it is not a closed day. The year's start and end are set on the "
+                          "academic year, so it is left unticked.")
+        if re.search(r"re-?open", label, re.I):
+            prop.notes.append("If the school was shut before this date (a summer vacation), add that break as its own "
+                              "entry; the calendar does not list it unless it names it.")
+        return
     for kind, _strong, pattern in _RULES:
         if pattern.search(label):
             prop.kind = kind

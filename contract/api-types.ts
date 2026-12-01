@@ -4928,6 +4928,33 @@ export interface paths {
         delete: operations["delete_head_api_v1_fees_heads__head_id__delete"];
         options?: never;
         head?: never;
+        /**
+         * Change Head
+         * @description Correct a fee's name, amount or due date. What students already paid stays; their balance
+         *     follows the new amount. The old and new values are in the audit log.
+         */
+        patch: operations["change_head_api_v1_fees_heads__head_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/fees/master": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Master
+         * @description The school's fee master: for each class its tuition, transport and other charges for the year,
+         *     charged to every student of that class (transport only to those who use it). Running it again
+         *     updates the amounts in place; a class's charge set to 0 is left as it is, never deleted.
+         */
+        put: operations["set_master_api_v1_fees_master_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
         patch?: never;
         trace?: never;
     };
@@ -5012,6 +5039,51 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/fees/report/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Fee Report
+         * @description The school's detailed fee and due report: every student (or one class, or only those Paid, Partial or
+         *     Pending), as CSV or Excel. Names, admission numbers and parent phones are read, so the read is logged.
+         */
+        get: operations["export_fee_report_api_v1_fees_report_export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fees/rollover": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Roll Over
+         * @description Carry what each student still owes for one year into the next as "Previous year dues".
+         *
+         *     Preview first (`dryRun`, the default). Applying twice carries each student once, because each
+         *     student's carry is claimed by one insert. Students not yet in a class in the new year are
+         *     counted, and their dues are carried too, so they show once the student is placed.
+         */
+        post: operations["roll_over_api_v1_fees_rollover_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/fees/sections/{section_id}": {
         parameters: {
             query?: never;
@@ -5044,6 +5116,27 @@ export interface paths {
         get: operations["student_statement_api_v1_fees_students__student_id__get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fees/students/{student_id}/heads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Charge Student
+         * @description A charge for one student only: dues brought from last year, a one-off. It shows on their
+         *     statement and nobody else's.
+         */
+        post: operations["charge_student_api_v1_fees_students__student_id__heads_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5854,6 +5947,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/my-payslips": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Payslips
+         * @description The signed-in staff member's own paid months, newest first. A draft is not shown until paid.
+         */
+        get: operations["my_payslips_api_v1_my_payslips_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/my-practice": {
         parameters: {
             query?: never;
@@ -6474,6 +6587,222 @@ export interface paths {
          *     409 "no alternative in this scope" with the counts when there is none.
          */
         post: operations["swap_paper_question_api_v1_papers__paper_id__questions__slot__swap_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payroll/months": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Months */
+        get: operations["list_months_api_v1_payroll_months_get"];
+        put?: never;
+        /** Prepare Month */
+        post: operations["prepare_month_api_v1_payroll_months_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payroll/months/copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Copy Month
+         * @description Draft this month for every active staff member from their figures last month. Anyone who
+         *     already has a row this month is left alone, so running it twice adds nothing.
+         */
+        post: operations["copy_month_api_v1_payroll_months_copy_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payroll/months/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Month
+         * @description The month's register as CSV, for the school's bank upload or its auditor.
+         */
+        get: operations["export_month_api_v1_payroll_months_export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payroll/months/{payroll_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Edit Month */
+        patch: operations["edit_month_api_v1_payroll_months__payroll_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/payroll/months/{payroll_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve Month */
+        post: operations["approve_month_api_v1_payroll_months__payroll_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payroll/months/{payroll_id}/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Month Events */
+        get: operations["month_events_api_v1_payroll_months__payroll_id__events_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payroll/months/{payroll_id}/pay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pay Month */
+        post: operations["pay_month_api_v1_payroll_months__payroll_id__pay_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payroll/months/{payroll_id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reopen Month */
+        post: operations["reopen_month_api_v1_payroll_months__payroll_id__reopen_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payroll/months/{payroll_id}/reverse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reverse Month */
+        post: operations["reverse_month_api_v1_payroll_months__payroll_id__reverse_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payroll/staff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Staff */
+        get: operations["list_staff_api_v1_payroll_staff_get"];
+        put?: never;
+        /** Add Staff */
+        post: operations["add_staff_api_v1_payroll_staff_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payroll/staff/{staff_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change Staff */
+        patch: operations["change_staff_api_v1_payroll_staff__staff_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/payroll/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Summary
+         * @description The dashboard tile: staff, what the month costs, what is paid and what is still to pay.
+         */
+        get: operations["summary_api_v1_payroll_summary_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -8872,9 +9201,12 @@ export interface components {
         };
         /**
          * CalendarReadRequest
-         * @description The calendar as text (pasted, or a CSV), or an Excel workbook (.xlsx, base64): its first sheet, a row a line.
+         * @description The calendar as text (pasted, or a CSV), an Excel workbook (.xlsx, base64: its first sheet, a row a line),
+         *     or a PDF (base64: a month-grid calendar's lists are read with their months, any other PDF as plain text).
          */
         CalendarReadRequest: {
+            /** Pdf */
+            pdf?: string | null;
             /** Text */
             text?: string | null;
             /** Xlsx */
@@ -9656,6 +9988,20 @@ export interface components {
             /** Withrole */
             withRole: string;
         };
+        /** CopyRequest */
+        CopyRequest: {
+            /** Frommonth */
+            fromMonth: string;
+            /** Tomonth */
+            toMonth: string;
+        };
+        /** CopyResult */
+        CopyResult: {
+            /** Created */
+            created: number;
+            /** Skipped */
+            skipped: number;
+        };
         /** Cover */
         Cover: {
             /** Compensated */
@@ -10432,12 +10778,28 @@ export interface components {
             academicYearId: string;
             /** Amountpaise */
             amountPaise: number;
+            /**
+             * Appliesto
+             * @default all
+             */
+            appliesTo: string;
             /** Duedate */
             dueDate: string;
             /** Grade */
             grade?: number | null;
             /** Id */
             id: string;
+            /** Name */
+            name: string;
+            /** Studentid */
+            studentId?: string | null;
+        };
+        /** FeeHeadPatch */
+        FeeHeadPatch: {
+            /** Amountpaise */
+            amountPaise: number;
+            /** Duedate */
+            dueDate: string;
             /** Name */
             name: string;
         };
@@ -10447,6 +10809,12 @@ export interface components {
             academicYearId: string;
             /** Amountpaise */
             amountPaise: number;
+            /**
+             * Appliesto
+             * @default all
+             * @enum {string}
+             */
+            appliesTo: "all" | "transport";
             /** Duedate */
             dueDate: string;
             /** Grade */
@@ -11758,6 +12126,35 @@ export interface components {
             /** Present */
             present?: string[];
         };
+        /** MasterRequest */
+        MasterRequest: {
+            /** Academicyearid */
+            academicYearId: string;
+            /** Duedate */
+            dueDate: string;
+            /** Rows */
+            rows: components["schemas"]["MasterRow"][];
+        };
+        /** MasterRow */
+        MasterRow: {
+            /** Grade */
+            grade: number;
+            /**
+             * Otherpaise
+             * @default 0
+             */
+            otherPaise: number;
+            /**
+             * Transportpaise
+             * @default 0
+             */
+            transportPaise: number;
+            /**
+             * Tuitionpaise
+             * @default 0
+             */
+            tuitionPaise: number;
+        };
         /** MessageResponse */
         MessageResponse: {
             /** Body */
@@ -12664,6 +13061,123 @@ export interface components {
             /** Target */
             target: string;
         };
+        /** PayEvent */
+        PayEvent: {
+            /** Action */
+            action: string;
+            /** Actor */
+            actor: string;
+            /** At */
+            at: string;
+            /** Details */
+            details: {
+                [key: string]: unknown;
+            };
+        };
+        /** PayMonth */
+        PayMonth: {
+            /** Allowancespaise */
+            allowancesPaise: number;
+            /** Basicpaise */
+            basicPaise: number;
+            /** Deductionspaise */
+            deductionsPaise: number;
+            /**
+             * Department
+             * @default
+             */
+            department: string;
+            /** Id */
+            id: string;
+            /** Month */
+            month: string;
+            /** Netpaise */
+            netPaise: number;
+            /** Note */
+            note: string;
+            /** Paidon */
+            paidOn?: string | null;
+            /** Paymethod */
+            payMethod?: string | null;
+            /**
+             * Payreference
+             * @default
+             */
+            payReference: string;
+            /**
+             * Staffcode
+             * @default
+             */
+            staffCode: string;
+            /** Staffid */
+            staffId: string;
+            /**
+             * Staffname
+             * @default
+             */
+            staffName: string;
+            /** Status */
+            status: string;
+        };
+        /** PayMonthPatch */
+        PayMonthPatch: {
+            /**
+             * Allowancespaise
+             * @default 0
+             */
+            allowancesPaise: number;
+            /** Basicpaise */
+            basicPaise: number;
+            /**
+             * Deductionspaise
+             * @default 0
+             */
+            deductionsPaise: number;
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+        };
+        /** PayMonthRequest */
+        PayMonthRequest: {
+            /**
+             * Allowancespaise
+             * @default 0
+             */
+            allowancesPaise: number;
+            /** Basicpaise */
+            basicPaise: number;
+            /**
+             * Deductionspaise
+             * @default 0
+             */
+            deductionsPaise: number;
+            /** Month */
+            month: string;
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+            /** Staffid */
+            staffId: string;
+        };
+        /** PayRequest */
+        PayRequest: {
+            /**
+             * Method
+             * @enum {string}
+             */
+            method: "bank" | "cash" | "cheque" | "upi" | "other";
+            /** Paidon */
+            paidOn: string;
+            /**
+             * Reference
+             * @default
+             */
+            reference: string;
+        };
         /** PaymentRequest */
         PaymentRequest: {
             /** Amountpaise */
@@ -12674,7 +13188,7 @@ export interface components {
              * Method
              * @enum {string}
              */
-            method: "cash" | "cheque" | "bank" | "upi" | "other";
+            method: "cash" | "cheque" | "bank" | "upi" | "card" | "other";
             /** Paidon */
             paidOn?: string | null;
             /**
@@ -12682,8 +13196,28 @@ export interface components {
              * @default
              */
             reference: string;
+            /**
+             * Remarks
+             * @default
+             */
+            remarks: string;
             /** Studentid */
             studentId: string;
+        };
+        /** PayrollSummary */
+        PayrollSummary: {
+            /** Activestaff */
+            activeStaff: number;
+            /** Month */
+            month: string;
+            /** Paidpaise */
+            paidPaise: number;
+            /** Staffwithpay */
+            staffWithPay: number;
+            /** Totalnetpaise */
+            totalNetPaise: number;
+            /** Unpaidpaise */
+            unpaidPaise: number;
         };
         /**
          * PeriodChangeResponse
@@ -13633,6 +14167,11 @@ export interface components {
              */
             totalMarks: number;
         };
+        /** ReasonRequest */
+        ReasonRequest: {
+            /** Reason */
+            reason: string;
+        };
         /** RecalculateRequest */
         RecalculateRequest: {
             /** Bookid */
@@ -13682,6 +14221,11 @@ export interface components {
              * @default
              */
             reference: string;
+            /**
+             * Remarks
+             * @default
+             */
+            remarks: string;
             /** Reversalreason */
             reversalReason?: string | null;
             /**
@@ -14127,6 +14671,33 @@ export interface components {
              * @enum {string}
              */
             redistribution: "unknown" | "private-only" | "public";
+        };
+        /** RolloverRequest */
+        RolloverRequest: {
+            /**
+             * Dryrun
+             * @default true
+             */
+            dryRun: boolean;
+            /** Duedate */
+            dueDate?: string | null;
+            /** Fromyearid */
+            fromYearId: string;
+            /** Toyearid */
+            toYearId: string;
+        };
+        /** RolloverResult */
+        RolloverResult: {
+            /** Alreadycarried */
+            alreadyCarried: number;
+            /** Carried */
+            carried: number;
+            /** Carriedpaise */
+            carriedPaise: number;
+            /** Dryrun */
+            dryRun: boolean;
+            /** Studentswithdues */
+            studentsWithDues: number;
         };
         /** RoomRequest */
         RoomRequest: {
@@ -15265,7 +15836,7 @@ export interface components {
         };
         /**
          * SetupClassBody
-         * @description One class and its sections. Classes 6-10 can be set up here.
+         * @description One class and its sections: Nursery (-2), LKG (-1), UKG (0) or classes 1 to 12.
          */
         SetupClassBody: {
             /** Grade */
@@ -15475,6 +16046,27 @@ export interface components {
             /** Status */
             status: string;
         };
+        /** Staff */
+        Staff: {
+            /** Department */
+            department: string;
+            /** Designation */
+            designation: string;
+            /** Id */
+            id: string;
+            /** Joiningdate */
+            joiningDate?: string | null;
+            /** Name */
+            name: string;
+            /** Phone */
+            phone: string;
+            /** Staffcode */
+            staffCode: string;
+            /** Status */
+            status: string;
+            /** Userid */
+            userId?: string | null;
+        };
         /** StaffMember */
         StaffMember: {
             /** Id */
@@ -15483,6 +16075,23 @@ export interface components {
             name: string;
             /** Role */
             role: string;
+        };
+        /** StaffPatch */
+        StaffPatch: {
+            /** Department */
+            department?: string | null;
+            /** Designation */
+            designation?: string | null;
+            /** Joiningdate */
+            joiningDate?: string | null;
+            /** Name */
+            name?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /** Status */
+            status?: ("active" | "left") | null;
+            /** Userid */
+            userId?: string | null;
         };
         /** StaffPolicyBody */
         StaffPolicyBody: {
@@ -15574,6 +16183,32 @@ export interface components {
             /** Updatedat */
             updatedAt?: string | null;
         };
+        /** StaffRequest */
+        StaffRequest: {
+            /**
+             * Department
+             * @default
+             */
+            department: string;
+            /**
+             * Designation
+             * @default
+             */
+            designation: string;
+            /** Joiningdate */
+            joiningDate?: string | null;
+            /** Name */
+            name: string;
+            /**
+             * Phone
+             * @default
+             */
+            phone: string;
+            /** Staffcode */
+            staffCode: string;
+            /** Userid */
+            userId?: string | null;
+        };
         /** StartConversationRequest */
         StartConversationRequest: {
             /** Body */
@@ -15613,6 +16248,15 @@ export interface components {
             start: string;
             /** Studentid */
             studentId: string;
+        };
+        /** StudentChargeRequest */
+        StudentChargeRequest: {
+            /** Amountpaise */
+            amountPaise: number;
+            /** Duedate */
+            dueDate: string;
+            /** Name */
+            name: string;
         };
         /** StudentConcern */
         StudentConcern: {
@@ -25886,6 +26530,74 @@ export interface operations {
             };
         };
     };
+    change_head_api_v1_fees_heads__head_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                head_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeeHeadPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeHead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_master_api_v1_fees_master_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MasterRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeHead"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     fees_overview_api_v1_fees_overview_get: {
         parameters: {
             query?: never;
@@ -26005,6 +26717,72 @@ export interface operations {
             };
         };
     };
+    export_fee_report_api_v1_fees_report_export_get: {
+        parameters: {
+            query?: {
+                format?: "csv" | "xlsx";
+                sectionId?: string | null;
+                status?: ("paid" | "partial" | "pending") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    roll_over_api_v1_fees_rollover_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RolloverRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RolloverResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     section_fees_api_v1_fees_sections__section_id__get: {
         parameters: {
             query?: never;
@@ -26046,6 +26824,41 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeStatement"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    charge_student_api_v1_fees_students__student_id__heads_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StudentChargeRequest"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -27314,6 +28127,26 @@ export interface operations {
             };
         };
     };
+    my_payslips_api_v1_my_payslips_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayMonth"][];
+                };
+            };
+        };
+    };
     list_practice_api_v1_my_practice_get: {
         parameters: {
             query?: never;
@@ -28363,6 +29196,449 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaperEditResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_months_api_v1_payroll_months_get: {
+        parameters: {
+            query: {
+                month: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayMonth"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    prepare_month_api_v1_payroll_months_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayMonthRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayMonth"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    copy_month_api_v1_payroll_months_copy_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CopyRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CopyResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_month_api_v1_payroll_months_export_get: {
+        parameters: {
+            query: {
+                month: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    edit_month_api_v1_payroll_months__payroll_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payroll_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayMonthPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayMonth"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_month_api_v1_payroll_months__payroll_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payroll_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayMonth"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    month_events_api_v1_payroll_months__payroll_id__events_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payroll_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayEvent"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pay_month_api_v1_payroll_months__payroll_id__pay_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payroll_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayMonth"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reopen_month_api_v1_payroll_months__payroll_id__reopen_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payroll_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayMonth"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reverse_month_api_v1_payroll_months__payroll_id__reverse_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payroll_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayMonth"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_staff_api_v1_payroll_staff_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Staff"][];
+                };
+            };
+        };
+    };
+    add_staff_api_v1_payroll_staff_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Staff"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_staff_api_v1_payroll_staff__staff_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                staff_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Staff"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    summary_api_v1_payroll_summary_get: {
+        parameters: {
+            query: {
+                month: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollSummary"];
                 };
             };
             /** @description Validation Error */
