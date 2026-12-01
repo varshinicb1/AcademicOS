@@ -221,6 +221,11 @@ SECTIONS: tuple[Section, ...] = (
                          "messages will show your school's name."),
              Field_("dlt_entity", "Your DLT entity ID (only with your own sender)", "text", pattern=r"^\d{0,20}$",
                     pattern_hint="digits only", show_if=("sms_allowed", "true"), max_length=20),
+             Field_("otp_template_id", "DLT template ID for parent sign-in codes (optional)", "text",
+                    pattern=r"^[A-Za-z0-9]{0,40}$", pattern_hint="letters and digits only",
+                    show_if=("sms_allowed", "true"), max_length=40,
+                    help="Parents can sign in with a code sent to their mobile. Leave empty to use AcademicOS's "
+                         "shared template; give yours if your own sender needs its own approved text."),
              Field_("language", "Language for parent notices", "choice", default="en",
                     choices=(("en", "English"), ("hi", "Hindi"), ("both", "Both")),
                     help="Other languages: tell us which; Hindi and English are ready."),

@@ -364,6 +364,10 @@ API_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("GET", "/api/v1/admin/import/{kind}/template"),
     ("GET", "/api/v1/admin/export/{kind}"),
     # ONB-1/ONB-2 onboarding wizard and upload harness (operations/onboarding_routes.py).
+    ("POST", "/api/v1/admin/holidays/national"),
+    ("POST", "/api/v1/auth/phone/request"),
+    ("POST", "/api/v1/auth/phone/verify"),
+    ("POST", "/api/v1/admin/students/{student_id}/reset-pin"),
     ("GET", "/api/v1/admin/students/profiles"),
     ("GET", "/api/v1/admin/students/{student_id}/profile"),
     ("PUT", "/api/v1/admin/students/{student_id}/profile"),
@@ -820,6 +824,10 @@ AUTH_FIRST_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("GET", "/api/v1/admin/import/{kind}/template"),
     ("GET", "/api/v1/admin/export/{kind}"),
     # ONB-1/ONB-2 onboarding wizard and upload harness (operations/onboarding_routes.py).
+    ("POST", "/api/v1/admin/holidays/national"),
+    ("POST", "/api/v1/auth/phone/request"),
+    ("POST", "/api/v1/auth/phone/verify"),
+    ("POST", "/api/v1/admin/students/{student_id}/reset-pin"),
     ("GET", "/api/v1/admin/students/profiles"),
     ("GET", "/api/v1/admin/students/{student_id}/profile"),
     ("PUT", "/api/v1/admin/students/{student_id}/profile"),
@@ -1285,10 +1293,12 @@ def test_canonical_route_inventory_matches_live_app():
     # upload harness (kinds, template, send, list, read, preview, apply, rows to fix, a stored
     # document, remove): 15.
     # ONB-4: a student's office record (list, read, save): 3.
+    # ONB-5: parent sign-in by phone (request, verify) and a student PIN reset: 3.
+    # ONB-6: fixed-date national holidays in one press: 1.
     # PAY-1 staff records and payroll: staff (list, add, change), a month (list, export, prepare, copy, edit,
     # approve, reopen, pay, reverse, history), the summary tile and a staff member's own payslips: 15.
     # ERP-2 fees: correct a fee, the class fee master, a charge for one student, carrying dues into a new year, the detailed fee report: 5.
-    assert len(API_ROUTES) == 443
+    assert len(API_ROUTES) == 447
 
 
 def test_docs_routes_present():

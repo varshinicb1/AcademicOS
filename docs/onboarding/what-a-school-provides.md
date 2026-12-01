@@ -56,25 +56,39 @@ student profile fields (gender, father's name, parent mobile, status, DOB; there
 record yet), transport as a per-student fee flag, assign-fee-to-whole-class, previous-year dues and
 year rollover, a one-click India/state holiday sync, and pre-primary classes.
 
-## 5. Decisions (ONB-3), made on the owner's instruction to decide
+## 5. Decisions and what was built after them (ONB-3 to ONB-6)
 
-- **Students with no email** get a login named `<admission no>@students.<school>` and a random 8-character
+- **Students with no email** (ONB-3) get a login `<admission no>@students.<school>` and a random 8-character
   PIN, shown once at upload and stored only as a salted hash, with the same sign-in lockout as every
-  account. Re-uploading the same file finds the same login and issues nothing. Parents link through the
-  parents upload. **Not built:** parent sign-in by phone OTP (needs a DLT-approved OTP template and an OTP
-  login route, its own PR with a security review), and QR login (the PIN slip can carry a QR later).
-- **ClamAV** is required by default when `ACOS_ENV=production`: with no scanner reachable, uploads are
-  refused with a clear message. `ACOS_UPLOAD_SCAN=structural` opts out on purpose. The sidecar itself is
-  infrastructure (`deploy/`, AGENTS.md section 2.4), so it is for the owner: run a `clamd` container beside
-  the backend and set `ACOS_CLAMD_HOST` / `ACOS_CLAMD_PORT`. **Until it is deployed, production uploads are
-  paused**, so deploy the sidecar before this reaches `master`.
+  account. Re-uploading the same file finds the same login and issues nothing. The principal can issue a new
+  PIN (`POST /admin/students/{id}/reset-pin`), which ends the student's open sessions.
+- **Student record** (ONB-4): admission number (unique per school), gender, birth date, father's and mother's
+  names, parent mobile, status and a bus flag, one row per student, erased with the student. The students
+  upload reads these columns (and the ERP's own headers: Adm No, Sex, Father, Mobile, Bus). A damaged value
+  such as `#ERROR!` in the mobile column is dropped with a note and the row still loads; a duplicate
+  admission number is an error. Re-uploading a corrected file updates the record.
+- **Parent sign-in by phone** (ONB-5): `POST /auth/phone/request` and `/verify`. Off unless
+  `ACOS_PHONE_OTP=on`. A six-digit code goes by MSG91 to a number a school holds (a parent account's own
+  number, or the parent mobile of active students at exactly one school); a number nobody holds is sent
+  nothing and the answer does not say. Rate limits per client, per number, per number per day; five tries;
+  a code works once. The first sign-in makes the parent account and links every active student at that
+  school with that number. A number shared by two accounts or two schools is refused. The DLT template is
+  the school's (`communication.otp_template_id`) or the platform's `ACOS_SMS_OTP_TEMPLATE_ID`, with the
+  variable named by `ACOS_SMS_OTP_VAR` (default `otp`); the authkey is `ACOS_SMS_AUTHKEY`.
+- **Holidays** (ONB-6): one press adds the fixed-date national holidays in the year (26 Jan, 15 Aug, 2 Oct,
+  25 Dec). Moving festivals and state lists are not guessed; they come from the Holidays upload.
+- **ClamAV** is required by default when `ACOS_ENV=production`; `ACOS_UPLOAD_SCAN=structural` opts out. The
+  sidecar is infrastructure (`deploy/`, owner). **Until it is deployed, production uploads are paused.**
 - **SMS**: the shared MSG91 sender is the default; a school may add its own sender and DLT entity.
-- **Classes and boards**: board is a choice; classes 1-12 are set up; non-CBSE boards start with no
-  subjects.
+- **Classes and boards**: board is a choice; classes 1-12 are set up; non-CBSE boards start with no subjects.
 
-## 6. Still needs the owner
+## 6. Still open
 
-- The ClamAV sidecar (above), and MSG91 DLT registration of the shared sender and templates.
-- Parent phone-OTP sign-in, QR login, and a student profile record (compliance review first).
-- Pre-primary grades (a model change across screens), transport/previous-due/rollover for fees.
+- Owner: the ClamAV sidecar; MSG91 DLT approval of the shared sender, the notice template and an OTP template
+  (then set `ACOS_SMS_OTP_TEMPLATE_ID` and `ACOS_PHONE_OTP=on`).
+- Another thread (ERP rebuild) is building: transport fee heads, previous-year dues, assign-to-class, year
+  rollover, staff and payroll, and pre-primary classes (LKG, UKG).
+- QR login: the PIN slip can carry a QR of the login; not built.
+- Screens for the student record, PIN reset, phone sign-in and the national-holiday button are not built yet;
+  the routes work.
 - Hindi covers wizard chrome and section titles; field labels are English.

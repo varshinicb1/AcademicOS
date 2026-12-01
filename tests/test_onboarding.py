@@ -587,3 +587,100 @@ def test_a_roster_with_the_reference_schools_columns_and_junk_loads_and_keeps_th
     # The same file again changes nothing except what differs.
     again = _csv(w, "students", text.rsplit("PDTR000774,Kid Dup", 1)[0], name="again.csv").json()
     assert again["counts"]["ok"] == 1 and "update the record" in again["rows"][0]["message"]   # status was set to left by hand
+
+
+# ---------------------------------------------------------------- ONB-5: parent sign-in by phone
+
+@pytest.fixture
+def otp(w, monkeypatch):
+    from academicos.operations import phone_otp as po
+    sent = []
+    monkeypatch.setenv("ACOS_PHONE_OTP", "on")
+    monkeypatch.setenv("ACOS_SMS_AUTHKEY", "test-key-not-real")
+    monkeypatch.setenv("ACOS_SMS_OTP_TEMPLATE_ID", "tpl1")
+    monkeypatch.setattr(po, "_sender", lambda phone, code, tpl: (sent.append((phone, code, tpl)) or ("sent", None)))
+    for lim in (po._request_limiter, po._ip_limiter, po._daily_send_limiter, po._verify_limiter, po._daily_verify_limiter):
+        lim.reset()
+    return sent
+
+
+def _roster(w, phone="9847012345"):
+    text = f"admission_no,name,grade,section,parent_phone\nP1,Kid A,10,B,{phone}\nP2,Kid B,9,A,{phone}\n"
+    up = _csv(w, "students", text).json()["upload"]
+    r = w.c.post(f"{API}/uploads/{up['id']}/apply", json={"mode": "valid_rows"}, headers=w.p)
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+def test_a_parent_signs_in_with_a_code_to_the_mobile_the_school_holds_and_gets_all_their_children(w, otp):
+    _roster(w)
+    r = w.c.post("/api/v1/auth/phone/request", json={"phone": "98470 12345"})
+    assert r.status_code == 200 and len(otp) == 1 and otp[0][0] == "9847012345" and otp[0][2] == "tpl1"
+    bad = w.c.post("/api/v1/auth/phone/verify", json={"phone": "9847012345", "code": "000000" if otp[0][1] != "000000" else "111111"})
+    assert bad.status_code == 401
+    ok = w.c.post("/api/v1/auth/phone/verify", json={"phone": "9847012345", "code": otp[0][1]})
+    assert ok.status_code == 200, ok.text
+    body = ok.json()
+    assert body["user"]["role"] == "parent"
+    kids = w.c.get("/api/v1/my-children", headers={"Authorization": f"Bearer {body['token']}"})
+    assert kids.status_code == 200 and len(kids.json()) == 2, kids.text
+    # A code works once.
+    again = w.c.post("/api/v1/auth/phone/verify", json={"phone": "9847012345", "code": otp[0][1]})
+    assert again.status_code == 401
+
+
+def test_a_number_nobody_holds_is_sent_nothing_and_the_answer_is_the_same(w, otp):
+    _roster(w)
+    known = w.c.post("/api/v1/auth/phone/request", json={"phone": "9847012345"}).json()
+    unknown = w.c.post("/api/v1/auth/phone/request", json={"phone": "9000000001"}).json()
+    assert known == unknown and len(otp) == 1
+
+
+def test_five_wrong_codes_burn_the_code_and_the_feature_is_off_unless_switched_on(w, otp, monkeypatch):
+    _roster(w)
+    w.c.post("/api/v1/auth/phone/request", json={"phone": "9847012345"})
+    real = otp[0][1]
+    for _ in range(5):
+        w.c.post("/api/v1/auth/phone/verify", json={"phone": "9847012345", "code": "000000" if real != "000000" else "111111"})
+    assert w.c.post("/api/v1/auth/phone/verify", json={"phone": "9847012345", "code": real}).status_code == 401
+    monkeypatch.setenv("ACOS_PHONE_OTP", "off")
+    assert w.c.post("/api/v1/auth/phone/request", json={"phone": "9847012345"}).status_code == 503
+
+
+def test_a_number_at_two_schools_is_refused_rather_than_guessed(w, otp):
+    _roster(w)
+    ops = w.ops if hasattr(w, "ops") else None
+    from academicos.operations.routes import store
+    store().save_student_profile("school_2", "stu_other", {"parent_phone": "9847012345", "admission_no": "Z9"}, user_id="t")
+    w.c.post("/api/v1/auth/phone/request", json={"phone": "9847012345"})
+    assert otp == []                                            # ambiguous: no code is sent
+
+
+def test_a_student_pin_can_be_reset_once_shown_and_the_old_one_stops_working(w):
+    done = _roster(w, phone="9847011111")
+    pin = next(i for i in done["invites"] if i["kind"] == "pin")
+    sid = w.c.post("/api/v1/auth/login", json={"email": pin["email"], "password": pin["code"]}).json()["user"]["id"]
+    r = w.c.post(f"/api/v1/admin/students/{sid}/reset-pin", headers=w.p)
+    assert r.status_code == 200 and r.json()["pin"] != pin["code"] and r.json()["login"] == pin["email"]
+    assert w.c.post("/api/v1/auth/login", json={"email": pin["email"], "password": pin["code"]}).status_code == 401
+    assert w.c.post("/api/v1/auth/login", json={"email": pin["email"], "password": r.json()["pin"]}).status_code == 200
+    assert w.c.post(f"/api/v1/admin/students/{sid}/reset-pin", headers=w.p2).status_code == 404
+
+
+# ---------------------------------------------------------------- ONB-6: national holidays
+
+def test_the_national_holiday_button_adds_only_fixed_dates_once(w):
+    w.c.put(f"{API}/sections/school", headers=w.p2, json={"answers": {"name": "Hill School", "board": "state"}})
+    w.c.put(f"{API}/sections/structure", headers=w.p2, json={"answers": {
+        "year_start_month": "4", "terms": "2", "grades": ["9"], "sections_each": 1,
+        "working_days": ["monday", "tuesday", "wednesday", "thursday", "friday"], "day_starts": "08:00",
+        "periods": 6, "period_minutes": 45, "break_after": 3, "break_minutes": 20}})
+    assert w.c.post(f"{API}/setup", headers=w.p2).status_code == 200
+    first = w.c.post("/api/v1/admin/holidays/national", headers=w.p2)
+    assert first.status_code == 200, first.text
+    a = first.json()
+    assert a["notDone"] == [] and any("Republic Day" in x for x in a["added"]) and "Diwali" in a["note"]
+    assert not any("Diwali" in x for x in a["added"])
+    second = w.c.post("/api/v1/admin/holidays/national", headers=w.p2).json()
+    assert second["added"] == [] and len(second["alreadyThere"]) == len(a["added"]) + len(a["alreadyThere"])
+    assert w.c.post("/api/v1/admin/holidays/national", headers=w.ana).status_code == 403
