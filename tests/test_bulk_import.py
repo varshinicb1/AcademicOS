@@ -90,7 +90,7 @@ def test_allocations_and_holidays(w):
 
 def test_templates_exports_and_who_may(w):
     t = w.c.get("/api/v1/admin/import/students/template", headers=w.p)
-    assert t.status_code == 200 and t.text.splitlines()[0] == "name,email,grade,section,admission_no"
+    assert t.status_code == 200 and t.text.splitlines()[0].startswith("name,email,grade,section,admission_no,gender")
     sections = w.c.get("/api/v1/admin/export/sections", params={"academicYearId": w.year}, headers=w.p).text
     assert "10,B," in sections and sections.splitlines()[0] == "grade,section,class_teacher_email"
     people = w.c.get("/api/v1/admin/export/people", headers=w.p).text

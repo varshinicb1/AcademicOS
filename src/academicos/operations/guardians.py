@@ -50,7 +50,8 @@ CREATE TABLE IF NOT EXISTS pending_enrollments (
     school_id TEXT NOT NULL,
     section_id TEXT NOT NULL,
     created_by TEXT NOT NULL,
-    created_at TEXT NOT NULL
+    created_at TEXT NOT NULL,
+    profile_json TEXT NOT NULL DEFAULT ''
 );
 """
 
@@ -121,10 +122,12 @@ class GuardiansMixin:
             self._commit()
         return rows
 
-    def remember_pending_enrollment(self, *, code: str, school_id: str, section_id: str, created_by: str) -> None:
+    def remember_pending_enrollment(self, *, code: str, school_id: str, section_id: str, created_by: str,
+                                    profile_json: str = "") -> None:
         with self._conn_lock:
             self.conn.execute("INSERT OR REPLACE INTO pending_enrollments (code, school_id, section_id, created_by,"
-                              " created_at) VALUES (?,?,?,?,?)", (code, school_id, section_id, created_by, _now()))
+                              " created_at, profile_json) VALUES (?,?,?,?,?,?)",
+                              (code, school_id, section_id, created_by, _now(), profile_json))
             self._commit()
 
     def pending_enrollment(self, code: str) -> Optional[dict]:

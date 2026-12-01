@@ -39,7 +39,8 @@ router = APIRouter(prefix="/api/v1/admin")
 COLUMNS: dict[str, list[str]] = {
     "sections": ["grade", "section", "class_teacher_email"],
     "teachers": ["name", "email"],
-    "students": ["name", "email", "grade", "section", "admission_no"],
+    "students": ["name", "email", "grade", "section", "admission_no", "gender", "dob", "father_name", "mother_name",
+                 "parent_phone", "status", "transport"],
     "parents": ["name", "email", "student_email", "relation"],
     "allocations": ["grade", "section", "subject", "teacher_email", "periods_per_week"],
     "holidays": ["date", "end_date", "name", "kind"],
@@ -61,7 +62,8 @@ REQUIRED: dict[str, set[str]] = {
 EXAMPLES: dict[str, list[str]] = {
     "sections": ["10", "B", "anita@school.example"],
     "teachers": ["Anita Rao", "anita@school.example"],
-    "students": ["Asha Kumar", "asha@school.example", "10", "B", "A1042"],
+    "students": ["Asha Kumar", "asha@school.example", "10", "B", "A1042", "female", "2011-06-30", "Ravi Kumar",
+                 "Meena Kumar", "9847012345", "active", "no"],
     "parents": ["Meena Kumar", "meena@example.com", "asha@school.example", "mother"],
     "allocations": ["10", "B", "Science", "anita@school.example", "6"],
     "holidays": ["2026-10-20", "2026-10-24", "Diwali break", "holiday"],
@@ -76,7 +78,13 @@ ALIASES: dict[str, dict[str, tuple[str, ...]]] = {
     "teachers": {"name": ("teacher_name", "staff_name", "full_name"), "email": ("email_id", "e_mail", "mail", "email_address")},
     "students": {"name": ("student_name", "full_name"), "email": ("email_id", "student_email", "e_mail", "email_address"),
                  "grade": ("class", "std", "standard"), "section": ("division", "div", "sec"),
-                 "admission_no": ("admission_number", "adm_no", "admission_id", "adm_no.", "admission")},
+                 "admission_no": ("admission_number", "adm_no", "admission_id", "adm_no.", "admission", "admno"),
+                 "gender": ("sex",), "dob": ("date_of_birth", "birth_date", "birthday"),
+                 "father_name": ("father", "fathers_name", "father_s_name"),
+                 "mother_name": ("mother", "mothers_name", "mother_s_name"),
+                 "parent_phone": ("phone", "mobile", "parent_mobile", "parent_phone_number", "contact", "mobile_no",
+                                  "phone_no", "guardian_phone"),
+                 "status": ("student_status",), "transport": ("bus", "uses_bus", "school_bus")},
     "parents": {"name": ("parent_name", "guardian_name", "full_name"),
                 "email": ("parent_email", "guardian_email", "email_id", "e_mail"),
                 "student_email": ("child_email", "ward_email", "student_email_id"),
@@ -320,6 +328,52 @@ def _plan_teachers(ctx: _Ctx, line: int, r: dict) -> _Row:
     return _Row(line, "ok", f"invite {r.get('name') or email} as a teacher", lambda: _invite(ctx, "teacher", email))
 
 
+def _profile_fields(ctx: _Ctx, line: int, r: dict, student_id: Optional[str] = None):
+    """(fields, notes, error) from the profile columns of a student row. A wrong value in a column the
+    school can live without is dropped with a note (a damaged mobile like '#ERROR!' must not stop 400 rows);
+    an admission number that belongs to someone else is an error."""
+    from . import student_profile as sp
+    fields: dict = {}
+    notes: list[str] = []
+    for col, fn, key in (("gender", sp.clean_gender, "gender"), ("dob", sp.clean_dob, "dob"),
+                         ("parent_phone", sp.clean_phone, "parent_phone"), ("status", sp.clean_status, "status"),
+                         ("transport", sp.clean_flag, "transport")):
+        raw = r.get(col, "")
+        if raw == "" and col != "status":
+            continue
+        val, why = fn(raw)
+        if why:
+            notes.append(f"{col} ignored: {why}")
+        elif raw != "" or col == "status":
+            fields[key] = val
+    for col in ("father_name", "mother_name"):
+        if r.get(col, "").strip():
+            fields[col] = r[col].strip()[:80]
+    adm = r.get("admission_no", "").strip()
+    if adm:
+        other = ctx.ops.student_by_admission(ctx.principal.school_id, adm)
+        if other is not None and other["student_id"] != student_id:
+            return fields, notes, f"admission number {adm} already belongs to another student"
+        key = ("admission", adm.lower())
+        if key in ctx.planned:
+            return fields, notes, f"admission number {adm} is already earlier in this file"
+        ctx.planned.add(key)
+        fields["admission_no"] = adm
+    if fields.get("status") == "active" and not any(r.get(c) for c in ("status",)):
+        fields.pop("status")
+    return fields, notes, ""
+
+
+def _profile_differs(ctx: _Ctx, student_id: str, fields: dict) -> bool:
+    cur = ctx.ops.student_profile(ctx.principal.school_id, student_id) or {}
+    return any(str(cur.get(k, "" if k != "transport" else 0)) != str(int(v) if k == "transport" else v)
+               for k, v in fields.items())
+
+
+def _with_notes(msg: str, notes: list[str]) -> str:
+    return msg + (" (" + "; ".join(notes) + ")" if notes else "")
+
+
 def _plan_managed_student(ctx: _Ctx, line: int, r: dict) -> _Row:
     """A student with no email (ONB-3): their account is the admission number, the school hands out a PIN
     once, and a parent links by the parent upload. Nothing is emailed to a child."""
@@ -342,22 +396,34 @@ def _plan_managed_student(ctx: _Ctx, line: int, r: dict) -> _Row:
                                    "import sections first")
     label = ctx.cs._section_label(section)
     u = ctx.users.get_by_email(login)
+    fields, notes, bad = _profile_fields(ctx, line, r, u.id if u is not None else None)
+    if bad:
+        return _Row(line, "error", bad)
     if u is not None:
         if u.school_id != ctx.principal.school_id or u.role != "student":
             return _Row(line, "error", "this admission number already has an account that is not this school's student")
         e = ctx.cs.enrollment_for_student(u.id)
-        if e is not None and e.section_id == section.id:
+        moves = not (e is not None and e.section_id == section.id)
+        updates = bool(fields) and _profile_differs(ctx, u.id, fields)
+        if not moves and not updates:
             return _Row(line, "skip", f"{u.name} is already in {label}")
-        return _Row(line, "ok", f"move {u.name} into {label}",
-                    lambda: ctx.cs.enroll_student(school_id=ctx.principal.school_id, student_id=u.id,
-                                                  section_id=section.id) and None)
+
+        def again():
+            if moves:
+                ctx.cs.enroll_student(school_id=ctx.principal.school_id, student_id=u.id, section_id=section.id)
+            if fields:
+                ctx.ops.save_student_profile(ctx.principal.school_id, u.id, fields, user_id=ctx.principal.id)
+        return _Row(line, "ok", _with_notes(f"move {u.name} into {label}" if moves
+                                            else f"update the record of {u.name}", notes), again)
 
     def apply() -> str:
         user, pin = ctx.users.register_managed_student(school_id=ctx.principal.school_id,
                                                        name=r.get("name", ""), admission_no=adm)
         ctx.cs.enroll_student(school_id=ctx.principal.school_id, student_id=user.id, section_id=section.id)
+        ctx.ops.save_student_profile(ctx.principal.school_id, user.id, {**fields, "admission_no": adm},
+                                     user_id=ctx.principal.id)
         return f"pin:{login}:{pin}"
-    return _Row(line, "ok", f"make a PIN login for {r.get('name')} in {label}", apply)
+    return _Row(line, "ok", _with_notes(f"make a PIN login for {r.get('name')} in {label}", notes), apply)
 
 
 def _plan_students(ctx: _Ctx, line: int, r: dict) -> _Row:
@@ -378,24 +444,37 @@ def _plan_students(ctx: _Ctx, line: int, r: dict) -> _Row:
                                    "import sections first")
     label = ctx.cs._section_label(section)
     u = ctx.users.get_by_email(email)
+    fields, notes, bad = _profile_fields(ctx, line, r, u.id if u is not None else None)
+    if bad:
+        return _Row(line, "error", bad)
     if u is not None:
         if u.school_id != ctx.principal.school_id or u.role != "student":
             return _Row(line, "error", "this email already has an account that is not this school's student")
         e = ctx.cs.enrollment_for_student(u.id)
-        if e is not None and e.section_id == section.id:
+        moves = not (e is not None and e.section_id == section.id)
+        updates = bool(fields) and _profile_differs(ctx, u.id, fields)
+        if not moves and not updates:
             return _Row(line, "skip", f"{u.name} is already in {label}")
-        return _Row(line, "ok", f"move {u.name} into {label}" if e else f"enrol {u.name} in {label}",
-                    lambda: ctx.cs.enroll_student(school_id=ctx.principal.school_id, student_id=u.id,
-                                                  section_id=section.id) and None)
+
+        def again():
+            if moves:
+                ctx.cs.enroll_student(school_id=ctx.principal.school_id, student_id=u.id, section_id=section.id)
+            if fields:
+                ctx.ops.save_student_profile(ctx.principal.school_id, u.id, fields, user_id=ctx.principal.id)
+        what = (f"move {u.name} into {label}" if e else f"enrol {u.name} in {label}") if moves \
+            else f"update the record of {u.name}"
+        return _Row(line, "ok", _with_notes(what, notes), again)
     if _open_invite(ctx, email, "student"):
         return _Row(line, "skip", "already invited; the invite is still open")
 
     def apply() -> str:
+        import json as _json
         code = _invite(ctx, "student", email)
         ctx.ops.remember_pending_enrollment(code=code, school_id=ctx.principal.school_id, section_id=section.id,
-                                            created_by=ctx.principal.id)
+                                            created_by=ctx.principal.id,
+                                            profile_json=_json.dumps(fields) if fields else "")
         return code
-    return _Row(line, "ok", f"invite {r.get('name') or email} as a student of {label}", apply)
+    return _Row(line, "ok", _with_notes(f"invite {r.get('name') or email} as a student of {label}", notes), apply)
 
 
 def _plan_parents(ctx: _Ctx, line: int, r: dict) -> _Row:

@@ -344,6 +344,9 @@ API_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("GET", "/api/v1/admin/import/{kind}/template"),
     ("GET", "/api/v1/admin/export/{kind}"),
     # ONB-1/ONB-2 onboarding wizard and upload harness (operations/onboarding_routes.py).
+    ("GET", "/api/v1/admin/students/profiles"),
+    ("GET", "/api/v1/admin/students/{student_id}/profile"),
+    ("PUT", "/api/v1/admin/students/{student_id}/profile"),
     ("GET", "/api/v1/admin/onboarding"),
     ("PUT", "/api/v1/admin/onboarding/sections/{section}"),
     ("POST", "/api/v1/admin/onboarding/setup"),
@@ -777,6 +780,9 @@ AUTH_FIRST_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("GET", "/api/v1/admin/import/{kind}/template"),
     ("GET", "/api/v1/admin/export/{kind}"),
     # ONB-1/ONB-2 onboarding wizard and upload harness (operations/onboarding_routes.py).
+    ("GET", "/api/v1/admin/students/profiles"),
+    ("GET", "/api/v1/admin/students/{student_id}/profile"),
+    ("PUT", "/api/v1/admin/students/{student_id}/profile"),
     ("GET", "/api/v1/admin/onboarding"),
     ("PUT", "/api/v1/admin/onboarding/sections/{section}"),
     ("POST", "/api/v1/admin/onboarding/setup"),
@@ -1238,7 +1244,8 @@ def test_canonical_route_inventory_matches_live_app():
     # ONB-1/ONB-2: the onboarding wizard (overview, save a step, set up, skip, launch) and the
     # upload harness (kinds, template, send, list, read, preview, apply, rows to fix, a stored
     # document, remove): 15.
-    assert len(API_ROUTES) == 420
+    # ONB-4: a student's office record (list, read, save): 3.
+    assert len(API_ROUTES) == 423
 
 
 def test_docs_routes_present():

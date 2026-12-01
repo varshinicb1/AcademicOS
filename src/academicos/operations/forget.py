@@ -50,6 +50,7 @@ ERASED = {
     "fee_payments": "the student's fee payments and receipts (FEE-1)",
     "fee_concessions": "the student's fee concessions",
     "fee_reversals": "which of the student's fee payments were reversed, and why",
+    "student_profiles": "the student's office record: admission number, birth date, parents' names and mobile (ONB-4)",
 }
 
 KEPT = {
