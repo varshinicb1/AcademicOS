@@ -487,12 +487,13 @@ def fee_reminders(ops, cs, users, notify, now: datetime) -> int:
         if year is None:
             continue
         grades = {g.id: g.number for g in cs.grades_for_year(year.id)}
+        book = ops.head_book(school, year.id)
         for s in cs.sections_for_year(year.id):
-            heads = [h for h in ops.heads_for_grade(school, year.id, grades.get(s.grade_id))
-                     if h["due_date"] in (soon, yesterday)]
-            if not heads:
-                continue
             for e in cs.enrollments_for_section(s.id):
+                heads = [h for h in book.for_student(grades.get(s.grade_id), e.student_id)
+                         if h["due_date"] in (soon, yesterday)]
+                if not heads:
+                    continue
                 st = statement(heads, ops.payments_of(school, e.student_id),
                                ops.concessions_of(school, e.student_id), today.isoformat())
                 owing = [r for r in st["rows"] if r["balance_paise"] > 0]

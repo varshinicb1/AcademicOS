@@ -37,14 +37,12 @@ def school_dues(ops, cs, school_id: str, today: str) -> tuple[Optional[object], 
     if year is None:
         return None, []
     grades = {g.id: g.number for g in cs.grades_for_year(year.id)}
-    heads: dict[int, list[dict]] = {}
+    book = ops.head_book(school_id, year.id)
     rows = []
     for s in cs.sections_for_year(year.id):
         grade = grades.get(s.grade_id)
-        if grade not in heads:
-            heads[grade] = ops.heads_for_grade(school_id, year.id, grade)
         for e in cs.enrollments_for_section(s.id):
-            st = statement(heads[grade], ops.payments_of(school_id, e.student_id),
+            st = statement(book.for_student(grade, e.student_id), ops.payments_of(school_id, e.student_id),
                            ops.concessions_of(school_id, e.student_id), today)
             rows.append({"student_id": e.student_id, "section_id": s.id, "section": cs._section_label(s),
                          "total": st["total_paise"], "concession": st["concession_paise"],

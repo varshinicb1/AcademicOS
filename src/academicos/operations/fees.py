@@ -20,10 +20,14 @@ number (AGENTS.md 5.5).
 from __future__ import annotations
 
 import uuid
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Optional
 
-METHODS = ("cash", "cheque", "bank", "upi", "other")
+METHODS = ("cash", "cheque", "bank", "upi", "card", "other")
+# Who a head is charged to: every student of its class, or only those who use the school transport.
+APPLIES_TO = ("all", "transport")
+PREVIOUS_DUES_NAME = "Previous year dues"
 
 FEES_SCHEMA = """
 CREATE TABLE IF NOT EXISTS fee_heads (
@@ -77,11 +81,51 @@ CREATE TABLE IF NOT EXISTS fee_receipt_counters (
   school_id         TEXT PRIMARY KEY,
   last_no           INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS fee_rollovers (
+  school_id         TEXT NOT NULL,
+  from_year_id      TEXT NOT NULL,
+  to_year_id        TEXT NOT NULL,
+  student_id        TEXT NOT NULL,
+  fee_head_id       TEXT NOT NULL,
+  amount_paise      INTEGER NOT NULL,
+  created_by        TEXT NOT NULL,
+  created_at        TEXT NOT NULL,
+  PRIMARY KEY (school_id, from_year_id, to_year_id, student_id)
+);
 """
+
+# Columns added to fee tables after FEE-1 first shipped (OperationsStore.ADDED_COLUMNS).
+#   fee_heads.applies_to    'all' or 'transport'
+#   fee_heads.student_id    a charge for one student only (previous dues, a one-off), else NULL
+#   fee_payments.remarks    free text on the receipt
+#   fee_payments.imported   1 for an opening balance brought from the school's earlier system
+FEES_ADDED_COLUMNS = (
+    ("fee_heads", "applies_to", "TEXT NOT NULL DEFAULT 'all'"),
+    ("fee_heads", "student_id", "TEXT"),
+    ("fee_payments", "remarks", "TEXT NOT NULL DEFAULT ''"),
+    ("fee_payments", "imported", "INTEGER NOT NULL DEFAULT 0"),
+)
 
 
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat()
+
+
+@dataclass
+class HeadBook:
+    """What one academic year charges, read once. `for_student` is the single answer to "which fees
+    does this student owe": their class's fees (or the whole school's), the transport fee only if
+    they use the transport, and anything charged to them alone (previous dues, a one-off)."""
+    class_heads: list
+    individual: dict
+    transport: set
+
+    def for_student(self, grade: Optional[int], student_id: str) -> list[dict]:
+        heads = [h for h in self.class_heads
+                 if (h["grade"] is None or h["grade"] == grade)
+                 and (h.get("applies_to", "all") == "all" or student_id in self.transport)]
+        heads += self.individual.get(student_id, [])
+        return sorted(heads, key=lambda h: (h["due_date"], h["name"], h["id"]))
 
 
 class FeesMixin:
@@ -89,40 +133,101 @@ class FeesMixin:
 
     # ---- heads ----
     def create_fee_head(self, *, school_id: str, academic_year_id: str, grade: Optional[int], name: str,
-                        amount_paise: int, due_date: str, created_by: str) -> dict:
+                        amount_paise: int, due_date: str, created_by: str, applies_to: str = "all",
+                        student_id: Optional[str] = None) -> dict:
+        if applies_to not in APPLIES_TO:
+            raise ValueError(f"applies_to must be one of {', '.join(APPLIES_TO)}")
         hid = uuid.uuid4().hex
         with self._conn_lock:
             self.conn.execute(
                 "INSERT INTO fee_heads (id, school_id, academic_year_id, grade, name, amount_paise, due_date, created_by,"
-                " created_at) VALUES (?,?,?,?,?,?,?,?,?)",
-                (hid, school_id, academic_year_id, grade, name, amount_paise, due_date, created_by, _now()))
+                " created_at, applies_to, student_id) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                (hid, school_id, academic_year_id, grade, name, amount_paise, due_date, created_by, _now(), applies_to,
+                 student_id))
             self._commit()
         return self.get_fee_head(hid)
+
+    def update_fee_head(self, head_id: str, *, name: str, amount_paise: int, due_date: str) -> dict:
+        with self._conn_lock:
+            self.conn.execute("UPDATE fee_heads SET name=?, amount_paise=?, due_date=? WHERE id=?",
+                              (name, amount_paise, due_date, head_id))
+            self._commit()
+        return self.get_fee_head(head_id)
+
+    def class_head(self, school_id: str, academic_year_id: str, grade: Optional[int], name: str) -> Optional[dict]:
+        where, args = ("grade IS NULL", ()) if grade is None else ("grade=?", (grade,))
+        return self._fetchone(
+            f"SELECT * FROM fee_heads WHERE school_id=? AND academic_year_id=? AND {where} AND name=?"
+            " AND student_id IS NULL", (school_id, academic_year_id, *args, name))
 
     def get_fee_head(self, head_id: str) -> Optional[dict]:
         return self._fetchone("SELECT * FROM fee_heads WHERE id=?", (head_id,))
 
     def fee_heads(self, school_id: str, academic_year_id: str) -> list[dict]:
+        """The school's class-level fees for the year. A charge for one student is read with the book."""
         return self._fetchall(
-            "SELECT * FROM fee_heads WHERE school_id=? AND academic_year_id=? ORDER BY due_date, name",
-            (school_id, academic_year_id))
+            "SELECT * FROM fee_heads WHERE school_id=? AND academic_year_id=? AND student_id IS NULL"
+            " ORDER BY due_date, name", (school_id, academic_year_id))
+
+    def head_book(self, school_id: str, academic_year_id: str) -> "HeadBook":
+        """Everything the year charges, read once, so a loop over 430 students asks the store twice, not 860 times."""
+        individual: dict[str, list[dict]] = {}
+        for h in self._fetchall(
+                "SELECT * FROM fee_heads WHERE school_id=? AND academic_year_id=? AND student_id IS NOT NULL"
+                " ORDER BY due_date, name", (school_id, academic_year_id)):
+            individual.setdefault(h["student_id"], []).append(h)
+        transport = self.transport_students(school_id) if hasattr(self, "transport_students") else set()
+        return HeadBook(self.fee_heads(school_id, academic_year_id), individual, transport)
 
     def heads_for_grade(self, school_id: str, academic_year_id: str, grade: Optional[int]) -> list[dict]:
-        return [h for h in self.fee_heads(school_id, academic_year_id) if h["grade"] is None or h["grade"] == grade]
+        """A class's fees for a student who does not use the transport; kept for callers with no student."""
+        return [h for h in self.fee_heads(school_id, academic_year_id)
+                if (h["grade"] is None or h["grade"] == grade) and h.get("applies_to", "all") == "all"]
 
     def delete_fee_head(self, head_id: str) -> bool:
         """Only a head nobody has paid against: a receipt must keep its head."""
         with self._conn_lock:
             if self._fetchone("SELECT 1 AS x FROM fee_payments WHERE fee_head_id=? LIMIT 1", (head_id,)):
                 return False
+            if self._fetchone("SELECT 1 AS x FROM fee_rollovers WHERE fee_head_id=? LIMIT 1", (head_id,)):
+                return False
             self.conn.execute("DELETE FROM fee_concessions WHERE fee_head_id=?", (head_id,))
             self.conn.execute("DELETE FROM fee_heads WHERE id=?", (head_id,))
             self._commit()
         return True
 
+    # ---- carrying dues into a new year ----
+    def claim_rollover(self, *, school_id: str, from_year_id: str, to_year_id: str, student_id: str,
+                       amount_paise: int, due_date: str, created_by: str) -> Optional[dict]:
+        """Carry one student's unpaid balance into the new year as a charge of their own. The claim is
+        one insert on (school, from year, to year, student), so running it twice, or two clerks at once,
+        carries each student once. None when this student was already carried."""
+        hid = uuid.uuid4().hex
+        with self._conn_lock:
+            cur = self.conn.execute(
+                "INSERT INTO fee_rollovers (school_id, from_year_id, to_year_id, student_id, fee_head_id,"
+                " amount_paise, created_by, created_at) VALUES (?,?,?,?,?,?,?,?)"
+                " ON CONFLICT (school_id, from_year_id, to_year_id, student_id) DO NOTHING",
+                (school_id, from_year_id, to_year_id, student_id, hid, amount_paise, created_by, _now()))
+            if cur.rowcount != 1:
+                return None
+            self.conn.execute(
+                "INSERT INTO fee_heads (id, school_id, academic_year_id, grade, name, amount_paise, due_date,"
+                " created_by, created_at, applies_to, student_id) VALUES (?,?,?,?,?,?,?,?,?,'all',?)",
+                (hid, school_id, to_year_id, None, PREVIOUS_DUES_NAME, amount_paise, due_date, created_by, _now(),
+                 student_id))
+            self._commit()
+        return self.get_fee_head(hid)
+
+    def rollovers(self, school_id: str, from_year_id: str, to_year_id: str) -> dict[str, dict]:
+        return {r["student_id"]: r for r in self._fetchall(
+            "SELECT * FROM fee_rollovers WHERE school_id=? AND from_year_id=? AND to_year_id=?",
+            (school_id, from_year_id, to_year_id))}
+
     # ---- payments ----
     def record_fee_payment(self, *, school_id: str, student_id: str, fee_head_id: str, amount_paise: int,
-                           paid_on: str, method: str, reference: str, recorded_by: str) -> dict:
+                           paid_on: str, method: str, reference: str, recorded_by: str, remarks: str = "",
+                           imported: bool = False) -> dict:
         pid = uuid.uuid4().hex
         with self._conn_lock:
             row = self.conn.execute(
@@ -131,9 +236,9 @@ class FeesMixin:
             receipt_no = int(row[0])
             self.conn.execute(
                 "INSERT INTO fee_payments (id, school_id, student_id, fee_head_id, amount_paise, paid_on, method,"
-                " reference, receipt_no, recorded_by, recorded_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                " reference, receipt_no, recorded_by, recorded_at, remarks, imported) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 (pid, school_id, student_id, fee_head_id, amount_paise, paid_on, method, reference, receipt_no,
-                 recorded_by, _now()))
+                 recorded_by, _now(), remarks, 1 if imported else 0))
             self._commit()
         return self._fetchone("SELECT * FROM fee_payments WHERE id=?", (pid,))
 

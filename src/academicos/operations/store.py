@@ -13,7 +13,7 @@ from ..storage.snapshot_sync import SnapshotSync
 from .attendance import ATTENDANCE_SCHEMA, AttendanceMixin
 from .automations import AUTOMATIONS_SCHEMA, AutomationsMixin
 from .exams import EXAMS_SCHEMA, ExamsMixin
-from .fees import FEES_SCHEMA, FeesMixin
+from .fees import FEES_ADDED_COLUMNS, FEES_SCHEMA, FeesMixin
 from .forget import ForgetMixin
 from .grants import GRANTS_SCHEMA, GrantsMixin
 from .calendar_feed import FEEDS_SCHEMA, FeedsMixin
@@ -69,6 +69,7 @@ class OperationsStore(NotificationsMixin, HomeworkMixin, LearningMixin, Guardian
     # so each is added once, and a file that has it already says "duplicate column" and is left alone.
     ADDED_COLUMNS = (
         ("pending_enrollments", "profile_json", "TEXT NOT NULL DEFAULT ''"),
+        *FEES_ADDED_COLUMNS,
     )
 
     def _bring_up_to_date(self) -> None:
