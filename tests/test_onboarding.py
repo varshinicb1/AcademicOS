@@ -274,7 +274,7 @@ def test_a_non_required_item_can_be_set_aside_but_a_required_one_cannot(w):
 
 def test_templates_come_as_csv_and_as_excel_with_a_how_to_sheet(w):
     t = w.c.get(f"{API}/templates/students?format=csv", headers=w.p)
-    assert t.text.splitlines()[0] == "name,email,grade,section,admission_no"
+    assert t.text.splitlines()[0].startswith("name,email,grade,section,admission_no,gender")
     x = w.c.get(f"{API}/templates/students", headers=w.p)
     assert x.content[:2] == b"PK"
     names = zipfile.ZipFile(io.BytesIO(x.content)).read("xl/workbook.xml").decode()
@@ -552,3 +552,38 @@ def test_classes_11_and_12_can_be_set_up_without_a_syllabus(w):
     assert r.status_code == 200, r.text
     year = w.store.academic_years_for_school("school_2")[0]
     assert sorted(g.number for g in w.store.grades_for_year(year.id)) == [11, 12]
+
+
+# ---------------------------------------------------------------- ONB-4: the student's office record
+
+def test_a_roster_with_the_reference_schools_columns_and_junk_loads_and_keeps_the_profile(w):
+    text = ("Adm No,Student Name,Class,Division,Sex,Date of Birth,Father,Mobile,Status,Bus\n"
+            "PDTR000774,Kid One,10,B,F,30/06/2011,Ravi,98470 12345,Active,yes\n"
+            "PDTR000775,Kid Two,10,B,M,2012-01-02,Ravi,#ERROR!,,no\n"
+            "PDTR000774,Kid Dup,10,B,M,,,,,\n")
+    p = _csv(w, "students", text).json()
+    assert p["counts"] == {"ok": 2, "skip": 1, "error": 0}, p
+    assert "already earlier in this file" in p["rows"][2]["message"]
+    assert "parent_phone ignored" in p["rows"][1]["message"]            # the damaged mobile is dropped, the row loads
+    done = w.c.post(f"{API}/uploads/{p['upload']['id']}/apply", json={"mode": "valid_rows"}, headers=w.p).json()
+    assert done["applied"] == 2 and all(i["kind"] == "pin" for i in done["invites"])
+    profiles = {r["admissionNo"]: r for r in w.c.get("/api/v1/admin/students/profiles", headers=w.p).json()}
+    one = profiles["PDTR000774"]
+    assert (one["gender"], one["dob"], one["parentPhone"], one["transport"], one["status"]) == \
+        ("female", "2011-06-30", "9847012345", True, "active")
+    assert profiles["PDTR000775"]["parentPhone"] == "" and profiles["PDTR000775"]["transport"] is False
+    # Another school sees none of it, and cannot reach one by id.
+    assert w.c.get("/api/v1/admin/students/profiles", headers=w.p2).json() == []
+    sid = one["studentId"]
+    assert w.c.get(f"/api/v1/admin/students/{sid}/profile", headers=w.p2).status_code == 404
+    # Changing it by hand, and a second student cannot take the admission number.
+    r = w.c.put(f"/api/v1/admin/students/{sid}/profile", json={"status": "left", "parentPhone": "bad"}, headers=w.p)
+    assert r.status_code == 422
+    r = w.c.put(f"/api/v1/admin/students/{sid}/profile", json={"status": "left"}, headers=w.p)
+    assert r.status_code == 200 and r.json()["status"] == "left" and r.json()["admissionNo"] == "PDTR000774"
+    other = profiles["PDTR000775"]["studentId"]
+    assert w.c.put(f"/api/v1/admin/students/{other}/profile", json={"admissionNo": "PDTR000774"},
+                   headers=w.p).status_code == 409
+    # The same file again changes nothing except what differs.
+    again = _csv(w, "students", text.rsplit("PDTR000774,Kid Dup", 1)[0], name="again.csv").json()
+    assert again["counts"]["ok"] == 1 and "update the record" in again["rows"][0]["message"]   # status was set to left by hand

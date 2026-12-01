@@ -262,6 +262,10 @@ ROUTE_POLICY: dict[tuple[str, str], Policy] = {
     # personal data, so staff may read them, as they read /rooms.
     ("GET", "/api/v1/curriculum/academic-years/{academic_year_id}/room-unavailability"): _p(STAFF),
     ("PUT", "/api/v1/curriculum/academic-years/{academic_year_id}/room-unavailability/{room_id}"): _p(ADMIN["timetable"]),
+    # ONB-4: the office record of a student (operations/student_profile.py).
+    ("GET", "/api/v1/admin/students/profiles"): _p(PRINCIPAL, "every student profile of the principal's own school"),
+    ("GET", "/api/v1/admin/students/{student_id}/profile"): _p(PRINCIPAL, "one student of the principal's own school"),
+    ("PUT", "/api/v1/admin/students/{student_id}/profile"): _p(PRINCIPAL, "changes one student's profile; audited"),
     # ONB-1/ONB-2: the onboarding wizard and the upload harness (operations/onboarding_routes.py).
     ("GET", "/api/v1/admin/onboarding"): _p(PRINCIPAL, "steps, saved answers and the readiness checklist of the principal's own school"),
     ("PUT", "/api/v1/admin/onboarding/sections/{section}"): _p(PRINCIPAL, "saves one step's answers; audited"),

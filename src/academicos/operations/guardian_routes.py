@@ -27,6 +27,8 @@ from .homework_routes import MyHomeworkDetail, MyHomeworkItem, SubmitRequest
 from .learning_routes import LearningProgressResponse
 from .routes import store
 
+import logging
+log = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/v1")
 
 
@@ -188,6 +190,13 @@ def on_register(user: User, invite_code: Optional[str]) -> None:
             if pending and pending["school_id"] == user.school_id:
                 cr._require().enroll_student(school_id=user.school_id, student_id=user.id,
                                              section_id=pending["section_id"])
+                if pending.get("profile_json"):
+                    import json as _json
+                    try:
+                        s.save_student_profile(user.school_id, user.id, _json.loads(pending["profile_json"]),
+                                               user_id="import")
+                    except ValueError:      # the admission number was taken meanwhile: join anyway, school fixes it
+                        log.warning("profile of %s from an import was not saved", user.id)
         for p in s.take_pending_links(user.school_id, user.email):
             s.link_guardian(parent_id=p["parent_id"], student_id=user.id, school_id=user.school_id,
                             relation=p["relation"], created_by=p["created_by"])

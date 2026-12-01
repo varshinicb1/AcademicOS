@@ -395,6 +395,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/students/profiles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Profiles */
+        get: operations["list_profiles_api_v1_admin_students_profiles_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/students/{student_id}/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Profile */
+        get: operations["get_profile_api_v1_admin_students__student_id__profile_get"];
+        /** Put Profile */
+        put: operations["put_profile_api_v1_admin_students__student_id__profile_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/api-keys": {
         parameters: {
             query?: never;
@@ -12950,6 +12985,48 @@ export interface components {
             /** Warnings */
             warnings?: string[];
         };
+        /** ProfileIn */
+        ProfileIn: {
+            /** Admissionno */
+            admissionNo?: string | null;
+            /** Dob */
+            dob?: string | null;
+            /** Fathername */
+            fatherName?: string | null;
+            /** Gender */
+            gender?: ("" | "male" | "female" | "other") | null;
+            /** Mothername */
+            motherName?: string | null;
+            /** Parentphone */
+            parentPhone?: string | null;
+            /** Status */
+            status?: ("active" | "left" | "transferred" | "passed_out") | null;
+            /** Transport */
+            transport?: boolean | null;
+        };
+        /** ProfileOut */
+        ProfileOut: {
+            /** Admissionno */
+            admissionNo: string;
+            /** Dob */
+            dob: string;
+            /** Fathername */
+            fatherName: string;
+            /** Gender */
+            gender: string;
+            /** Mothername */
+            motherName: string;
+            /** Parentphone */
+            parentPhone: string;
+            /** Status */
+            status: string;
+            /** Studentid */
+            studentId: string;
+            /** Transport */
+            transport: boolean;
+            /** Updatedat */
+            updatedAt: string;
+        };
         /** ProgressEntry */
         ProgressEntry: {
             /** Updatedat */
@@ -17653,6 +17730,92 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PreviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_profiles_api_v1_admin_students_profiles_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileOut"][];
+                };
+            };
+        };
+    };
+    get_profile_api_v1_admin_students__student_id__profile_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_profile_api_v1_admin_students__student_id__profile_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProfileIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileOut"];
                 };
             };
             /** @description Validation Error */

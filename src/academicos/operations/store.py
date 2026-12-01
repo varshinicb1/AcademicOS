@@ -30,6 +30,7 @@ from .messages import MESSAGES_SCHEMA, MessagesMixin
 from .notifications import NOTIFICATIONS_SCHEMA, NotificationsMixin
 from .onboarding import ONBOARDING_SCHEMA, OnboardingMixin
 from .payroll import PAYROLL_SCHEMA, PayrollMixin
+from .student_profile import STUDENT_PROFILE_SCHEMA, StudentProfileMixin
 from .owners import OWNERS_SCHEMA, OwnersMixin
 from .paper_marks import MARKS_SCHEMA, MarksMixin
 from .paper_reviews import REVIEWS_SCHEMA, ReviewsMixin
@@ -40,7 +41,7 @@ from .report_remarks import REMARKS_SCHEMA, RemarksMixin
 class OperationsStore(NotificationsMixin, HomeworkMixin, LearningMixin, GuardiansMixin, AutomationsMixin,
                       ReviewsMixin, MarksMixin, ExamsMixin, GrantsMixin,
                       FeedsMixin, PhotosMixin, PracticeMixin, CodesMixin, QuestionReviewsMixin, OwnersMixin,
-                      ProgressMixin, PilotMixin, AttendanceMixin, MessagesMixin, FeesMixin, PayrollMixin, RemarksMixin, HomeworkAIMixin, ForgetMixin, OnboardingMixin):
+                      ProgressMixin, PilotMixin, AttendanceMixin, MessagesMixin, FeesMixin, PayrollMixin, RemarksMixin, HomeworkAIMixin, ForgetMixin, OnboardingMixin, StudentProfileMixin):
     _SNAPSHOT_KEY = "operations.sqlite"
     _SNAPSHOT_DEBOUNCE_SECONDS = 20.0
 
@@ -64,9 +65,21 @@ class OperationsStore(NotificationsMixin, HomeworkMixin, LearningMixin, Guardian
         self._bring_up_to_date()
         self._snapshots.commit_derived(self.conn)
 
+    # Columns added after a table first shipped. CREATE TABLE IF NOT EXISTS leaves an old file as it was,
+    # so each is added once, and a file that has it already says "duplicate column" and is left alone.
+    ADDED_COLUMNS = (
+        ("pending_enrollments", "profile_json", "TEXT NOT NULL DEFAULT ''"),
+    )
+
     def _bring_up_to_date(self) -> None:
         with self._conn_lock:
             self.conn.executescript(self.schema())
+            for table, column, ddl in self.ADDED_COLUMNS:
+                try:
+                    self.conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {ddl}")
+                except sqlite3.OperationalError as e:
+                    if "duplicate column" not in str(e).lower():
+                        raise
 
     @classmethod
     def schema(cls) -> str:
@@ -75,7 +88,7 @@ class OperationsStore(NotificationsMixin, HomeworkMixin, LearningMixin, Guardian
                 + FEEDS_SCHEMA + PHOTOS_SCHEMA + PRACTICE_SCHEMA
                 + CODES_SCHEMA + QUESTION_REVIEWS_SCHEMA + OWNERS_SCHEMA + PROGRESS_SCHEMA + PILOT_SCHEMA
                 + ATTENDANCE_SCHEMA + MESSAGES_SCHEMA + FEES_SCHEMA + REMARKS_SCHEMA + AI_SCHEMA
-                + ONBOARDING_SCHEMA + PAYROLL_SCHEMA)
+                + ONBOARDING_SCHEMA + STUDENT_PROFILE_SCHEMA + PAYROLL_SCHEMA)
 
     def _exec(self, sql: str, params: tuple = ()) -> None:
         with self._conn_lock:
