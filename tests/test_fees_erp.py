@@ -108,3 +108,26 @@ def test_dues_are_carried_into_the_new_year_once(w):
     assert w.c.delete(f"/api/v1/fees/heads/{row['head']['id']}", headers=w.p).status_code == 409
     assert w.c.post("/api/v1/fees/rollover", json={"fromYearId": new.id, "toYearId": w.year}, headers=w.p).status_code == 422
     assert w.c.post("/api/v1/fees/rollover", json=body, headers=w.p2).status_code in (403, 404)
+
+
+def test_the_detailed_fee_report_has_the_columns_the_office_reads_and_filters_by_status(w):
+    sid, _ = _parent(w)
+    w.c.put(f"/api/v1/admin/students/{sid}/profile", json={"admissionNo": "PDTR000001", "parentPhone": "9876543210",
+                                                           "transport": True}, headers=w.p)
+    _master(w)
+    w.c.post(f"/api/v1/fees/students/{sid}/heads", json={"name": "Previous year dues", "amountPaise": 1_000_00,
+                                                         "dueDate": "2026-06-15"}, headers=w.p)
+    tuition = next(h for h in w.c.get("/api/v1/fees/heads", params={"academicYearId": w.year}, headers=w.p).json()
+                   if h["name"] == "Tuition" and h["grade"] == 10)
+    assert _pay(w, sid, tuition, 5_000_00).status_code == 200
+    r = w.c.get("/api/v1/fees/report/export", headers=w.p)
+    assert r.status_code == 200 and r.headers["content-type"].startswith("text/csv"), r.text
+    head, row = r.text.strip().splitlines()
+    assert head == ("admission_no,name,class,parent_phone,previous_due_rupees,tuition_rupees,transport_rupees,"
+                    "other_rupees,total_rupees,concession_rupees,net_rupees,paid_rupees,due_rupees,last_paid_on,status")
+    assert row == "PDTR000001,Asha,10-B,9876543210,1000.0,20000.0,6000.0,1000.0,28000.0,0.0,28000.0,5000.0,23000.0,2026-06-01,Partial"
+    assert len(w.c.get("/api/v1/fees/report/export", params={"status": "partial"}, headers=w.p).text.strip().splitlines()) == 2
+    assert len(w.c.get("/api/v1/fees/report/export", params={"status": "paid"}, headers=w.p).text.strip().splitlines()) == 1
+    assert w.c.get("/api/v1/fees/report/export", params={"sectionId": w.b10}, headers=w.p).status_code == 200
+    assert w.c.get("/api/v1/fees/report/export", params={"sectionId": w.b10}, headers=w.p2).status_code in (403, 404)
+    assert w.c.get("/api/v1/fees/report/export", headers=w.t["ana"]).status_code == 403

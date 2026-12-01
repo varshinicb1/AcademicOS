@@ -340,6 +340,7 @@ API_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("GET", "/api/v1/fees/payments/{payment_id}/receipt"),
     ("GET", "/api/v1/children/{student_id}/fees/receipts/{payment_id}"),
     ("GET", "/api/v1/my-fees/receipts/{payment_id}"),
+    ("GET", "/api/v1/fees/report/export"),
     ("PATCH", "/api/v1/fees/heads/{head_id}"),
     ("PUT", "/api/v1/fees/master"),
     ("POST", "/api/v1/fees/students/{student_id}/heads"),
@@ -795,6 +796,7 @@ AUTH_FIRST_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("GET", "/api/v1/fees/payments/{payment_id}/receipt"),
     ("GET", "/api/v1/children/{student_id}/fees/receipts/{payment_id}"),
     ("GET", "/api/v1/my-fees/receipts/{payment_id}"),
+    ("GET", "/api/v1/fees/report/export"),
     ("PATCH", "/api/v1/fees/heads/{head_id}"),
     ("PUT", "/api/v1/fees/master"),
     ("POST", "/api/v1/fees/students/{student_id}/heads"),
@@ -1285,8 +1287,8 @@ def test_canonical_route_inventory_matches_live_app():
     # ONB-4: a student's office record (list, read, save): 3.
     # PAY-1 staff records and payroll: staff (list, add, change), a month (list, export, prepare, copy, edit,
     # approve, reopen, pay, reverse, history), the summary tile and a staff member's own payslips: 15.
-    # ERP-2 fees: correct a fee, the class fee master, a charge for one student, carrying dues into a new year: 4.
-    assert len(API_ROUTES) == 442
+    # ERP-2 fees: correct a fee, the class fee master, a charge for one student, carrying dues into a new year, the detailed fee report: 5.
+    assert len(API_ROUTES) == 443
 
 
 def test_docs_routes_present():

@@ -157,3 +157,76 @@ def export_defaulters(format: Literal["csv", "xlsx"] = Query(default="csv"),
                     "; ".join(r["overdue_heads"])])
     return _csv(["name", "email", "class", "overdue_rupees", "balance_rupees", "overdue_fees"], out,
                 f"fee-defaulters-{today}.csv", format)
+
+
+# ---------------- the detailed fee and due report (the ERP's Finance > Detailed Report) ----------------
+
+REPORT_COLUMNS = ["admission_no", "name", "class", "parent_phone", "previous_due_rupees", "tuition_rupees",
+                  "transport_rupees", "other_rupees", "total_rupees", "concession_rupees", "net_rupees", "paid_rupees",
+                  "due_rupees", "last_paid_on", "status"]
+
+
+def detailed_dues(ops, cs, users, school_id: str, today: str, *, section_id: Optional[str] = None,
+                  status: Optional[str] = None) -> tuple[Optional[object], list[list], list[str]]:
+    """One row per enrolled student, in the columns the school's office reads: what was brought forward,
+    tuition, transport, other, the total, the concession, what is owed net, what is paid, what is due, when they
+    last paid and whether they are Paid, Partial or Pending. Money in rupees."""
+    year = _year_on(cs, school_id, today)
+    if year is None:
+        return None, [], []
+    grades = {g.id: g.number for g in cs.grades_for_year(year.id)}
+    book = ops.head_book(school_id, year.id)
+    profiles = {p["student_id"]: p for p in ops.student_profiles(school_id)}
+    out, ids = [], []
+    for s in cs.sections_for_year(year.id):
+        if section_id and s.id != section_id:
+            continue
+        for e in cs.enrollments_for_section(s.id):
+            payments = ops.payments_of(school_id, e.student_id)
+            st = statement(book.for_student(grades.get(s.grade_id), e.student_id), payments,
+                           ops.concessions_of(school_id, e.student_id), today)
+            by = {"previous": 0, "tuition": 0, "transport": 0, "other": 0}
+            for r in st["rows"]:
+                name = r["head"]["name"].lower()
+                key = ("previous" if name == "previous year dues" else
+                       "tuition" if name == "tuition" else "transport" if name == "transport" else "other")
+                by[key] += r["head"]["amount_paise"]
+            net = st["total_paise"] - st["concession_paise"]
+            state = ("Paid" if st["balance_paise"] == 0 else
+                     "Partial" if st["paid_paise"] > 0 else "Pending")
+            if status and state.lower() != status.lower():
+                continue
+            u = users.get(e.student_id)
+            p = profiles.get(e.student_id) or {}
+            last = max((x["paid_on"] for x in payments), default="")
+            out.append([p.get("admission_no", ""), u.name if u else "", cs._section_label(s), p.get("parent_phone", ""),
+                        by["previous"] / 100, by["tuition"] / 100, by["transport"] / 100, by["other"] / 100,
+                        st["total_paise"] / 100, st["concession_paise"] / 100, net / 100, st["paid_paise"] / 100,
+                        st["balance_paise"] / 100, last, state])
+            ids.append(e.student_id)
+    return year, out, ids
+
+
+@router.get("/fees/report/export")
+def export_fee_report(format: Literal["csv", "xlsx"] = Query(default="csv"),
+                      section_id: Optional[str] = Query(default=None, alias="sectionId"),
+                      status: Optional[Literal["paid", "partial", "pending"]] = Query(default=None),
+                      current: User = Depends(require_admin("fees"))) -> Response:
+    """The school's detailed fee and due report: every student (or one class, or only those Paid, Partial or
+    Pending), as CSV or Excel. Names, admission numbers and parent phones are read, so the read is logged."""
+    from .import_routes import _csv
+    today = cr._school_today().isoformat()
+    cs, users, ops = cr._require(), cr._require_users(), store()
+    if section_id:
+        cr._require_school_owns_section(section_id, current)
+    year, rows, ids = detailed_dues(ops, cs, users, current.school_id, today, section_id=section_id, status=status)
+    if year is None:
+        raise HTTPException(404, "no academic year covers today; set up this year's classes first")
+    from ..assessment.audit_log import get_audit_log, record_pii_read
+    audit = get_audit_log(cr._cfg.data_root)
+    audit.append("fee_report_exported", actor=current.id,
+                 details={"schoolId": current.school_id, "rows": len(rows), "format": format,
+                          "sectionId": section_id, "status": status})
+    if ids:
+        record_pii_read(audit, actor=current.id, what="fee_report", student_ids=ids)
+    return _csv(REPORT_COLUMNS, rows, f"fee-report-{today}.csv", format)

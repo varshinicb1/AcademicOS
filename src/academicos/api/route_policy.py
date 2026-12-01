@@ -457,6 +457,7 @@ ROUTE_POLICY: dict[tuple[str, str], Policy] = {
     ("GET", "/api/v1/fees/payments/{payment_id}/receipt"): _p(ADMIN["fees"], "the receipt as a PDF"),
     ("GET", "/api/v1/children/{student_id}/fees/receipts/{payment_id}"): _p(ANY_USER, "handler admits the childs linked guardians only"),
     ("GET", "/api/v1/my-fees/receipts/{payment_id}"): _p(ANY_USER, "students only, their own receipt"),
+    ("GET", "/api/v1/fees/report/export"): _p(ADMIN["fees"], "CSV or Excel of every student's fees; names, admission numbers and parent phones; audited and logged"),
     ("PATCH", "/api/v1/fees/heads/{head_id}"): _p(ADMIN["fees"], "old and new values audited"),
     ("PUT", "/api/v1/fees/master"): _p(ADMIN["fees"], "a class fee master in one call; audited"),
     ("POST", "/api/v1/fees/students/{student_id}/heads"): _p(ADMIN["fees"], "a charge for one student; audited"),
