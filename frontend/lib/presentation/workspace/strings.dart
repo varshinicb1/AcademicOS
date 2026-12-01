@@ -1483,7 +1483,6 @@ const _hi = <String, String>{
   'How it was paid': 'भुगतान कैसे हुआ',
   'Into': 'किसमें',
   'Later month': 'अगला महीना',
-  'Left': 'छोड़ चुके',
   'Mark as left': 'छोड़ चुके के रूप में दर्ज करें',
   'Mark as paid': 'भुगतान दर्ज करें',
   'Monthly pay': 'मासिक वेतन',
