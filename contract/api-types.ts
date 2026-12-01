@@ -127,6 +127,274 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/onboarding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Overview
+         * @description Every step, the school's saved answers, and the checklist computed from its data.
+         */
+        get: operations["overview_api_v1_admin_onboarding_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/onboarding/items/{key}/skip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Skip Item
+         * @description Set an optional or recommended item aside, or bring it back. A required item cannot be skipped.
+         */
+        post: operations["skip_item_api_v1_admin_onboarding_items__key__skip_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/onboarding/kinds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Kinds */
+        get: operations["kinds_api_v1_admin_onboarding_kinds_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/onboarding/launch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Launch
+         * @description Record that the school is live. Refused while anything required is missing; pressing it again keeps the
+         *     first time.
+         */
+        post: operations["launch_api_v1_admin_onboarding_launch_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/onboarding/sections/{section}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Save Section
+         * @description Check and keep one step's answers. A wrong answer is a 422 naming each field; a step someone else
+         *     saved since `baseVersion` is a 409, so two people never silently overwrite each other.
+         */
+        put: operations["save_section_api_v1_admin_onboarding_sections__section__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/onboarding/setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Setup Structure
+         * @description Make the academic year, terms, classes, sections, calendar and bell from the saved answers. Safe to
+         *     press again: it adds only what is missing.
+         */
+        post: operations["setup_structure_api_v1_admin_onboarding_setup_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/onboarding/templates/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Template
+         * @description The header and one example row. The Excel version has a second sheet saying what each column means. The
+         *     example row is not imported if it is left in.
+         */
+        get: operations["template_api_v1_admin_onboarding_templates__kind__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/onboarding/uploads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Uploads */
+        get: operations["list_uploads_api_v1_admin_onboarding_uploads_get"];
+        put?: never;
+        /**
+         * Send File
+         * @description Check, keep and plan a file. The same file sent again for the same purpose is the same upload, with
+         *     whatever has happened to it since. Nothing in the school's data changes until Apply.
+         */
+        post: operations["send_file_api_v1_admin_onboarding_uploads_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/onboarding/uploads/{upload_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Upload
+         * @description Where an upload stands; poll this while a long apply runs.
+         */
+        get: operations["get_upload_api_v1_admin_onboarding_uploads__upload_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Remove Upload
+         * @description Remove a file and its record. What an apply already did stays; this does not undo it.
+         */
+        delete: operations["remove_upload_api_v1_admin_onboarding_uploads__upload_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/onboarding/uploads/{upload_id}/apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Apply Upload
+         * @description Apply the plan. `all_or_nothing` (the default) refuses while any row has an error; `valid_rows` applies
+         *     the rows that are fine and leaves the rest for you to fix and upload again. A row that fails while
+         *     applying is reported and the others carry on. Run it again after a dropped connection: rows that were
+         *     done show as already there, so nothing is done twice.
+         */
+        post: operations["apply_upload_api_v1_admin_onboarding_uploads__upload_id__apply_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/onboarding/uploads/{upload_id}/errors.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Errors File
+         * @description The rows that have a problem, in the template's columns plus a `problem` column saying what to fix.
+         *     Fix the rows, delete the `problem` column, and upload it: the rows that were fine are already done.
+         */
+        get: operations["errors_file_api_v1_admin_onboarding_uploads__upload_id__errors_csv_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/onboarding/uploads/{upload_id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Stored Document */
+        get: operations["stored_document_api_v1_admin_onboarding_uploads__upload_id__file_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/onboarding/uploads/{upload_id}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview Upload
+         * @description The plan again, against the school's data as it is now (it may have changed since the file was sent).
+         */
+        post: operations["preview_upload_api_v1_admin_onboarding_uploads__upload_id__preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/api-keys": {
         parameters: {
             query?: never;
@@ -7767,6 +8035,29 @@ export interface components {
             /** Subjects */
             subjects?: string[];
         };
+        /** ApplyOut */
+        ApplyOut: {
+            /** Applied */
+            applied: number;
+            /** Failed */
+            failed: components["schemas"]["FailedRow"][];
+            /** Finished */
+            finished: boolean;
+            /** Invites */
+            invites: components["schemas"]["InviteOut"][];
+            /** Leftwitherrors */
+            leftWithErrors: number;
+            upload: components["schemas"]["UploadOut"];
+        };
+        /** ApplyRequest */
+        ApplyRequest: {
+            /**
+             * Mode
+             * @default all_or_nothing
+             * @enum {string}
+             */
+            mode: "all_or_nothing" | "valid_rows";
+        };
         /**
          * ApproveChapterTopicsResponse
          * @description Result of "Approve all for this chapter" -- possibly several runs, since
@@ -10022,6 +10313,13 @@ export interface components {
             proposals: components["schemas"]["ProposalResponse"][];
             run: components["schemas"]["ExtractionRunResponse"];
         };
+        /** FailedRow */
+        FailedRow: {
+            /** Message */
+            message: string;
+            /** Row */
+            row: number;
+        };
         /** FeeHead */
         FeeHead: {
             /** Academicyearid */
@@ -10098,6 +10396,35 @@ export interface components {
             paidPaise: number;
             /** Totalpaise */
             totalPaise: number;
+        };
+        /** FieldOut */
+        FieldOut: {
+            /** Choices */
+            choices: {
+                [key: string]: string;
+            }[];
+            /** Default */
+            default?: unknown;
+            /** Help */
+            help: string;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Maxlength */
+            maxLength: number;
+            /** Maximum */
+            maximum?: number | null;
+            /** Minimum */
+            minimum?: number | null;
+            /** Patternhint */
+            patternHint: string;
+            /** Required */
+            required: boolean;
+            /** Showif */
+            showIf?: string[] | null;
+            /** Type */
+            type: string;
         };
         /** Filters */
         Filters: {
@@ -10875,6 +11202,17 @@ export interface components {
             /** Role */
             role: string;
         };
+        /** InviteOut */
+        InviteOut: {
+            /** Code */
+            code: string;
+            /** Email */
+            email: string;
+            /** Name */
+            name: string;
+            /** Row */
+            row: number;
+        };
         /** InviteResponse */
         InviteResponse: {
             /** Code */
@@ -10912,6 +11250,50 @@ export interface components {
              */
             subjects: string[];
         };
+        /** ItemOut */
+        ItemOut: {
+            /** Detail */
+            detail: string;
+            /** Done */
+            done: boolean;
+            /** Fix */
+            fix: string;
+            /** Key */
+            key: string;
+            /** Level */
+            level: string;
+            /** Owner */
+            owner: string;
+            /** Section */
+            section: string;
+            /** Skipped */
+            skipped: boolean;
+            /** Title */
+            title: string;
+        };
+        /** KindOut */
+        KindOut: {
+            /** Accepts */
+            accepts: string[];
+            /** Columns */
+            columns: string[];
+            /** Example */
+            example: string[];
+            /** Help */
+            help: string;
+            /** Key */
+            key: string;
+            /** Kind */
+            kind: string;
+            /** Maxbytes */
+            maxBytes: number;
+            /** Needs */
+            needs: string[];
+            /** Requiredcolumns */
+            requiredColumns: string[];
+            /** Title */
+            title: string;
+        };
         /** KindPreference */
         KindPreference: {
             /** Email */
@@ -10931,6 +11313,11 @@ export interface components {
             kind: string;
             /** Push */
             push?: boolean | null;
+        };
+        /** LaunchResponse */
+        LaunchResponse: {
+            /** Launchedat */
+            launchedAt: string;
         };
         /** LearningProgressResponse */
         LearningProgressResponse: {
@@ -11586,6 +11973,25 @@ export interface components {
             teacherAssignments: number;
             /** Title */
             title: string;
+        };
+        /** OverviewOut */
+        OverviewOut: {
+            /** Blockers */
+            blockers: string[];
+            /** Items */
+            items: components["schemas"]["ItemOut"][];
+            /** Launchedat */
+            launchedAt?: string | null;
+            /** Next */
+            next?: string | null;
+            /** Percent */
+            percent: number;
+            /** Readytolaunch */
+            readyToLaunch: boolean;
+            /** Sections */
+            sections: components["schemas"]["SectionOut"][];
+            /** Uploads */
+            uploads: components["schemas"]["UploadOut"][];
         };
         /** OwnerLinkCreateRequest */
         OwnerLinkCreateRequest: {
@@ -12505,6 +12911,32 @@ export interface components {
             quietEnd: string;
             /** Quietstart */
             quietStart: string;
+        };
+        /** PreviewOut */
+        PreviewOut: {
+            /** Canapply */
+            canApply: boolean;
+            /** Canapplyvalidrows */
+            canApplyValidRows: boolean;
+            /** Columns */
+            columns: string[];
+            /** Counts */
+            counts: {
+                [key: string]: number;
+            };
+            /** Ignored */
+            ignored: string[];
+            /** Notes */
+            notes: string[];
+            /** Problems */
+            problems: string[];
+            /** Renamed */
+            renamed: string[];
+            /** Rows */
+            rows: components["schemas"]["RowOut"][];
+            /** Truncated */
+            truncated: boolean;
+            upload: components["schemas"]["UploadOut"];
         };
         /** ProcessSessionResponse */
         ProcessSessionResponse: {
@@ -13542,6 +13974,19 @@ export interface components {
             /** Duties */
             duties: components["schemas"]["DutyChange"][];
         };
+        /** RowOut */
+        RowOut: {
+            /** Cells */
+            cells?: {
+                [key: string]: string;
+            };
+            /** Message */
+            message: string;
+            /** Row */
+            row: number;
+            /** Status */
+            status: string;
+        };
         /** RowOutcome */
         RowOutcome: {
             /** Invitecode */
@@ -13568,6 +14013,27 @@ export interface components {
             maxMarks: number;
             /** Minmarks */
             minMarks: number;
+        };
+        /** SaveAnswersRequest */
+        SaveAnswersRequest: {
+            /** Answers */
+            answers?: {
+                [key: string]: unknown;
+            };
+            /**
+             * Baseversion
+             * @default 0
+             */
+            baseVersion: number;
+        };
+        /** SaveAnswersResponse */
+        SaveAnswersResponse: {
+            /** Answers */
+            answers: {
+                [key: string]: unknown;
+            };
+            /** Version */
+            version: number;
         };
         /** SaveSettingsRequest */
         SaveSettingsRequest: {
@@ -14179,6 +14645,35 @@ export interface components {
             /** Periodsremoved */
             periodsRemoved: number;
         };
+        /** SectionOut */
+        SectionOut: {
+            /** Action */
+            action?: string | null;
+            /** Answers */
+            answers: {
+                [key: string]: unknown;
+            };
+            /** Fields */
+            fields: components["schemas"]["FieldOut"][];
+            /** Intro */
+            intro: string;
+            /** Items */
+            items: components["schemas"]["ItemOut"][];
+            /** Key */
+            key: string;
+            /** Link */
+            link?: string | null;
+            /** Status */
+            status: string;
+            /** Title */
+            title: string;
+            /** Titlehi */
+            titleHi: string;
+            /** Uploads */
+            uploads: string[];
+            /** Version */
+            version: number;
+        };
         /**
          * SectionResponse
          * @description One class of a grade ("10-B", M1.1). studentCount is how many
@@ -14595,6 +15090,15 @@ export interface components {
             /** Subjects */
             subjects: number;
         };
+        /** SetupResponse */
+        SetupResponse: {
+            /** Alreadyexisted */
+            alreadyExisted: string[];
+            /** Created */
+            created: string[];
+            /** Skipped */
+            skipped: string[];
+        };
         /** SetupStatus */
         SetupStatus: {
             /** Done */
@@ -14696,6 +15200,14 @@ export interface components {
             periods: number;
             /** Subtopicid */
             subtopicId: string;
+        };
+        /** SkipRequest */
+        SkipRequest: {
+            /**
+             * Skipped
+             * @default true
+             */
+            skipped: boolean;
         };
         /** SlotResponse */
         SlotResponse: {
@@ -16131,6 +16643,57 @@ export interface components {
             /** Name */
             name?: string | null;
         };
+        /** UploadOut */
+        UploadOut: {
+            /** Appliedtotal */
+            appliedTotal: number;
+            /** Contenttype */
+            contentType: string;
+            /** Counts */
+            counts: {
+                [key: string]: unknown;
+            };
+            /** Createdat */
+            createdAt: string;
+            /**
+             * Duplicate
+             * @default false
+             */
+            duplicate: boolean;
+            /** Filepresent */
+            filePresent: boolean;
+            /** Filename */
+            filename: string;
+            /** Id */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Lastrun */
+            lastRun: {
+                [key: string]: unknown;
+            };
+            /** Notes */
+            notes: string[];
+            /** Scanned */
+            scanned: string;
+            /** Size */
+            size: number;
+            /** Status */
+            status: string;
+            /** Updatedat */
+            updatedAt: string;
+        };
+        /** UploadRequest */
+        UploadRequest: {
+            /** Academicyearid */
+            academicYearId?: string | null;
+            /** Contentbase64 */
+            contentBase64: string;
+            /** Filename */
+            filename: string;
+            /** Kind */
+            kind: string;
+        };
         /** UsageWindow */
         UsageWindow: {
             /** Count */
@@ -16657,6 +17220,434 @@ export interface operations {
                 };
                 content: {
                     "text/plain": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    overview_api_v1_admin_onboarding_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OverviewOut"];
+                };
+            };
+        };
+    };
+    skip_item_api_v1_admin_onboarding_items__key__skip_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SkipRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    kinds_api_v1_admin_onboarding_kinds_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KindOut"][];
+                };
+            };
+        };
+    };
+    launch_api_v1_admin_onboarding_launch_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LaunchResponse"];
+                };
+            };
+        };
+    };
+    save_section_api_v1_admin_onboarding_sections__section__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                section: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveAnswersRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SaveAnswersResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    setup_structure_api_v1_admin_onboarding_setup_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SetupResponse"];
+                };
+            };
+        };
+    };
+    template_api_v1_admin_onboarding_templates__kind__get: {
+        parameters: {
+            query?: {
+                format?: "csv" | "xlsx";
+            };
+            header?: never;
+            path: {
+                kind: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_uploads_api_v1_admin_onboarding_uploads_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UploadOut"][];
+                };
+            };
+        };
+    };
+    send_file_api_v1_admin_onboarding_uploads_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UploadRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_upload_api_v1_admin_onboarding_uploads__upload_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                upload_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UploadOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_upload_api_v1_admin_onboarding_uploads__upload_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                upload_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    apply_upload_api_v1_admin_onboarding_uploads__upload_id__apply_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                upload_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApplyRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    errors_file_api_v1_admin_onboarding_uploads__upload_id__errors_csv_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                upload_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    stored_document_api_v1_admin_onboarding_uploads__upload_id__file_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                upload_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_upload_api_v1_admin_onboarding_uploads__upload_id__preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                upload_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreviewOut"];
                 };
             };
             /** @description Validation Error */

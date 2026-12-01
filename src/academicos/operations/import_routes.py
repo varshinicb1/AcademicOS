@@ -43,6 +43,9 @@ COLUMNS: dict[str, list[str]] = {
     "parents": ["name", "email", "student_email", "relation"],
     "allocations": ["grade", "section", "subject", "teacher_email", "periods_per_week"],
     "holidays": ["date", "end_date", "name", "kind"],
+    "subjects": ["grade", "subject", "code"],
+    "rooms": ["name", "kind", "capacity"],
+    "fee_heads": ["name", "grade", "amount_rupees", "due_date"],
 }
 REQUIRED: dict[str, set[str]] = {
     "sections": {"grade", "section"},
@@ -51,6 +54,9 @@ REQUIRED: dict[str, set[str]] = {
     "parents": {"email", "student_email"},
     "allocations": {"grade", "section", "subject", "periods_per_week"},
     "holidays": {"date", "name"},
+    "subjects": {"grade", "subject"},
+    "rooms": {"name"},
+    "fee_heads": {"name", "amount_rupees", "due_date"},
 }
 EXAMPLES: dict[str, list[str]] = {
     "sections": ["10", "B", "anita@school.example"],
@@ -59,6 +65,37 @@ EXAMPLES: dict[str, list[str]] = {
     "parents": ["Meena Kumar", "meena@example.com", "asha@school.example", "mother"],
     "allocations": ["10", "B", "Science", "anita@school.example", "6"],
     "holidays": ["2026-10-20", "2026-10-24", "Diwali break", "holiday"],
+    "subjects": ["10", "Computer Applications", "CA"],
+    "rooms": ["Science Lab", "lab", "40"],
+    "fee_heads": ["Tuition, term 1", "10", "12500", "2026-04-10"],
+}
+# Other names schools give a column; the upload harness reads them as the column (exact match only).
+ALIASES: dict[str, dict[str, tuple[str, ...]]] = {
+    "sections": {"grade": ("class", "std", "standard"), "section": ("division", "div", "sec"),
+                 "class_teacher_email": ("class_teacher", "teacher_email", "teacher")},
+    "teachers": {"name": ("teacher_name", "staff_name", "full_name"), "email": ("email_id", "e_mail", "mail", "email_address")},
+    "students": {"name": ("student_name", "full_name"), "email": ("email_id", "student_email", "e_mail", "email_address"),
+                 "grade": ("class", "std", "standard"), "section": ("division", "div", "sec")},
+    "parents": {"name": ("parent_name", "guardian_name", "full_name"),
+                "email": ("parent_email", "guardian_email", "email_id", "e_mail"),
+                "student_email": ("child_email", "ward_email", "student_email_id"),
+                "relation": ("relationship", "relation_to_student")},
+    "allocations": {"grade": ("class", "std", "standard"), "section": ("division", "div", "sec"),
+                    "subject": ("subject_name",), "teacher_email": ("teacher", "teacher_email_id"),
+                    "periods_per_week": ("periods", "periods_week", "ppw", "weekly_periods")},
+    "holidays": {"date": ("start_date", "from", "from_date"), "end_date": ("to", "to_date", "till"),
+                 "name": ("holiday", "description", "occasion", "event"), "kind": ("type",)},
+    "subjects": {"grade": ("class", "std", "standard"), "subject": ("subject_name", "name"), "code": ("subject_code",)},
+    "rooms": {"name": ("room", "room_name"), "kind": ("type", "room_type"), "capacity": ("seats", "strength")},
+    "fee_heads": {"name": ("fee", "fee_name", "head", "fee_head"), "grade": ("class", "std", "standard"),
+                  "amount_rupees": ("amount", "fee_amount", "amount_inr", "rs", "rupees"),
+                  "due_date": ("due", "last_date", "due_on")},
+}
+# What each import is for, in the words the school's own screens use.
+TITLES: dict[str, str] = {
+    "sections": "Classes and sections", "teachers": "Teachers and staff", "students": "Students",
+    "parents": "Parents and guardians", "allocations": "Who teaches what", "holidays": "Holidays and breaks",
+    "subjects": "Subjects for each class", "rooms": "Rooms and labs", "fee_heads": "Fee structure",
 }
 MAX_BYTES = 1_000_000
 MAX_ROWS = 2000
@@ -441,8 +478,102 @@ def _plan_holidays(ctx: _Ctx, line: int, r: dict) -> _Row:
                                            end_date=end, principal=ctx.principal) and None)
 
 
+def _plan_subjects(ctx: _Ctx, line: int, r: dict) -> _Row:
+    n = _grade_number(r.get("grade", ""))
+    name = " ".join(r.get("subject", "").split())
+    code = r.get("code", "").strip() or None
+    if n is None or ctx.grades.get(n) is None:
+        return _Row(line, "error", f"there is no class {r.get('grade')} this year; import or set up classes first")
+    if not name or len(name) > 60:
+        return _Row(line, "error", "subject needs a name of at most 60 characters")
+    if code and len(code) > 12:
+        return _Row(line, "error", "code is at most 12 characters")
+    key = ("subject", n, name.lower())
+    if key in ctx.planned:
+        return _Row(line, "skip", f"{name} is already earlier in this file for class {n}")
+    ctx.planned.add(key)
+    g = ctx.grades[n]
+    if not isinstance(g, str) and any(s.name.lower() == name.lower() for s in ctx.cs.subjects_for_grade(g.id)):
+        return _Row(line, "skip", f"class {n} already has {name}")
+
+    def apply() -> None:
+        grade = ctx.grades[n]
+        if isinstance(grade, str):
+            grade = ctx.grades[n] = ctx.cs.create_grade(academic_year_id=ctx.year.id, number=n)
+        if not any(s.name.lower() == name.lower() for s in ctx.cs.subjects_for_grade(grade.id)):
+            ctx.cs.create_subject(grade_id=grade.id, name=name, code=code)
+    return _Row(line, "ok", f"add {name} to class {n}", apply)
+
+
+def _plan_rooms(ctx: _Ctx, line: int, r: dict) -> _Row:
+    from ..curriculum.school_model import ROOM_KINDS
+    name = " ".join(r.get("name", "").split())
+    kind = (r.get("kind") or "classroom").strip().lower()
+    if not name or len(name) > 40:
+        return _Row(line, "error", "room needs a name of at most 40 characters")
+    if kind not in ROOM_KINDS:
+        return _Row(line, "error", f"kind must be one of {', '.join(ROOM_KINDS)}")
+    capacity = None
+    if r.get("capacity"):
+        try:
+            capacity = int(r["capacity"])
+        except ValueError:
+            capacity = 0
+        if not 1 <= capacity <= 1000:
+            return _Row(line, "error", "capacity must be a whole number from 1 to 1000")
+    key = ("room", name.lower())
+    if key in ctx.planned:
+        return _Row(line, "skip", f"{name} is already earlier in this file")
+    ctx.planned.add(key)
+    if any(x.name.lower() == name.lower() for x in ctx.cs.rooms_for_school(ctx.principal.school_id)):
+        return _Row(line, "skip", f"{name} already exists")
+    return _Row(line, "ok", f"add {kind} {name}" + (f" for {capacity}" if capacity else ""),
+                lambda: ctx.cs.create_room(school_id=ctx.principal.school_id, name=name, kind=kind,
+                                           capacity=capacity) and None)
+
+
+def _plan_fee_heads(ctx: _Ctx, line: int, r: dict) -> _Row:
+    from decimal import Decimal, InvalidOperation
+    name = " ".join(r.get("name", "").split())
+    if not name or len(name) > 80:
+        return _Row(line, "error", "fee needs a name of at most 80 characters")
+    grade = None
+    if r.get("grade") and r["grade"].strip().lower() not in ("all", "every", "*"):
+        grade = _grade_number(r["grade"])
+        if grade is None:
+            return _Row(line, "error", f"grade must be a class from 1 to 12, or empty for every class, not {r['grade']!r}")
+    try:
+        amount = Decimal(r.get("amount_rupees", "").replace(",", "").replace("\u20b9", "").replace("Rs.", "")
+                         .replace("Rs", "").strip())
+        paise = int(amount * 100)
+        if amount * 100 != paise:
+            raise InvalidOperation
+    except (InvalidOperation, ValueError):
+        return _Row(line, "error", "amount_rupees must be a number in rupees, with at most two decimals")
+    if not 0 < paise <= 100_000_000:
+        return _Row(line, "error", "amount_rupees must be more than 0 and at most 10,00,000")
+    try:
+        due = date.fromisoformat(r.get("due_date", "")).isoformat()
+    except ValueError:
+        return _Row(line, "error", "due_date must be YYYY-MM-DD")
+    key = ("fee", name.lower(), grade, due)
+    if key in ctx.planned:
+        return _Row(line, "skip", f"{name} due {due} is already earlier in this file")
+    ctx.planned.add(key)
+    school = ctx.principal.school_id
+    if any(h["name"].lower() == name.lower() and h["grade"] == grade and h["due_date"] == due
+           for h in ctx.ops.fee_heads(school, ctx.year.id)):
+        return _Row(line, "skip", f"{name} due {due} already exists")
+    return _Row(line, "ok", f"add fee {name}: Rs {paise / 100:,.2f} due {due} for "
+                            + (f"class {grade}" if grade else "every class"),
+                lambda: ctx.ops.create_fee_head(school_id=school, academic_year_id=ctx.year.id, grade=grade,
+                                                name=name, amount_paise=paise, due_date=due,
+                                                created_by=ctx.principal.id) and None)
+
+
 PLANNERS = {"sections": _plan_sections, "teachers": _plan_teachers, "students": _plan_students,
-            "parents": _plan_parents, "allocations": _plan_allocations, "holidays": _plan_holidays}
+            "parents": _plan_parents, "allocations": _plan_allocations, "holidays": _plan_holidays,
+            "subjects": _plan_subjects, "rooms": _plan_rooms, "fee_heads": _plan_fee_heads}
 
 
 def _year(academic_year_id: Optional[str], principal: User):
@@ -461,6 +592,14 @@ def _kind(kind: str) -> str:
     return kind
 
 
+def make_ctx(principal: User, academic_year_id: Optional[str]) -> _Ctx:
+    """What the planners read: the school's year, its classes, accounts and stores."""
+    ctx = _Ctx(principal=principal, year=_year(academic_year_id, principal), cs=cr._require(),
+               users=cr._require_users(), ops=store())
+    ctx.grades = {g.number: g for g in ctx.cs.grades_for_year(ctx.year.id)}
+    return ctx
+
+
 @router.post("/import/{kind}", response_model=ImportResponse)
 def bulk_import(kind: str, req: ImportRequest, dry_run: bool = Query(default=True, alias="dryRun"),
                 principal: User = Depends(require_admin("users"))) -> ImportResponse:
@@ -468,9 +607,7 @@ def bulk_import(kind: str, req: ImportRequest, dry_run: bool = Query(default=Tru
     workbook. The year is the one named, else the school's latest."""
     from ..assessment.audit_log import get_audit_log
     _kind(kind)
-    ctx = _Ctx(principal=principal, year=_year(req.academic_year_id, principal), cs=cr._require(),
-               users=cr._require_users(), ops=store())
-    ctx.grades = {g.number: g for g in ctx.cs.grades_for_year(ctx.year.id)}
+    ctx = make_ctx(principal, req.academic_year_id)
     plan = [PLANNERS[kind](ctx, line, row) for line, row in _parse(kind, _file_rows(req))]
     counts = {s: sum(1 for p in plan if p.status == s) for s in ("ok", "skip", "error")}
     applied = False

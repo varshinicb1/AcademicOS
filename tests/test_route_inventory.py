@@ -343,6 +343,22 @@ API_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("POST", "/api/v1/admin/import/{kind}"),
     ("GET", "/api/v1/admin/import/{kind}/template"),
     ("GET", "/api/v1/admin/export/{kind}"),
+    # ONB-1/ONB-2 onboarding wizard and upload harness (operations/onboarding_routes.py).
+    ("GET", "/api/v1/admin/onboarding"),
+    ("PUT", "/api/v1/admin/onboarding/sections/{section}"),
+    ("POST", "/api/v1/admin/onboarding/setup"),
+    ("POST", "/api/v1/admin/onboarding/items/{key}/skip"),
+    ("POST", "/api/v1/admin/onboarding/launch"),
+    ("GET", "/api/v1/admin/onboarding/kinds"),
+    ("GET", "/api/v1/admin/onboarding/templates/{kind}"),
+    ("POST", "/api/v1/admin/onboarding/uploads"),
+    ("GET", "/api/v1/admin/onboarding/uploads"),
+    ("GET", "/api/v1/admin/onboarding/uploads/{upload_id}"),
+    ("POST", "/api/v1/admin/onboarding/uploads/{upload_id}/preview"),
+    ("POST", "/api/v1/admin/onboarding/uploads/{upload_id}/apply"),
+    ("GET", "/api/v1/admin/onboarding/uploads/{upload_id}/errors.csv"),
+    ("GET", "/api/v1/admin/onboarding/uploads/{upload_id}/file"),
+    ("DELETE", "/api/v1/admin/onboarding/uploads/{upload_id}"),
     ("POST", "/api/v1/api-keys"),
     ("GET", "/api/v1/api-keys"),
     ("DELETE", "/api/v1/api-keys/{key_id}"),
@@ -760,6 +776,22 @@ AUTH_FIRST_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("POST", "/api/v1/admin/import/{kind}"),
     ("GET", "/api/v1/admin/import/{kind}/template"),
     ("GET", "/api/v1/admin/export/{kind}"),
+    # ONB-1/ONB-2 onboarding wizard and upload harness (operations/onboarding_routes.py).
+    ("GET", "/api/v1/admin/onboarding"),
+    ("PUT", "/api/v1/admin/onboarding/sections/{section}"),
+    ("POST", "/api/v1/admin/onboarding/setup"),
+    ("POST", "/api/v1/admin/onboarding/items/{key}/skip"),
+    ("POST", "/api/v1/admin/onboarding/launch"),
+    ("GET", "/api/v1/admin/onboarding/kinds"),
+    ("GET", "/api/v1/admin/onboarding/templates/{kind}"),
+    ("POST", "/api/v1/admin/onboarding/uploads"),
+    ("GET", "/api/v1/admin/onboarding/uploads"),
+    ("GET", "/api/v1/admin/onboarding/uploads/{upload_id}"),
+    ("POST", "/api/v1/admin/onboarding/uploads/{upload_id}/preview"),
+    ("POST", "/api/v1/admin/onboarding/uploads/{upload_id}/apply"),
+    ("GET", "/api/v1/admin/onboarding/uploads/{upload_id}/errors.csv"),
+    ("GET", "/api/v1/admin/onboarding/uploads/{upload_id}/file"),
+    ("DELETE", "/api/v1/admin/onboarding/uploads/{upload_id}"),
     ("POST", "/api/v1/api-keys"),
     ("GET", "/api/v1/api-keys"),
     ("DELETE", "/api/v1/api-keys/{key_id}"),
@@ -1203,7 +1235,10 @@ def test_canonical_route_inventory_matches_live_app():
     # the reviewed entries).
     # MS-9..MS-17 subtopic sign-off (read, write), one-click recalculation, the class
     # syllabus tracker, and exam syllabus scopes (list, read, draft, edit, lock, unlock).
-    assert len(API_ROUTES) == 405
+    # ONB-1/ONB-2: the onboarding wizard (overview, save a step, set up, skip, launch) and the
+    # upload harness (kinds, template, send, list, read, preview, apply, rows to fix, a stored
+    # document, remove): 15.
+    assert len(API_ROUTES) == 420
 
 
 def test_docs_routes_present():

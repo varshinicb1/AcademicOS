@@ -262,6 +262,22 @@ ROUTE_POLICY: dict[tuple[str, str], Policy] = {
     # personal data, so staff may read them, as they read /rooms.
     ("GET", "/api/v1/curriculum/academic-years/{academic_year_id}/room-unavailability"): _p(STAFF),
     ("PUT", "/api/v1/curriculum/academic-years/{academic_year_id}/room-unavailability/{room_id}"): _p(ADMIN["timetable"]),
+    # ONB-1/ONB-2: the onboarding wizard and the upload harness (operations/onboarding_routes.py).
+    ("GET", "/api/v1/admin/onboarding"): _p(PRINCIPAL, "steps, saved answers and the readiness checklist of the principal's own school"),
+    ("PUT", "/api/v1/admin/onboarding/sections/{section}"): _p(PRINCIPAL, "saves one step's answers; audited"),
+    ("POST", "/api/v1/admin/onboarding/setup"): _p(PRINCIPAL, "makes the year, classes, terms and bell from the answers; idempotent; audited"),
+    ("POST", "/api/v1/admin/onboarding/items/{key}/skip"): _p(PRINCIPAL, "sets a non-required checklist item aside"),
+    ("POST", "/api/v1/admin/onboarding/launch"): _p(PRINCIPAL, "records go-live when nothing required is missing; audited"),
+    ("GET", "/api/v1/admin/onboarding/kinds"): _p(PRINCIPAL, "what can be uploaded, with columns and help"),
+    ("GET", "/api/v1/admin/onboarding/templates/{kind}"): _p(PRINCIPAL, "a CSV or Excel template"),
+    ("POST", "/api/v1/admin/onboarding/uploads"): _p(PRINCIPAL, "checks, keeps and plans a file; writes nothing to the school's data except a logo; audited"),
+    ("GET", "/api/v1/admin/onboarding/uploads"): _p(PRINCIPAL),
+    ("GET", "/api/v1/admin/onboarding/uploads/{upload_id}"): _p(PRINCIPAL),
+    ("POST", "/api/v1/admin/onboarding/uploads/{upload_id}/preview"): _p(PRINCIPAL, "the plan again; writes nothing"),
+    ("POST", "/api/v1/admin/onboarding/uploads/{upload_id}/apply"): _p(PRINCIPAL, "applies a plan; claimed atomically; audited"),
+    ("GET", "/api/v1/admin/onboarding/uploads/{upload_id}/errors.csv"): _p(PRINCIPAL, "the rows to fix"),
+    ("GET", "/api/v1/admin/onboarding/uploads/{upload_id}/file"): _p(PRINCIPAL, "a stored document of the principal's own school"),
+    ("DELETE", "/api/v1/admin/onboarding/uploads/{upload_id}"): _p(PRINCIPAL, "removes a file and its record; audited"),
     # EX-5 / D41: the school's own name and logo, printed on its papers.
     ("GET", "/api/v1/curriculum/school-profile"): _p(ANY_USER, "the school's name; the apps show it"),
     ("PUT", "/api/v1/curriculum/school-profile"): _p(PRINCIPAL),

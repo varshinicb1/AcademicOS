@@ -53,6 +53,11 @@ ERASED = {
 }
 
 KEPT = {
+    "onboarding_answers": "the school's own answers to the setup questions; names a grievance officer (staff), "
+                          "no student or parent",
+    "onboarding_uploads": "a school's uploaded file: its name, size, hash and counts of rows; a roster file's "
+                          "contents are deleted when it is applied, removed or after 14 days, and documents hold "
+                          "the school's certificates, not a person's data",
     "homework": "set by a teacher; holds no student's data",
     "homework_sections": "which sections a homework is for",
     "exams": "the school's exams",
