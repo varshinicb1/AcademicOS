@@ -2875,8 +2875,20 @@
       },
       "CalendarReadRequest": {
         "additionalProperties": false,
-        "description": "The calendar as text (pasted, or a CSV), or an Excel workbook (.xlsx, base64): its first sheet, a row a line.",
+        "description": "The calendar as text (pasted, or a CSV), an Excel workbook (.xlsx, base64: its first sheet, a row a line),\nor a PDF (base64: a month-grid calendar's lists are read with their months, any other PDF as plain text).",
         "properties": {
+          "pdf": {
+            "anyOf": [
+              {
+                "maxLength": 8000000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pdf"
+          },
           "text": {
             "anyOf": [
               {

@@ -479,9 +479,11 @@ def summative_blocks(req: SummativeRequest, academic_year_id: Optional[str] = Qu
 # ----------------------------------------------------------- calendar import (MS-1)
 
 class CalendarReadRequest(CamelRequest):
-    """The calendar as text (pasted, or a CSV), or an Excel workbook (.xlsx, base64): its first sheet, a row a line."""
+    """The calendar as text (pasted, or a CSV), an Excel workbook (.xlsx, base64: its first sheet, a row a line),
+    or a PDF (base64: a month-grid calendar's lists are read with their months, any other PDF as plain text)."""
     text: Optional[str] = Field(default=None, max_length=200_000)
     xlsx: Optional[str] = Field(default=None, max_length=3_000_000)
+    pdf: Optional[str] = Field(default=None, max_length=8_000_000)
 
 
 class CalendarProposalOut(Camel):
@@ -531,12 +533,20 @@ class CalendarApplyResponse(Camel):
 
 
 def _calendar_lines(req: CalendarReadRequest) -> str:
-    if (req.text is None) == (req.xlsx is None):
-        raise HTTPException(422, "send the calendar as text or as an Excel file, one of the two")
+    if sum(x is not None for x in (req.text, req.xlsx, req.pdf)) != 1:
+        raise HTTPException(422, "send the calendar as text, an Excel file or a PDF, one of the three")
     if req.text is not None:
         return req.text
     import base64
     import binascii
+    if req.pdf is not None:
+        from .calendar_pdf import PdfReadError, pdf_to_text
+        try:
+            return pdf_to_text(base64.b64decode(req.pdf, validate=True))
+        except binascii.Error:
+            raise HTTPException(422, "the PDF did not arrive whole; choose it again")
+        except PdfReadError as e:
+            raise HTTPException(422, str(e))
     from ..operations.xlsx import XlsxError, read_rows
     try:
         data = base64.b64decode(req.xlsx, validate=True)
