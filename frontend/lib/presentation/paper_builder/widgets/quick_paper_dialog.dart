@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../data/datasources/api/api_error.dart';
 import '../../../data/datasources/api/paper_builder_api.dart';
 import '../paper_builder_controller.dart';
+import '../../workspace/strings.dart';
 
 /// Opens the quick paper dialog for the builder's class and subject.
 Future<void> showQuickPaperDialog(BuildContext context, PaperBuilderController c) {
@@ -95,12 +96,12 @@ class _QuickPaperDialogState extends State<QuickPaperDialog> {
     final theme = Theme.of(context);
     final p = _preview;
     return AlertDialog(
-      title: Text('Quick paper · Class ${c.grade} ${c.subject}'),
+      title: Text(trf('Quick paper · Class {grade} {subject}', {'grade': c.grade, 'subject': c.subject})),
       scrollable: true,
       content: SizedBox(
         width: 560,
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Total marks', style: theme.textTheme.titleSmall),
+          Text(tr('Total marks'), style: theme.textTheme.titleSmall),
           Wrap(spacing: 6, children: [
             for (final m in QuickPaperDialog.marksChoices)
               ChoiceChip(
@@ -111,28 +112,28 @@ class _QuickPaperDialogState extends State<QuickPaperDialog> {
               ),
           ]),
           const SizedBox(height: 12),
-          Text('Level', style: theme.textTheme.titleSmall),
+          Text(tr('Level'), style: theme.textTheme.titleSmall),
           Wrap(spacing: 6, children: [
             for (final e in QuickPaperDialog.levels.entries)
               ChoiceChip(
                 key: ValueKey('quick-tier-${e.key}'),
-                label: Text(e.value),
+                label: Text(tr(e.value)),
                 selected: _tier == e.key,
                 onSelected: (_) => _changed(() => _tier = e.key),
               ),
           ]),
           const SizedBox(height: 12),
-          Text('Sets', style: theme.textTheme.titleSmall),
+          Text(tr('Sets'), style: theme.textTheme.titleSmall),
           Wrap(spacing: 6, children: [
             for (final n in const [1, 2, 3])
               ChoiceChip(
-                label: Text(n == 1 ? '1 set' : n == 2 ? 'A, B' : 'A, B, C'),
+                label: Text(n == 1 ? tr('1 set') : n == 2 ? 'A, B' : 'A, B, C'),
                 selected: _sets == n,
                 onSelected: (_) => _changed(() => _sets = n),
               ),
           ]),
           const SizedBox(height: 12),
-          Text(_chapters.isEmpty ? 'Chapters: the whole syllabus' : 'Chapters: ${_chapters.length} chosen',
+          Text(_chapters.isEmpty ? tr('Chapters: the whole syllabus') : trf('Chapters: {n} chosen', {'n': _chapters.length}),
               style: theme.textTheme.titleSmall),
           if (c.chapters.isNotEmpty)
             Wrap(spacing: 6, runSpacing: 4, children: [
@@ -154,22 +155,22 @@ class _QuickPaperDialogState extends State<QuickPaperDialog> {
         ]),
       ),
       actions: [
-        TextButton(onPressed: _saving ? null : () => Navigator.of(context).pop(), child: const Text('Cancel')),
+        TextButton(onPressed: _saving ? null : () => Navigator.of(context).pop(), child: Text(tr('Cancel'))),
         if (p == null)
           FilledButton(
             key: const ValueKey('quick-check'),
             onPressed: _checking ? null : _check,
-            child: const Text('Check the bank'),
+            child: Text(tr('Check the bank')),
           )
         else
           FilledButton(
             key: const ValueKey('quick-save'),
             onPressed: _saving ? null : _save,
             child: Text(_saving
-                ? 'Saving…'
+                ? tr('Saving…')
                 : p.holdsAll
-                    ? 'Save this paper'
-                    : 'Save it short (${p.marksHeld} of ${p.marksAsked} marks)'),
+                    ? tr('Save this paper')
+                    : trf('Save it short ({marksHeld} of {marksAsked} marks)', {'marksHeld': p.marksHeld, 'marksAsked': p.marksAsked})),
           ),
       ],
     );
@@ -197,8 +198,8 @@ class _PreviewSummary extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(
           r.holdsAll
-              ? 'Holds all ${r.marksAsked} marks: $questions questions, ${r.layout}.'
-              : 'Holds ${r.marksHeld} of the ${r.marksAsked} marks asked for: the bank cannot make up the rest.',
+              ? trf('Holds all {marksAsked} marks: {questions} questions, {layout}.', {'marksAsked': r.marksAsked, 'questions': questions, 'layout': r.layout})
+              : trf('Holds {marksHeld} of the {marksAsked} marks asked for: the bank cannot make up the rest.', {'marksHeld': r.marksHeld, 'marksAsked': r.marksAsked}),
           key: const ValueKey('quick-preview-total'),
           style: theme.textTheme.titleSmall,
         ),
@@ -211,13 +212,12 @@ class _PreviewSummary extends StatelessWidget {
           ),
         if (r.shortfall.isNotEmpty) ...[
           const SizedBox(height: 6),
-          Text('Sections the bank cannot fill:', style: theme.textTheme.bodyMedium),
+          Text(tr('Sections the bank cannot fill:'), style: theme.textTheme.bodyMedium),
           for (final s in r.shortfall)
             Padding(
               padding: const EdgeInsets.only(top: 2),
               child: Text(
-                '• Section ${s.label} (${s.name}): ${s.printed} of ${s.asked} × ${s.marksEach} marks, '
-                '${s.missingMarks} marks short -- ${s.reason}.',
+                trf('• Section {label} ({name}): {printed} of {asked} × {marksEach} marks, {missingMarks} marks short -- {reason}.', {'label': s.label, 'name': s.name, 'printed': s.printed, 'asked': s.asked, 'marksEach': s.marksEach, 'missingMarks': s.missingMarks, 'reason': s.reason}),
                 style: theme.textTheme.bodySmall,
               ),
             ),
@@ -226,7 +226,7 @@ class _PreviewSummary extends StatelessWidget {
           if (w != r.difficultySentence)
             Padding(padding: const EdgeInsets.only(top: 4), child: Text('⚠ $w', style: theme.textTheme.bodySmall)),
         const SizedBox(height: 4),
-        Text('Nothing is saved until you save it.',
+        Text(tr('Nothing is saved until you save it.'),
             style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
       ]),
     );

@@ -6,6 +6,7 @@ import '../../../data/datasources/api/auth_api.dart';
 import '../../../data/datasources/api/curriculum_api.dart' show serverErrorMessage;
 import '../../shared/widgets/common_widgets.dart';
 import '../../shared/widgets/copyable_value.dart';
+import '../../workspace/strings.dart';
 
 /// A teacher, student or parent who forgot their password had no way back in
 /// (QA S-05, 2026-10-01): no reset, and the emailed sign-in code is off where
@@ -24,11 +25,9 @@ bool get canResetPasswords => GetIt.I.isRegistered<AuthApi>();
 Future<void> resetPasswordFlow(BuildContext context,
     {required String userId, required String name, AuthApi? api}) async {
   final ok = await confirmAction(context,
-      title: "Reset $name's password?",
-      message: '$name is signed out on every device and their current password stops working. '
-          'You will see a one-time password to give them; they sign in with it and then choose '
-          'their own under Settings, Change password.',
-      confirmLabel: 'Reset password');
+      title: trf("Reset {name}'s password?", {'name': name}),
+      message: trf('{name} is signed out on every device and their current password stops working. You will see a one-time password to give them; they sign in with it and then choose their own under Settings, Change password.', {'name': name}),
+      confirmLabel: tr('Reset password'));
   if (!ok || !context.mounted) return;
   final PasswordReset reset;
   try {
@@ -44,17 +43,16 @@ Future<void> resetPasswordFlow(BuildContext context,
     context: context,
     barrierDismissible: false,
     builder: (dialog) => AlertDialog(
-      title: Text('Temporary password for ${reset.name}'),
+      title: Text(trf('Temporary password for {name}', {'name': reset.name})),
       content: SizedBox(
         width: 440,
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('It is shown only now. Give it to them in person or by phone, not in a group message. '
-              'It works until they choose their own password.'),
+          Text(tr('It is shown only now. Give it to them in person or by phone, not in a group message. It works until they choose their own password.')),
           const Gap(12),
-          CopyableValue(value: reset.temporaryPassword, copiedMessage: 'Temporary password copied.'),
+          CopyableValue(value: reset.temporaryPassword, copiedMessage: tr('Temporary password copied.')),
         ]),
       ),
-      actions: [FilledButton(onPressed: () => Navigator.pop(dialog), child: const Text('Done'))],
+      actions: [FilledButton(onPressed: () => Navigator.pop(dialog), child: Text(tr('Done')))],
     ),
   );
 }
@@ -101,7 +99,7 @@ class _PasswordResetCardState extends State<PasswordResetCard> {
         ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
       if (mounted) setState(() => _people = people);
     } catch (e) {
-      if (mounted) setState(() => _error = 'Could not load the people of your school: ${serverErrorMessage(e)}');
+      if (mounted) setState(() => _error = trf('Could not load the people of your school: {e}', {'e': serverErrorMessage(e)}));
     }
   }
 
@@ -113,10 +111,9 @@ class _PasswordResetCardState extends State<PasswordResetCard> {
         .where((u) => q.isEmpty || u.name.toLowerCase().contains(q) || u.email.toLowerCase().contains(q))
         .toList();
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Text('Forgotten passwords', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+      Text(tr('Forgotten passwords'), style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
       const Gap(4),
-      Text('A teacher, student or parent who cannot sign in: find them and choose Reset password from '
-          'their ⋮ menu. You get a one-time password to give them.',
+      Text(tr('A teacher, student or parent who cannot sign in: find them and choose Reset password from their ⋮ menu. You get a one-time password to give them.'),
           style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
       const Gap(12),
       AppCard(
@@ -125,10 +122,10 @@ class _PasswordResetCardState extends State<PasswordResetCard> {
             key: const ValueKey('reset-search'),
             controller: _query,
             onChanged: (_) => setState(() {}),
-            decoration: const InputDecoration(
-              labelText: 'Find a person',
-              hintText: 'Name or email',
-              prefixIcon: Icon(Icons.search),
+            decoration: InputDecoration(
+              labelText: tr('Find a person'),
+              hintText: tr('Name or email'),
+              prefixIcon: const Icon(Icons.search),
             ),
           ),
           const Gap(8),
@@ -137,23 +134,23 @@ class _PasswordResetCardState extends State<PasswordResetCard> {
           else if (_people == null)
             const LinearProgressIndicator()
           else if (matches.isEmpty)
-            Text(q.isEmpty ? 'Nobody has joined yet.' : 'No one matches "${_query.text.trim()}".',
+            Text(q.isEmpty ? tr('Nobody has joined yet.') : trf('No one matches "{trim}".', {'trim': _query.text.trim()}),
                 style: theme.textTheme.bodySmall)
           else ...[
             for (final u in matches.take(_shown))
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(u.name),
-                subtitle: Text('${_roleNames[u.role]} · ${u.email}'),
+                subtitle: Text('${tr(_roleNames[u.role] ?? '')} · ${u.email}'),
                 trailing: PopupMenuButton<String>(
                   key: ValueKey('reset-more-${u.id}'),
-                  tooltip: 'More for ${u.name}',
+                  tooltip: trf('More for {name}', {'name': u.name}),
                   onSelected: (_) => resetPasswordFlow(context, userId: u.id, name: u.name, api: _api),
-                  itemBuilder: (_) => const [PopupMenuItem(value: 'reset', child: Text('Reset password'))],
+                  itemBuilder: (_) => [PopupMenuItem(value: 'reset', child: Text(tr('Reset password')))],
                 ),
               ),
             if (matches.length > _shown)
-              Text('${matches.length - _shown} more: type part of a name to narrow the list.',
+              Text(trf('{shown} more: type part of a name to narrow the list.', {'shown': matches.length - _shown}),
                   style: theme.textTheme.bodySmall),
           ],
         ]),

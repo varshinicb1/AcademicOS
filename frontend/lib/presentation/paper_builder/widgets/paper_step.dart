@@ -4,6 +4,7 @@ import '../../../core/constants/wording.dart';
 import '../../../domain/repositories/requests.dart' show GeneratedQuestion, GeneratedSection;
 import '../paper_builder_controller.dart';
 import 'bank_picker.dart';
+import '../../workspace/strings.dart';
 
 /// Step 4: the generated paper, question by question, with Swap (the next
 /// best question for the slot, from the server), Pick (the teacher's own
@@ -24,7 +25,7 @@ class PaperStep extends StatelessWidget {
         header,
         if (c.loadingSet) const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator())),
         if (c.setError != null)
-          Text('Could not load Set ${c.viewingSet}: ${c.setError}',
+          Text(trf('Could not load Set {viewingSet}: {setError}', {'viewingSet': c.viewingSet, 'setError': c.setError}),
               style: TextStyle(color: Theme.of(context).colorScheme.error)),
       ]);
     }
@@ -56,11 +57,11 @@ class _Header extends StatelessWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Text(r.paper.metadata.assessmentTitle, style: theme.textTheme.titleMedium),
       Text(
-        '${c.paperMarks} / $expected marks · ${c.paperQuestions} questions · Class ${c.grade} ${c.subject}',
+        trf('{paperMarks} / {expected} marks · {paperQuestions} questions · Class {grade} {subject}', {'paperMarks': c.paperMarks, 'expected': expected, 'paperQuestions': c.paperQuestions, 'grade': c.grade, 'subject': c.subject}),
         key: const ValueKey('paper-totals'),
         style: theme.textTheme.bodyMedium,
       ),
-      Text('Saved to your papers. Changes below are saved as you make them.',
+      Text(tr('Saved to your papers. Changes below are saved as you make them.'),
           style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
       if (short.isNotEmpty)
         Container(
@@ -69,16 +70,15 @@ class _Header extends StatelessWidget {
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(color: theme.colorScheme.errorContainer, borderRadius: BorderRadius.circular(12)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('This paper is short:', style: theme.textTheme.titleSmall),
+            Text(tr('This paper is short:'), style: theme.textTheme.titleSmall),
             for (final g in short)
               Text(
-                  '• ${g.title}: ${g.printed} of ${g.needed} questions'
-                  '${g.removed > 0 ? ' (you removed ${g.removed})' : ''}',
+                  trf('• {title}: {printed} of {needed} questions{removed}', {'title': g.title, 'printed': g.printed, 'needed': g.needed, 'removed': g.removed > 0 ? trf(' (you removed {n})', {'n': g.removed}) : ''}),
                   style: theme.textTheme.bodySmall),
             TextButton(
               onPressed: () => c.goTo(BuilderStep.scope),
               style: TextButton.styleFrom(minimumSize: const Size(0, 44)),
-              child: const Text('Fix the gaps and generate again'),
+              child: Text(tr('Fix the gaps and generate again')),
             ),
           ]),
         ),
@@ -87,7 +87,7 @@ class _Header extends StatelessWidget {
       if (c.setIds.length > 1) ...[
         const SizedBox(height: 10),
         SegmentedButton<String>(
-          segments: [for (final l in c.setIds.keys) ButtonSegment(value: l, label: Text('Set $l'))],
+          segments: [for (final l in c.setIds.keys) ButtonSegment(value: l, label: Text(trf('Set {l}', {'l': l})))],
           selected: {c.viewingSet},
           onSelectionChanged: (s) => c.showSet(s.first),
         ),
@@ -97,9 +97,7 @@ class _Header extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: 6),
             child: Text(
-                'Set ${c.viewingSet} has its own questions in the same sections and marks. '
-                'Swap or Pick here changes Set ${c.viewingSet} only; Remove takes the question in '
-                'the same place out of every set.',
+                trf('Set {viewingSet} has its own questions in the same sections and marks. Swap or Pick here changes Set {viewingSet2} only; Remove takes the question in the same place out of every set.', {'viewingSet': c.viewingSet, 'viewingSet2': c.viewingSet}),
                 key: const ValueKey('set-explained'),
                 style: theme.textTheme.bodySmall),
           ),
@@ -159,7 +157,7 @@ class _QuestionCard extends StatelessWidget {
           if (q.internalChoiceText != null) ...[
             Padding(
               padding: const EdgeInsets.only(top: 6, bottom: 2),
-              child: Center(child: Text('OR', style: theme.textTheme.labelLarge)),
+              child: Center(child: Text(tr('OR'), style: theme.textTheme.labelLarge)),
             ),
             Padding(padding: const EdgeInsets.only(left: 24), child: Text(q.internalChoiceText!)),
           ],
@@ -178,31 +176,31 @@ class _QuestionCard extends StatelessWidget {
             TextButton.icon(
               onPressed: busy ? null : () => c.swap(slot),
               icon: const Icon(Icons.swap_horiz),
-              label: const Text('Swap'),
+              label: Text(tr('Swap')),
               style: TextButton.styleFrom(minimumSize: const Size(0, 44)),
             ),
             TextButton.icon(
               onPressed: busy ? null : () => _pick(context, slot),
               icon: const Icon(Icons.manage_search),
-              label: const Text('Pick'),
+              label: Text(tr('Pick')),
               style: TextButton.styleFrom(minimumSize: const Size(0, 44)),
             ),
             TextButton.icon(
               onPressed: busy ? null : () => _remove(context, slot),
               icon: const Icon(Icons.remove_circle_outline),
-              label: const Text('Remove'),
+              label: Text(tr('Remove')),
               style: TextButton.styleFrom(minimumSize: const Size(0, 44)),
             ),
             if (q.internalChoiceText != null) ...[
               TextButton(
                 onPressed: busy ? null : () => c.swap(orSlot),
                 style: TextButton.styleFrom(minimumSize: const Size(0, 44)),
-                child: const Text('Swap OR'),
+                child: Text(tr('Swap OR')),
               ),
               TextButton(
                 onPressed: busy ? null : () => _remove(context, orSlot),
                 style: TextButton.styleFrom(minimumSize: const Size(0, 44)),
-                child: const Text('Remove OR'),
+                child: Text(tr('Remove OR')),
               ),
             ],
           ]),
@@ -216,22 +214,19 @@ class _QuestionCard extends StatelessWidget {
   Future<void> _remove(BuildContext context, String slot) async {
     final alternative = slot.endsWith('_OR');
     final what = alternative
-        ? 'Q${q.displayNumber} will print without its OR choice.'
-        : 'The paper drops to ${marksText(c.paperMarks - q.marks)}'
-            '${q.internalChoiceText != null ? ', its OR choice goes with it,' : ''}'
-            ' and the questions after it are renumbered.'
-            '${c.setIds.length > 1 ? ' Every set loses its question in the same place.' : ''}';
+        ? trf('Q{displayNumber} will print without its OR choice.', {'displayNumber': q.displayNumber})
+        : trf('The paper drops to {marks}{null} and the questions after it are renumbered.{n}', {'marks': marksText(c.paperMarks - q.marks), 'null': q.internalChoiceText != null ? tr(', its OR choice goes with it,') : '', 'n': c.setIds.length > 1 ? tr(' Every set loses its question in the same place.') : ''});
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(alternative ? 'Remove the OR choice of Q${q.displayNumber}?' : 'Remove Q${q.displayNumber}?'),
+        title: Text(alternative ? trf('Remove the OR choice of Q{displayNumber}?', {'displayNumber': q.displayNumber}) : trf('Remove Q{displayNumber}?', {'displayNumber': q.displayNumber})),
         content: Text(what),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Keep it')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Keep it'))),
           FilledButton(
             key: const ValueKey('confirm-remove'),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Remove'),
+            child: Text(tr('Remove')),
           ),
         ],
       ),

@@ -4,6 +4,7 @@ import 'package:get_it/get_it.dart';
 
 import '../../../data/datasources/api/curriculum_api.dart';
 import '../../shared/widgets/common_widgets.dart';
+import '../../workspace/strings.dart';
 
 /// "Proposed topics" on the principal's console: every chapter of a subject,
 /// what the seed proposed for it from the committed decomposition template, and
@@ -61,7 +62,7 @@ class _PendingTopicsCardState extends State<PendingTopicsCard> {
       if (!mounted || _gradeId != gradeId) return;
       setState(() => _subjects = subjects);
     } catch (e) {
-      if (mounted) setState(() => _error = 'Could not load subjects: ${serverErrorMessage(e)}');
+      if (mounted) setState(() => _error = trf('Could not load subjects: {e}', {'e': serverErrorMessage(e)}));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -83,7 +84,7 @@ class _PendingTopicsCardState extends State<PendingTopicsCard> {
       if (book == null) {
         if (mounted) {
           setState(() => _error =
-              'This subject has no chosen edition yet -- choose one on the Roster tab first.');
+              tr('This subject has no chosen edition yet -- choose one on the Roster tab first.'));
         }
         return;
       }
@@ -98,7 +99,7 @@ class _PendingTopicsCardState extends State<PendingTopicsCard> {
         }
       });
     } catch (e) {
-      if (mounted) setState(() => _error = 'Could not load proposals: ${serverErrorMessage(e)}');
+      if (mounted) setState(() => _error = trf('Could not load proposals: {e}', {'e': serverErrorMessage(e)}));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -115,7 +116,7 @@ class _PendingTopicsCardState extends State<PendingTopicsCard> {
       final left = await _api.proposedTopics(chapter.id);
       if (mounted) setState(() => _pending[chapter.id] = left);
     } catch (e) {
-      widget.onMessage('Could not approve ${chapter.name}: ${serverErrorMessage(e)}');
+      widget.onMessage(trf('Could not approve {name}: {e}', {'name': chapter.name, 'e': serverErrorMessage(e)}));
     } finally {
       if (mounted) setState(() => _approving.remove(chapter.id));
     }
@@ -129,18 +130,17 @@ class _PendingTopicsCardState extends State<PendingTopicsCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Proposed topics',
+          Text(tr('Proposed topics'),
               style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
           const Gap(4),
           Text(
-            'Seeding proposes a chapter breakdown from a real source. Nothing below is part '
-            'of your curriculum until you approve it.',
+            tr('Seeding proposes a chapter breakdown from a real source. Nothing below is part of your curriculum until you approve it.'),
             style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
           const Gap(12),
           DropdownButtonFormField<String>(
             initialValue: _gradeId,
-            decoration: const InputDecoration(labelText: 'Grade'),
+            decoration: InputDecoration(labelText: tr('Grade')),
             isExpanded: true,
             items: [
               for (final g in widget.grades) DropdownMenuItem(value: g.id, child: Text(g.label)),
@@ -151,7 +151,7 @@ class _PendingTopicsCardState extends State<PendingTopicsCard> {
             const Gap(12),
             DropdownButtonFormField<String>(
               initialValue: _subjectId,
-              decoration: const InputDecoration(labelText: 'Subject'),
+              decoration: InputDecoration(labelText: tr('Subject')),
               isExpanded: true,
               items: [
                 for (final s in _subjects) DropdownMenuItem(value: s.id, child: Text(s.name)),
@@ -171,9 +171,8 @@ class _PendingTopicsCardState extends State<PendingTopicsCard> {
             const Gap(12),
             Text(
               waiting.isEmpty
-                  ? 'No chapter of this subject is waiting for approval. Chapters with no '
-                      'proposal at all need the LLM extraction route, or topics added by hand.'
-                  : '${waiting.length} of ${_chapters.length} chapters have proposals waiting.',
+                  ? tr('No chapter of this subject is waiting for approval. Chapters with no proposal at all need the LLM extraction route, or topics added by hand.')
+                  : trf('{n} of {n2} chapters have proposals waiting.', {'n': waiting.length, 'n2': _chapters.length}),
               style: theme.textTheme.bodySmall,
             ),
             for (final chapter in waiting) ...[
@@ -196,8 +195,7 @@ class _PendingTopicsCardState extends State<PendingTopicsCard> {
       child: ExpansionTile(
         title: Text(chapter.name),
         subtitle: Text(
-          '${topics.length} topics, $subtopics subtopics proposed from '
-          '${proposals.map((p) => p.sourceLabel).toSet().join(', ')}',
+          trf('{n} topics, {subtopics} subtopics proposed from {join}', {'n': topics.length, 'subtopics': subtopics, 'join': proposals.map((p) => p.sourceLabel).toSet().join(', ')}),
           style: theme.textTheme.bodySmall,
         ),
         childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
@@ -236,7 +234,7 @@ class _PendingTopicsCardState extends State<PendingTopicsCard> {
                   ? const SizedBox(
                       width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
                   : const Icon(Icons.check),
-              label: const Text('Approve all for this chapter'),
+              label: Text(tr('Approve all for this chapter')),
             ),
           ),
         ],

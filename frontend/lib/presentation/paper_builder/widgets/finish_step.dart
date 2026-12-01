@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/wording.dart';
 import '../paper_builder_controller.dart';
+import '../../workspace/strings.dart';
 
 /// Step 5: the paper is saved; download the paper and its answer key (every
 /// set), open it in the teacher's list, or make another from the same
@@ -22,22 +23,21 @@ class FinishStep extends StatelessWidget {
         Row(children: [
           Icon(Icons.check_circle, color: theme.colorScheme.primary),
           const SizedBox(width: 8),
-          Expanded(child: Text('Your paper is saved', style: theme.textTheme.titleMedium)),
+          Expanded(child: Text(tr('Your paper is saved'), style: theme.textTheme.titleMedium)),
         ]),
         const SizedBox(height: 4),
-        Text('${r.paper.metadata.assessmentTitle} · Class ${c.grade} ${c.subject} · ${marksText(c.paperMarks)}'
-            '${sets.length > 1 ? ' · Sets ${sets.join(', ')}' : ''}'),
+        Text(trf('{assessmentTitle} · Class {grade} {subject} · {paperMarks}{n}', {'assessmentTitle': r.paper.metadata.assessmentTitle, 'grade': c.grade, 'subject': c.subject, 'paperMarks': marksText(c.paperMarks), 'n': sets.length > 1 ? trf(' · Sets {sets}', {'sets': sets.join(', ')}) : ''})),
         if (r.gaps.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 6),
-            child: Text('This paper is short in ${r.gaps.map((g) => g.title).join(', ')}.',
+            child: Text(trf('This paper is short in {join}.', {'join': r.gaps.map((g) => g.title).join(', ')}),
                 style: TextStyle(color: theme.colorScheme.error)),
           ),
         const SizedBox(height: 16),
         Text(
           sets.length > 1
-              ? 'Download gives you the paper and the answer key for each set, as PDFs.'
-              : 'Download gives you the paper and its answer key, as two PDFs.',
+              ? tr('Download gives you the paper and the answer key for each set, as PDFs.')
+              : tr('Download gives you the paper and its answer key, as two PDFs.'),
           style: theme.textTheme.bodyMedium,
         ),
         for (final d in c.downloaded)
@@ -46,7 +46,7 @@ class FinishStep extends StatelessWidget {
             child: Row(children: [
               Icon(Icons.download_done, size: 18, color: theme.colorScheme.primary),
               const SizedBox(width: 6),
-              Expanded(child: Text('$d downloaded')),
+              Expanded(child: Text(trf('{d} downloaded', {'d': d}))),
             ]),
           ),
         if (c.downloadError != null)
@@ -60,15 +60,14 @@ class FinishStep extends StatelessWidget {
             // Download to try again." -- which on a 401 or 403 pointed the
             // teacher at the one action the server refuses every time.
             child: Text(
-                'Download failed: ${c.downloadError}.'
-                '${c.downloadRetryable ? ' Tap Download to try again.' : ''}',
+                trf('Download failed: {downloadError}.{downloadRetryable}', {'downloadError': c.downloadError, 'downloadRetryable': c.downloadRetryable ? tr(' Tap Download to try again.') : ''}),
                 style: TextStyle(color: theme.colorScheme.error)),
           ),
         const SizedBox(height: 16),
         OutlinedButton.icon(
           onPressed: () => GoRouter.maybeOf(context)?.go('/assessment/${r.assessmentId}'),
           icon: const Icon(Icons.folder_open),
-          label: const Text('Open in my papers'),
+          label: Text(tr('Open in my papers')),
           style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
         ),
         // Only a template paper has a template to make another from.
@@ -78,12 +77,12 @@ class FinishStep extends StatelessWidget {
           OutlinedButton.icon(
             onPressed: c.generating ? null : c.makeAnother,
             icon: const Icon(Icons.replay),
-            label: const Text('Make and save another like this'),
+            label: Text(tr('Make and save another like this')),
             style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
           ),
           Padding(
             padding: const EdgeInsets.only(top: 4),
-            child: Text('A second paper, saved now: the same template and chapters, with other questions.',
+            child: Text(tr('A second paper, saved now: the same template and chapters, with other questions.'),
                 style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
           ),
         ],
@@ -91,7 +90,7 @@ class FinishStep extends StatelessWidget {
         TextButton(
           onPressed: () => c.goTo(BuilderStep.paper),
           style: TextButton.styleFrom(minimumSize: const Size(0, 44)),
-          child: const Text('Back to the questions'),
+          child: Text(tr('Back to the questions')),
         ),
       ],
     );

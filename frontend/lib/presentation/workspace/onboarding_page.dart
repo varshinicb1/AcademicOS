@@ -629,7 +629,7 @@ class ChecklistRow extends StatelessWidget {
           color: done ? AppColors.success : null,
           semanticLabel: done ? tr('Done') : skipped ? tr('Set aside') : operator ? tr('Waiting on our team') : tr('Not done yet')),
       title: Text(tr(item['title'] as String) + (required && !done ? ' *' : '')),
-      subtitle: Text(tr(item['detail'] as String)),
+      subtitle: Text(serverLine(item['detail'] as String)),
       trailing: done || operator
           ? null
           : (!required
@@ -729,3 +729,27 @@ class _LaunchState extends State<_Launch> {
     ]);
   }
 }
+
+/// The wizard's checklist lines that the server builds around a number ("2 joined, 1 invited"), which no
+/// fixed key can hold. Each pattern maps to a template translated in strings_hi_review.dart; a line that
+/// matches none stays as the server wrote it.
+String serverLine(String en) {
+  final plain = tr(en);
+  if (!uiHindi || plain != en) return plain;
+  for (final (pattern, template) in _serverLinePatterns) {
+    final m = pattern.firstMatch(en);
+    if (m != null) return trf(template, {for (var i = 1; i <= m.groupCount; i++) 'a$i': m.group(i)});
+  }
+  return en;
+}
+
+final _serverLinePatterns = <(RegExp, String)>[
+  (RegExp(r'^(\d+) joined, (\d+) invited$'), '{a1} joined, {a2} invited'),
+  (RegExp(r'^(\d+) of (\d+) subject slots have a teacher$'), '{a1} of {a2} subject slots have a teacher'),
+  (RegExp(r'^(\d+) joined$'), '{a1} joined'),
+  (RegExp(r'^(\d+) holidays?$'), '{a1} holidays'),
+  (RegExp(r'^(\d+) subjects?$'), '{a1} subjects'),
+  (RegExp(r'^(\d+) fees?$'), '{a1} fees'),
+  (RegExp(r'^(\d+) class(?:es)?, (\d+) sections?$'), '{a1} classes, {a2} sections'),
+  (RegExp(r'^(.+): (\d+) terms?, (\d+) bell schedules?$'), '{a1}: {a2} terms, {a3} bell schedules'),
+];
