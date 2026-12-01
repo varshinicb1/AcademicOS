@@ -735,3 +735,46 @@ class _StaffDialogState extends State<StaffDialog> {
     );
   }
 }
+
+/// A staff member's own paid months. Drafts and approved months are not shown, and nobody else's
+/// pay is reachable from here: the server returns only the signed-in person's own.
+class MyPayslipsPage extends StatelessWidget {
+  const MyPayslipsPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: destinationAppBar(context, title: Text(tr('My payslips'))),
+        body: FutureBuilder<List<Map<String, dynamic>>>(
+          future: Ops.list('/my-payslips'),
+          builder: (context, snap) {
+            if (snap.connectionState != ConnectionState.done) return const LoadingIndicator();
+            if (snap.hasError) return ErrorDisplay(message: serverErrorMessage(snap.error!));
+            final rows = snap.data!;
+            if (rows.isEmpty) {
+              return EmptyState(
+                  icon: Icons.payments_outlined,
+                  title: tr('No payslips yet'),
+                  message: tr('Your pay appears here once the school has paid a month.'));
+            }
+            return ListView(key: const ValueKey('my-payslips'), padding: const EdgeInsets.all(16), children: [
+              for (final r in rows)
+                AppCard(
+                  margin: const EdgeInsets.only(bottom: 12),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(_monthName('${r['month']}'), style: Theme.of(context).textTheme.titleSmall),
+                    const SizedBox(height: 8),
+                    Text('${tr('Basic pay')}: ${formatRupees(r['basicPaise'] as int)}'),
+                    Text('${tr('Allowances')}: ${formatRupees(r['allowancesPaise'] as int)}'),
+                    Text('${tr('Deductions')}: ${formatRupees(r['deductionsPaise'] as int)}'),
+                    const SizedBox(height: 4),
+                    Text('${tr('Net pay')}: ${formatRupees(r['netPaise'] as int)}',
+                        style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+                    if (r['paidOn'] != null)
+                      Text('${tr('Paid')} ${friendlyDate('${r['paidOn']}')}', style: Theme.of(context).textTheme.bodySmall),
+                  ]),
+                ),
+            ]);
+          },
+        ),
+      );
+}

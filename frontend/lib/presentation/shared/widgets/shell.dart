@@ -177,6 +177,8 @@ List<NavSection> navSectionsFor(String role, {Set<String> grants = const {}}) {
           _item(Icons.forum_outlined, Icons.forum, 'Messages', '/school/messages'),
           _item(Icons.library_books_outlined, Icons.library_books, 'Question bank', '/school/question-bank'),
           _item(Icons.receipt_long_outlined, Icons.receipt_long, 'Fees', '/school/fees'),
+          _item(Icons.table_rows_outlined, Icons.table_rows, 'Fee set-up', '/school/fee-tools'),
+          _item(Icons.payments_outlined, Icons.payments, 'Payroll', '/school/payroll'),
           // The year plan of each section's subject, month by month (MS-7 .. MS-9).
           _item(Icons.date_range_outlined, Icons.date_range, 'Macro calendar', '/school/macro-calendar'),
           // Which chapters each exam covers: drafted, locked and reopened here (MS-9, MS-10).
@@ -219,6 +221,9 @@ List<NavSection> navSectionsFor(String role, {Set<String> grants = const {}}) {
         if (grants.contains('reports'))
           _item(Icons.assessment_outlined, Icons.assessment, 'Term report', '/school/term-report'),
         if (grants.contains('fees')) _item(Icons.receipt_long_outlined, Icons.receipt_long, 'Fees', '/school/fees'),
+        if (grants.contains('fees'))
+          _item(Icons.table_rows_outlined, Icons.table_rows, 'Fee set-up', '/school/fee-tools'),
+        if (grants.contains('payroll')) _item(Icons.payments_outlined, Icons.payments, 'Payroll', '/school/payroll'),
         if (grants.contains('qbank_review'))
           _item(Icons.library_books_outlined, Icons.library_books, 'Review answers', '/school/question-bank'),
       ];
@@ -244,6 +249,7 @@ List<NavSection> navSectionsFor(String role, {Set<String> grants = const {}}) {
           _item(Icons.quiz_outlined, Icons.quiz, 'Question bank', '/questions'),
           _item(Icons.rate_review_outlined, Icons.rate_review, 'Paper reviews', '/school/reviews'),
           _item(Icons.event_available_outlined, Icons.event_available, 'Exam duties', '/school/my-exams'),
+          _item(Icons.payments_outlined, Icons.payments, 'My payslips', '/school/my-pay'),
         ]),
         // What the principal handed this teacher: open until they fold it.
         if (admin.isNotEmpty) _group('Admin', admin, open: true),

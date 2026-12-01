@@ -67,6 +67,8 @@ class _Server implements HttpClientAdapter {
     switch (o.path) {
       case '/payroll/months':
         return ok(_rows);
+      case '/my-payslips':
+        return ok([{..._rows.first, 'status': 'paid', 'paidOn': '2026-11-30', 'month': '2026-11'}]);
       case '/payroll/staff':
         return ok(_staff);
       case '/payroll/summary':
@@ -317,5 +319,14 @@ void main() {
     expect(tester.takeException(), isNull);
     await pump(tester, const FeeToolsPage(), size: const Size(1280, 800));
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a staff member reads their own paid month, with the net worked out by the server', (tester) async {
+    await pump(tester, const MyPayslipsPage());
+    expect(tester.takeException(), isNull);
+    expect(find.text('November 2026'), findsOneWidget);
+    expect(find.text('Net pay: Rs 34,000'), findsOneWidget);
+    expect(find.text('Basic pay: Rs 30,000'), findsOneWidget);
+    expect(server.reads.single, startsWith('/my-payslips'));
   });
 }

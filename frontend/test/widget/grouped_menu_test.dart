@@ -20,7 +20,7 @@ import '../responsive/responsive_harness.dart';
 const _principalCore = ['Overview', 'Papers', 'Exams', 'Timetable', 'Lesson plans', 'Attendance and cover',
   'Term report', 'Inbox'];
 const _principalMore = ['Paper reviews', 'School insights', 'Periods owed', 'Homework', 'Class progress',
-  'Class register', 'Messages', 'Question bank', 'Fees', 'Macro calendar', 'Exam syllabus'];
+  'Class register', 'Messages', 'Question bank', 'Fees', 'Fee set-up', 'Payroll', 'Macro calendar', 'Exam syllabus'];
 const _principalSetup = ['Set up your school', 'Invite people', 'Staff and access', 'School profile', 'Import and export',
   'Calendar and terms', 'Planning settings'];
 
@@ -43,7 +43,7 @@ Widget _app(String initial) {
     '/school/grants', '/school/school-profile', '/school/import', '/school/setup', '/settings', '/home',
     '/school/my-day', '/school/week', '/evaluation', '/questions', '/school/my-exams', '/school/today',
     '/school/my-homework', '/school/my-learning', '/school/macro-calendar', '/school/planning-settings',
-    '/school/attendance', '/school/messages', '/school/fees', '/school/exam-syllabus', '/school/my-syllabus',
+    '/school/attendance', '/school/messages', '/school/fees', '/school/fee-tools', '/school/payroll', '/school/my-pay', '/school/exam-syllabus', '/school/my-syllabus',
     '/school/my-attendance', '/school/my-syllabus-progress'];
   final router = GoRouter(initialLocation: initial, routes: [
     ShellRoute(

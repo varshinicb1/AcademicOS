@@ -4,6 +4,7 @@ import 'package:gap/gap.dart';
 import '../../../data/datasources/api/auth_api.dart';
 import '../../../data/datasources/api/curriculum_api.dart';
 import '../../shared/widgets/common_widgets.dart';
+import '../../workspace/grade_label.dart';
 
 /// The "Sections" card on the principal's Roster tab (M1.1).
 ///
@@ -103,7 +104,7 @@ class _SectionsCardState extends State<SectionsCard> {
     final saved = await showDialog<SectionSummary>(
       context: context,
       builder: (context) => _SectionDialog(
-        title: 'New section in Class ${grade.number}',
+        title: 'New section in ${gradeLabel(grade.number)}',
         initialName: SectionsCard.nextLetter(ofGrade.map((s) => s.name)),
         teachers: widget.teachers,
         save: (name, teacherId, _) => widget.api.createSection(grade.id, name: name, classTeacherId: teacherId),
@@ -181,7 +182,7 @@ class _SectionsCardState extends State<SectionsCard> {
             const LinearProgressIndicator()
           else
             for (final grade in grades) ...[
-              Text('Class ${grade.number}', style: theme.textTheme.labelLarge),
+              Text(gradeLabel(grade.number), style: theme.textTheme.labelLarge),
               for (final s in sections.where((s) => s.gradeId == grade.id))
                 ListTile(
                   key: ValueKey('section-${s.id}'),
@@ -207,7 +208,7 @@ class _SectionsCardState extends State<SectionsCard> {
                 onPressed: _busy ? null : () => _add(grade, sections.where((s) => s.gradeId == grade.id).toList()),
                 style: phoneTapTarget(context),
                 icon: const Icon(Icons.add),
-                label: Text('Add a section to Class ${grade.number}'),
+                label: Text('Add a section to ${gradeLabel(grade.number)}'),
               ),
               const Gap(8),
             ],

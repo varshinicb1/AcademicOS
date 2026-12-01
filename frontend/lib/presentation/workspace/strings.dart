@@ -1503,4 +1503,9 @@ const _hi = <String, String>{
   'October': 'अक्टूबर',
   'November': 'नवंबर',
   'December': 'दिसंबर',
+  'My payslips': 'मेरी वेतन पर्चियाँ',
+  'Your pay, month by month': 'आपका वेतन, महीने के हिसाब से',
+  'No payslips yet': 'अभी कोई वेतन पर्ची नहीं',
+  'Your pay appears here once the school has paid a month.': 'स्कूल द्वारा किसी महीने का वेतन चुकाने पर वह यहाँ दिखेगा।',
+  'Net pay': 'शुद्ध वेतन',
 };

@@ -349,6 +349,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               // ERP-2, ERP-3: the fee master, dues carried over and the fee report; staff pay.
               GoRoute(path: 'fee-tools', builder: (context, state) => const FeeToolsPage()),
               GoRoute(path: 'payroll', builder: (context, state) => const PayrollPage()),
+              GoRoute(path: 'my-pay', builder: (context, state) => const MyPayslipsPage()),
               GoRoute(path: 'my-fees', builder: (context, state) => const MyFeesPage()),
               GoRoute(path: 'question-bank',
                   builder: (context, state) => QuestionBankConsolePage(canReview: state.uri.queryParameters['review'] == '1')),

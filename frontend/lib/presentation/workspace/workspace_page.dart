@@ -109,6 +109,7 @@ List<_Tile> _tilesFor(String role, Set<String> caps) {
           (icon: Icons.payments_outlined, title: tr('Payroll'), subtitle: tr('You prepare and pay staff'), path: '/school/payroll'),
         if (caps.contains('reports'))
           (icon: Icons.assessment_outlined, title: tr('Term report'), subtitle: tr('You manage reports'), path: '/school/term-report'),
+        (icon: Icons.payments_outlined, title: tr('My payslips'), subtitle: tr('Your pay, month by month'), path: '/school/my-pay'),
         (icon: Icons.today_outlined, title: tr('My day'), subtitle: tr('Periods, duties and check-in'), path: '/school/my-day'),
         (icon: Icons.fact_check_outlined, title: tr('Class register'), subtitle: tr("Take today's attendance for your classes"), path: '/school/attendance'),
         (icon: Icons.calendar_view_week_outlined, title: tr('My week'), subtitle: tr('The timetable, with times'), path: '/school/week'),
