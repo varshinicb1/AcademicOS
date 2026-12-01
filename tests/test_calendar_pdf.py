@@ -4,6 +4,8 @@ tests with made-up entries; no school's calendar is kept in the repository."""
 from __future__ import annotations
 
 import base64
+import importlib.util
+import shutil
 
 import pymupdf
 import pytest
@@ -90,3 +92,47 @@ def test_the_route_reads_a_pdf_and_refuses_a_bad_one_in_words(w):
         bad = w.c.post(READ, json=body, headers=w.p)
         assert bad.status_code == 422 and word in bad.text, (body, bad.text)
     assert w.c.post(READ, json={"pdf": base64.b64encode(pdf).decode()}, headers=w.t["ana"]).status_code == 403
+
+
+def _scan_of(pdf: bytes) -> bytes:
+    """The same page as a picture only, as a scanner makes it: no text layer."""
+    with pymupdf.open(stream=pdf, filetype="pdf") as src:
+        pix = src[0].get_pixmap(dpi=200)
+    out = pymupdf.open()
+    page = out.new_page(width=612, height=1008)
+    page.insert_image(page.rect, stream=pix.tobytes("jpeg", jpg_quality=70))
+    return out.tobytes()
+
+
+_HAS_OCR = shutil.which("tesseract") is not None and importlib.util.find_spec("pytesseract") is not None
+needs_ocr = pytest.mark.skipif(not _HAS_OCR, reason="the OCR engine (tesseract program and the `ocr` extra) is not installed; "
+                                                   "it is installed with `pip install -e .[ocr]` and `apt install tesseract-ocr`")
+
+
+def test_a_scan_without_the_ocr_engine_says_what_to_do(monkeypatch):
+    import builtins
+    real = builtins.__import__
+
+    def no_ocr(name, *a, **k):
+        if name == "pytesseract":
+            raise ImportError(name)
+        return real(name, *a, **k)
+
+    monkeypatch.setattr(builtins, "__import__", no_ocr)
+    scan = _scan_of(_grid_pdf(SAMPLE))
+    with pytest.raises(PdfReadError, match="no OCR.*paste the calendar's text"):
+        pdf_to_text(scan)
+
+
+@needs_ocr
+def test_a_scanned_month_grid_is_read_and_its_entries_are_marked_to_check(w):
+    scan = _scan_of(_grid_pdf({"Aug-2026": [("15", "Independence Day"), ("19-21", "Summative Assessment 1")],
+                               "Oct-2026": [("2", "Gandhi Jayanti")]}))
+    r = w.c.post(READ, json={"pdf": base64.b64encode(scan).decode()}, headers=w.p)
+    assert r.status_code == 200, r.text
+    got = {p["label"].lower(): p for p in r.json()["proposals"]}
+    indep = next(v for k, v in got.items() if "independence" in k)
+    assert indep["date"] == "2026-08-15"
+    assert any("Read from a scan" in n for p in r.json()["proposals"] for n in p["notes"])
+    typed = w.c.post(READ, json={"pdf": base64.b64encode(_grid_pdf({"Aug-2026": [("15", "Independence Day")]})).decode()}, headers=w.p)
+    assert not any("Read from a scan" in n for p in typed.json()["proposals"] for n in p["notes"])

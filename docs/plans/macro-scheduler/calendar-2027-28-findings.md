@@ -12,7 +12,7 @@ import. The tests use made-up entries drawn by the tests themselves.
   Excel file" button on the review screen). A list that gives only the day of the month ("13-20 P.A-1 Exam")
   is read together with the month heading of its grid and written out in full, then goes through the same
   reader and the same review as pasted text (`curriculum/calendar_pdf.py`). A PDF with no text (a scan) says so
-  and asks for the text or the original file; OCR is still not built.
+  and asks for the text or the original file; a scan is read with OCR when the server has the engine (see the ledger).
 - **Four reader fixes the real file showed** (`curriculum/calendar_ingest.py`):
   1. "2nd Saturday" / "4th Saturday" lines (24 of them) are the alternate-Saturday off. They are shown but
      unticked, with a note to set the calendar's rule instead.
@@ -68,5 +68,5 @@ next month's heading (fixed, with a test).
 
 ## Left undone
 
-Applying these dates to a real school (the principal does that from the review screen); OCR for scanned
+Applying these dates to a real school (the principal does that from the review screen); OCR on a real scan (only a drawn test scan has been read)
 calendars; a calendar for grades 9-10; the 2026-27 year.

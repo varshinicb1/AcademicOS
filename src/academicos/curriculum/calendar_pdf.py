@@ -6,7 +6,10 @@ line that loses the month. This module reads the words with their positions, tak
 writes one line per entry with the date spelled out ("13-20 July 2027 P.A-1 Exam"), which
 `calendar_ingest.read_calendar` already understands. A PDF without that layout gives its plain text.
 
-A scanned PDF has no text to read; it needs OCR first, and then the review step is the same.
+A scanned PDF has no text to read. It is read with OCR (Tesseract, the optional `ocr` extra and the
+`tesseract` program): each page is drawn, read, and put back as a PDF with a text layer, and then the
+same reading applies. OCR can misread a digit, so the caller is told the file was a scan and marks every
+entry "check it". Without the OCR engine the answer says what to do instead.
 """
 from __future__ import annotations
 
@@ -16,6 +19,7 @@ from typing import Iterable
 _MONTH_HEAD = re.compile(r"^([A-Za-z]{3,9})\s*[-'’]?\s*(\d{4})$")
 _SPEC = re.compile(r"^\d{1,2}(?:\s*[-–—]\s*\d{1,2})?(?:\s*,\s*\d{1,2}(?:\s*[-–—]\s*\d{1,2})?)*$")
 MAX_PAGES = 30
+OCR_DPI = 300
 
 
 class PdfReadError(ValueError):
@@ -83,8 +87,36 @@ def _page_entries(page) -> list[str]:
     return out
 
 
-def pdf_to_text(data: bytes) -> str:
-    """The calendar PDF's entries, one per line, or its plain text when it is not a month-grid calendar."""
+def _ocr_pdf(doc) -> bytes:
+    """The scanned document as a PDF with a text layer, from Tesseract."""
+    try:
+        import pytesseract
+        from PIL import Image
+        import pymupdf
+    except ImportError:
+        raise PdfReadError("this PDF is a scan and this server has no OCR; paste the calendar's text, "
+                           "or send the original file") from None
+    out = pymupdf.open()
+    try:
+        for page in doc:
+            pix = page.get_pixmap(dpi=OCR_DPI)
+            img = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
+            one = pytesseract.image_to_pdf_or_hocr(img, extension="pdf", config="--psm 6")
+            with pymupdf.open(stream=one, filetype="pdf") as p:
+                out.insert_pdf(p)
+    except pytesseract.TesseractNotFoundError:
+        raise PdfReadError("this PDF is a scan and this server has no OCR; paste the calendar's text, "
+                           "or send the original file") from None
+    except Exception as e:                                         # noqa: BLE001 - any OCR failure, one message
+        raise PdfReadError("this scan could not be read; send a clearer scan, or paste the calendar's text") from e
+    try:
+        return out.tobytes()
+    finally:
+        out.close()
+
+
+def read_pdf(data: bytes, *, _scanned: bool = False) -> tuple[str, bool]:
+    """The calendar PDF's entries and whether the file was a scan that OCR read."""
     try:
         import pymupdf
     except ImportError:                                            # pragma: no cover - a declared dependency
@@ -101,10 +133,15 @@ def pdf_to_text(data: bytes) -> str:
         for page in doc:
             entries.extend(_page_entries(page))
             plain.append(page.get_text())
-    if entries:
-        return "\n".join(entries)
-    text = "\n".join(plain).strip()
-    if not text:
-        raise PdfReadError("this PDF has no text in it (a scan or a picture); paste the calendar's text, "
-                           "or send the original file")
-    return text
+        text = "\n".join(plain).strip()
+        if not entries and not text:
+            if _scanned:
+                raise PdfReadError("no text could be read from this scan; send a clearer scan, or paste the calendar's text")
+            ocr_data = _ocr_pdf(doc)
+            return read_pdf(ocr_data, _scanned=True)[0], True
+    return ("\n".join(entries) if entries else text), _scanned
+
+
+def pdf_to_text(data: bytes) -> str:
+    """The calendar PDF's entries, one per line, or its plain text when it is not a month-grid calendar."""
+    return read_pdf(data)[0]
