@@ -1115,6 +1115,10 @@ def _valid_body_for(method: str, path: str) -> dict:
     if path in ("/api/v1/curriculum/academic-years/{academic_year_id}/terms",
                 "/api/v1/curriculum/terms/{term_id}"):  # POST / PUT
         return {"name": "Term 1", "startDate": "2026-04-01", "endDate": "2026-09-30"}
+    if path == "/api/v1/auth/phone/request":
+        return {"phone": "9876543210"}
+    if path == "/api/v1/auth/phone/verify":
+        return {"phone": "9876543210", "code": "123456"}
     if path == "/api/v1/auth/code/request":
         return {"email": "a@example.com"}
     if path == "/api/v1/auth/code/verify":
