@@ -314,3 +314,18 @@ def statement(heads: list[dict], payments: list[dict], concessions: list[dict], 
             "paid_paise": sum(r["paid_paise"] for r in rows),
             "balance_paise": sum(r["balance_paise"] for r in rows),
             "overdue_paise": sum(r["balance_paise"] for r in rows if r["status"] == "overdue")}
+
+
+def upsert_master_head(ops, *, school_id: str, year_id: str, grade: Optional[int], name: str, applies_to: str,
+                       amount_paise: int, due_date: str, by: str) -> tuple[str, dict]:
+    """One line of a class fee master: the class's `name` charge for the year, made if it is not there and
+    updated in place if it is. ("created" | "changed" | "same", the head). Shared by the fee master route
+    and the fee master upload, so both do the same thing."""
+    h = ops.class_head(school_id, year_id, grade, name)
+    if h is None:
+        return "created", ops.create_fee_head(school_id=school_id, academic_year_id=year_id, grade=grade, name=name,
+                                              amount_paise=amount_paise, due_date=due_date, created_by=by,
+                                              applies_to=applies_to)
+    if (h["amount_paise"], h["due_date"]) == (amount_paise, due_date):
+        return "same", h
+    return "changed", ops.update_fee_head(h["id"], name=name, amount_paise=amount_paise, due_date=due_date)

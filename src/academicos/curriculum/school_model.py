@@ -24,6 +24,8 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Optional
 
+from .grade_labels import grade_label
+
 SCHOOL_MODEL_SCHEMA = """
 -- M1.2: who teaches which subject to which section, and how many periods a
 -- week. One row per (section, subject); the teacher may be unset while the
@@ -764,7 +766,7 @@ class SchoolModelMixin:
 
     def _section_label(self, section) -> str:
         grade = self.get_grade(section.grade_id)
-        return f"{grade.number if grade else '?'}-{section.name}"
+        return f"{grade_label(grade.number) if grade else '?'}-{section.name}"
 
     # ---------------- the timetable (SCH-2) ----------------
 

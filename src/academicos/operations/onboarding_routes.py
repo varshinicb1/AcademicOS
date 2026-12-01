@@ -45,7 +45,8 @@ from ..curriculum import routes as cr
 from ..curriculum.schemas import Camel
 from . import onboarding as ob
 from . import upload_harness as uh
-from .import_routes import (ALIASES, COLUMNS, EXAMPLES, PLANNERS, REQUIRED, TITLES, MAX_ROWS, _cell, _Row, make_ctx)
+from . import erp_imports as erp
+from .import_routes import (ALIASES, COLUMNS, EXAMPLES, PLANNERS, REQUIRED, TITLES, MAX_ROWS, _cell, _norm, _Row, make_ctx)
 from .routes import store
 
 log = logging.getLogger(__name__)
@@ -55,7 +56,7 @@ STALE_APPLY = timedelta(minutes=10)           # an apply that has not moved for 
 KEEP_UNAPPLIED = timedelta(days=14)           # a waiting spreadsheet is deleted after this
 MAX_PREVIEW_ROWS = 300
 SHEET_KINDS = ("sections", "subjects", "teachers", "allocations", "students", "parents", "holidays", "rooms",
-               "fee_heads")
+               "fee_heads", "fee_master", "fee_dues", "staff", "payroll")
 WHAT = {
     "sections": "One row per class and section. Do this first if your classes are not the same everywhere.",
     "subjects": "The subjects each class has. CBSE schools get theirs automatically; add the rest here.",
@@ -68,7 +69,9 @@ WHAT = {
     "rooms": "Classrooms, labs and halls, so the timetable can avoid clashes.",
     "fee_heads": "Each fee, for one class or for every class (leave grade empty), with its amount in rupees and due date.",
 }
-NEEDS = {"allocations": ["sections", "subjects", "teachers"], "students": ["sections"], "parents": ["students"]}
+WHAT.update(erp.DESCRIPTIONS)
+NEEDS = {"allocations": ["sections", "subjects", "teachers"], "students": ["sections"], "parents": ["students"],
+         "fee_master": ["sections"], "fee_dues": ["students", "fee_master"], "payroll": ["staff"]}
 
 
 class _Req(Camel):
@@ -490,6 +493,10 @@ def _parse(kind: str, data: bytes, family: str) -> Parsed:
     first = next((i for i, r in enumerate(raw) if any(r)), None)
     if first is None:
         out.problems.append("the file has no rows; the first row must be the column names")
+        return out
+    refused = erp.refuse_credentials([_norm(c) for c in raw[first]])
+    if refused:
+        out.problems.append(refused)
         return out
     header, out.renamed, out.ignored = uh.map_header(raw[first], COLUMNS[kind], ALIASES.get(kind, {}))
     out.header = [h for h in header if h in COLUMNS[kind]]

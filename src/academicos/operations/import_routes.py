@@ -27,9 +27,10 @@ from fastapi.responses import PlainTextResponse, Response
 from pydantic import ConfigDict, Field
 from pydantic.alias_generators import to_camel
 
-from ..assessment.auth_routes import require_admin, require_principal
+from ..assessment.auth_routes import holds, require_admin, require_principal
 from ..assessment.users import User
 from ..curriculum import routes as cr
+from ..curriculum.grade_labels import grade_label, parse_grade
 from ..curriculum.schemas import Camel
 from .guardians import RELATIONS
 from .routes import store
@@ -210,6 +211,9 @@ def _parse(kind: str, rows_in: list[list[str]]) -> list[tuple[int, dict[str, str
         header = [_norm(h) for h in next(reader)]
     except StopIteration:
         raise HTTPException(422, "the file is empty")
+    refused = _erp.refuse_credentials(header)
+    if refused:
+        raise HTTPException(422, refused)
     missing = REQUIRED[kind] - set(header)
     if missing:
         raise HTTPException(422, f"the header is missing: {', '.join(sorted(missing))} "
@@ -224,17 +228,18 @@ def _parse(kind: str, rows_in: list[list[str]]) -> list[tuple[int, dict[str, str
     return rows
 
 
+def _cls(n: int) -> str:
+    return f"class {n}" if n >= 1 else grade_label(n)
+
+
 def _grade_number(v: str) -> Optional[int]:
-    try:
-        n = int(v)
-    except ValueError:
-        return None
-    return n if 1 <= n <= 12 else None
+    """A school's class cell as the grade number: 10, 10th, Class 5, VIII and LKG/UKG/Nursery (-1, 0, -2)."""
+    return parse_grade(v)
 
 
 def _section(ctx: _Ctx, grade: str, name: str):
     n = _grade_number(grade)
-    g = ctx.grades.get(n) if n else None
+    g = ctx.grades.get(n) if n is not None else None
     if g is None or isinstance(g, str):
         return None
     return next((s for s in ctx.cs.sections_for_grade(g.id) if s.name.lower() == name.lower()), None)
@@ -263,12 +268,12 @@ def _plan_sections(ctx: _Ctx, line: int, r: dict) -> _Row:
     n = _grade_number(r.get("grade", ""))
     name = r.get("section", "").strip()
     if n is None:
-        return _Row(line, "error", f"grade must be a class from 1 to 12, not {r.get('grade')!r}")
+        return _Row(line, "error", f"grade must be Nursery, LKG, UKG or a class from 1 to 12, not {r.get('grade')!r}")
     if not name or len(name) > 20:
         return _Row(line, "error", "section needs a name of at most 20 characters")
     key = ("section", n, name.lower())
     if key in ctx.planned:
-        return _Row(line, "skip", f"{n}-{name} is already earlier in this file")
+        return _Row(line, "skip", f"{grade_label(n)}-{name} is already earlier in this file")
     ctx.planned.add(key)
     teacher = None
     if r.get("class_teacher_email"):
@@ -276,7 +281,7 @@ def _plan_sections(ctx: _Ctx, line: int, r: dict) -> _Row:
         if teacher is None:
             return _Row(line, "error", f"no teacher account with email {r['class_teacher_email']} at this school")
     if _section(ctx, str(n), name) is not None:
-        return _Row(line, "skip", f"{n}-{name} already exists")
+        return _Row(line, "skip", f"{grade_label(n)}-{name} already exists")
     new_grade = n not in ctx.grades
     if new_grade:
         ctx.grades[n] = "planned"
@@ -288,8 +293,8 @@ def _plan_sections(ctx: _Ctx, line: int, r: dict) -> _Row:
         existing = next((s for s in ctx.cs.sections_for_grade(g.id) if s.name.lower() == name.lower()), None)
         if existing is None:
             ctx.cs.create_section(grade_id=g.id, name=name, class_teacher_id=teacher.id if teacher else None)
-    msg = (f"create class {n} (it starts with section A) and section {name}" if new_grade and name.upper() != "A"
-           else f"create class {n}" if new_grade else f"create section {n}-{name}")
+    msg = (f"create {_cls(n)} (it starts with section A) and section {name}" if new_grade and name.upper() != "A"
+           else f"create {_cls(n)}" if new_grade else f"create section {grade_label(n)}-{name}")
     return _Row(line, "ok", msg + (f", class teacher {teacher.name}" if teacher else ""), apply)
 
 
@@ -612,11 +617,11 @@ def _plan_subjects(ctx: _Ctx, line: int, r: dict) -> _Row:
         return _Row(line, "error", "code is at most 12 characters")
     key = ("subject", n, name.lower())
     if key in ctx.planned:
-        return _Row(line, "skip", f"{name} is already earlier in this file for class {n}")
+        return _Row(line, "skip", f"{name} is already earlier in this file for {_cls(n)}")
     ctx.planned.add(key)
     g = ctx.grades[n]
     if not isinstance(g, str) and any(s.name.lower() == name.lower() for s in ctx.cs.subjects_for_grade(g.id)):
-        return _Row(line, "skip", f"class {n} already has {name}")
+        return _Row(line, "skip", f"{_cls(n)} already has {name}")
 
     def apply() -> None:
         grade = ctx.grades[n]
@@ -624,7 +629,7 @@ def _plan_subjects(ctx: _Ctx, line: int, r: dict) -> _Row:
             grade = ctx.grades[n] = ctx.cs.create_grade(academic_year_id=ctx.year.id, number=n)
         if not any(s.name.lower() == name.lower() for s in ctx.cs.subjects_for_grade(grade.id)):
             ctx.cs.create_subject(grade_id=grade.id, name=name, code=code)
-    return _Row(line, "ok", f"add {name} to class {n}", apply)
+    return _Row(line, "ok", f"add {name} to {_cls(n)}", apply)
 
 
 def _plan_rooms(ctx: _Ctx, line: int, r: dict) -> _Row:
@@ -663,7 +668,7 @@ def _plan_fee_heads(ctx: _Ctx, line: int, r: dict) -> _Row:
     if r.get("grade") and r["grade"].strip().lower() not in ("all", "every", "*"):
         grade = _grade_number(r["grade"])
         if grade is None:
-            return _Row(line, "error", f"grade must be a class from 1 to 12, or empty for every class, not {r['grade']!r}")
+            return _Row(line, "error", f"grade must be Nursery, LKG, UKG or a class from 1 to 12, or empty for every class, not {r['grade']!r}")
     try:
         amount = Decimal(r.get("amount_rupees", "").replace(",", "").replace("\u20b9", "").replace("Rs.", "")
                          .replace("Rs", "").strip())
@@ -687,7 +692,7 @@ def _plan_fee_heads(ctx: _Ctx, line: int, r: dict) -> _Row:
            for h in ctx.ops.fee_heads(school, ctx.year.id)):
         return _Row(line, "skip", f"{name} due {due} already exists")
     return _Row(line, "ok", f"add fee {name}: Rs {paise / 100:,.2f} due {due} for "
-                            + (f"class {grade}" if grade else "every class"),
+                            + (_cls(grade) if grade is not None else "every class"),
                 lambda: ctx.ops.create_fee_head(school_id=school, academic_year_id=ctx.year.id, grade=grade,
                                                 name=name, amount_paise=paise, due_date=due,
                                                 created_by=ctx.principal.id) and None)
@@ -696,6 +701,12 @@ def _plan_fee_heads(ctx: _Ctx, line: int, r: dict) -> _Row:
 PLANNERS = {"sections": _plan_sections, "teachers": _plan_teachers, "students": _plan_students,
             "parents": _plan_parents, "allocations": _plan_allocations, "holidays": _plan_holidays,
             "subjects": _plan_subjects, "rooms": _plan_rooms, "fee_heads": _plan_fee_heads}
+
+# The office sheets of the reference ERP (fee master, opening fee position, staff, salaries): erp_imports.py.
+from . import erp_imports as _erp  # noqa: E402  (it reads _Row and _Ctx, so it is loaded after them)
+for _table, _extra in ((COLUMNS, _erp.COLUMNS), (REQUIRED, _erp.REQUIRED), (EXAMPLES, _erp.EXAMPLES),
+                       (ALIASES, _erp.ALIASES), (TITLES, _erp.TITLES), (PLANNERS, _erp.PLANNERS)):
+    _table.update(_extra)
 
 
 def _year(academic_year_id: Optional[str], principal: User):
@@ -729,6 +740,9 @@ def bulk_import(kind: str, req: ImportRequest, dry_run: bool = Query(default=Tru
     workbook. The year is the one named, else the school's latest."""
     from ..assessment.audit_log import get_audit_log
     _kind(kind)
+    if kind in _erp.SENSITIVE_KINDS and not holds(principal, "payroll"):
+        raise HTTPException(403, "the staff list and salary sheets are for the principal, or a teacher the "
+                                 "principal has given payroll to")
     ctx = make_ctx(principal, req.academic_year_id)
     plan = [PLANNERS[kind](ctx, line, row) for line, row in _parse(kind, _file_rows(req))]
     counts = {s: sum(1 for p in plan if p.status == s) for s in ("ok", "skip", "error")}

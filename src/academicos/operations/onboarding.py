@@ -116,7 +116,7 @@ def _c(*pairs) -> tuple[tuple[str, str], ...]:
     return tuple((p, p) if isinstance(p, str) else p for p in pairs)
 
 
-GRADE_CHOICES = tuple((str(n), f"Class {n}") for n in range(1, 13))
+GRADE_CHOICES = (("-2", "Nursery"), ("-1", "LKG"), ("0", "UKG")) + tuple((str(n), f"Class {n}") for n in range(1, 13))
 
 SECTIONS: tuple[Section, ...] = (
     Section("school", "About your school", "आपके स्कूल के बारे में",
@@ -159,7 +159,7 @@ SECTIONS: tuple[Section, ...] = (
                     default="2"),
              Field_("grades", "Classes you teach", "multi", True, choices=GRADE_CHOICES,
                     default=["6", "7", "8", "9", "10"],
-                    help="Nursery to UKG is not in AcademicOS yet. Classes 11 and 12 are made without a syllabus: "
+                    help="Nursery, LKG and UKG, and classes 11 and 12, are made without a syllabus: "
                          "add their subjects with the Subjects upload."),
              Field_("sections_each", "Sections in each class", "number", True, default=1, minimum=1, maximum=12,
                     help="1 gives section A; 3 gives A, B and C. Different counts per class: upload "

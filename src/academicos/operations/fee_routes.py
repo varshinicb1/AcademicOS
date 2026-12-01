@@ -21,7 +21,7 @@ from ..assessment.auth_routes import get_current_user, require_admin
 from ..assessment.users import User
 from ..curriculum import routes as cr
 from ..curriculum.schemas import Camel
-from .fees import APPLIES_TO, METHODS, PREVIOUS_DUES_NAME, statement
+from .fees import statement, upsert_master_head
 from .routes import notify_parents_safely, store
 
 router = APIRouter(prefix="/api/v1")
@@ -285,14 +285,12 @@ def set_master(req: MasterRequest, current: User = Depends(require_admin("fees")
             amount = getattr(row, field)
             if amount <= 0:
                 continue
-            h = ops.class_head(current.school_id, req.academic_year_id, row.grade, name)
-            if h is None:
-                h = ops.create_fee_head(school_id=current.school_id, academic_year_id=req.academic_year_id,
-                                        grade=row.grade, name=name, amount_paise=amount, due_date=due,
-                                        created_by=current.id, applies_to=applies)
+            how, h = upsert_master_head(ops, school_id=current.school_id, year_id=req.academic_year_id,
+                                        grade=row.grade, name=name, applies_to=applies, amount_paise=amount,
+                                        due_date=due, by=current.id)
+            if how == "created":
                 _audit("fee_head_created", current, {"feeHeadId": h["id"], "grade": row.grade, "amountPaise": amount})
-            elif (h["amount_paise"], h["due_date"]) != (amount, due):
-                h = ops.update_fee_head(h["id"], name=name, amount_paise=amount, due_date=due)
+            elif how == "changed":
                 _audit("fee_head_changed", current, {"feeHeadId": h["id"], "to": {"amountPaise": amount, "dueDate": due}})
             out.append(_head(h))
     return out
