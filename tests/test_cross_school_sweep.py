@@ -79,6 +79,8 @@ UNFILLED_PARAMS = {
     # Added by the routes merged on 2026-11-29: a conversation (MSG-1), a fee payment (FEE-1) and an
     # exam syllabus scope (MS-9). Each handler checks the school itself; their own tests hold the 403s.
     "conversation_id", "payment_id", "lock_id",
+    # ONB-2: an onboarding upload; tests/test_onboarding.py holds the cross-school 404s.
+    "upload_id",
 }
 SIGNED_IN_GETS = sorted(p for (m, p), pol in ROUTE_POLICY.items()
                         if m == "GET" and pol.level not in (PUBLIC, API_KEY, OWNER))

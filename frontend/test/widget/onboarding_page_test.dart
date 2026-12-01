@@ -223,7 +223,7 @@ void main() {
       'columns': ['name', 'email'], 'accepts': ['csv', 'xlsx'], 'needs': ['sections']});
     var changed = 0;
     await pump(tester, phoneScreen, Scaffold(body: ListView(children: [
-      UploadPanel(kind: kind, latest: {'id': 'u1', 'filePresent': true, 'status': 'has_errors', 'filename': 'class10.xlsx'}, onChanged: () => changed++),
+      UploadPanel(kind: kind, latest: const {'id': 'u1', 'filePresent': true, 'status': 'has_errors', 'filename': 'class10.xlsx'}, onChanged: () => changed++),
     ])));
     expect(find.byKey(const ValueKey('upload-preview')), findsOneWidget);
     expect(find.text('1 to fix'), findsOneWidget);

@@ -241,7 +241,7 @@ def _check_image(data: bytes, report: SafetyReport) -> None:
         with Image.open(io.BytesIO(data)) as im:
             im.load()
     except ImportError:
-        pass
+        report.warnings.append("the image was checked by its header only; no full decoder is installed")
     except Exception:  # noqa: BLE001 - any decoder failure is "not a usable image"
         raise UploadRefused("this image is damaged and could not be opened; save it again as PNG or JPEG",
                             "image_unreadable") from None
@@ -314,7 +314,7 @@ def clean_cell(value: str) -> str:
         try:
             v = str(int(float(v)))
         except ValueError:
-            pass
+            v = v                                           # not a number after all: keep the text
     return v[:MAX_CELL_CHARS]
 
 
