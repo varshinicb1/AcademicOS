@@ -413,8 +413,10 @@ jobs:
           # Two containers in one instance. The app ("backend") reaches ClamAV on the instance's own
           # loopback (ACOS_CLAMD_HOST=127.0.0.1); nothing is exposed. the upload-scan setting stays at its
           # production default, "required": if the scanner is down, uploads are refused, never
-          # waved through. The app starts only once clamd answers on 3310 (--depends-on plus the
-          # sidecar's startup probe); loading signatures takes a minute or two.
+          # waved through. Both containers start together; clamd needs a minute or two to
+          # load signatures, and until it answers uploads are refused ("uploads are paused"), not
+          # accepted. No startup probe or start-order dependency: with a probe on 3310, gcloud-deployed
+          # revisions were refused with "exactly one container with an exposed port" (2026-12-02).
           # clamd holds ~1.5 GiB of signatures, hence the sidecar's 3Gi. --no-cpu-throttling
           # keeps CPU between requests so freshclam can update signatures (docs/clamav-sidecar.md).
           CLAM_IMAGE="${AR_IMAGE%/*}/clamav:${GITHUB_SHA}"
@@ -451,13 +453,11 @@ jobs:
             --image "${AR_IMAGE}:${GITHUB_SHA}" \
             --port=8080 \
             --cpu=1 --memory=1Gi \
-            --depends-on=clamav \
             --set-secrets "$SECRETS" \
             --set-env-vars "^@^$ENV_VARS" \
             --container=clamav \
             --image "$CLAM_IMAGE" \
-            --cpu=1 --memory=3Gi \
-            --startup-probe=tcpSocket.port=3310,initialDelaySeconds=10,periodSeconds=10,timeoutSeconds=5,failureThreshold=30
+            --cpu=1 --memory=3Gi
 
           URL="$(gcloud run services describe "$SERVICE" \
             --project "$PROJECT_ID" --region "$REGION" \
