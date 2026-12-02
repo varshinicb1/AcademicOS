@@ -83,6 +83,8 @@ UNFILLED_PARAMS = {
     "upload_id",
     # PAY-1: a pay month; tests/test_payroll.py holds the cross-school 404s.
     "payroll_id",
+    # DOC-1: an issued document; tests/test_documents.py holds the cross-school 404s.
+    "document_id",
 }
 SIGNED_IN_GETS = sorted(p for (m, p), pol in ROUTE_POLICY.items()
                         if m == "GET" and pol.level not in (PUBLIC, API_KEY, OWNER))
