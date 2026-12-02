@@ -279,6 +279,13 @@ API_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("POST", "/api/v1/auth/code/verify"),
     ("GET", "/api/v1/pilot-agreement"),
     ("POST", "/api/v1/pilot-agreement/accept"),
+    ("GET", "/api/v1/fees/upi-settings"),
+    ("PUT", "/api/v1/fees/upi-settings"),
+    ("POST", "/api/v1/children/{student_id}/fees/upi-intents"),
+    ("POST", "/api/v1/children/{student_id}/fees/upi-intents/{intent_id}/paid"),
+    ("GET", "/api/v1/fees/upi-intents"),
+    ("POST", "/api/v1/fees/upi-intents/{intent_id}/confirm"),
+    ("POST", "/api/v1/fees/upi-intents/{intent_id}/reject"),
     ("POST", "/api/v1/documents"),
     ("GET", "/api/v1/documents"),
     ("GET", "/api/v1/documents/{document_id}/pdf"),
@@ -745,6 +752,13 @@ AUTH_FIRST_ROUTES: frozenset[tuple[str, str]] = frozenset({
     # The Phase 1 pilot agreement (authenticates first).
     ("GET", "/api/v1/pilot-agreement"),
     ("POST", "/api/v1/pilot-agreement/accept"),
+    ("GET", "/api/v1/fees/upi-settings"),
+    ("PUT", "/api/v1/fees/upi-settings"),
+    ("POST", "/api/v1/children/{student_id}/fees/upi-intents"),
+    ("POST", "/api/v1/children/{student_id}/fees/upi-intents/{intent_id}/paid"),
+    ("GET", "/api/v1/fees/upi-intents"),
+    ("POST", "/api/v1/fees/upi-intents/{intent_id}/confirm"),
+    ("POST", "/api/v1/fees/upi-intents/{intent_id}/reject"),
     ("POST", "/api/v1/documents"),
     ("GET", "/api/v1/documents"),
     ("GET", "/api/v1/documents/{document_id}/pdf"),
@@ -1363,7 +1377,9 @@ def test_canonical_route_inventory_matches_live_app():
     # HPC-1: the Holistic Progress Card (framework read and replace, a class's sheet and its entries, the
     # student's and family's own view, the card): 6.
     # DOC-1: verifiable documents (issue, list, pdf, revoke) and the public verify: 5.
-    assert len(API_ROUTES) == 470
+    # FEE-UPI-1: the school's UPI address (read, set), a parent's payment and claim, the office's list, confirm and
+    # reject: 7.
+    assert len(API_ROUTES) == 477
 
 
 def test_docs_routes_present():

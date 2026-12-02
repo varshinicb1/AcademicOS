@@ -52,6 +52,7 @@ ERASED = {
     "fee_concessions": "the student's fee concessions",
     "fee_rollovers": "the dues carried for the student into a new year (ERP-2)",
     "fee_reversals": "which of the student's fee payments were reversed, and why",
+    "upi_intents": "the student's UPI payment references and claims (FEE-UPI-1); the payment itself is in fee_payments",
     "issued_documents": "documents the school issued for the student (DOC-1): the facts each stated and its "
                         "verification code; erasing the student deletes the record, so the code then answers "
                         "'unknown'",
@@ -91,6 +92,7 @@ KEPT = {
     "fee_heads": "the school's fees per class; a charge made for one student alone (previous dues) is deleted "
                  "with that student, the rest name no student or parent",
     "fee_receipt_counters": "the school's last receipt number; no student or parent",
+    "upi_settings": "the school's own UPI address and account name (FEE-UPI-1); no student or parent",
     "hpc_competencies": "the school's list of competencies for a stage, from the official framework (HPC-1); "
                         "no student or parent",
     "pilot_agreements": "the school's acceptance of the pilot agreement, a legal record; names the staff member "
@@ -144,6 +146,7 @@ class ForgetMixin:
             ("fee_rollovers", "student_id=?", (student_id,)),
             ("fee_heads", "student_id=?", (student_id,)),
             ("report_card_remarks", "student_id=?", (student_id,)),
+            ("upi_intents", "student_id=?", (student_id,)),
             ("issued_documents", "student_id=?", (student_id,)),
             ("hpc_entries", "student_id=?", (student_id,)),
             ("hpc_reflections", "student_id=?", (student_id,)),

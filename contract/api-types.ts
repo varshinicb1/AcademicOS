@@ -1439,6 +1439,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/children/{student_id}/fees/upi-intents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start
+         * @description A linked parent starts a payment of part or all of one fee. The amount cannot exceed what is still owed
+         *     on it, counting payments already claimed and not yet decided, so two taps cannot overpay.
+         */
+        post: operations["start_api_v1_children__student_id__fees_upi_intents_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/children/{student_id}/fees/upi-intents/{intent_id}/paid": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Paid */
+        post: operations["paid_api_v1_children__student_id__fees_upi_intents__intent_id__paid_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/children/{student_id}/homework": {
         parameters: {
             query?: never;
@@ -5236,6 +5274,79 @@ export interface paths {
          *     statement and nobody else's.
          */
         post: operations["charge_student_api_v1_fees_students__student_id__heads_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fees/upi-intents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Office List */
+        get: operations["office_list_api_v1_fees_upi_intents_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fees/upi-intents/{intent_id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm
+         * @description The office has seen the money in its bank statement. Records the payment as UPI with the UTR as its reference
+         *     (a receipt number, the parents told) exactly as a counter payment is. Once only; one UTR confirms one claim.
+         */
+        post: operations["confirm_api_v1_fees_upi_intents__intent_id__confirm_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fees/upi-intents/{intent_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject */
+        post: operations["reject_api_v1_fees_upi_intents__intent_id__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fees/upi-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Settings */
+        get: operations["get_settings_api_v1_fees_upi_settings_get"];
+        /** Put Settings */
+        put: operations["put_settings_api_v1_fees_upi_settings_put"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -10393,6 +10504,14 @@ export interface components {
             /** Studentid */
             studentId: string;
         };
+        /** ConfirmRequest */
+        ConfirmRequest: {
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+        };
         /** ConsentResponse */
         ConsentResponse: {
             /** Guardianname */
@@ -12379,6 +12498,60 @@ export interface components {
             /** Unitscreated */
             unitsCreated: number;
         };
+        /** IntentOut */
+        IntentOut: {
+            /** Amountpaise */
+            amountPaise: number;
+            /** Claimedat */
+            claimedAt?: string | null;
+            /** Createdat */
+            createdAt: string;
+            /**
+             * Decisionnote
+             * @default
+             */
+            decisionNote: string;
+            /** Feeheadid */
+            feeHeadId: string;
+            /**
+             * Feeheadname
+             * @default
+             */
+            feeHeadName: string;
+            /** Id */
+            id: string;
+            /** Payeename */
+            payeeName?: string | null;
+            /** Paymentid */
+            paymentId?: string | null;
+            /** Reference */
+            reference: string;
+            /** Status */
+            status: string;
+            /** Studentid */
+            studentId: string;
+            /**
+             * Studentname
+             * @default
+             */
+            studentName: string;
+            /** Upilink */
+            upiLink?: string | null;
+            /**
+             * Utr
+             * @default
+             */
+            utr: string;
+            /** Vpa */
+            vpa?: string | null;
+        };
+        /** IntentRequest */
+        IntentRequest: {
+            /** Amountpaise */
+            amountPaise: number;
+            /** Feeheadid */
+            feeHeadId: string;
+        };
         /** InventoryItem */
         InventoryItem: {
             /** Children */
@@ -13437,6 +13610,11 @@ export interface components {
             lag: number;
             /** Status */
             status: string;
+        };
+        /** PaidRequest */
+        PaidRequest: {
+            /** Utr */
+            utr: string;
         };
         /** PaperAnalysis */
         PaperAnalysis: {
@@ -15208,6 +15386,11 @@ export interface components {
             /** Studentid */
             studentId: string;
         };
+        /** RejectRequest */
+        RejectRequest: {
+            /** Reason */
+            reason: string;
+        };
         /** RemarkEntry */
         RemarkEntry: {
             /**
@@ -16670,6 +16853,39 @@ export interface components {
             periodsPerWeek: number;
             /** Subject */
             subject: string;
+        };
+        /** SettingsIn */
+        SettingsIn: {
+            /**
+             * Payeename
+             * @default
+             */
+            payeeName: string;
+            /**
+             * Vpa
+             * @default
+             */
+            vpa: string;
+        };
+        /** SettingsOut */
+        SettingsOut: {
+            /** Enabled */
+            enabled: boolean;
+            /**
+             * Howitworks
+             * @default Parents pay your UPI address from any UPI app, then tell the office with the bank's UPI reference. AcademicOS never touches the money and does not know it arrived: the office confirms each claim against its bank statement.
+             */
+            howItWorks: string;
+            /**
+             * Payeename
+             * @default
+             */
+            payeeName: string;
+            /**
+             * Vpa
+             * @default
+             */
+            vpa: string;
         };
         /** SettingsResponse */
         SettingsResponse: {
@@ -21392,6 +21608,77 @@ export interface operations {
                 };
                 content: {
                     "application/pdf": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_api_v1_children__student_id__fees_upi_intents_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IntentRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    paid_api_v1_children__student_id__fees_upi_intents__intent_id__paid_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                student_id: string;
+                intent_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaidRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntentOut"];
                 };
             };
             /** @description Validation Error */
@@ -28088,6 +28375,160 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FeeStatement"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    office_list_api_v1_fees_upi_intents_get: {
+        parameters: {
+            query?: {
+                status?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntentOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirm_api_v1_fees_upi_intents__intent_id__confirm_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                intent_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reject_api_v1_fees_upi_intents__intent_id__reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                intent_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RejectRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_settings_api_v1_fees_upi_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettingsOut"];
+                };
+            };
+        };
+    };
+    put_settings_api_v1_fees_upi_settings_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SettingsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettingsOut"];
                 };
             };
             /** @description Validation Error */

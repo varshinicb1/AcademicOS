@@ -5050,6 +5050,19 @@
         "title": "ConcessionRequest",
         "type": "object"
       },
+      "ConfirmRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "note": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "title": "ConfirmRequest",
+        "type": "object"
+      },
       "ConsentResponse": {
         "properties": {
           "guardianName": {
@@ -10360,6 +10373,145 @@
         "title": "IngestTocResponse",
         "type": "object"
       },
+      "IntentOut": {
+        "properties": {
+          "amountPaise": {
+            "title": "Amountpaise",
+            "type": "integer"
+          },
+          "claimedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Claimedat"
+          },
+          "createdAt": {
+            "title": "Createdat",
+            "type": "string"
+          },
+          "decisionNote": {
+            "default": "",
+            "title": "Decisionnote",
+            "type": "string"
+          },
+          "feeHeadId": {
+            "title": "Feeheadid",
+            "type": "string"
+          },
+          "feeHeadName": {
+            "default": "",
+            "title": "Feeheadname",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "payeeName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payeename"
+          },
+          "paymentId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paymentid"
+          },
+          "reference": {
+            "title": "Reference",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "studentId": {
+            "title": "Studentid",
+            "type": "string"
+          },
+          "studentName": {
+            "default": "",
+            "title": "Studentname",
+            "type": "string"
+          },
+          "upiLink": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Upilink"
+          },
+          "utr": {
+            "default": "",
+            "title": "Utr",
+            "type": "string"
+          },
+          "vpa": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vpa"
+          }
+        },
+        "required": [
+          "id",
+          "studentId",
+          "feeHeadId",
+          "amountPaise",
+          "reference",
+          "status",
+          "createdAt"
+        ],
+        "title": "IntentOut",
+        "type": "object"
+      },
+      "IntentRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "amountPaise": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 1000000000.0,
+            "title": "Amountpaise",
+            "type": "integer"
+          },
+          "feeHeadId": {
+            "title": "Feeheadid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "feeHeadId",
+          "amountPaise"
+        ],
+        "title": "IntentRequest",
+        "type": "object"
+      },
       "InventoryItem": {
         "properties": {
           "children": {
@@ -13405,6 +13557,21 @@
           "explanation"
         ],
         "title": "PaceResponse",
+        "type": "object"
+      },
+      "PaidRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "utr": {
+            "maxLength": 40,
+            "title": "Utr",
+            "type": "string"
+          }
+        },
+        "required": [
+          "utr"
+        ],
+        "title": "PaidRequest",
         "type": "object"
       },
       "PaperAnalysis": {
@@ -18129,6 +18296,22 @@
         "title": "RegisterRow",
         "type": "object"
       },
+      "RejectRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "maxLength": 200,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "RejectRequest",
+        "type": "object"
+      },
       "RemarkEntry": {
         "additionalProperties": false,
         "properties": {
@@ -21822,6 +22005,53 @@
           "periodsPerWeek"
         ],
         "title": "SetSubjectPeriodAllocationRequest",
+        "type": "object"
+      },
+      "SettingsIn": {
+        "additionalProperties": false,
+        "properties": {
+          "payeeName": {
+            "default": "",
+            "maxLength": 80,
+            "title": "Payeename",
+            "type": "string"
+          },
+          "vpa": {
+            "default": "",
+            "maxLength": 256,
+            "title": "Vpa",
+            "type": "string"
+          }
+        },
+        "title": "SettingsIn",
+        "type": "object"
+      },
+      "SettingsOut": {
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "howItWorks": {
+            "default": "Parents pay your UPI address from any UPI app, then tell the office with the bank's UPI reference. AcademicOS never touches the money and does not know it arrived: the office confirms each claim against its bank statement.",
+            "title": "Howitworks",
+            "type": "string"
+          },
+          "payeeName": {
+            "default": "",
+            "title": "Payeename",
+            "type": "string"
+          },
+          "vpa": {
+            "default": "",
+            "title": "Vpa",
+            "type": "string"
+          }
+        },
+        "required": [
+          "enabled"
+        ],
+        "title": "SettingsOut",
         "type": "object"
       },
       "SettingsResponse": {
@@ -31333,6 +31563,124 @@
           }
         ],
         "summary": "Child Receipt"
+      }
+    },
+    "/api/v1/children/{student_id}/fees/upi-intents": {
+      "post": {
+        "description": "A linked parent starts a payment of part or all of one fee. The amount cannot exceed what is still owed\non it, counting payments already claimed and not yet decided, so two taps cannot overpay.",
+        "operationId": "start_api_v1_children__student_id__fees_upi_intents_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "student_id",
+            "required": true,
+            "schema": {
+              "title": "Student Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IntentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start"
+      }
+    },
+    "/api/v1/children/{student_id}/fees/upi-intents/{intent_id}/paid": {
+      "post": {
+        "operationId": "paid_api_v1_children__student_id__fees_upi_intents__intent_id__paid_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "student_id",
+            "required": true,
+            "schema": {
+              "title": "Student Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "intent_id",
+            "required": true,
+            "schema": {
+              "title": "Intent Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaidRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Paid"
       }
     },
     "/api/v1/children/{student_id}/homework": {
@@ -41953,6 +42301,234 @@
           }
         ],
         "summary": "Charge Student"
+      }
+    },
+    "/api/v1/fees/upi-intents": {
+      "get": {
+        "operationId": "office_list_api_v1_fees_upi_intents_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/IntentOut"
+                  },
+                  "title": "Response Office List Api V1 Fees Upi Intents Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Office List"
+      }
+    },
+    "/api/v1/fees/upi-intents/{intent_id}/confirm": {
+      "post": {
+        "description": "The office has seen the money in its bank statement. Records the payment as UPI with the UTR as its reference\n(a receipt number, the parents told) exactly as a counter payment is. Once only; one UTR confirms one claim.",
+        "operationId": "confirm_api_v1_fees_upi_intents__intent_id__confirm_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "intent_id",
+            "required": true,
+            "schema": {
+              "title": "Intent Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Confirm"
+      }
+    },
+    "/api/v1/fees/upi-intents/{intent_id}/reject": {
+      "post": {
+        "operationId": "reject_api_v1_fees_upi_intents__intent_id__reject_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "intent_id",
+            "required": true,
+            "schema": {
+              "title": "Intent Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RejectRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reject"
+      }
+    },
+    "/api/v1/fees/upi-settings": {
+      "get": {
+        "operationId": "get_settings_api_v1_fees_upi_settings_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Settings"
+      },
+      "put": {
+        "operationId": "put_settings_api_v1_fees_upi_settings_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettingsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Settings"
       }
     },
     "/api/v1/guardianships": {
