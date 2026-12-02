@@ -249,7 +249,9 @@ def read_claimed(ops, hw, student_id: str, *, by: str) -> Optional[str]:
             ops.finish_photo_read(hw.id, student_id, readings=[],
                                   failed="no parental consent on record, so the photos were not sent to be read")
             return "no parental consent on record"
-        readings = read_submission(hw, sub, photos)
+        from ..llm.governor import llm_scope
+        with llm_scope(school_id=hw.school_id, feature="homework_marking"):
+            readings = read_submission(hw, sub, photos)
     except Exception:
         log.warning("reading homework photos failed for %s/%s", hw.id, student_id, exc_info=True)
         ops.finish_photo_read(hw.id, student_id, readings=[],

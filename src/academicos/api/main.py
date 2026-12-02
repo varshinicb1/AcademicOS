@@ -614,13 +614,18 @@ def init_runtime(config: Optional[Config] = None) -> None:
         audit=pillar_routes._audit,
         consent=pillar_routes._consents,
     )
-    if cfg.llm_api_key:
+    from ..llm.factory import build_llm, provider_name
+    if cfg.llm_api_key or provider_name() == "anthropic":
         from ..agents.critic import SarvamCritic
-        from ..llm.sarvam import SarvamLLM
 
-        llm = SarvamLLM(api_key=cfg.llm_api_key, base_url=cfg.llm_base_url,
-                        model=cfg.llm_model, timeout=cfg.llm_timeout)
-        if llm.available:
+        if provider_name() == "anthropic":
+            llm = build_llm("small")
+        else:          # the configured Sarvam-compatible endpoint, now behind the same governor
+            from ..llm.governor import GovernedLLM
+            from ..llm.sarvam import SarvamLLM
+            llm = GovernedLLM(SarvamLLM(api_key=cfg.llm_api_key, base_url=cfg.llm_base_url,
+                                        model=cfg.llm_model, timeout=cfg.llm_timeout))
+        if llm is not None and llm.available:
             _critic = SarvamCritic(llm, **cfg.critic_weights,
                                    retrieve_threshold=cfg.critic_retrieve_threshold)
 
@@ -670,7 +675,8 @@ def health_llm() -> dict:
     limitation, not an oversight: a "global" view needs a metrics backend, and
     this exists so the question is answerable at all before one is added.
     """
-    return TELEMETRY.summary()
+    from ..llm.factory import health
+    return {**TELEMETRY.summary(), **health()}
 
 
 # Durability-critical stores (see AGENTS.md's storage inventory and

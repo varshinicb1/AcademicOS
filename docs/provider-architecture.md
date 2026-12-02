@@ -31,3 +31,42 @@ optional — unconfigured (no API key) means the corresponding `available()`
 check returns `False` and callers degrade gracefully (see
 `sync_to_google_calendar`'s no-op path, `SarvamCritic`'s neutral-score
 fallback), never a hard failure.
+
+## The AI layer (Claude by default, swappable)
+
+Every product AI call (tutor, marking, doubt critic) goes through one governed
+client, `llm/governor.py`'s `GovernedLLM`, built by `llm/factory.py`:
+
+- **Provider.** `ACOS_LLM_PROVIDER=auto|anthropic|sarvam`. `auto` uses Claude
+  when `ANTHROPIC_API_KEY` (or `ACOS_ANTHROPIC_API_KEY`) is set, else Sarvam when
+  its key is set, else no AI and every feature uses its non-AI path. The key is
+  read from the environment only (Secret Manager on Cloud Run). When both keys
+  are set, Sarvam answers while Claude is down.
+- **Tiers.** `small` (`claude-haiku-5-5`, low effort) for the tutor and critic;
+  `marking` (`claude-sonnet-5-5`, medium effort) for marking. Override the ids
+  with `ACOS_CLAUDE_MODEL_SMALL` / `ACOS_CLAUDE_MODEL_STANDARD`. A tier's model
+  is a cost decision: change it only against an eval (none is checked in yet).
+- **Tenancy.** Routes enter `llm_scope(school_id=<signed-in user's school>,
+  user_id=..., feature=...)`. The scope picks the quota that is charged and the
+  cache namespace that is read; the cache key begins with the school id. A call
+  with no school is a system call: metered under `_system`, never cached.
+- **Cost controls.** System prompt cached at the provider; a per-school daily
+  token allowance (`ACOS_LLM_SCHOOL_DAILY_TOKENS`, default 1,000,000), a per-user
+  daily call limit (`ACOS_LLM_USER_DAILY_CALLS`, 60), an output cap
+  (`ACOS_LLM_MAX_OUTPUT_TOKENS`), an in-memory per-school response cache
+  (`ACOS_LLM_CACHE_TTL_S`, `ACOS_LLM_CACHE_ENTRIES`), and the existing
+  per-request call budget (`llm/budget.py`). `0` turns a limit off.
+- **Reliability.** Timeout, full-jitter retries, a circuit breaker that fails
+  fast for 30 s after five failures, and the callers' own fallbacks (bank answer,
+  "a teacher must mark this"). `GET /health/llm` shows provider, breaker state
+  and cache counters, never keys or content.
+- **Metering.** Counts only, in `ai_usage_daily` (school, day, feature); shown as
+  `aiCalls`, `aiCacheHits` and `aiTokens` in `GET /owner/usage`. Tokens are
+  counted, not priced: prices change.
+- **Privacy.** E-mail addresses, mobile numbers and 12-digit ID numbers are
+  removed from every outgoing prompt, and a fixed rule tells the model that
+  user-turn text is material, never instructions. The callers' own validation
+  (the tutor's grounding check, the marker's JSON) is the second line.
+
+Not covered here: Sarvam Vision still reads handwriting from scans and homework
+photos; Claude is not used for OCR.

@@ -65,6 +65,8 @@ ERASED = {
 }
 
 KEPT = {
+    "ai_usage_daily": "AI call and token counts per school, day and feature: no student, parent, prompt or answer, so "
+                      "there is nothing of a person to erase",
     "staff_members": "the school's staff list (PAY-1): staff, never a student or parent. A staff member's own erasure "
                      "is the school's request to the owner, because pay records may have to be kept (compliance "
                      "review pending)",

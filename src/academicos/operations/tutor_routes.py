@@ -18,6 +18,7 @@ from ..assessment.users import User
 from ..curriculum import routes as cr
 from ..curriculum.schemas import Camel
 from ..llm.budget import LLMBudgetExceeded, llm_budget
+from ..llm.governor import llm_scope
 from . import homework_routes as hr
 from .routes import notify_safely, store
 from .tutor import (
@@ -31,9 +32,8 @@ router = APIRouter(prefix="/api/v1")
 def get_llm() -> Any:
     """The AI provider, or None when no key is configured (the tutor then
     shows bank answers as they stand). Tests replace this."""
-    from ..llm.sarvam import SarvamLLM
-    llm = SarvamLLM()
-    return llm if llm.available else None
+    from ..llm.factory import build_llm
+    return build_llm("small")
 
 
 class _Req(Camel):
@@ -123,7 +123,8 @@ def ask(req: AskRequest, current: User = Depends(get_current_user)) -> dict:
     except HTTPException:
         bank = []
     try:
-        with llm_budget(2, label="tutor"):
+        with llm_budget(2, label="tutor"), llm_scope(school_id=current.school_id, user_id=current.id,
+                                                       feature="tutor"):
             reply = answer_doubt(doubt, subject=hr.bank_subject(req.subject), grade=grade, bank=bank,
                                  withheld=_withheld(current, section.id), llm=get_llm())
     except LLMBudgetExceeded:

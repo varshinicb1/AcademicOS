@@ -18913,8 +18913,23 @@ export interface components {
         UsageFigures: {
             /** Activestudents */
             activeStudents: number;
+            /**
+             * Aicachehits
+             * @default 0
+             */
+            aiCacheHits: number;
+            /**
+             * Aicalls
+             * @default 0
+             */
+            aiCalls: number;
             /** Aireadsubmissions */
             aiReadSubmissions: number;
+            /**
+             * Aitokens
+             * @default 0
+             */
+            aiTokens: number;
             /** Doubtsanswered */
             doubtsAnswered: number;
             /** Doubtsasked */
