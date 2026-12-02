@@ -5,6 +5,7 @@ import '../shared/widgets/common_widgets.dart';
 import '../shared/widgets/shell.dart';
 import 'dashboard_card.dart' show friendlyDate;
 import 'ops_api.dart';
+import 'inline_message.dart';
 import 'strings.dart';
 
 String privacyKindLabel(String k) => switch (k) {
@@ -235,7 +236,7 @@ class _NewRequestDialogState extends State<_NewRequestDialog> {
             if (_error != null)
               Padding(
                   padding: const EdgeInsets.only(top: 12),
-                  child: Text(_error!, key: const ValueKey('request-error'))),
+                  child: InlineMessage(_error!, isError: true, key: const ValueKey('request-error'))),
           ]),
         ),
         actions: [
@@ -309,7 +310,7 @@ class _ResolveDialogState extends State<_ResolveDialog> {
             if (_error != null)
               Padding(
                   padding: const EdgeInsets.only(top: 12),
-                  child: Text(_error!, key: const ValueKey('resolve-error'))),
+                  child: InlineMessage(_error!, isError: true, key: const ValueKey('resolve-error'))),
           ]),
         ),
         actions: [
@@ -385,7 +386,7 @@ class _PrivacyIncidentsTabState extends State<PrivacyIncidentsTab> {
         label: Text(tr('Log an incident')),
       ),
       if (_note != null)
-        Padding(padding: const EdgeInsets.only(top: 12), child: Text(_note!, key: const ValueKey('incident-note'))),
+        Padding(padding: const EdgeInsets.only(top: 12), child: InlineMessage(_note!, key: const ValueKey('incident-note'))),
       const SizedBox(height: 16),
       if (rows.isEmpty)
         EmptyState(
@@ -528,7 +529,7 @@ class _NewIncidentDialogState extends State<_NewIncidentDialog> {
             if (_error != null)
               Padding(
                   padding: const EdgeInsets.only(top: 12),
-                  child: Text(_error!, key: const ValueKey('incident-error'))),
+                  child: InlineMessage(_error!, isError: true, key: const ValueKey('incident-error'))),
           ]),
         ),
         actions: [

@@ -23,6 +23,7 @@ void main() {
     test('signed-out online user stays on the sign-in screen and legal docs', () {
       const public = [
         '/login', '/settings/login', '/settings/legal/privacy', '/settings/legal/terms',
+        '/verify', '/verify/K7M2-9QPA',
       ];
       for (final loc in public) {
         expect(authRedirect(loc, signedIn: false, offlineBuild: false), isNull,
