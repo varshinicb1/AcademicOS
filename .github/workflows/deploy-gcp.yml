@@ -420,11 +420,24 @@ jobs:
           CLAM_IMAGE="${AR_IMAGE%/*}/clamav:${GITHUB_SHA}"
           ENV_VARS="$ENV_VARS@ACOS_CLAMD_HOST=127.0.0.1@ACOS_CLAMD_PORT=3310"
 
+          # A service first deployed with one container has an unnamed-by-us container (named
+          # "<service>-1"). Naming ours "backend" would ADD a second container with a port, and
+          # Cloud Run refuses "exactly one container with an exposed port". Remove any container
+          # that is not one of ours; empty on a first deploy.
+          REMOVE=""
+          for c in $(gcloud run services describe "$SERVICE" --project "$PROJECT_ID" --region "$REGION" \
+                       --format='value(spec.template.spec.containers[].name)' 2>/dev/null | tr ';' ' '); do
+            case "$c" in backend|clamav) ;; *) REMOVE="${REMOVE:+$REMOVE,}$c" ;; esac
+          done
+          REMOVE_FLAG=""
+          if [ -n "$REMOVE" ]; then echo "removing old container(s): $REMOVE"; REMOVE_FLAG="--remove-containers=$REMOVE"; fi
+
           gcloud run deploy "$SERVICE" \
             --project "$PROJECT_ID" \
             --region "$REGION" \
             --platform=managed \
             --quiet \
+            $REMOVE_FLAG \
             --allow-unauthenticated \
             --concurrency=40 \
             --timeout=300 \
