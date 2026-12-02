@@ -6931,6 +6931,131 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/privacy/breaches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Breaches */
+        get: operations["list_breaches_api_v1_privacy_breaches_get"];
+        put?: never;
+        /**
+         * Add Breach
+         * @description Start the clock. `awareAt` is when the school first knew, and defaults to now: the 6-hour CERT-In
+         *     period runs from awareness, not from the end of the investigation. Write no student's name in the
+         *     summary; a count goes in studentsAffected.
+         */
+        post: operations["add_breach_api_v1_privacy_breaches_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/privacy/breaches/{breach_id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Close Breach
+         * @description Close an incident once every step is recorded (sent, or marked not needed with a reason).
+         */
+        post: operations["close_breach_api_v1_privacy_breaches__breach_id__close_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/privacy/breaches/{breach_id}/steps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record Step
+         * @description Record that a notice went out, when. A step marked 'not needed' needs a reason. The first record of a
+         *     step stands (409 after), so the time a notice went out cannot be rewritten. Close the incident with
+         *     POST .../close once every step is recorded.
+         */
+        post: operations["record_step_api_v1_privacy_breaches__breach_id__steps_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/privacy/inventory": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Inventory */
+        get: operations["inventory_api_v1_privacy_inventory_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/privacy/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Requests */
+        get: operations["list_requests_api_v1_privacy_requests_get"];
+        put?: never;
+        /**
+         * Add Request
+         * @description Record a request on the day it ARRIVED. The due date counts from that day, so a request taken
+         *     on paper last week is entered with last week's date, not today's.
+         */
+        post: operations["add_request_api_v1_privacy_requests_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/privacy/requests/{request_id}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Resolve Request
+         * @description Close a request with what was done. A refusal or a partial answer needs its reason in the note.
+         *     The first answer stands: closing a closed request is a 409.
+         */
+        post: operations["resolve_request_api_v1_privacy_requests__request_id__resolve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/qbank/coverage-map": {
         parameters: {
             query?: never;
@@ -9122,6 +9247,54 @@ export interface components {
             subjectId: string;
             /** Title */
             title: string;
+        };
+        /** BreachOut */
+        BreachOut: {
+            /** Awareat */
+            awareAt: string;
+            /** Boardreportdueat */
+            boardReportDueAt: string;
+            /** Certindueat */
+            certInDueAt: string;
+            /** Closedat */
+            closedAt?: string | null;
+            /** Id */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Occurredat */
+            occurredAt?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "overdue" | "closed";
+            /** Steps */
+            steps: components["schemas"]["StepOut"][];
+            /** Studentsaffected */
+            studentsAffected?: number | null;
+            /** Summary */
+            summary: string;
+        };
+        /** BreachStepRequest */
+        BreachStepRequest: {
+            /** Doneat */
+            doneAt?: string | null;
+            /**
+             * Notneeded
+             * @default false
+             */
+            notNeeded: boolean;
+            /**
+             * Reason
+             * @default
+             */
+            reason: string;
+            /**
+             * Step
+             * @enum {string}
+             */
+            step: "cert_in_reported" | "board_intimated" | "board_report_filed" | "school_informed" | "guardians_informed";
         };
         /** BufferBody */
         BufferBody: {
@@ -11829,6 +12002,38 @@ export interface components {
             /** Unitscreated */
             unitsCreated: number;
         };
+        /** InventoryItem */
+        InventoryItem: {
+            /** Children */
+            children: boolean;
+            /** Data */
+            data: string;
+            /** Erasedonrequest */
+            erasedOnRequest: boolean;
+            /** Id */
+            id: string;
+            /** Processors */
+            processors: string[];
+            /** Purpose */
+            purpose: string;
+            /** Retention */
+            retention: string;
+            /** Retentionset */
+            retentionSet: boolean;
+            /** Storedin */
+            storedIn: string;
+            /** Whose */
+            whose: string;
+        };
+        /** InventoryResponse */
+        InventoryResponse: {
+            /** Items */
+            items: components["schemas"]["InventoryItem"][];
+            /** Never */
+            never: string[];
+            /** Retentionunset */
+            retentionUnset: number;
+        };
         /** InviteCreateRequest */
         InviteCreateRequest: {
             /** Email */
@@ -12582,6 +12787,47 @@ export interface components {
             role: string;
             /** Sectionid */
             sectionId?: string | null;
+        };
+        /** NewBreach */
+        NewBreach: {
+            /** Awareat */
+            awareAt?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "data_breach" | "data_leak" | "unauthorised_access" | "identity_theft" | "phishing" | "other";
+            /** Occurredat */
+            occurredAt?: string | null;
+            /** Studentsaffected */
+            studentsAffected?: number | null;
+            /**
+             * Summary
+             * @default
+             */
+            summary: string;
+        };
+        /** NewRequest */
+        NewRequest: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "access" | "correction" | "erasure" | "grievance" | "nomination";
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+            /** Receivedon */
+            receivedOn?: string | null;
+            /**
+             * Requesterrole
+             * @enum {string}
+             */
+            requesterRole: "parent" | "guardian" | "student" | "school";
+            /** Subjectuserid */
+            subjectUserId?: string | null;
         };
         /** NodeQuery */
         NodeQuery: {
@@ -13764,6 +14010,47 @@ export interface components {
             truncated: boolean;
             upload: components["schemas"]["UploadOut"];
         };
+        /** PrivacyRequestOut */
+        PrivacyRequestOut: {
+            /** Closedon */
+            closedOn?: string | null;
+            /** Daysleft */
+            daysLeft?: number | null;
+            /** Dueon */
+            dueOn: string;
+            /** Id */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Note */
+            note: string;
+            /** Outcome */
+            outcome?: string | null;
+            /** Outcomenote */
+            outcomeNote?: string | null;
+            /** Receivedon */
+            receivedOn: string;
+            /** Requesterrole */
+            requesterRole: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "overdue" | "closed";
+            /** Subjectuserid */
+            subjectUserId?: string | null;
+        };
+        /** PrivacyRequestsResponse */
+        PrivacyRequestsResponse: {
+            /** Open */
+            open: number;
+            /** Overdue */
+            overdue: number;
+            /** Requests */
+            requests: components["schemas"]["PrivacyRequestOut"][];
+            /** Today */
+            today: string;
+        };
         /** ProcessSessionResponse */
         ProcessSessionResponse: {
             /** Items */
@@ -14582,6 +14869,16 @@ export interface components {
             reason: string;
             /** Subtopicid */
             subtopicId: string;
+        };
+        /** ResolveRequest */
+        ResolveRequest: {
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "done" | "partly_done" | "refused";
+            /** Outcomenote */
+            outcomeNote: string;
         };
         /** RespondRequest */
         RespondRequest: {
@@ -16380,6 +16677,30 @@ export interface components {
             paidPaise: number;
             /** Status */
             status: string;
+        };
+        /** StepOut */
+        StepOut: {
+            /** Doneat */
+            doneAt?: string | null;
+            /** Dueat */
+            dueAt?: string | null;
+            /**
+             * Late
+             * @default false
+             */
+            late: boolean;
+            /**
+             * Notneeded
+             * @default false
+             */
+            notNeeded: boolean;
+            /**
+             * Reason
+             * @default
+             */
+            reason: string;
+            /** Step */
+            step: string;
         };
         /** StudentAttendanceResponse */
         StudentAttendanceResponse: {
@@ -29975,6 +30296,233 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PracticeResultResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_breaches_api_v1_privacy_breaches_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BreachOut"][];
+                };
+            };
+        };
+    };
+    add_breach_api_v1_privacy_breaches_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewBreach"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BreachOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    close_breach_api_v1_privacy_breaches__breach_id__close_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                breach_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BreachOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    record_step_api_v1_privacy_breaches__breach_id__steps_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                breach_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BreachStepRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BreachOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    inventory_api_v1_privacy_inventory_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InventoryResponse"];
+                };
+            };
+        };
+    };
+    list_requests_api_v1_privacy_requests_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrivacyRequestsResponse"];
+                };
+            };
+        };
+    };
+    add_request_api_v1_privacy_requests_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrivacyRequestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resolve_request_api_v1_privacy_requests__request_id__resolve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResolveRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrivacyRequestOut"];
                 };
             };
             /** @description Validation Error */

@@ -2591,6 +2591,138 @@
         "title": "BookResponse",
         "type": "object"
       },
+      "BreachOut": {
+        "properties": {
+          "awareAt": {
+            "title": "Awareat",
+            "type": "string"
+          },
+          "boardReportDueAt": {
+            "title": "Boardreportdueat",
+            "type": "string"
+          },
+          "certInDueAt": {
+            "title": "Certindueat",
+            "type": "string"
+          },
+          "closedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closedat"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "occurredAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Occurredat"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "overdue",
+              "closed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/StepOut"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "studentsAffected": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Studentsaffected"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "awareAt",
+          "summary",
+          "certInDueAt",
+          "boardReportDueAt",
+          "steps",
+          "status"
+        ],
+        "title": "BreachOut",
+        "type": "object"
+      },
+      "BreachStepRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "doneAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doneat"
+          },
+          "notNeeded": {
+            "default": false,
+            "title": "Notneeded",
+            "type": "boolean"
+          },
+          "reason": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Reason",
+            "type": "string"
+          },
+          "step": {
+            "enum": [
+              "cert_in_reported",
+              "board_intimated",
+              "board_report_filed",
+              "school_informed",
+              "guardians_informed"
+            ],
+            "title": "Step",
+            "type": "string"
+          }
+        },
+        "required": [
+          "step"
+        ],
+        "title": "BreachStepRequest",
+        "type": "object"
+      },
       "BufferBody": {
         "additionalProperties": false,
         "properties": {
@@ -9851,6 +9983,96 @@
         "title": "IngestTocResponse",
         "type": "object"
       },
+      "InventoryItem": {
+        "properties": {
+          "children": {
+            "title": "Children",
+            "type": "boolean"
+          },
+          "data": {
+            "title": "Data",
+            "type": "string"
+          },
+          "erasedOnRequest": {
+            "title": "Erasedonrequest",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "processors": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Processors",
+            "type": "array"
+          },
+          "purpose": {
+            "title": "Purpose",
+            "type": "string"
+          },
+          "retention": {
+            "title": "Retention",
+            "type": "string"
+          },
+          "retentionSet": {
+            "title": "Retentionset",
+            "type": "boolean"
+          },
+          "storedIn": {
+            "title": "Storedin",
+            "type": "string"
+          },
+          "whose": {
+            "title": "Whose",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "data",
+          "whose",
+          "purpose",
+          "storedIn",
+          "processors",
+          "retention",
+          "retentionSet",
+          "erasedOnRequest",
+          "children"
+        ],
+        "title": "InventoryItem",
+        "type": "object"
+      },
+      "InventoryResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/InventoryItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "never": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Never",
+            "type": "array"
+          },
+          "retentionUnset": {
+            "title": "Retentionunset",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "never",
+          "retentionUnset"
+        ],
+        "title": "InventoryResponse",
+        "type": "object"
+      },
       "InviteCreateRequest": {
         "properties": {
           "email": {
@@ -11990,6 +12212,130 @@
           "role"
         ],
         "title": "MyTimetableResponse",
+        "type": "object"
+      },
+      "NewBreach": {
+        "additionalProperties": false,
+        "properties": {
+          "awareAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Awareat"
+          },
+          "kind": {
+            "enum": [
+              "data_breach",
+              "data_leak",
+              "unauthorised_access",
+              "identity_theft",
+              "phishing",
+              "other"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "occurredAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Occurredat"
+          },
+          "studentsAffected": {
+            "anyOf": [
+              {
+                "maximum": 10000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Studentsaffected"
+          },
+          "summary": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "NewBreach",
+        "type": "object"
+      },
+      "NewRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "access",
+              "correction",
+              "erasure",
+              "grievance",
+              "nomination"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "note": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Note",
+            "type": "string"
+          },
+          "receivedOn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Receivedon"
+          },
+          "requesterRole": {
+            "enum": [
+              "parent",
+              "guardian",
+              "student",
+              "school"
+            ],
+            "title": "Requesterrole",
+            "type": "string"
+          },
+          "subjectUserId": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subjectuserid"
+          }
+        },
+        "required": [
+          "kind",
+          "requesterRole"
+        ],
+        "title": "NewRequest",
         "type": "object"
       },
       "NodeQuery": {
@@ -15024,6 +15370,140 @@
         "title": "PreviewOut",
         "type": "object"
       },
+      "PrivacyRequestOut": {
+        "properties": {
+          "closedOn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closedon"
+          },
+          "daysLeft": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Daysleft"
+          },
+          "dueOn": {
+            "title": "Dueon",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcome"
+          },
+          "outcomeNote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcomenote"
+          },
+          "receivedOn": {
+            "title": "Receivedon",
+            "type": "string"
+          },
+          "requesterRole": {
+            "title": "Requesterrole",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "overdue",
+              "closed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "subjectUserId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subjectuserid"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "requesterRole",
+          "receivedOn",
+          "dueOn",
+          "note",
+          "status"
+        ],
+        "title": "PrivacyRequestOut",
+        "type": "object"
+      },
+      "PrivacyRequestsResponse": {
+        "properties": {
+          "open": {
+            "title": "Open",
+            "type": "integer"
+          },
+          "overdue": {
+            "title": "Overdue",
+            "type": "integer"
+          },
+          "requests": {
+            "items": {
+              "$ref": "#/components/schemas/PrivacyRequestOut"
+            },
+            "title": "Requests",
+            "type": "array"
+          },
+          "today": {
+            "title": "Today",
+            "type": "string"
+          }
+        },
+        "required": [
+          "today",
+          "requests",
+          "open",
+          "overdue"
+        ],
+        "title": "PrivacyRequestsResponse",
+        "type": "object"
+      },
       "ProcessSessionResponse": {
         "properties": {
           "items": {
@@ -17428,6 +17908,32 @@
           "mode"
         ],
         "title": "RescheduleResultResponse",
+        "type": "object"
+      },
+      "ResolveRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "outcome": {
+            "enum": [
+              "done",
+              "partly_done",
+              "refused"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "outcomeNote": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Outcomenote",
+            "type": "string"
+          }
+        },
+        "required": [
+          "outcome",
+          "outcomeNote"
+        ],
+        "title": "ResolveRequest",
         "type": "object"
       },
       "RespondRequest": {
@@ -21810,6 +22316,56 @@
           "status"
         ],
         "title": "StatementRow",
+        "type": "object"
+      },
+      "StepOut": {
+        "properties": {
+          "doneAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doneat"
+          },
+          "dueAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dueat"
+          },
+          "late": {
+            "default": false,
+            "title": "Late",
+            "type": "boolean"
+          },
+          "notNeeded": {
+            "default": false,
+            "title": "Notneeded",
+            "type": "boolean"
+          },
+          "reason": {
+            "default": "",
+            "title": "Reason",
+            "type": "string"
+          },
+          "step": {
+            "title": "Step",
+            "type": "string"
+          }
+        },
+        "required": [
+          "step"
+        ],
+        "title": "StepOut",
         "type": "object"
       },
       "StudentAttendanceResponse": {
@@ -44620,6 +45176,318 @@
           }
         ],
         "summary": "Submit Practice"
+      }
+    },
+    "/api/v1/privacy/breaches": {
+      "get": {
+        "operationId": "list_breaches_api_v1_privacy_breaches_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BreachOut"
+                  },
+                  "title": "Response List Breaches Api V1 Privacy Breaches Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Breaches"
+      },
+      "post": {
+        "description": "Start the clock. `awareAt` is when the school first knew, and defaults to now: the 6-hour CERT-In\nperiod runs from awareness, not from the end of the investigation. Write no student's name in the\nsummary; a count goes in studentsAffected.",
+        "operationId": "add_breach_api_v1_privacy_breaches_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewBreach"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BreachOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Breach"
+      }
+    },
+    "/api/v1/privacy/breaches/{breach_id}/close": {
+      "post": {
+        "description": "Close an incident once every step is recorded (sent, or marked not needed with a reason).",
+        "operationId": "close_breach_api_v1_privacy_breaches__breach_id__close_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "breach_id",
+            "required": true,
+            "schema": {
+              "title": "Breach Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BreachOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Close Breach"
+      }
+    },
+    "/api/v1/privacy/breaches/{breach_id}/steps": {
+      "post": {
+        "description": "Record that a notice went out, when. A step marked 'not needed' needs a reason. The first record of a\nstep stands (409 after), so the time a notice went out cannot be rewritten. Close the incident with\nPOST .../close once every step is recorded.",
+        "operationId": "record_step_api_v1_privacy_breaches__breach_id__steps_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "breach_id",
+            "required": true,
+            "schema": {
+              "title": "Breach Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BreachStepRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BreachOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Record Step"
+      }
+    },
+    "/api/v1/privacy/inventory": {
+      "get": {
+        "operationId": "inventory_api_v1_privacy_inventory_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventoryResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Inventory"
+      }
+    },
+    "/api/v1/privacy/requests": {
+      "get": {
+        "operationId": "list_requests_api_v1_privacy_requests_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrivacyRequestsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Requests"
+      },
+      "post": {
+        "description": "Record a request on the day it ARRIVED. The due date counts from that day, so a request taken\non paper last week is entered with last week's date, not today's.",
+        "operationId": "add_request_api_v1_privacy_requests_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrivacyRequestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Request"
+      }
+    },
+    "/api/v1/privacy/requests/{request_id}/resolve": {
+      "post": {
+        "description": "Close a request with what was done. A refusal or a partial answer needs its reason in the note.\nThe first answer stands: closing a closed request is a 409.",
+        "operationId": "resolve_request_api_v1_privacy_requests__request_id__resolve_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "title": "Request Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolveRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrivacyRequestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Resolve Request"
       }
     },
     "/api/v1/qbank/coverage-map": {

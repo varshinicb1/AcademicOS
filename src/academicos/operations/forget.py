@@ -86,6 +86,11 @@ KEPT = {
     "fee_receipt_counters": "the school's last receipt number; no student or parent",
     "pilot_agreements": "the school's acceptance of the pilot agreement, a legal record; names the staff member "
                         "who accepted it, no student or parent",
+    "privacy_requests": "the school's register of data-principal requests (COMP-1): ids, dates and an outcome, "
+                        "no name, phone or email; the school's evidence that it answered on time, so it stays",
+    "breach_incidents": "the school's register of breaches (COMP-1): kind, times and a count of students, "
+                        "no student named",
+    "breach_steps": "which breach notices went out and when (COMP-1); no student or parent",
 }
 
 
