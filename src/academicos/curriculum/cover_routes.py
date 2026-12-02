@@ -749,7 +749,34 @@ def declare_closure(academic_year_id: str, req: ClosureRequest,
     _audit("closure_declared", principal, {"academicYearId": academic_year_id, "date": req.date,
                                            "reason": req.reason, "lostPeriods": len(lost),
                                            "plansReflowed": reflowed, "sectionIds": req.section_ids})
+    _tell_closed_classes(store, principal, academic_year_id, req.date, req.reason, only)
     return ClosureResponse(lost_periods=len(lost), holiday_added=holiday_added, plans_reflowed=reflowed)
+
+
+def _tell_closed_classes(store, principal: User, academic_year_id: str, day: str, reason: str,
+                         only: Optional[set[str]]) -> None:
+    """Tell each closed section's students and their parents, once per section and day (a repeat of the
+    same closure notifies nobody twice). Never breaks the closure: notifying is best effort."""
+    try:
+        from ..operations.routes import notify_parents_safely, notify_safely
+        sections = ([store.get_section(s) for s in only] if only is not None else
+                    [sec for g in store.grades_for_year(academic_year_id) for sec in store.sections_for_grade(g.id)])
+        for section in sections:
+            if section is None or section.school_id != principal.school_id:
+                continue
+            students = [e.student_id for e in store.enrollments_for_section(section.id)]
+            if not students:
+                continue
+            grade = store.get_grade(section.grade_id)
+            label = f"{grade.number}-{section.name}" if grade else section.name
+            params = {"date": day, "section": label, "reason": reason}
+            key = f"closure:{day}:{section.id}"
+            notify_safely(school_id=principal.school_id, user_ids=students, kind="school_day_closed", params=params,
+                          link="/my-timetable", dedupe_key=key)
+            notify_parents_safely(school_id=principal.school_id, student_ids=students, kind="school_day_closed",
+                                  params=params, dedupe_key=key)
+    except Exception:  # noqa: BLE001
+        logging.getLogger(__name__).warning("could not tell the closed classes about %s", day, exc_info=True)
 
 
 # ---------------- the day ----------------

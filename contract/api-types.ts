@@ -8792,6 +8792,8 @@ export interface components {
              */
             fillFromOutsideScope: boolean;
             scope?: components["schemas"]["TemplateScope"] | null;
+            /** Syllabuslockid */
+            syllabusLockId?: string | null;
         };
         /** BalanceResponse */
         BalanceResponse: {

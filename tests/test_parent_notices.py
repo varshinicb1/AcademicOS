@@ -79,3 +79,21 @@ def test_a_parent_hears_a_holiday_and_a_timetable_change_in_their_own_language(w
     [week] = _items(w, _h(mum), "timetable_published")
     assert week["title"] == "समय-सारिणी बदली" and week["link"] == "/my-children"
     assert len(_items(w, w.stu, "timetable_published")) == 1
+
+
+def test_a_closure_tells_the_closed_classes_students_and_parents_once(w):
+    from test_cover_routes import BASE
+    sid, mum = _parent(w)
+    mum_h = {"Authorization": f"Bearer {mum['token']}"}
+    body = {"date": "2026-06-02", "reason": "heavy rain"}
+    assert w.c.post(f"{BASE}/academic-years/{w.year}/closures", json=body, headers=w.p).status_code == 200
+    for who in (w.stu, mum_h):
+        got = _items(w, who, "school_day_closed")
+        assert len(got) == 1 and "heavy rain" in (got[0].get("body") or "") + (got[0].get("title") or "")
+    # the same closure sent again notifies nobody twice
+    w.c.post(f"{BASE}/academic-years/{w.year}/closures", json=body, headers=w.p)
+    assert len(_items(w, w.stu, "school_day_closed")) == 1
+    # a closure of other classes only does not reach this student
+    other = {"date": "2026-06-03", "reason": "class 9 trip", "sectionIds": [w.a9]}
+    assert w.c.post(f"{BASE}/academic-years/{w.year}/closures", json=other, headers=w.p).status_code == 200
+    assert len(_items(w, w.stu, "school_day_closed")) == 1

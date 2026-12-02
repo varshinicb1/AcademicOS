@@ -1705,6 +1705,18 @@
                 "type": "null"
               }
             ]
+          },
+          "syllabusLockId": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Syllabuslockid"
           }
         },
         "title": "AvailabilityRequest",
