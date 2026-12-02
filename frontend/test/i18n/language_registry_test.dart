@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:academicos/presentation/workspace/strings.dart';
 
+import 'package:academicos/presentation/workspace/strings_te_review.dart';
+
 import '../support/real_di.dart';
 
 void main() {
@@ -49,5 +51,15 @@ void main() {
     setUiLanguage('hi');
     expect(uiHindi, isTrue);
     expect(tr('My week'), 'मेरा सप्ताह');
+  });
+
+  test('Telugu is offered but marked unreviewed, and anything it lacks reads in English', () {
+    registerTelugu();
+    expect(uiLanguageChoices()['te'], 'తెలుగు (Telugu, not yet reviewed)');
+    expect(teluguLanguage.reviewed, isFalse);
+    setUiLanguage('te');
+    expect(tr('Ask the tutor'), 'ట్యూటర్‌ను అడగండి');
+    expect(trf('{student} may need support', {'student': 'Ravi'}), 'Raviకు సహాయం అవసరం కావచ్చు');
+    expect(tr('A string Telugu lacks'), 'A string Telugu lacks');
   });
 }

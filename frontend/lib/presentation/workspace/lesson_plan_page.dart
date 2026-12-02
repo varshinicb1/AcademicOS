@@ -635,6 +635,7 @@ class _PlanAllState extends State<_PlanAll> {
           onChanged: _busy ? null : (v) => setState(() => _fit = v ?? false),
           title: Text(tr('Fit each syllabus into the periods left (fewer periods per subtopic, at least one)')),
         ),
+        const Gap(12),
         FilledButton(
           key: const ValueKey('plan-all-run'),
           onPressed: _busy ? null : _run,

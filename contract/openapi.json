@@ -27135,6 +27135,18 @@
             "title": "Aireadsubmissions",
             "type": "integer"
           },
+          "doubtsAnswered": {
+            "title": "Doubtsanswered",
+            "type": "integer"
+          },
+          "doubtsAsked": {
+            "title": "Doubtsasked",
+            "type": "integer"
+          },
+          "doubtsDeclined": {
+            "title": "Doubtsdeclined",
+            "type": "integer"
+          },
           "homeworkSubmitted": {
             "title": "Homeworksubmitted",
             "type": "integer"
@@ -27163,6 +27175,9 @@
           "practiceSetsDone",
           "homeworkSubmitted",
           "aiReadSubmissions",
+          "doubtsAsked",
+          "doubtsAnswered",
+          "doubtsDeclined",
           "teacherMinutesSavedEstimated"
         ],
         "title": "UsageFigures",
