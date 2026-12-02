@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/release_scope.dart';
 import '../../../data/datasources/api/pillar_api.dart';
+import '../../workspace/strings.dart';
 
 /// What the school is paying for, per term: which classes have had a paper
 /// set, the time the product saved on them, and what its question bank holds
@@ -51,29 +52,28 @@ class InsightsCard extends StatelessWidget {
   /// scope").
   static const _grades = releaseGrades;
 
-  static const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-                          'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  static const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
   /// "2026-04-01" -> "1 Apr 2026"; anything else is shown as it came.
   static String _date(String iso) {
     final d = DateTime.tryParse(iso);
-    return d == null ? iso : '${d.day} ${_months[d.month - 1]} ${d.year}';
+    return d == null ? iso : '${d.day} ${tr(_months[d.month - 1])} ${d.year}';
   }
 
-  static String _papers(int n) => n == 1 ? '1 paper' : '$n papers';
+  static String _papers(int n) => n == 1 ? tr('1 paper') : trf('{n} papers', {'n': n});
 
   /// One line a principal can read without opening anything: how much the
   /// bank holds for the classes we sell, and how many of those pairs have
   /// nothing at all. The gap is stated, not left to be inferred from a list
   /// nobody expands.
   static String _bankSummary(List<CatalogEntry> rows) {
-    if (rows.isEmpty) return 'No questions for any class yet.';
+    if (rows.isEmpty) return tr('No questions for any class yet.');
     final total = rows.fold<int>(0, (s, e) => s + e.questionCount);
     final empty = rows.where((e) => e.questionCount == 0).length;
     final gap = empty == 0
         ? ''
-        : ', $empty of ${rows.length} class-subject pairs with no questions yet';
-    return '$total questions across ${rows.length} class-subject pairs$gap.';
+        : trf(', {empty} of {n} class-subject pairs with no questions yet', {'empty': empty, 'n': rows.length});
+    return trf('{total} questions across {n} class-subject pairs{gap}.', {'total': total, 'n': rows.length, 'gap': gap});
   }
 
   /// What the saving is the baseline less: the teachers' own time making
@@ -82,26 +82,23 @@ class InsightsCard extends StatelessWidget {
     final n = timing.papersWithTeacherTime;
     final median = timing.medianTeacherMinutes;
     if (n == 0 || median == null) {
-      return 'No teacher time was measured on these papers, so each counts the whole baseline.';
+      return tr('No teacher time was measured on these papers, so each counts the whole baseline.');
     }
     final rest = timing.papers - n;
-    return 'Teachers took a median of ${median.toStringAsFixed(median < 10 ? 1 : 0)} minutes a paper, '
-        'from opening the builder to generating the paper (measured on $n of ${_papers(timing.papers)})'
-        '${rest > 0 ? '; the other ${_papers(rest)} count the whole baseline' : ''}.';
+    return trf('Teachers took a median of {median} minutes a paper, from opening the builder to generating the paper (measured on {n} of {papers}){rest}.', {'median': median.toStringAsFixed(median < 10 ? 1 : 0), 'n': n, 'papers': _papers(timing.papers), 'rest': rest > 0 ? trf('; the other {papers} count the whole baseline', {'papers': _papers(rest)}) : ''});
   }
 
   /// The exam coverage line, read unopened.
   String _coverageSummary() {
     final cov = timing.examCoverage;
-    final when = timing.isTerm ? 'this term' : 'so far';
-    final set = '${_papers(timing.papers)} set $when.';
+    final when = timing.isTerm ? tr('this term') : tr('so far');
+    final set = trf('{papers} set {when}.', {'papers': _papers(timing.papers), 'when': when});
     // Only when the school really has no classes for the year: with its
     // classes set up and no term, this read "Set up your classes and
     // subjects for this year in calendar setup", which was false and named
     // a screen the web app does not have (audit D43).
     if (!cov.classesDeclared) {
-      return '$set This year has no classes set up yet, so the classes still without a paper '
-          'cannot be listed.';
+      return trf('{set} This year has no classes set up yet, so the classes still without a paper cannot be listed.', {'set': set});
     }
     // Pairs the bank cannot serve are counted apart: "no paper yet" of a
     // class the bank has no question for puts the bank's gap on the
@@ -109,12 +106,11 @@ class InsightsCard extends StatelessWidget {
     final pairs = cov.covered.length + cov.notYet.length;
     final bank = cov.noQuestions.isEmpty
         ? ''
-        : ' The question bank has no questions yet for ${cov.noQuestions.length} more '
-            'class-subject pair${cov.noQuestions.length == 1 ? '' : 's'}.';
+        : trf(' The question bank has no questions yet for {n} more class-subject pair{n2}.', {'n': cov.noQuestions.length, 'n2': cov.noQuestions.length == 1 ? '' : 's'});
     if (cov.notYet.isEmpty) {
-      return pairs == 0 ? '$set$bank' : '$set Every class-subject pair the bank can serve has at least one.$bank';
+      return pairs == 0 ? '$set$bank' : trf('{set} Every class-subject pair the bank can serve has at least one.{bank}', {'set': set, 'bank': bank});
     }
-    return '$set ${cov.notYet.length} of $pairs class-subject pairs have no paper yet.$bank';
+    return trf('{set} {n} of {pairs} class-subject pairs have no paper yet.{bank}', {'set': set, 'n': cov.notYet.length, 'pairs': pairs, 'bank': bank});
   }
 
   @override
@@ -137,10 +133,10 @@ class InsightsCard extends StatelessWidget {
           children: [
             if (timing.isTerm && term != null) ...[
               Text(term.name, style: theme.textTheme.titleMedium),
-              Text('${_date(term.startDate)} to ${_date(term.endDate)}',
+              Text(trf('{startDate} to {endDate}', {'startDate': _date(term.startDate), 'endDate': _date(term.endDate)}),
                   style: theme.textTheme.bodySmall),
             ] else ...[
-              Text('All time', style: theme.textTheme.titleMedium),
+              Text(tr('All time'), style: theme.textTheme.titleMedium),
               if (timing.scopeNote != null)
                 Text(timing.scopeNote!, style: theme.textTheme.bodySmall),
             ],
@@ -164,45 +160,37 @@ class InsightsCard extends StatelessWidget {
             ExpansionTile(
               tilePadding: EdgeInsets.zero,
               childrenPadding: EdgeInsets.zero,
-              title: Text('Exam coverage', style: theme.textTheme.titleMedium),
+              title: Text(tr('Exam coverage'), style: theme.textTheme.titleMedium),
               subtitle: Text(_coverageSummary(), style: theme.textTheme.bodyMedium),
               children: [
                 for (final c in cov.covered)
-                  _line(theme, 'Class ${c.grade} ${c.subject}: ${_papers(c.papers)}'),
+                  _line(theme, trf('Class {grade} {subject}: {papers}', {'grade': c.grade, 'subject': c.subject, 'papers': _papers(c.papers)})),
                 for (final c in cov.notYet)
-                  _line(theme, 'Class ${c.grade} ${c.subject}: no paper yet'),
+                  _line(theme, trf('Class {grade} {subject}: no paper yet', {'grade': c.grade, 'subject': c.subject})),
                 for (final c in cov.noQuestions)
-                  _line(theme, 'Class ${c.grade} ${c.subject}: the question bank has no questions '
-                      'for this class yet'),
+                  _line(theme, trf('Class {grade} {subject}: the question bank has no questions for this class yet', {'grade': c.grade, 'subject': c.subject})),
               ],
             ),
             if (cov.unattributed > 0)
               Text(
-                '${_papers(cov.unattributed)} could not be matched to a class: '
-                'they were set before papers recorded their class.',
+                trf('{unattributed} could not be matched to a class: they were set before papers recorded their class.', {'unattributed': _papers(cov.unattributed)}),
                 style: theme.textTheme.bodySmall,
               ),
             const Divider(height: 24),
-            Text('Time saved', style: theme.textTheme.titleMedium),
+            Text(tr('Time saved'), style: theme.textTheme.titleMedium),
             const SizedBox(height: 8),
             if (timing.nothingMeasuredYet)
               Text(
                 timing.isTerm
-                    ? 'No paper has been generated this term yet, so there is nothing '
-                        'to measure. This fills in as your teachers set papers.'
-                    : 'No paper has been generated through the web app yet, so there is '
-                        'nothing to measure. This fills in as your teachers set papers.',
+                    ? tr('No paper has been generated this term yet, so there is nothing to measure. This fills in as your teachers set papers.')
+                    : tr('No paper has been generated through the web app yet, so there is nothing to measure. This fills in as your teachers set papers.'),
                 style: theme.textTheme.bodyMedium,
               )
             else ...[
               // "Estimated" in the headline itself, not only in the caveat
               // below it: this is the sentence that gets quoted (audit D49).
               Text(
-                'An estimated ${timing.estimatedMinutesSavedPerPaper.toStringAsFixed(0)} minutes '
-                'saved per paper, ${timing.estimatedMinutesSavedTotal.toStringAsFixed(0)} '
-                'in total, against a baseline of '
-                '${timing.baselineMinutesPerPaper.toStringAsFixed(0)} minutes a paper '
-                '(${timing.baselineProvenance}).',
+                trf('An estimated {toStringAsFixed} minutes saved per paper, {toStringAsFixed2} in total, against a baseline of {toStringAsFixed3} minutes a paper ({baselineProvenance}).', {'toStringAsFixed': timing.estimatedMinutesSavedPerPaper.toStringAsFixed(0), 'toStringAsFixed2': timing.estimatedMinutesSavedTotal.toStringAsFixed(0), 'toStringAsFixed3': timing.baselineMinutesPerPaper.toStringAsFixed(0), 'baselineProvenance': timing.baselineProvenance}),
                 key: const ValueKey('time-saved-headline'),
                 style: theme.textTheme.bodyMedium,
               ),
@@ -219,8 +207,8 @@ class InsightsCard extends StatelessWidget {
                 child: TextButton(
                   onPressed: () => _editBaseline(context, term),
                   child: Text(term.manualBaselineMinutes == null
-                      ? "Set this term's baseline"
-                      : "Change this term's baseline"),
+                      ? tr("Set this term's baseline")
+                      : tr("Change this term's baseline")),
                 ),
               ),
             const Divider(height: 24),
@@ -231,17 +219,15 @@ class InsightsCard extends StatelessWidget {
             ExpansionTile(
               tilePadding: EdgeInsets.zero,
               childrenPadding: EdgeInsets.zero,
-              title: Text('Question bank', style: theme.textTheme.titleMedium),
+              title: Text(tr('Question bank'), style: theme.textTheme.titleMedium),
               subtitle: Text(_bankSummary(rows), style: theme.textTheme.bodyMedium),
               children: [
                 for (final e in rows)
                   _line(
                     theme,
                     e.questionCount == 0
-                        ? 'Class ${e.grade} ${e.subject}: no questions yet'
-                        : 'Class ${e.grade} ${e.subject}: ${e.questionCount} questions, '
-                            '${e.chapters} chapters, marks '
-                            '${e.marksAvailable.join(", ")}',
+                        ? trf('Class {grade} {subject}: no questions yet', {'grade': e.grade, 'subject': e.subject})
+                        : trf('Class {grade} {subject}: {questionCount} questions, {chapters} chapters, marks {join}', {'grade': e.grade, 'subject': e.subject, 'questionCount': e.questionCount, 'chapters': e.chapters, 'join': e.marksAvailable.join(", ")}),
                   ),
               ],
             ),
@@ -272,7 +258,7 @@ class InsightsCard extends StatelessWidget {
       // Said, not swallowed: an unsaved baseline would otherwise leave the
       // principal quoting the old saving believing it is the new one.
       messenger.showSnackBar(
-          SnackBar(content: Text('Could not save the baseline: ${serverErrorMessage(e)}')));
+          SnackBar(content: Text(trf('Could not save the baseline: {e}', {'e': serverErrorMessage(e)}))));
     }
   }
 }
@@ -306,7 +292,7 @@ class _BaselineDialogState extends State<_BaselineDialog> {
     final value = double.tryParse(_minutes.text.trim());
     // The server's bound: one sitting of at most 10 hours.
     if (value == null || value < 1 || value > 600) {
-      setState(() => _error = 'Enter the minutes, between 1 and 600.');
+      setState(() => _error = tr('Enter the minutes, between 1 and 600.'));
       return;
     }
     Navigator.of(context).pop(_BaselineChoice(value));
@@ -315,20 +301,18 @@ class _BaselineDialogState extends State<_BaselineDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text("${widget.term.name}'s baseline"),
+      title: Text(trf("{name}'s baseline", {'name': widget.term.name})),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('How many minutes does a teacher at this school take to set '
-              'a full paper and its answer key by hand? Time saved this term is '
-              'measured against it, and says it is your figure.'),
+          Text(tr('How many minutes does a teacher at this school take to set a full paper and its answer key by hand? Time saved this term is measured against it, and says it is your figure.')),
           const SizedBox(height: 16),
           TextField(
             controller: _minutes,
             keyboardType: TextInputType.number,
             decoration: InputDecoration(
-              labelText: 'Minutes per paper',
+              labelText: tr('Minutes per paper'),
               errorText: _error,
             ),
             onSubmitted: (_) => _save(),
@@ -338,14 +322,14 @@ class _BaselineDialogState extends State<_BaselineDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: Text(tr('Cancel')),
         ),
         if (widget.term.manualBaselineMinutes != null)
           TextButton(
             onPressed: () => Navigator.of(context).pop(const _BaselineChoice(null)),
-            child: const Text('Use the default'),
+            child: Text(tr('Use the default')),
           ),
-        FilledButton(onPressed: _save, child: const Text('Save')),
+        FilledButton(onPressed: _save, child: Text(tr('Save'))),
       ],
     );
   }

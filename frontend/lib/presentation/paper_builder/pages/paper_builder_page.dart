@@ -13,6 +13,7 @@ import '../widgets/hand_pick_step.dart';
 import '../widgets/paper_step.dart';
 import '../widgets/scope_step.dart';
 import '../widgets/template_step.dart';
+import '../../workspace/strings.dart';
 
 /// Where to send a teacher who wants a new paper. The builder talks to the
 /// server's template API, which the offline Android build does not have; that
@@ -86,8 +87,8 @@ class _PaperBuilderPageState extends State<PaperBuilderPage> {
             appBar: AppBar(
               leading: c.step.index == 0
                   ? shellLeading(context)
-                  : IconButton(tooltip: 'Back', icon: const Icon(Icons.arrow_back), onPressed: c.back),
-              title: Text(widget.quick ? 'Quick paper (CBSE pattern)' : 'New question paper'),
+                  : IconButton(tooltip: tr('Back'), icon: const Icon(Icons.arrow_back), onPressed: c.back),
+              title: Text(widget.quick ? tr('Quick paper (CBSE pattern)') : tr('New question paper')),
               bottom: PreferredSize(
                 preferredSize: const Size.fromHeight(28),
                 child: Padding(
@@ -95,8 +96,7 @@ class _PaperBuilderPageState extends State<PaperBuilderPage> {
                   child: Row(children: [
                     Expanded(
                       child: Text(
-                          'Step ${c.step.index + 1} of 5 · '
-                          '${c.handPicked && c.step == BuilderStep.scope ? 'Questions' : _titles[c.step]}',
+                          trf('Step {index} of 5 · {step}', {'index': c.step.index + 1, 'step': c.handPicked && c.step == BuilderStep.scope ? tr('Questions') : tr(_titles[c.step] ?? '')}),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
@@ -147,24 +147,23 @@ class _PrimaryBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final (label, icon, onPressed, busy) = switch (c.step) {
       BuilderStep.classSubject => (
-          'Next: choose a template',
+          tr('Next: choose a template'),
           Icons.arrow_forward,
           c.canLeaveClassSubject ? c.confirmClassSubject : null,
           false,
         ),
       BuilderStep.template => (
-          c.template == null ? 'Choose a template above' : 'Use "${c.template!.name}"',
+          c.template == null ? tr('Choose a template above') : trf('Use "{name}"', {'name': c.template!.name}),
           Icons.arrow_forward,
           c.template == null ? null : () => c.useTemplate(c.template!),
           false,
         ),
       BuilderStep.scope when c.handPicked => (
           c.generating
-              ? 'Generating…'
+              ? tr('Generating…')
               : c.picked.isEmpty
-                  ? 'Pick questions to make the paper'
-                  : 'Generate paper (${c.picked.length} question${c.picked.length == 1 ? '' : 's'}, '
-                      '${c.pickedMarks} marks)',
+                  ? tr('Pick questions to make the paper')
+                  : trf('Generate paper ({n} question{n2}, {pickedMarks} marks)', {'n': c.picked.length, 'n2': c.picked.length == 1 ? '' : 's', 'pickedMarks': c.pickedMarks}),
           Icons.auto_awesome,
           c.canGenerateFromPicked ? c.generateFromPicked : null,
           c.generating,
@@ -175,9 +174,9 @@ class _PrimaryBar extends StatelessWidget {
           c.canGenerate ? c.generate : null,
           c.generating || c.checking,
         ),
-      BuilderStep.paper => ('Done: download', Icons.download, () => c.goTo(BuilderStep.finish), false),
+      BuilderStep.paper => (tr('Done: download'), Icons.download, () => c.goTo(BuilderStep.finish), false),
       BuilderStep.finish => (
-          c.downloading ? 'Downloading…' : 'Download paper + answer key',
+          c.downloading ? tr('Downloading…') : tr('Download paper + answer key'),
           Icons.download,
           c.downloading ? null : c.downloadAll,
           c.downloading,
@@ -215,12 +214,12 @@ class _PrimaryBar extends StatelessWidget {
   }
 
   static String _generateLabel(PaperBuilderController c) {
-    if (c.generating) return 'Generating…';
-    if (c.checking) return 'Checking the bank…';
+    if (c.generating) return tr('Generating…');
+    if (c.checking) return tr('Checking the bank…');
     final a = c.availability;
-    if (a == null) return 'Generate paper';
-    if (a.nothingFits) return 'Nothing to generate yet';
+    if (a == null) return tr('Generate paper');
+    if (a.nothingFits) return tr('Nothing to generate yet');
     final short = a.short.length;
-    return short == 0 ? 'Generate paper' : 'Generate anyway ($short section${short == 1 ? '' : 's'} short)';
+    return short == 0 ? tr('Generate paper') : trf('Generate anyway ({short} section{short2} short)', {'short': short, 'short2': short == 1 ? '' : 's'});
   }
 }

@@ -6,6 +6,7 @@ import '../paper_builder_controller.dart';
 import 'class_subject_step.dart';
 import 'quick_paper_dialog.dart';
 import 'section_editor.dart';
+import '../../workspace/strings.dart';
 
 /// Step 2: the paper's pattern. The teacher's own templates first (what they
 /// reuse every term), then the school's shared ones, then the CBSE patterns.
@@ -25,7 +26,7 @@ class TemplateStep extends StatelessWidget {
           OutlinedButton.icon(
             onPressed: lists == null ? null : () => openNewTemplate(context, c),
             icon: const Icon(Icons.add),
-            label: const Text('New template'),
+            label: Text(tr('New template')),
             style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)),
           ),
           // No template: the paper is exactly the questions the teacher
@@ -34,7 +35,7 @@ class TemplateStep extends StatelessWidget {
             key: const ValueKey('hand-pick'),
             onPressed: c.startHandPicked,
             icon: const Icon(Icons.checklist),
-            label: const Text('Pick the questions yourself'),
+            label: Text(tr('Pick the questions yourself')),
             style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)),
           ),
           // Any total and a level, without a template; what the paper would
@@ -43,7 +44,7 @@ class TemplateStep extends StatelessWidget {
             key: const ValueKey('quick-paper'),
             onPressed: () => showQuickPaperDialog(context, c),
             icon: const Icon(Icons.flash_on),
-            label: const Text('Quick paper by total marks'),
+            label: Text(tr('Quick paper by total marks')),
             style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)),
           ),
         ]),
@@ -62,27 +63,26 @@ class TemplateStep extends StatelessWidget {
           // is refused again every time (see the controller's class doc).
           if (c.templatesError != null)
             _Problem(
-              text: 'Could not load templates: ${c.templatesError}',
-              action: 'Try again',
+              text: trf('Could not load templates: {templatesError}', {'templatesError': c.templatesError}),
+              action: tr('Try again'),
               onAction: c.templatesRetryable ? c.loadTemplates : null,
             ),
           if (lists != null) ...[
             _Group(
-              title: 'My templates',
-              empty: 'None yet. Build one with "New template", or duplicate a CBSE pattern below and change it.',
+              title: tr('My templates'),
+              empty: tr('None yet. Build one with "New template", or duplicate a CBSE pattern below and change it.'),
               templates: lists.mine,
               c: c,
             ),
             _Group(
-              title: 'Shared by my school',
-              empty: 'No colleague has shared a template for this class and subject yet.',
+              title: tr('Shared by my school'),
+              empty: tr('No colleague has shared a template for this class and subject yet.'),
               templates: lists.shared,
               c: c,
             ),
             _Group(
-              title: 'CBSE patterns',
-              empty: 'No CBSE pattern for Class ${c.grade} ${c.subject} yet. Build your own with "New template" '
-                  '-- the total is checked as you go.',
+              title: tr('CBSE patterns'),
+              empty: trf('No CBSE pattern for Class {grade} {subject} yet. Build your own with "New template" -- the total is checked as you go.', {'grade': c.grade, 'subject': c.subject}),
               templates: lists.presets,
               c: c,
             ),
@@ -101,8 +101,8 @@ Future<void> openNewTemplate(BuildContext context, PaperBuilderController c) {
     totalMarks: 20,
     durationMinutes: 45,
     sections: [
-      TemplateSectionView(title: 'Section A - Objective', questionCount: 10, marksEach: 1),
-      TemplateSectionView(title: 'Section B - Short answer', questionCount: 5, marksEach: 2),
+      TemplateSectionView(title: tr('Section A - Objective'), questionCount: 10, marksEach: 1),
+      TemplateSectionView(title: tr('Section B - Short answer'), questionCount: 5, marksEach: 2),
     ],
   );
   return showSectionEditor(context, c, draft);
@@ -144,9 +144,9 @@ class TemplateCard extends StatelessWidget {
     final selected = c.template?.id == t.id;
     final mine = !t.isPreset && t.ownerId == c.memory.userId;
     final badge = switch (t.patternStatus) {
-      'cbse_board' => 'CBSE board pattern',
-      'suggested' => 'Suggested pattern',
-      _ => mine ? 'Mine' : 'Shared',
+      'cbse_board' => tr('CBSE board pattern'),
+      'suggested' => tr('Suggested pattern'),
+      _ => mine ? tr('Mine') : tr('Shared'),
     };
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 6),
@@ -165,10 +165,10 @@ class TemplateCard extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Expanded(child: Text(t.name, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600))),
-              if (selected) Icon(Icons.check_circle, color: theme.colorScheme.primary, semanticLabel: 'Selected'),
+              if (selected) Icon(Icons.check_circle, color: theme.colorScheme.primary, semanticLabel: tr('Selected')),
             ]),
             const SizedBox(height: 4),
-            Text('${t.totalMarks} marks · ${t.durationMinutes} min · ${t.questionCount} questions · $badge',
+            Text(trf('{totalMarks} marks · {durationMinutes} min · {questionCount} questions · {badge}', {'totalMarks': t.totalMarks, 'durationMinutes': t.durationMinutes, 'questionCount': t.questionCount, 'badge': badge}),
                 style: theme.textTheme.bodySmall),
             const SizedBox(height: 2),
             Text(t.sectionSummary,
@@ -177,12 +177,12 @@ class TemplateCard extends StatelessWidget {
               TextButton(
                 onPressed: () => c.useTemplate(t),
                 style: TextButton.styleFrom(minimumSize: const Size(56, 44)),
-                child: const Text('Use'),
+                child: Text(tr('Use')),
               ),
               TextButton(
                 onPressed: () => showSectionEditor(context, c, t),
                 style: TextButton.styleFrom(minimumSize: const Size(56, 44)),
-                child: Text(mine ? 'Edit' : 'Edit a copy'),
+                child: Text(mine ? tr('Edit') : tr('Edit a copy')),
               ),
               // "Edit a copy" already saves a preset or a colleague's
               // template as new; on the teacher's own, Edit saves in place,
@@ -191,7 +191,7 @@ class TemplateCard extends StatelessWidget {
                 TextButton(
                   onPressed: () => showSectionEditor(context, c, t.copyWith(name: '${t.name} (new)'), saveAsNew: true),
                   style: TextButton.styleFrom(minimumSize: const Size(56, 44)),
-                  child: const Text('Save as new'),
+                  child: Text(tr('Save as new')),
                 ),
               TextButton(
                 onPressed: () async {
@@ -199,15 +199,15 @@ class TemplateCard extends StatelessWidget {
                     final copy = await c.duplicate(t);
                     if (!context.mounted) return;
                     ScaffoldMessenger.of(context)
-                        .showSnackBar(SnackBar(content: Text('Saved "${copy.name}" to My templates.')));
+                        .showSnackBar(SnackBar(content: Text(trf('Saved "{name}" to My templates.', {'name': copy.name}))));
                   } catch (e) {
                     if (!context.mounted) return;
                     ScaffoldMessenger.of(context)
-                        .showSnackBar(SnackBar(content: Text('Could not duplicate: ${serverErrorMessage(e)}')));
+                        .showSnackBar(SnackBar(content: Text(trf('Could not duplicate: {e}', {'e': serverErrorMessage(e)}))));
                   }
                 },
                 style: TextButton.styleFrom(minimumSize: const Size(56, 44)),
-                child: const Text('Duplicate'),
+                child: Text(tr('Duplicate')),
               ),
             ]),
           ]),

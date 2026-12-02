@@ -138,11 +138,12 @@ def _deploy_script() -> str:
     raise AssertionError("no deploy step")
 
 
-def test_the_service_runs_a_clamav_sidecar_the_app_waits_for():
+def test_the_service_runs_a_clamav_sidecar_beside_the_app():
     run = _deploy_script()
     assert "--container=backend" in run and "--container=clamav" in run
-    assert "--depends-on=clamav" in run
-    assert "tcpSocket.port=3310" in run, "the sidecar needs a startup probe so the app starts after clamd"
+    # No probe/depends-on on the sidecar: its probe port counted as a second exposed port and Cloud
+    # Run refused the revision. Until clamd is up the app refuses uploads (fail closed).
+    assert "--startup-probe" not in run and "--depends-on" not in run
     assert "ACOS_CLAMD_HOST=127.0.0.1" in run and "ACOS_CLAMD_PORT=3310" in run
     assert "--no-cpu-throttling" in run, "freshclam needs CPU between requests"
 
@@ -166,3 +167,12 @@ def test_service_level_flags_come_before_the_first_container():
     first = deploy.index("--container=")
     assert "--quiet" in deploy[:first]
     assert "--quiet" not in deploy[first:]
+
+
+def test_an_old_single_container_is_removed_before_the_two_container_deploy():
+    """Cloud Run refused the deploy ("exactly one container with an exposed port") while the
+    service still carried its original container beside ours."""
+    run = _deploy_script()
+    assert "--remove-containers=" in run
+    assert "case \"$c\" in backend|clamav)" in run
+    assert run.index("REMOVE_FLAG") < run.index("gcloud run deploy")

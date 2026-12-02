@@ -4082,6 +4082,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/curriculum/syllabus/coverage-overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Coverage Overview
+         * @description The principal's one page: for every class and subject, how much is taught, whether the pace is on
+         *     track, how many buffer periods are left, and whether the year can still hold what remains (MS-12,
+         *     demo step 18). Built from the same plan and sign-offs the teachers and the class tracker use, so the
+         *     three never disagree. Worst first.
+         */
+        get: operations["coverage_overview_api_v1_curriculum_syllabus_coverage_overview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/curriculum/syllabus/locks": {
         parameters: {
             query?: never;
@@ -4201,6 +4224,30 @@ export interface paths {
          */
         put: operations["set_progress_api_v1_curriculum_syllabus_progress_put"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/curriculum/syllabus/progress/batch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set Progress Batch
+         * @description Replay sign-offs made offline, in the order they were made (MS-13). Each item goes through the
+         *     same checks as `PUT /progress` (class teacher, school, book, version, audit, the chapter notice),
+         *     so a batch can do nothing a single save could not. One bad item never stops the rest: its result
+         *     says `conflict` (a newer version exists) or `rejected` (and why), and the app keeps it to show the
+         *     teacher. Replaying the same batch changes nothing the second time.
+         */
+        post: operations["set_progress_batch_api_v1_curriculum_syllabus_progress_batch_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -8785,6 +8832,47 @@ export interface components {
             /** Subject */
             subject: string;
         };
+        /** BatchItemResult */
+        BatchItemResult: {
+            /** Detail */
+            detail?: string | null;
+            /**
+             * Httpstatus
+             * @default 200
+             */
+            httpStatus: number;
+            /** Opid */
+            opId: string;
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "applied" | "already_applied" | "conflict" | "rejected";
+            progress?: components["schemas"]["academicos__curriculum__syllabus_routes__ProgressResponse"] | null;
+        };
+        /**
+         * BatchSignOffRequest
+         * @description Sign-offs a teacher made without a connection, sent together when it returns (MS-13).
+         *     Each item is its own operation: it keeps the `opId` it was made with, so a batch sent twice, or
+         *     half-sent and sent again, changes each record once.
+         */
+        BatchSignOffRequest: {
+            /** Items */
+            items: components["schemas"]["SetProgressRequest"][];
+        };
+        /** BatchSignOffResponse */
+        BatchSignOffResponse: {
+            /** Alreadyapplied */
+            alreadyApplied: number;
+            /** Applied */
+            applied: number;
+            /** Conflicts */
+            conflicts: number;
+            /** Rejected */
+            rejected: number;
+            /** Results */
+            results: components["schemas"]["BatchItemResult"][];
+        };
         /** BellScheduleRequest */
         BellScheduleRequest: {
             /** Days */
@@ -10071,6 +10159,24 @@ export interface components {
             /** Subjects */
             subjects: components["schemas"]["SubjectCoverage"][];
         };
+        /** CoverageOverviewResponse */
+        CoverageOverviewResponse: {
+            /** Academicyearid */
+            academicYearId: string;
+            /** Behind */
+            behind: number;
+            /** Capacityalerts */
+            capacityAlerts: number;
+            /**
+             * Measure
+             * @default class completion against the plan: what was taught, not what a student has mastered
+             */
+            measure: string;
+            /** Rows */
+            rows: components["schemas"]["CoverageRow"][];
+            /** Usingbuffer */
+            usingBuffer: number;
+        };
         /** CoverageReportResponse */
         CoverageReportResponse: {
             /** Academicyearid */
@@ -10097,6 +10203,49 @@ export interface components {
             subjects: components["schemas"]["SubjectCoverageResponse"][];
             /** Totallessons */
             totalLessons: number;
+        };
+        /** CoverageRow */
+        CoverageRow: {
+            /**
+             * Alerts
+             * @default []
+             */
+            alerts: string[];
+            /** Bookid */
+            bookId: string;
+            /**
+             * Bufferremaining
+             * @default 0
+             */
+            bufferRemaining: number;
+            /**
+             * Capacityshortperiods
+             * @default 0
+             */
+            capacityShortPeriods: number;
+            /** Completedsubtopics */
+            completedSubtopics: number;
+            /** Grade */
+            grade: number | null;
+            /**
+             * Lagperiods
+             * @default 0
+             */
+            lagPeriods: number;
+            /** Pace */
+            pace?: string | null;
+            /** Percent */
+            percent: number;
+            /** Section */
+            section: string;
+            /** Sectionid */
+            sectionId: string;
+            /** Subject */
+            subject: string;
+            /** Teacherid */
+            teacherId?: string | null;
+            /** Totalsubtopics */
+            totalSubtopics: number;
         };
         /** CreateAssessmentRequest */
         CreateAssessmentRequest: {
@@ -25016,6 +25165,37 @@ export interface operations {
             };
         };
     };
+    coverage_overview_api_v1_curriculum_syllabus_coverage_overview_get: {
+        parameters: {
+            query?: {
+                academicYearId?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoverageOverviewResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_locks_api_v1_curriculum_syllabus_locks_get: {
         parameters: {
             query?: {
@@ -25271,6 +25451,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SetProgressResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_progress_batch_api_v1_curriculum_syllabus_progress_batch_post: {
+        parameters: {
+            query?: {
+                academicYearId?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BatchSignOffRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BatchSignOffResponse"];
                 };
             };
             /** @description Validation Error */

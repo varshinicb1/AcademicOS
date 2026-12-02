@@ -1819,6 +1819,112 @@
         "title": "BankRow",
         "type": "object"
       },
+      "BatchItemResult": {
+        "properties": {
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "httpStatus": {
+            "default": 200,
+            "title": "Httpstatus",
+            "type": "integer"
+          },
+          "opId": {
+            "title": "Opid",
+            "type": "string"
+          },
+          "outcome": {
+            "enum": [
+              "applied",
+              "already_applied",
+              "conflict",
+              "rejected"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "progress": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/academicos__curriculum__syllabus_routes__ProgressResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "opId",
+          "outcome"
+        ],
+        "title": "BatchItemResult",
+        "type": "object"
+      },
+      "BatchSignOffRequest": {
+        "additionalProperties": false,
+        "description": "Sign-offs a teacher made without a connection, sent together when it returns (MS-13).\nEach item is its own operation: it keeps the `opId` it was made with, so a batch sent twice, or\nhalf-sent and sent again, changes each record once.",
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SetProgressRequest"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "BatchSignOffRequest",
+        "type": "object"
+      },
+      "BatchSignOffResponse": {
+        "properties": {
+          "alreadyApplied": {
+            "title": "Alreadyapplied",
+            "type": "integer"
+          },
+          "applied": {
+            "title": "Applied",
+            "type": "integer"
+          },
+          "conflicts": {
+            "title": "Conflicts",
+            "type": "integer"
+          },
+          "rejected": {
+            "title": "Rejected",
+            "type": "integer"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/BatchItemResult"
+            },
+            "title": "Results",
+            "type": "array"
+          }
+        },
+        "required": [
+          "results",
+          "applied",
+          "alreadyApplied",
+          "conflicts",
+          "rejected"
+        ],
+        "title": "BatchSignOffResponse",
+        "type": "object"
+      },
       "BellScheduleRequest": {
         "additionalProperties": false,
         "properties": {
@@ -5236,6 +5342,47 @@
         "title": "CoverageMap",
         "type": "object"
       },
+      "CoverageOverviewResponse": {
+        "properties": {
+          "academicYearId": {
+            "title": "Academicyearid",
+            "type": "string"
+          },
+          "behind": {
+            "title": "Behind",
+            "type": "integer"
+          },
+          "capacityAlerts": {
+            "title": "Capacityalerts",
+            "type": "integer"
+          },
+          "measure": {
+            "default": "class completion against the plan: what was taught, not what a student has mastered",
+            "title": "Measure",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/CoverageRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "usingBuffer": {
+            "title": "Usingbuffer",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "academicYearId",
+          "rows",
+          "behind",
+          "usingBuffer",
+          "capacityAlerts"
+        ],
+        "title": "CoverageOverviewResponse",
+        "type": "object"
+      },
       "CoverageReportResponse": {
         "properties": {
           "academicYearId": {
@@ -5305,6 +5452,106 @@
           "subjects"
         ],
         "title": "CoverageReportResponse",
+        "type": "object"
+      },
+      "CoverageRow": {
+        "properties": {
+          "alerts": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Alerts",
+            "type": "array"
+          },
+          "bookId": {
+            "title": "Bookid",
+            "type": "string"
+          },
+          "bufferRemaining": {
+            "default": 0,
+            "title": "Bufferremaining",
+            "type": "integer"
+          },
+          "capacityShortPeriods": {
+            "default": 0,
+            "title": "Capacityshortperiods",
+            "type": "integer"
+          },
+          "completedSubtopics": {
+            "title": "Completedsubtopics",
+            "type": "integer"
+          },
+          "grade": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grade"
+          },
+          "lagPeriods": {
+            "default": 0,
+            "title": "Lagperiods",
+            "type": "integer"
+          },
+          "pace": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pace"
+          },
+          "percent": {
+            "title": "Percent",
+            "type": "integer"
+          },
+          "section": {
+            "title": "Section",
+            "type": "string"
+          },
+          "sectionId": {
+            "title": "Sectionid",
+            "type": "string"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          },
+          "teacherId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Teacherid"
+          },
+          "totalSubtopics": {
+            "title": "Totalsubtopics",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sectionId",
+          "section",
+          "grade",
+          "bookId",
+          "subject",
+          "percent",
+          "completedSubtopics",
+          "totalSubtopics"
+        ],
+        "title": "CoverageRow",
         "type": "object"
       },
       "CreateAssessmentRequest": {
@@ -36966,6 +37213,58 @@
         "summary": "Class Tracker"
       }
     },
+    "/api/v1/curriculum/syllabus/coverage-overview": {
+      "get": {
+        "description": "The principal's one page: for every class and subject, how much is taught, whether the pace is on\ntrack, how many buffer periods are left, and whether the year can still hold what remains (MS-12,\ndemo step 18). Built from the same plan and sign-offs the teachers and the class tracker use, so the\nthree never disagree. Worst first.",
+        "operationId": "coverage_overview_api_v1_curriculum_syllabus_coverage_overview_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "academicYearId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Academicyearid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoverageOverviewResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Coverage Overview"
+      }
+    },
     "/api/v1/curriculum/syllabus/locks": {
       "get": {
         "description": "The year's exam syllabus scopes, every version, drafts included.",
@@ -37442,6 +37741,68 @@
           }
         ],
         "summary": "Set Progress"
+      }
+    },
+    "/api/v1/curriculum/syllabus/progress/batch": {
+      "post": {
+        "description": "Replay sign-offs made offline, in the order they were made (MS-13). Each item goes through the\nsame checks as `PUT /progress` (class teacher, school, book, version, audit, the chapter notice),\nso a batch can do nothing a single save could not. One bad item never stops the rest: its result\nsays `conflict` (a newer version exists) or `rejected` (and why), and the app keeps it to show the\nteacher. Replaying the same batch changes nothing the second time.",
+        "operationId": "set_progress_batch_api_v1_curriculum_syllabus_progress_batch_post",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "academicYearId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Academicyearid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchSignOffRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchSignOffResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Progress Batch"
       }
     },
     "/api/v1/curriculum/syllabus/recalculate": {

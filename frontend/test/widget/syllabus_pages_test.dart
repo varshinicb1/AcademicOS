@@ -15,6 +15,7 @@ import 'package:academicos/core/local_engine/local_store.dart';
 import 'package:academicos/presentation/workspace/class_syllabus_view.dart';
 import 'package:academicos/presentation/workspace/exam_syllabus_page.dart';
 import 'package:academicos/presentation/workspace/my_syllabus_page.dart';
+import 'package:academicos/presentation/workspace/ops_api.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -217,6 +218,8 @@ void main() {
 
   setUp(() {
     backend = _Backend();
+    LocalStore.instance.box.delete('ops_queue:t_1');
+    Ops.pending.value = 0;
     GetIt.instance.registerSingleton<Dio>(Dio()..httpClientAdapter = backend);
     signIn('teacher', 't_1');
   });
@@ -351,8 +354,27 @@ void main() {
       expectNoOverflow(tester);
     });
 
+    testWidgets('a sign-off made with no signal waits on the phone, shows as waiting, and is sent on return (MS-13)',
+        (tester) async {
+      backend.putAnswers.add(0);
+      await pumpPage(tester, const MySyllabusPage(), _narrow);
+      await pick(tester, 'st_2', 'Done');
+      expect(find.byKey(const ValueKey('syl-failed-st_2')), findsNothing, reason: 'waiting is not failing');
+      expect(find.byKey(const ValueKey('syl-waiting-st_2')), findsOneWidget);
+      expect(find.text('Waiting to send: saved on this phone'), findsOneWidget);
+      expect(find.descendant(of: find.byKey(const ValueKey('syl-status-st_2')), matching: find.text('Done')),
+          findsOneWidget, reason: 'the row shows what the teacher chose');
+      expect(Ops.pending.value, 1);
+      final opId = backend.puts.single['opId'];
+      await tester.runAsync(Ops.flush);                         // the connection is back
+      expect(Ops.pending.value, 0);
+      expect(backend.puts, hasLength(2));
+      expect(backend.puts.last['opId'], opId, reason: 'the same action, so the server applies it once');
+      expectNoOverflow(tester);
+    });
+
     testWidgets('Try again after a failed save resends the same opId', (tester) async {
-      backend.putAnswers.addAll([0, 500]);
+      backend.putAnswers.addAll([500, 500]);
       await pumpPage(tester, const MySyllabusPage(), _wide);
       await pick(tester, 'st_2', 'Done');
       expect(find.byKey(const ValueKey('syl-failed-st_2')), findsOneWidget);

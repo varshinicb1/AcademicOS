@@ -1,0 +1,104 @@
+name: CI (pull request gate)
+
+# Mandate section 13: a broken pull request must be found BEFORE it merges, not after it ships.
+# deploy-gcp.yml runs the same suites, but only on a push to master, and a push to master deploys.
+# This workflow runs them on every pull request into master, and holds no cloud credentials:
+# permissions are read-only and nothing here can deploy.
+#
+# Jobs (make each a required status check in the branch protection rules; that setting is the owner's):
+#   backend-tests   pytest with a real Postgres service, the same as deploy-gcp.yml
+#   flutter-tests   flutter analyze + flutter test, the same pins as deploy-gcp.yml
+#   secret-scan     fails on a credential-shaped string in a tracked file (tests/test_no_committed_secrets.py)
+#   dependency-audit  pip-audit on the resolved Python dependencies; advisory until the first clean run
+#
+# Keep the Python and Flutter pins here in step with deploy-gcp.yml (a test holds them equal).
+
+on:
+  pull_request:
+    branches: [master]
+  workflow_dispatch: {}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  backend-tests:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: academicos_verify
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      ACOS_TEST_PG_HOST: localhost
+      ACOS_TEST_PG_PORT: '5432'
+      ACOS_TEST_PG_DB: academicos_verify
+      ACOS_TEST_PG_USER: postgres
+      ACOS_TEST_PG_PASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+      - name: Install the tesseract program the OCR tests use
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-hin
+      - name: Install academicos with the extras the suite uses
+        run: pip install -e ".[dev,api,ocr,mobile-scan,gcs,postgres,mcp]"
+      - name: Run the real test suite
+        run: pytest tests/ -q -p no:cacheprovider
+
+  flutter-tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.9'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+        working-directory: frontend
+      - run: flutter analyze --no-fatal-infos
+        working-directory: frontend
+      - run: flutter test --exclude-tags live-backend
+        working-directory: frontend
+
+  secret-scan:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -e ".[dev,api]"
+      - name: Scan tracked files for credential-shaped strings
+        run: pytest tests/test_no_committed_secrets.py -q -p no:cacheprovider
+
+  dependency-audit:
+    runs-on: ubuntu-24.04
+    # Advisory: a known advisory in a transitive pin should be seen on the pull request, but the
+    # first run on an old lock file may be noisy. Remove `continue-on-error` once it runs clean.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Audit what the suite actually installs
+        # uv.lock is not what CI or the image installs (it lacks packages pyproject now needs,
+        # e.g. ortools), so the environment pip resolves is what is audited.
+        run: |
+          pip install -e ".[dev,api,ocr,gcs,postgres,mcp]" pip-audit
+          pip-audit --progress-spinner off --skip-editable
