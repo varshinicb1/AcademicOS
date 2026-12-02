@@ -58,7 +58,7 @@ ERASED = {
                         "'unknown'",
     "hpc_entries": "what the teacher, the student, a peer view and the family recorded about the student's progress "
                    "on each competency (HPC-1)",
-    "hpc_reflections": "the student's, the family's and the teacher's own words on the student's Holistic Progress "
+    "hpc_reflection_notes": "the student's, the family's and the teacher's own words on the student's Holistic Progress "
                        "Card (HPC-1)",
     "student_profiles": "the student's office record: admission number, birth date, parents' names and mobile (ONB-4)",
 }
@@ -149,7 +149,7 @@ class ForgetMixin:
             ("upi_intents", "student_id=?", (student_id,)),
             ("issued_documents", "student_id=?", (student_id,)),
             ("hpc_entries", "student_id=?", (student_id,)),
-            ("hpc_reflections", "student_id=?", (student_id,)),
+            ("hpc_reflection_notes", "student_id=?", (student_id,)),
             ("guardianships", "student_id=?", (student_id,)),
             ("student_profiles", "student_id=?", (student_id,)),
             ("guardian_invites", f"school_id=? AND (student_id=? OR {by_email})",
