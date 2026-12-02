@@ -434,6 +434,7 @@ API_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("POST", "/api/v1/owner/active-school"),
     ("DELETE", "/api/v1/owner/active-school"),
     ("GET", "/api/v1/owner/overview"),
+    ("GET", "/api/v1/owner/usage"),
     ("POST", "/api/v1/owner/register"),
     ("POST", "/api/v1/assessments/{assessment_id}/review-request"),
     ("POST", "/api/v1/assessments/{assessment_id}/review-decision"),
@@ -924,6 +925,7 @@ AUTH_FIRST_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("POST", "/api/v1/owner/active-school"),
     ("DELETE", "/api/v1/owner/active-school"),
     ("GET", "/api/v1/owner/overview"),
+    ("GET", "/api/v1/owner/usage"),
     ("POST", "/api/v1/assessments/{assessment_id}/review-request"),
     ("POST", "/api/v1/assessments/{assessment_id}/review-decision"),
     ("GET", "/api/v1/assessments/{assessment_id}/reviews"),
@@ -1379,7 +1381,8 @@ def test_canonical_route_inventory_matches_live_app():
     # DOC-1: verifiable documents (issue, list, pdf, revoke) and the public verify: 5.
     # FEE-UPI-1: the school's UPI address (read, set), a parent's payment and claim, the office's list, confirm and
     # reject: 7.
-    assert len(API_ROUTES) == 477
+    # NET-1: the network usage report for an owner account (1).
+    assert len(API_ROUTES) == 478
 
 
 def test_docs_routes_present():

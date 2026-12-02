@@ -653,6 +653,7 @@ ROUTE_POLICY: dict[tuple[str, str], Policy] = {
     ("POST", "/api/v1/owner/active-school"): _p(OWNER, "a linked school only; the session then acts as its principal"),
     ("DELETE", "/api/v1/owner/active-school"): _p(OWNER, "back to no school"),
     ("GET", "/api/v1/owner/overview"): _p(OWNER, "per-school aggregates only: no student, teacher or record named"),
+    ("GET", "/api/v1/owner/usage"): _p(OWNER, "NET-1 counts per linked school and in total; small schools hidden; no name"),
 }
 
 

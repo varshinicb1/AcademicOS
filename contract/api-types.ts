@@ -6635,6 +6635,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/owner/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Owner Usage
+         * @description What the linked schools used in the last `days` days: counts only, per
+         *     school and in total. A school with fewer than five active students shows
+         *     no figures of its own (they could point at a child) but is in the total.
+         *     Teacher time saved is an estimate; its assumptions come with it.
+         */
+        get: operations["owner_usage_api_v1_owner_usage_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/paper-reviews": {
         parameters: {
             query?: never;
@@ -13371,6 +13394,20 @@ export interface components {
             /** Sectionid */
             sectionId?: string | null;
         };
+        /** NetworkUsage */
+        NetworkUsage: {
+            /** Assumptions */
+            assumptions: {
+                [key: string]: unknown;
+            };
+            /** Days */
+            days: number;
+            /** Schools */
+            schools: components["schemas"]["academicos__operations__owner_routes__SchoolUsage"][];
+            /** Since */
+            since: string;
+            total: components["schemas"]["UsageFigures"];
+        };
         /** NewBreach */
         NewBreach: {
             /** Awareat */
@@ -16258,35 +16295,6 @@ export interface components {
              */
             tagline: string;
         };
-        /** SchoolUsage */
-        SchoolUsage: {
-            /** Homeworklast30Days */
-            homeworkLast30Days: number;
-            /** Lastactivity */
-            lastActivity?: string | null;
-            /** Lessonsmarkedlast30Days */
-            lessonsMarkedLast30Days: number;
-            /** Name */
-            name?: string | null;
-            /** Paperslast30Days */
-            papersLast30Days: number;
-            /** Paperslast7Days */
-            papersLast7Days: number;
-            /** Paperstotal */
-            papersTotal: number;
-            /** Parents */
-            parents: number;
-            /** Pilotagreementacceptedat */
-            pilotAgreementAcceptedAt?: string | null;
-            /** Principals */
-            principals: number;
-            /** Schoolid */
-            schoolId: string;
-            /** Students */
-            students: number;
-            /** Teachers */
-            teachers: number;
-        };
         /** Scope */
         Scope: {
             /** Asof */
@@ -18740,6 +18748,23 @@ export interface components {
             /** Kind */
             kind: string;
         };
+        /** UsageFigures */
+        UsageFigures: {
+            /** Activestudents */
+            activeStudents: number;
+            /** Aireadsubmissions */
+            aiReadSubmissions: number;
+            /** Homeworksubmitted */
+            homeworkSubmitted: number;
+            /** Practicesetsdone */
+            practiceSetsDone: number;
+            /** Questionsanswered */
+            questionsAnswered: number;
+            /** Students */
+            students: number;
+            /** Teacherminutessavedestimated */
+            teacherMinutesSavedEstimated: number;
+        };
         /** UsageWindow */
         UsageWindow: {
             /** Count */
@@ -19072,12 +19097,56 @@ export interface components {
              */
             version: number;
         };
+        /** SchoolUsage */
+        academicos__operations__owner_routes__SchoolUsage: {
+            figures?: components["schemas"]["UsageFigures"] | null;
+            /** Name */
+            name?: string | null;
+            /** Schoolid */
+            schoolId: string;
+            /** Students */
+            students: number;
+            /**
+             * Suppressed
+             * @default false
+             */
+            suppressed: boolean;
+        };
         /** ProgressResponse */
         academicos__operations__progress_routes__ProgressResponse: {
             /** Items */
             items: {
                 [key: string]: components["schemas"]["ProgressEntry"];
             };
+        };
+        /** SchoolUsage */
+        academicos__operations__usage_routes__SchoolUsage: {
+            /** Homeworklast30Days */
+            homeworkLast30Days: number;
+            /** Lastactivity */
+            lastActivity?: string | null;
+            /** Lessonsmarkedlast30Days */
+            lessonsMarkedLast30Days: number;
+            /** Name */
+            name?: string | null;
+            /** Paperslast30Days */
+            papersLast30Days: number;
+            /** Paperslast7Days */
+            papersLast7Days: number;
+            /** Paperstotal */
+            papersTotal: number;
+            /** Parents */
+            parents: number;
+            /** Pilotagreementacceptedat */
+            pilotAgreementAcceptedAt?: string | null;
+            /** Principals */
+            principals: number;
+            /** Schoolid */
+            schoolId: string;
+            /** Students */
+            students: number;
+            /** Teachers */
+            teachers: number;
         };
     };
     responses: never;
@@ -30313,7 +30382,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SchoolUsage"][];
+                    "application/json": components["schemas"]["academicos__operations__usage_routes__SchoolUsage"][];
                 };
             };
             /** @description Validation Error */
@@ -30566,6 +30635,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OwnerSchool"][];
+                };
+            };
+        };
+    };
+    owner_usage_api_v1_owner_usage_get: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NetworkUsage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
