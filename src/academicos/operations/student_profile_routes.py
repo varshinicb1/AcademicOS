@@ -16,7 +16,7 @@ from ..assessment.auth_routes import require_principal
 from ..assessment.users import User
 from ..curriculum.schemas import Camel
 from .routes import store
-from .student_profile import clean_dob, clean_phone
+from .student_profile import clean_apaar_id, clean_dob, clean_phone
 
 router = APIRouter(prefix="/api/v1/admin/students")
 
@@ -34,6 +34,8 @@ class ProfileOut(Camel):
     parent_phone: str
     status: str
     transport: bool
+    apaar_id: str = ""
+    apaar_status: str = "not_started"
     updated_at: str
 
 
@@ -47,6 +49,8 @@ class ProfileIn(Camel):
     parent_phone: Optional[str] = Field(default=None, max_length=20)
     status: Optional[Literal["active", "left", "transferred", "passed_out"]] = None
     transport: Optional[bool] = None
+    apaar_id: Optional[str] = Field(default=None, max_length=20)
+    apaar_status: Optional[Literal["not_started", "consent_pending", "applied", "created", "declined"]] = None
 
 
 def _out(r: dict, who: Optional[dict] = None) -> ProfileOut:
@@ -54,7 +58,8 @@ def _out(r: dict, who: Optional[dict] = None) -> ProfileOut:
     return ProfileOut(student_id=r["student_id"], name=who.get("name", ""), login=who.get("login", ""),
                       section=who.get("section", ""), admission_no=r["admission_no"], gender=r["gender"], dob=r["dob"],
                       father_name=r["father_name"], mother_name=r["mother_name"], parent_phone=r["parent_phone"],
-                      status=r["status"], transport=bool(r["transport"]), updated_at=r["updated_at"])
+                      status=r["status"], transport=bool(r["transport"]), apaar_id=r.get("apaar_id", ""),
+                      apaar_status=r.get("apaar_status", "not_started"), updated_at=r["updated_at"])
 
 
 def _audit(action: str, principal: User, details: dict) -> None:
@@ -124,6 +129,13 @@ def put_profile(student_id: str, req: ProfileIn, principal: User = Depends(requi
         fields["parent_phone"] = p
     if req.transport is not None:
         fields["transport"] = req.transport
+    if req.apaar_status is not None:
+        fields["apaar_status"] = req.apaar_status
+    if req.apaar_id is not None:
+        a, why = clean_apaar_id(req.apaar_id)
+        if why:
+            raise HTTPException(422, why)
+        fields["apaar_id"] = a
     try:
         row = store().save_student_profile(principal.school_id, student_id, fields, user_id=principal.id)
     except ValueError as e:

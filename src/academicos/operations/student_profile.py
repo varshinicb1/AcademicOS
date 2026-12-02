@@ -35,6 +35,10 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_student_admission ON student_profiles(schoo
   WHERE admission_no <> '';
 """
 
+# APAAR (the national student ID; docs/research, COMP/UDISE-1). The school keeps the 12-digit ID once the
+# family has one, and where the child is on the way there. Never an Aadhaar number: that is not stored.
+APAAR_STATUSES = ("not_started", "consent_pending", "applied", "created", "declined")
+
 GENDERS = ("male", "female", "other")
 STATUSES = ("active", "left", "transferred", "passed_out")
 _GENDER_WORDS = {"m": "male", "boy": "male", "male": "male", "f": "female", "girl": "female", "female": "female",
@@ -100,6 +104,18 @@ def clean_dob(raw: str) -> tuple[str, str]:
     return d.isoformat(), ""
 
 
+def clean_apaar_id(raw: str) -> tuple[str, str]:
+    """(the 12 digits, '') or ('', why not). Format only: whether the ID exists is for the national
+    system, which this product cannot ask. A 12-digit number that looks like an Aadhaar is the family's
+    own risk to avoid, so the screen tells the school never to type one here."""
+    v = re.sub(r"[\s\-]", "", (raw or "").strip())
+    if not v:
+        return "", ""
+    if not re.fullmatch(r"\d{12}", v):
+        return "", f"{raw!r} is not a 12-digit APAAR ID"
+    return v, ""
+
+
 def clean_flag(raw: str) -> tuple[bool, str]:
     v = (raw or "").strip().lower()
     if v in ("", "no", "n", "0", "false", "none"):
@@ -134,13 +150,14 @@ class StudentProfileMixin:
         """Create or change a profile; only the keys in `fields` change. A second student with the same
         admission number raises ValueError (the unique index holds it even under two writers)."""
         allowed = {"admission_no", "gender", "dob", "father_name", "mother_name", "parent_phone", "status",
-                   "transport"}
+                   "transport", "apaar_id", "apaar_status"}
         unknown = set(fields) - allowed
         if unknown:
             raise ValueError(f"unknown profile field: {', '.join(sorted(unknown))}")
         cur = self.student_profile(school_id, student_id) or {
             "admission_no": "", "gender": "", "dob": "", "father_name": "", "mother_name": "",
-            "parent_phone": "", "status": "active", "transport": 0}
+            "parent_phone": "", "status": "active", "transport": 0, "apaar_id": "",
+            "apaar_status": "not_started"}
         new = {**{k: cur[k] for k in allowed}, **{k: (int(v) if k == "transport" else v) for k, v in fields.items()}}
         adm = new["admission_no"]
         if adm:
@@ -151,14 +168,16 @@ class StudentProfileMixin:
             try:
                 self.conn.execute(
                     "INSERT INTO student_profiles (school_id, student_id, admission_no, gender, dob, father_name,"
-                    " mother_name, parent_phone, status, transport, updated_by, updated_at)"
-                    " VALUES (?,?,?,?,?,?,?,?,?,?,?,?)"
+                    " mother_name, parent_phone, status, transport, apaar_id, apaar_status, updated_by, updated_at)"
+                    " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
                     " ON CONFLICT(school_id, student_id) DO UPDATE SET admission_no=excluded.admission_no,"
                     " gender=excluded.gender, dob=excluded.dob, father_name=excluded.father_name,"
                     " mother_name=excluded.mother_name, parent_phone=excluded.parent_phone, status=excluded.status,"
-                    " transport=excluded.transport, updated_by=excluded.updated_by, updated_at=excluded.updated_at",
+                    " transport=excluded.transport, apaar_id=excluded.apaar_id, apaar_status=excluded.apaar_status,"
+                    " updated_by=excluded.updated_by, updated_at=excluded.updated_at",
                     (school_id, student_id, adm, new["gender"], new["dob"], new["father_name"], new["mother_name"],
-                     new["parent_phone"], new["status"], new["transport"], user_id, _now()))
+                     new["parent_phone"], new["status"], new["transport"], new["apaar_id"], new["apaar_status"],
+                     user_id, _now()))
             except Exception as e:  # noqa: BLE001 - the unique index is the last word on a duplicate admission no
                 if "UNIQUE" in str(e).upper() or "unique" in str(e):
                     raise ValueError(f"admission number {adm} already belongs to another student") from None

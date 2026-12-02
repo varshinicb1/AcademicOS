@@ -4297,6 +4297,34 @@
         "title": "ClassInsightsResponse",
         "type": "object"
       },
+      "ClassOut": {
+        "properties": {
+          "apaarDone": {
+            "title": "Apaardone",
+            "type": "integer"
+          },
+          "ready": {
+            "title": "Ready",
+            "type": "integer"
+          },
+          "section": {
+            "title": "Section",
+            "type": "string"
+          },
+          "students": {
+            "title": "Students",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "section",
+          "students",
+          "ready",
+          "apaarDone"
+        ],
+        "title": "ClassOut",
+        "type": "object"
+      },
       "ClassProgressResponse": {
         "properties": {
           "chapters": {
@@ -10223,6 +10251,33 @@
         "title": "InviteResponse",
         "type": "object"
       },
+      "IssueOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "error",
+              "warning"
+            ],
+            "title": "Severity",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "severity",
+          "text"
+        ],
+        "title": "IssueOut",
+        "type": "object"
+      },
       "IssueResponse": {
         "properties": {
           "code": {
@@ -15542,6 +15597,36 @@
             ],
             "title": "Admissionno"
           },
+          "apaarId": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Apaarid"
+          },
+          "apaarStatus": {
+            "anyOf": [
+              {
+                "enum": [
+                  "not_started",
+                  "consent_pending",
+                  "applied",
+                  "created",
+                  "declined"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Apaarstatus"
+          },
           "dob": {
             "anyOf": [
               {
@@ -15643,6 +15728,16 @@
         "properties": {
           "admissionNo": {
             "title": "Admissionno",
+            "type": "string"
+          },
+          "apaarId": {
+            "default": "",
+            "title": "Apaarid",
+            "type": "string"
+          },
+          "apaarStatus": {
+            "default": "not_started",
+            "title": "Apaarstatus",
             "type": "string"
           },
           "dob": {
@@ -17147,6 +17242,68 @@
           "grade"
         ],
         "title": "QuickPaperRequest",
+        "type": "object"
+      },
+      "ReadinessOut": {
+        "properties": {
+          "apaarDone": {
+            "title": "Apaardone",
+            "type": "integer"
+          },
+          "asOf": {
+            "title": "Asof",
+            "type": "string"
+          },
+          "classes": {
+            "items": {
+              "$ref": "#/components/schemas/ClassOut"
+            },
+            "title": "Classes",
+            "type": "array"
+          },
+          "issueCounts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Issuecounts",
+            "type": "object"
+          },
+          "ready": {
+            "title": "Ready",
+            "type": "integer"
+          },
+          "students": {
+            "items": {
+              "$ref": "#/components/schemas/StudentOut"
+            },
+            "title": "Students",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "whatThisIsNot": {
+            "title": "Whatthisisnot",
+            "type": "string"
+          },
+          "yearLabel": {
+            "title": "Yearlabel",
+            "type": "string"
+          }
+        },
+        "required": [
+          "asOf",
+          "yearLabel",
+          "total",
+          "ready",
+          "apaarDone",
+          "classes",
+          "students",
+          "issueCounts",
+          "whatThisIsNot"
+        ],
+        "title": "ReadinessOut",
         "type": "object"
       },
       "ReasonRequest": {
@@ -22597,6 +22754,47 @@
           "weakConcepts"
         ],
         "title": "StudentMasteryResponse",
+        "type": "object"
+      },
+      "StudentOut": {
+        "properties": {
+          "apaarDone": {
+            "title": "Apaardone",
+            "type": "boolean"
+          },
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/IssueOut"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "ready": {
+            "title": "Ready",
+            "type": "boolean"
+          },
+          "section": {
+            "title": "Section",
+            "type": "string"
+          },
+          "studentId": {
+            "title": "Studentid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "studentId",
+          "name",
+          "section",
+          "issues",
+          "ready",
+          "apaarDone"
+        ],
+        "title": "StudentOut",
         "type": "object"
       },
       "StudentQuestion": {
@@ -45828,6 +46026,77 @@
           }
         ],
         "summary": "Search Questions"
+      }
+    },
+    "/api/v1/readiness": {
+      "get": {
+        "operationId": "get_readiness_api_v1_readiness_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadinessOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Readiness"
+      }
+    },
+    "/api/v1/readiness/export": {
+      "get": {
+        "description": "One row per active enrolled student with the fields a census and an APAAR form ask for, and what is\nleft to fix. Names, birth dates and parent phones leave the screen, so the read is audited.",
+        "operationId": "export_sheet_api_v1_readiness_export_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "csv",
+              "enum": [
+                "csv",
+                "xlsx"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Export Sheet"
       }
     },
     "/api/v1/report-cards/sections/{section_id}/pdf": {

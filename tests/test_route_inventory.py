@@ -287,6 +287,8 @@ API_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("POST", "/api/v1/privacy/breaches"),
     ("POST", "/api/v1/privacy/breaches/{breach_id}/steps"),
     ("POST", "/api/v1/privacy/breaches/{breach_id}/close"),
+    ("GET", "/api/v1/readiness"),
+    ("GET", "/api/v1/readiness/export"),
     ("GET", "/api/v1/auth/providers"),
     ("GET", "/api/v1/qbank/coverage-map"),
     ("GET", "/api/v1/qbank/review-queue"),
@@ -740,6 +742,8 @@ AUTH_FIRST_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("POST", "/api/v1/privacy/breaches"),
     ("POST", "/api/v1/privacy/breaches/{breach_id}/steps"),
     ("POST", "/api/v1/privacy/breaches/{breach_id}/close"),
+    ("GET", "/api/v1/readiness"),
+    ("GET", "/api/v1/readiness/export"),
     ("GET", "/api/v1/staff"),
     ("GET", "/api/v1/dashboard/summary"),
     ("GET", "/api/v1/dashboard/term"),
@@ -1333,7 +1337,8 @@ def test_canonical_route_inventory_matches_live_app():
     # MS-13/MS-12: offline sign-offs replayed in one batch, and the principal's coverage overview: 2.
     # COMP-1: the data inventory, the DPDP request register (list, record, resolve) and the breach clock
     # (list, record, a notice step, close): 8.
-    assert len(API_ROUTES) == 457
+    # UDISE-1: the readiness review and its prep sheet: 2.
+    assert len(API_ROUTES) == 459
 
 
 def test_docs_routes_present():

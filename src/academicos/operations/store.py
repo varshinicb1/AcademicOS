@@ -72,6 +72,8 @@ class OperationsStore(NotificationsMixin, HomeworkMixin, LearningMixin, Guardian
     ADDED_COLUMNS = (
         ("pending_enrollments", "profile_json", "TEXT NOT NULL DEFAULT ''"),
         *FEES_ADDED_COLUMNS,
+        ("student_profiles", "apaar_id", "TEXT NOT NULL DEFAULT ''"),
+        ("student_profiles", "apaar_status", "TEXT NOT NULL DEFAULT 'not_started'"),
     )
 
     def _bring_up_to_date(self) -> None:

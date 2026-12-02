@@ -616,6 +616,9 @@ ROUTE_POLICY: dict[tuple[str, str], Policy] = {
     ("POST", "/api/v1/privacy/breaches"): _p(PRINCIPAL, "starts the 6-hour CERT-In clock; audited"),
     ("POST", "/api/v1/privacy/breaches/{breach_id}/steps"): _p(PRINCIPAL, "records a notice; first record stands; audited"),
     ("POST", "/api/v1/privacy/breaches/{breach_id}/close"): _p(PRINCIPAL, "closes an incident once; audited"),
+    # ---- UDISE-1 UDISE+ / APAAR readiness (operations/readiness_routes.py) ----
+    ("GET", "/api/v1/readiness"): _p(PRINCIPAL, "names and gaps of the school's own students; no Aadhaar held"),
+    ("GET", "/api/v1/readiness/export"): _p(PRINCIPAL, "names, birth dates and parent phones; audited and logged"),
     # ---- ROLE-4 multi-campus (operations/owner_routes.py) ----
     # A school's own principal links an owner. An owner acting as the school's
     # principal is refused here in the handler: it must not mint or withdraw
