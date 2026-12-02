@@ -28,14 +28,18 @@ const roomKinds = ['classroom', 'lab', 'hall', 'other'];
     if (t.isEmpty) continue;
     final m = line.firstMatch(t);
     if (m == null) {
-      return (slots: const [], error: 'Line $n: write a slot as 08:00-08:45, or 11:00-11:20 break');
+      return (slots: const [], error: trf('Line {n}: write a slot as 08:00-08:45, or 11:00-11:20 break', {'n': n}));
     }
     String hhmm(String v) => v.length == 4 ? '0$v' : v;
     slots.add({'start': hhmm(m.group(1)!), 'end': hhmm(m.group(2)!), 'kind': m.group(3) ?? 'teaching'});
   }
-  if (slots.isEmpty) return (slots: const [], error: 'Add at least one slot, such as 08:00-08:45');
+  if (slots.isEmpty) return (slots: const [], error: tr('Add at least one slot, such as 08:00-08:45'));
   return (slots: slots, error: null);
 }
+
+/// An example of what to type in the bell box. "break" is the keyword the
+/// parser reads, so it stays English; the digits read the same in Hindi.
+const _bellExample = '08:00-08:45\n08:45-09:30\n09:30-09:50 break';
 
 /// The same bell back as lines, for editing.
 String bellSlotsText(List<dynamic> slots) => [
@@ -726,7 +730,7 @@ class _RoomsTabState extends State<_RoomsTab> {
             title: Text(tr('Add a room')),
             content: Column(mainAxisSize: MainAxisSize.min, children: [
               TextField(key: const ValueKey('room-name'), controller: name,
-                  decoration: InputDecoration(labelText: tr('Name'), hintText: 'Lab 1')),
+                  decoration: InputDecoration(labelText: tr('Name'), hintText: tr('Lab 1'))),
               const Gap(8),
               DropdownButtonFormField<String>(
                 key: const ValueKey('room-kind'),
@@ -998,7 +1002,7 @@ class _BellTabState extends State<_BellTab> {
             minLines: 5,
             decoration: InputDecoration(
               labelText: tr('Slots, one a line'),
-              hintText: '08:00-08:45\n08:45-09:30\n09:30-09:50 break',
+              hintText: _bellExample,
             ),
           ),
           if (_error != null) ...[const Gap(8), _errorText(context, _error!)],
