@@ -58,6 +58,8 @@ import '../../presentation/workspace/family_page.dart';
 import '../../presentation/workspace/inbox_page.dart';
 import '../../presentation/workspace/marks_page.dart';
 import '../../presentation/workspace/practice_page.dart';
+import '../../presentation/workspace/tutor_page.dart';
+import '../../presentation/workspace/tutor_doubts_page.dart';
 import '../../presentation/workspace/student_pages.dart';
 import '../../presentation/workspace/student_today_page.dart';
 import '../../presentation/workspace/teacher_homework.dart';
@@ -382,6 +384,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(path: 'term-report', builder: (context, state) => const TermReportPage()),
               // The Guide: each role's common jobs, step by step (guide_page.dart).
               GoRoute(path: 'guide', builder: (context, state) => const GuidePage()),
+              // TUT-1: the grounded AI tutor, and the teacher's view of what students asked it.
+              GoRoute(path: 'tutor', builder: (context, state) => const TutorPage()),
+              GoRoute(path: 'tutor-doubts',
+                  builder: (context, state) => TutorDoubtsPage(flaggedOnly: state.uri.queryParameters['flagged'] == '1')),
               GoRoute(path: 'practice/:id',
                   builder: (context, state) => PracticePage(practiceId: state.pathParameters['id']!)),
               GoRoute(path: 'marks/:paperId',
@@ -562,6 +568,8 @@ const _studentPages = [
   '/school/my-attendance', '/school/my-syllabus-progress',
   // The My fees tile (FEE-1); the guard sent it back home.
   '/school/my-fees',
+  // TUT-1: Ask the tutor opens from the student's progress page.
+  '/school/tutor',
 ];
 const _parentPages = [
   '/school/family', '/school/inbox', '/school/guide', '/school/my-exams', '/school/my-homework', '/settings',

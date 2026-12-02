@@ -293,6 +293,13 @@ class LearningPage extends StatelessWidget {
             actions: [
               if (destination)
                 TextButton.icon(
+                  key: const ValueKey('open-tutor'),
+                  onPressed: () => context.push('/school/tutor'),
+                  icon: const Icon(Icons.psychology_alt_outlined, size: 18),
+                  label: Text(tr('Ask the tutor')),
+                ),
+              if (destination)
+                TextButton.icon(
                   key: const ValueKey('open-my-attendance'),
                   onPressed: () => context.push('/school/my-attendance'),
                   icon: const Icon(Icons.how_to_reg_outlined, size: 18),
