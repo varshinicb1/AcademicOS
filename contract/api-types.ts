@@ -7158,6 +7158,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/readiness": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Readiness */
+        get: operations["get_readiness_api_v1_readiness_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/readiness/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Sheet
+         * @description One row per active enrolled student with the fields a census and an APAAR form ask for, and what is
+         *     left to fix. Names, birth dates and parent phones leave the screen, so the read is audited.
+         */
+        get: operations["export_sheet_api_v1_readiness_export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/report-cards/sections/{section_id}/pdf": {
         parameters: {
             query?: never;
@@ -9852,6 +9890,17 @@ export interface components {
             /** Students */
             students: number;
         };
+        /** ClassOut */
+        ClassOut: {
+            /** Apaardone */
+            apaarDone: number;
+            /** Ready */
+            ready: number;
+            /** Section */
+            section: string;
+            /** Students */
+            students: number;
+        };
         /** ClassProgressResponse */
         ClassProgressResponse: {
             /** Chapters */
@@ -12080,6 +12129,18 @@ export interface components {
             /** Usedby */
             usedBy?: string | null;
         };
+        /** IssueOut */
+        IssueOut: {
+            /** Code */
+            code: string;
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "error" | "warning";
+            /** Text */
+            text: string;
+        };
         /** IssueResponse */
         IssueResponse: {
             /** Code */
@@ -14060,6 +14121,10 @@ export interface components {
         ProfileIn: {
             /** Admissionno */
             admissionNo?: string | null;
+            /** Apaarid */
+            apaarId?: string | null;
+            /** Apaarstatus */
+            apaarStatus?: ("not_started" | "consent_pending" | "applied" | "created" | "declined") | null;
             /** Dob */
             dob?: string | null;
             /** Fathername */
@@ -14079,6 +14144,16 @@ export interface components {
         ProfileOut: {
             /** Admissionno */
             admissionNo: string;
+            /**
+             * Apaarid
+             * @default
+             */
+            apaarId: string;
+            /**
+             * Apaarstatus
+             * @default not_started
+             */
+            apaarStatus: string;
             /** Dob */
             dob: string;
             /** Fathername */
@@ -14602,6 +14677,29 @@ export interface components {
              * @default 80
              */
             totalMarks: number;
+        };
+        /** ReadinessOut */
+        ReadinessOut: {
+            /** Apaardone */
+            apaarDone: number;
+            /** Asof */
+            asOf: string;
+            /** Classes */
+            classes: components["schemas"]["ClassOut"][];
+            /** Issuecounts */
+            issueCounts: {
+                [key: string]: number;
+            };
+            /** Ready */
+            ready: number;
+            /** Students */
+            students: components["schemas"]["StudentOut"][];
+            /** Total */
+            total: number;
+            /** Whatthisisnot */
+            whatThisIsNot: string;
+            /** Yearlabel */
+            yearLabel: string;
         };
         /** ReasonRequest */
         ReasonRequest: {
@@ -16777,6 +16875,21 @@ export interface components {
             studentId: string;
             /** Weakconcepts */
             weakConcepts: string[];
+        };
+        /** StudentOut */
+        StudentOut: {
+            /** Apaardone */
+            apaarDone: boolean;
+            /** Issues */
+            issues: components["schemas"]["IssueOut"][];
+            /** Name */
+            name: string;
+            /** Ready */
+            ready: boolean;
+            /** Section */
+            section: string;
+            /** Studentid */
+            studentId: string;
         };
         /** StudentQuestion */
         StudentQuestion: {
@@ -30690,6 +30803,57 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["QuestionSchema"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_readiness_api_v1_readiness_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReadinessOut"];
+                };
+            };
+        };
+    };
+    export_sheet_api_v1_readiness_export_get: {
+        parameters: {
+            query?: {
+                format?: "csv" | "xlsx";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
             /** @description Validation Error */
