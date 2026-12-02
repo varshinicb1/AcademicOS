@@ -1,0 +1,27 @@
+name: Staging smoke test (manual)
+
+# Runs deploy/smoke.sh against any base URL: the staging service once the owner creates it
+# (docs/plans/macro-scheduler/staging-and-budget.md), or production after a deploy. It holds no cloud
+# credentials and only reads. Building and deploying the staging service itself needs GCP variables and
+# is the owner's step; this is the part that does not.
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: 'Service base URL, e.g. https://academicos-backend-staging-xxxx.a.run.app'
+        required: true
+      expect_commit:
+        description: 'Commit the service must report (optional)'
+        required: false
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Smoke test
+        env:
+          BASE_URL: ${{ inputs.base_url }}
+          EXPECT_COMMIT: ${{ inputs.expect_commit }}
+        run: bash deploy/smoke.sh
