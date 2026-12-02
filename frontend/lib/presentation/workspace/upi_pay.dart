@@ -7,6 +7,7 @@ import '../shared/widgets/common_widgets.dart';
 import 'fee_tools_page.dart' show rupeesToPaise;
 import 'fees_page.dart' show formatRupees;
 import 'ops_api.dart';
+import 'inline_message.dart';
 import 'strings.dart';
 import 'upi_page.dart' show upiStatusLabel;
 
@@ -62,7 +63,7 @@ class _UpiPayCardState extends State<UpiPayCard> {
 
   @override
   Widget build(BuildContext context) {
-    if (_error != null) return Padding(padding: const EdgeInsets.only(top: 8), child: Text(_error!));
+    if (_error != null) return Padding(padding: const EdgeInsets.only(top: 8), child: InlineMessage(_error!, isError: true));
     final d = _data;
     if (d == null || d['enabled'] != true) return const SizedBox.shrink();
     final theme = Theme.of(context);
@@ -218,7 +219,7 @@ class _UpiPayDialogState extends State<_UpiPayDialog> {
               key: const ValueKey('upi-amount'),
               controller: _amount,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: InputDecoration(labelText: tr('Amount in rupees')),
+              decoration: InputDecoration(labelText: tr('Amount in rupees'), prefixText: '${tr('Rs')} '),
             ),
           ] else if (intent != null) ...[
             Text('${formatRupees(intent['amountPaise'] as int)} · ${intent['feeHeadName']}', style: theme.textTheme.titleMedium),
@@ -231,7 +232,11 @@ class _UpiPayDialogState extends State<_UpiPayDialog> {
               FilledButton(key: const ValueKey('open-upi-app'), onPressed: _openApp, child: Text(tr('Open my UPI app'))),
               OutlinedButton(
                 key: const ValueKey('copy-upi'),
-                onPressed: () => Clipboard.setData(ClipboardData(text: '${intent['vpa'] ?? ''}')),
+                onPressed: () async {
+                  final messenger = ScaffoldMessenger.of(context);
+                  await Clipboard.setData(ClipboardData(text: '${intent['vpa'] ?? ''}'));
+                  messenger.showSnackBar(SnackBar(content: Text(tr('Address copied.'))));
+                },
                 child: Text(tr('Copy the address')),
               ),
             ]),
@@ -246,7 +251,7 @@ class _UpiPayDialogState extends State<_UpiPayDialog> {
               decoration: InputDecoration(labelText: tr('UPI reference (UTR)')),
             ),
           ],
-          if (_error != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(_error!, key: const ValueKey('upi-pay-error'))),
+          if (_error != null) Padding(padding: const EdgeInsets.only(top: 12), child: InlineMessage(_error!, isError: true, key: const ValueKey('upi-pay-error'))),
         ]),
       ),
       actions: [

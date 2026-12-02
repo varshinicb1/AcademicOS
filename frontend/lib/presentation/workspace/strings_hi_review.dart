@@ -1425,4 +1425,6 @@ const hiMachineTranslated = <String, String>{
   "The school has withdrawn this certificate": "स्कूल ने यह प्रमाणपत्र वापस ले लिया है",
   "Withdrawn on": "वापस लेने की तिथि",
   "The school has not set up this stage's progress card yet.": "स्कूल ने अभी इस चरण का प्रगति कार्ड तैयार नहीं किया है।",
+  "Address copied.": "पता कॉपी हो गया।",
+  "Rs": "रु.",
 };

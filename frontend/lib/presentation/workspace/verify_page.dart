@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../data/datasources/api/api_error.dart';
 import '../shared/widgets/common_widgets.dart';
 import 'ops_api.dart';
+import 'inline_message.dart';
 import 'strings.dart';
 
 /// Checks a certificate's printed code (DOC-1). Open to anyone, signed in or not: the answer names the
@@ -71,6 +72,8 @@ class _VerifyPageState extends State<VerifyPage> {
             TextField(
               key: const ValueKey('verify-code'),
               controller: _code,
+              autofocus: (widget.code ?? '').isEmpty,
+              textInputAction: TextInputAction.search,
               textCapitalization: TextCapitalization.characters,
               onSubmitted: (_) => _check(),
               decoration: InputDecoration(labelText: tr('Certificate code')),
@@ -78,7 +81,7 @@ class _VerifyPageState extends State<VerifyPage> {
             const SizedBox(height: 12),
             FilledButton(key: const ValueKey('verify-go'), onPressed: _busy ? null : _check, child: Text(tr('Check'))),
             if (_error != null)
-              Padding(padding: const EdgeInsets.only(top: 12), child: Text(_error!, key: const ValueKey('verify-error'))),
+              Padding(padding: const EdgeInsets.only(top: 12), child: InlineMessage(_error!, isError: true, key: const ValueKey('verify-error'))),
             if (_busy) const Padding(padding: EdgeInsets.all(24), child: LoadingIndicator()),
             if (r != null) ...[
               const SizedBox(height: 24),
@@ -111,7 +114,8 @@ class _VerifyPageState extends State<VerifyPage> {
         padding: const EdgeInsets.all(16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            Icon(revoked ? Icons.block_outlined : Icons.verified_outlined),
+            Icon(revoked ? Icons.block_outlined : Icons.verified_outlined,
+                color: revoked ? theme.colorScheme.error : theme.colorScheme.primary),
             const SizedBox(width: 8),
             Expanded(
                 child: Text(revoked ? tr('The school has withdrawn this certificate') : tr('Issued by the school'),
