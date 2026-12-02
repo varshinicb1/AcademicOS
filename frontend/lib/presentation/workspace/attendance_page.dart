@@ -157,7 +157,7 @@ class _AttendanceRegisterPageState extends State<AttendanceRegisterPage> {
           Text(r['taken'] == true ? tr('Taken. Change any row and save again.') : tr('Not taken yet. Everyone starts as present.'),
               style: theme.textTheme.bodySmall),
           if ((r['rows'] as List).isEmpty)
-            Padding(padding: const EdgeInsets.only(top: 12), child: Text(tr('No students in this class yet.'))),
+            Padding(padding: const EdgeInsets.only(top: 12), child: EmptyNote(tr('No students in this class yet.'), icon: Icons.groups_outlined)),
           for (final row in (r['rows'] as List).cast<Map>())
             _StudentRow(
               key: ValueKey('register-${row['studentId']}'),

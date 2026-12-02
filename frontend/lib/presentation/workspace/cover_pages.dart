@@ -256,7 +256,7 @@ class _CoverPageState extends State<CoverPage> {
                   ],
                   SectionHeader(title: trf('Cover on {date}', {'date': readableDate(_date)}),
                       subtitle: plural(_subs.length, 'period')),
-                  if (_subs.isEmpty) Text(tr('No periods need cover.'), style: theme.textTheme.bodySmall),
+                  if (_subs.isEmpty) EmptyNote(tr('No periods need cover.'), icon: Icons.check_circle_outline),
                   for (final s in _subs)
                     ListTile(
                       leading: CircleAvatar(child: Text('${s['period']}')),
@@ -1045,7 +1045,7 @@ class _MyDayPageState extends State<MyDayPage> {
                           '',
                     ].where((s) => s.isNotEmpty).join(' · '),
                   ),
-                  if (_rows!.isEmpty) Text(tr('No periods today.')),
+                  if (_rows!.isEmpty) EmptyNote(tr('No periods today.'), icon: Icons.event_available_outlined),
                   for (final r in _rows!)
                     ListTile(
                       leading: CircleAvatar(child: Text('${r['period']}')),

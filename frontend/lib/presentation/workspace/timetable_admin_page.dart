@@ -455,7 +455,7 @@ class _GroupsTabState extends State<_GroupsTab> {
               style: theme.textTheme.bodySmall),
           if (_error != null) ...[const Gap(8), _errorText(context, _error!)],
           const Gap(8),
-          if (groups.isEmpty) Text(tr('No groups yet.'), style: theme.textTheme.bodySmall),
+          if (groups.isEmpty) EmptyNote(tr('No groups yet.'), icon: Icons.group_work_outlined),
           for (final g in groups)
             ListTile(
               key: ValueKey('group-${g['id']}'),

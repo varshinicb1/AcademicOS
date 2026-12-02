@@ -578,6 +578,8 @@ const _hi = <String, String>{
   'rejected': 'अस्वीकृत',
   'cancelled': 'रद्द',
   'No periods today.': 'आज कोई पीरियड नहीं।',
+  'Loading': 'लोड हो रहा है',
+  'Nothing needs your attention today.': 'आज आपके ध्यान के लिए कुछ नहीं है।',
   'Your period': 'आपका पीरियड',
   'Covering': 'स्थानापन्न',
   'Supervising': 'निगरानी',

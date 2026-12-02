@@ -73,7 +73,8 @@ class _PeriodsOwedPageState extends State<PeriodsOwedPage> {
     return DefaultTabController(
       length: 3,
       child: Scaffold(
-        appBar: destinationAppBar(context,
+        appBar: destinationAppBar(context,
+
           title: Text(tr('Periods owed')),
           bottom: TabBar(isScrollable: true, tabs: [
             Tab(text: tr('Owed')),
@@ -608,7 +609,7 @@ class _YearTabState extends State<_YearTab> {
           const Gap(16),
           Text(tr('By section and subject'), style: theme.textTheme.titleSmall),
           const Gap(4),
-          if (debt.isEmpty) Text(tr('No period has been lost this year.'), style: theme.textTheme.bodyMedium),
+          if (debt.isEmpty) EmptyNote(tr('No period has been lost this year.'), icon: Icons.check_circle_outline),
           for (final d in debt)
             Padding(
               key: ValueKey('debt-${d['sectionId']}-${d['subjectId']}'),

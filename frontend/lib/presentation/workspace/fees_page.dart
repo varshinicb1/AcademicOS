@@ -541,7 +541,7 @@ class _FeesAdminPageState extends State<FeesAdminPage> {
                       ]),
                       const SizedBox(height: 12),
                       if (_section != null && _dues == null) const SizedBox(height: 120, child: LoadingIndicator()),
-                      if (_dues != null && _dues!.isEmpty) Text(tr('No students in this class yet.')),
+                      if (_dues != null && _dues!.isEmpty) EmptyNote(tr('No students in this class yet.'), icon: Icons.groups_outlined),
                       for (final d in _dues ?? const <Map<String, dynamic>>[])
                         ListTile(
                           key: ValueKey('dues-${d['studentId']}'),

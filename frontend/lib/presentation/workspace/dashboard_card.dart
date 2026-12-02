@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../data/datasources/api/api_error.dart';
 import '../shared/widgets/common_widgets.dart';
 import 'ops_api.dart';
+import 'strings.dart';
 import 'package:academicos/core/theme/app_theme.dart';
 
 const _weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -125,7 +126,7 @@ class DashboardCard extends StatelessWidget {
                 const Icon(Icons.check_circle_outline, size: 18, color: AppColors.success),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text('Nothing needs your attention today.',
+                  child: Text(tr('Nothing needs your attention today.'),
                       key: const ValueKey('dashboard-all-clear'),
                       style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.success)),
                 ),

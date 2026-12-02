@@ -264,7 +264,7 @@ class _TermReportPageState extends State<TermReportPage> {
           '${tr('supervised')} · ${cover['unfilled']} ${tr('unfilled')} · ${cover['lost']} ${tr('lost')} · '
           '${cover['compensated']} ${tr('made up')}'),
       SectionHeader(title: tr('Question bank gaps'), subtitle: tr('Chapters of your classes with no questions yet')),
-      if (gaps.isEmpty) Text(tr('No gaps for these classes.')),
+      if (gaps.isEmpty) EmptyNote(tr('No gaps for these classes.'), icon: Icons.check_circle_outline),
       for (final b in gaps)
         ListTile(dense: true, title: Text('${tr('Class')} ${b['grade']} · ${b['subject']} · ${b['questions']} '
             '${tr(b['questions'] == 1 ? 'question' : 'questions')}'),
