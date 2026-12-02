@@ -64,7 +64,9 @@ class _MessagesPageState extends State<MessagesPage> {
             return EmptyState(icon: Icons.forum_outlined, title: tr('No messages yet'),
                 message: parent
                     ? tr("Write to your child's class teacher or subject teachers with New message.")
-                    : tr('Write to a parent of a student you teach with New message. Their messages appear here too.'));
+                    : CurrentSession.role == 'principal'
+                        ? tr("Write to any parent in your school with New message. Their messages appear here too.")
+                        : tr('Write to a parent of a student you teach with New message. Their messages appear here too.'));
           }
           return RefreshIndicator(
             onRefresh: () async => _reload(),

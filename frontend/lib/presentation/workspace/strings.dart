@@ -230,6 +230,7 @@ const _hi = <String, String>{
   'Conversations with parents': 'अभिभावकों से बातचीत',
   'Message': 'संदेश',
   'Messages from parents of the students you teach appear here.': 'आपके विद्यार्थियों के अभिभावकों के संदेश यहाँ दिखेंगे।',
+  'Write to any parent in your school with New message. Their messages appear here too.': 'नया संदेश से अपने स्कूल के किसी भी अभिभावक को लिखें। उनके संदेश भी यहाँ दिखेंगे।',
   'Write to a parent of a student you teach with New message. Their messages appear here too.': 'नया संदेश से अपने किसी विद्यार्थी के अभिभावक को लिखें। उनके संदेश भी यहाँ दिखेंगे।',
   'Choose a parent and write your message.': 'अभिभावक चुनें और अपना संदेश लिखें।',
   'No parent of a student you teach has an account yet. The school links parents to their children.': 'आपके किसी विद्यार्थी के अभिभावक का खाता अभी नहीं है। विद्यालय अभिभावकों को उनके बच्चों से जोड़ता है।',
