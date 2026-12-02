@@ -274,6 +274,9 @@ API_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("GET", "/api/v1/my-practice"),
     ("GET", "/api/v1/my-practice/{practice_id}"),
     ("POST", "/api/v1/my-practice/{practice_id}/submit"),
+    ("POST", "/api/v1/my-tutor/ask"),
+    ("GET", "/api/v1/my-tutor"),
+    ("GET", "/api/v1/tutor/exchanges"),
     ("GET", "/api/v1/sections/{section_id}/progress"),
     ("POST", "/api/v1/auth/code/request"),
     ("POST", "/api/v1/auth/code/verify"),
@@ -801,6 +804,9 @@ AUTH_FIRST_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("GET", "/api/v1/my-practice"),
     ("GET", "/api/v1/my-practice/{practice_id}"),
     ("POST", "/api/v1/my-practice/{practice_id}/submit"),
+    ("POST", "/api/v1/my-tutor/ask"),
+    ("GET", "/api/v1/my-tutor"),
+    ("GET", "/api/v1/tutor/exchanges"),
     ("GET", "/api/v1/sections/{section_id}/progress"),
     ("GET", "/api/v1/homework/suggestion"),
     ("POST", "/api/v1/homework"),
@@ -1379,7 +1385,8 @@ def test_canonical_route_inventory_matches_live_app():
     # DOC-1: verifiable documents (issue, list, pdf, revoke) and the public verify: 5.
     # FEE-UPI-1: the school's UPI address (read, set), a parent's payment and claim, the office's list, confirm and
     # reject: 7.
-    assert len(API_ROUTES) == 477
+    # TUT-1: the grounded AI tutor (a student asks, a student reads their own, staff read the doubts): 3.
+    assert len(API_ROUTES) == 480
 
 
 def test_docs_routes_present():
