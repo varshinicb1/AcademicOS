@@ -162,5 +162,5 @@ def test_new_tables_are_classed_for_erasure():
     from academicos.operations import forget
     from academicos.operations.store import OperationsStore
     tables = set(re.findall(r"CREATE TABLE IF NOT EXISTS (\w+)", OperationsStore.schema()))
-    for t in ("hpc_competencies", "hpc_entries", "hpc_reflections"):
+    for t in ("hpc_competencies", "hpc_entries", "hpc_reflection_notes"):
         assert t in tables and (t in forget.ERASED or t in forget.KEPT)
