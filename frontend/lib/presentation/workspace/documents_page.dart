@@ -7,6 +7,7 @@ import '../shared/widgets/common_widgets.dart';
 import '../shared/widgets/shell.dart';
 import 'dashboard_card.dart' show friendlyDate;
 import 'ops_api.dart';
+import 'inline_message.dart';
 import 'strings.dart';
 
 String documentKindLabel(String k) => switch (k) {
@@ -116,7 +117,7 @@ class _DocumentsPageState extends State<DocumentsPage> {
         icon: const Icon(Icons.add),
         label: Text(tr('Issue a certificate')),
       ),
-      if (_note != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(_note!, key: const ValueKey('doc-note'))),
+      if (_note != null) Padding(padding: const EdgeInsets.only(top: 12), child: InlineMessage(_note!, key: const ValueKey('doc-note'))),
       const SizedBox(height: 16),
       if (docs.isEmpty)
         EmptyState(
@@ -260,7 +261,7 @@ class _IssueDialogState extends State<_IssueDialog> {
                   ),
                 ],
                 if (_error != null)
-                  Padding(padding: const EdgeInsets.only(top: 12), child: Text(_error!, key: const ValueKey('doc-error'))),
+                  Padding(padding: const EdgeInsets.only(top: 12), child: InlineMessage(_error!, isError: true, key: const ValueKey('doc-error'))),
               ]),
       ),
       actions: [

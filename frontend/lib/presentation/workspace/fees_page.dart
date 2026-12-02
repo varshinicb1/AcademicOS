@@ -11,6 +11,7 @@ import 'dashboard_card.dart' show friendlyDate;
 import 'grade_label.dart';
 import 'ops_api.dart';
 import 'strings.dart';
+import 'upi_pay.dart';
 
 /// Whole paise as "Rs 1,500" or "Rs 1,500.50", grouped the Indian way.
 String formatRupees(int paise) {
@@ -57,7 +58,9 @@ class FeeStatementView extends StatefulWidget {
   final String path;
   /// The school's view: a button to record a payment.
   final bool canRecord;
-  const FeeStatementView({super.key, required this.path, this.canRecord = false});
+  /// A parent's view of one child: where the Pay by UPI card goes (only if the school takes UPI).
+  final String? upiStudentId;
+  const FeeStatementView({super.key, required this.path, this.canRecord = false, this.upiStudentId});
 
   @override
   State<FeeStatementView> createState() => _FeeStatementViewState();
@@ -147,6 +150,8 @@ class _FeeStatementViewState extends State<FeeStatementView> {
               label: Text(tr('Charge this student')),
             )),
           ],
+          if (widget.upiStudentId != null)
+            UpiPayCard(studentId: widget.upiStudentId!, rows: rows, onChanged: _reload),
           SectionHeader(title: tr('Fees')),
           if (_note != null)
             Padding(padding: const EdgeInsets.only(top: 8),

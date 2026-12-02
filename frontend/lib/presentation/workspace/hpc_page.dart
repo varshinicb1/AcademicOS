@@ -6,6 +6,7 @@ import '../shared/widgets/common_widgets.dart';
 import '../shared/widgets/shell.dart';
 import 'grade_label.dart';
 import 'ops_api.dart';
+import 'inline_message.dart';
 import 'strings.dart';
 
 String hpcLevelLabel(String l) => switch (l) {
@@ -233,7 +234,7 @@ class _HpcPageState extends State<HpcPage> {
           ),
           const SizedBox(height: 12),
           FilledButton(key: const ValueKey('hpc-save'), onPressed: _busy ? null : _save, child: Text(tr('Save'))),
-          if (_note != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(_note!, key: const ValueKey('hpc-note'))),
+          if (_note != null) Padding(padding: const EdgeInsets.only(top: 12), child: InlineMessage(_note!, key: const ValueKey('hpc-note'))),
         ],
       ],
     ]);
@@ -311,7 +312,7 @@ class _FrameworkDialogState extends State<_FrameworkDialog> {
               maxLines: 12,
               decoration: InputDecoration(labelText: tr('Competencies')),
             ),
-            if (_error != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(_error!, key: const ValueKey('framework-error'))),
+            if (_error != null) Padding(padding: const EdgeInsets.only(top: 12), child: InlineMessage(_error!, isError: true, key: const ValueKey('framework-error'))),
           ]),
         ),
         actions: [

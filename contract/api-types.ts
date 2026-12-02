@@ -1439,6 +1439,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/children/{student_id}/fees/upi": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Child Upi
+         * @description Whether the school takes UPI, and this child's payments so far, newest first. A payment not yet made
+         *     carries its link so a parent can come back to it. Only a linked parent.
+         */
+        get: operations["child_upi_api_v1_children__student_id__fees_upi_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/children/{student_id}/fees/upi-intents": {
         parameters: {
             query?: never;
@@ -10214,6 +10235,18 @@ export interface components {
             subjectNames?: {
                 [key: string]: string;
             };
+        };
+        /** ChildUpiOut */
+        ChildUpiOut: {
+            /** Enabled */
+            enabled: boolean;
+            /** Intents */
+            intents: components["schemas"]["IntentOut"][];
+            /**
+             * Payeename
+             * @default
+             */
+            payeeName: string;
         };
         /** ClassAnalysis */
         ClassAnalysis: {
@@ -21738,6 +21771,37 @@ export interface operations {
                 };
                 content: {
                     "application/pdf": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    child_upi_api_v1_children__student_id__fees_upi_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChildUpiOut"];
                 };
             };
             /** @description Validation Error */
