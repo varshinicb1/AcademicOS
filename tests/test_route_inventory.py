@@ -279,6 +279,12 @@ API_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("POST", "/api/v1/auth/code/verify"),
     ("GET", "/api/v1/pilot-agreement"),
     ("POST", "/api/v1/pilot-agreement/accept"),
+    ("GET", "/api/v1/hpc/framework"),
+    ("PUT", "/api/v1/hpc/framework/{stage}"),
+    ("GET", "/api/v1/hpc/sections/{section_id}"),
+    ("PUT", "/api/v1/hpc/sections/{section_id}/entries"),
+    ("PUT", "/api/v1/hpc/students/{student_id}/mine"),
+    ("GET", "/api/v1/hpc/students/{student_id}"),
     ("GET", "/api/v1/privacy/inventory"),
     ("GET", "/api/v1/privacy/requests"),
     ("POST", "/api/v1/privacy/requests"),
@@ -734,6 +740,12 @@ AUTH_FIRST_ROUTES: frozenset[tuple[str, str]] = frozenset({
     # The Phase 1 pilot agreement (authenticates first).
     ("GET", "/api/v1/pilot-agreement"),
     ("POST", "/api/v1/pilot-agreement/accept"),
+    ("GET", "/api/v1/hpc/framework"),
+    ("PUT", "/api/v1/hpc/framework/{stage}"),
+    ("GET", "/api/v1/hpc/sections/{section_id}"),
+    ("PUT", "/api/v1/hpc/sections/{section_id}/entries"),
+    ("PUT", "/api/v1/hpc/students/{student_id}/mine"),
+    ("GET", "/api/v1/hpc/students/{student_id}"),
     ("GET", "/api/v1/privacy/inventory"),
     ("GET", "/api/v1/privacy/requests"),
     ("POST", "/api/v1/privacy/requests"),
@@ -1338,7 +1350,9 @@ def test_canonical_route_inventory_matches_live_app():
     # COMP-1: the data inventory, the DPDP request register (list, record, resolve) and the breach clock
     # (list, record, a notice step, close): 8.
     # UDISE-1: the readiness review and its prep sheet: 2.
-    assert len(API_ROUTES) == 459
+    # HPC-1: the Holistic Progress Card (framework read and replace, a class's sheet and its entries, the
+    # student's and family's own view, the card): 6.
+    assert len(API_ROUTES) == 465
 
 
 def test_docs_routes_present():

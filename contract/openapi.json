@@ -3484,6 +3484,37 @@
         "title": "CapturedPageResponse",
         "type": "object"
       },
+      "CardRow": {
+        "properties": {
+          "area": {
+            "title": "Area",
+            "type": "string"
+          },
+          "competency": {
+            "title": "Competency",
+            "type": "string"
+          },
+          "competencyId": {
+            "title": "Competencyid",
+            "type": "string"
+          },
+          "views": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ViewpointEntry"
+            },
+            "title": "Views",
+            "type": "object"
+          }
+        },
+        "required": [
+          "competencyId",
+          "area",
+          "competency",
+          "views"
+        ],
+        "title": "CardRow",
+        "type": "object"
+      },
       "CatalogEntry": {
         "properties": {
           "chapters": {
@@ -4682,6 +4713,52 @@
           "counted"
         ],
         "title": "CompetencyCheck",
+        "type": "object"
+      },
+      "CompetencyIn": {
+        "additionalProperties": false,
+        "properties": {
+          "area": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Area",
+            "type": "string"
+          },
+          "competency": {
+            "maxLength": 300,
+            "minLength": 3,
+            "title": "Competency",
+            "type": "string"
+          }
+        },
+        "required": [
+          "area",
+          "competency"
+        ],
+        "title": "CompetencyIn",
+        "type": "object"
+      },
+      "CompetencyOut": {
+        "properties": {
+          "area": {
+            "title": "Area",
+            "type": "string"
+          },
+          "competency": {
+            "title": "Competency",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "area",
+          "competency"
+        ],
+        "title": "CompetencyOut",
         "type": "object"
       },
       "CompetencyWeights": {
@@ -6656,6 +6733,74 @@
         "title": "EnrollStudentRequest",
         "type": "object"
       },
+      "EntriesRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/EntryIn"
+            },
+            "maxItems": 2000,
+            "title": "Entries",
+            "type": "array"
+          },
+          "perspective": {
+            "default": "teacher",
+            "enum": [
+              "teacher",
+              "peer"
+            ],
+            "title": "Perspective",
+            "type": "string"
+          },
+          "teacherReflections": {
+            "items": {
+              "$ref": "#/components/schemas/ReflectionIn"
+            },
+            "maxItems": 200,
+            "title": "Teacherreflections",
+            "type": "array"
+          }
+        },
+        "title": "EntriesRequest",
+        "type": "object"
+      },
+      "EntryIn": {
+        "additionalProperties": false,
+        "properties": {
+          "competencyId": {
+            "title": "Competencyid",
+            "type": "string"
+          },
+          "level": {
+            "enum": [
+              "",
+              "beginner",
+              "progressing",
+              "proficient"
+            ],
+            "title": "Level",
+            "type": "string"
+          },
+          "note": {
+            "default": "",
+            "maxLength": 600,
+            "title": "Note",
+            "type": "string"
+          },
+          "studentId": {
+            "title": "Studentid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "studentId",
+          "competencyId",
+          "level"
+        ],
+        "title": "EntryIn",
+        "type": "object"
+      },
       "ErasureKept": {
         "properties": {
           "what": {
@@ -8014,6 +8159,59 @@
           "correctedPdfUrl"
         ],
         "title": "FinalizeResponse",
+        "type": "object"
+      },
+      "FrameworkRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "competencies": {
+            "items": {
+              "$ref": "#/components/schemas/CompetencyIn"
+            },
+            "maxItems": 400,
+            "title": "Competencies",
+            "type": "array"
+          }
+        },
+        "required": [
+          "competencies"
+        ],
+        "title": "FrameworkRequest",
+        "type": "object"
+      },
+      "FrameworkResponse": {
+        "properties": {
+          "levels": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Levels",
+            "type": "array"
+          },
+          "perspectives": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Perspectives",
+            "type": "array"
+          },
+          "stages": {
+            "additionalProperties": {
+              "items": {
+                "$ref": "#/components/schemas/CompetencyOut"
+              },
+              "type": "array"
+            },
+            "title": "Stages",
+            "type": "object"
+          }
+        },
+        "required": [
+          "stages",
+          "levels",
+          "perspectives"
+        ],
+        "title": "FrameworkResponse",
         "type": "object"
       },
       "GenerateFromIdsRequest": {
@@ -9842,6 +10040,75 @@
         "title": "HomeworkWeek",
         "type": "object"
       },
+      "HpcCard": {
+        "properties": {
+          "frameworkLoaded": {
+            "title": "Frameworkloaded",
+            "type": "boolean"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "reflections": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Reflections",
+            "type": "object"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/CardRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "section": {
+            "title": "Section",
+            "type": "string"
+          },
+          "stage": {
+            "title": "Stage",
+            "type": "string"
+          },
+          "studentId": {
+            "title": "Studentid",
+            "type": "string"
+          },
+          "studentName": {
+            "title": "Studentname",
+            "type": "string"
+          },
+          "termId": {
+            "title": "Termid",
+            "type": "string"
+          },
+          "termName": {
+            "title": "Termname",
+            "type": "string"
+          },
+          "yearLabel": {
+            "title": "Yearlabel",
+            "type": "string"
+          }
+        },
+        "required": [
+          "studentId",
+          "studentName",
+          "section",
+          "termId",
+          "termName",
+          "yearLabel",
+          "stage",
+          "rows",
+          "reflections",
+          "frameworkLoaded",
+          "note"
+        ],
+        "title": "HpcCard",
+        "type": "object"
+      },
       "ImportRequest": {
         "additionalProperties": false,
         "description": "The rows as CSV text, or as an Excel workbook (.xlsx, base64): its\nfirst sheet, in the same columns (INT-3).",
@@ -11547,6 +11814,33 @@
           "createdAt"
         ],
         "title": "MessageResponse",
+        "type": "object"
+      },
+      "MineRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/EntryIn"
+            },
+            "maxItems": 400,
+            "title": "Entries",
+            "type": "array"
+          },
+          "reflection": {
+            "anyOf": [
+              {
+                "maxLength": 600,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reflection"
+          }
+        },
+        "title": "MineRequest",
         "type": "object"
       },
       "MissingConsentResponse": {
@@ -17520,6 +17814,26 @@
         "title": "RedeemRequest",
         "type": "object"
       },
+      "ReflectionIn": {
+        "additionalProperties": false,
+        "properties": {
+          "studentId": {
+            "title": "Studentid",
+            "type": "string"
+          },
+          "text": {
+            "default": "",
+            "maxLength": 600,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "studentId"
+        ],
+        "title": "ReflectionIn",
+        "type": "object"
+      },
       "RegisterRequest": {
         "properties": {
           "email": {
@@ -21787,6 +22101,60 @@
         "title": "SheetFinalizeResponse",
         "type": "object"
       },
+      "SheetResponse": {
+        "properties": {
+          "competencies": {
+            "items": {
+              "$ref": "#/components/schemas/CompetencyOut"
+            },
+            "title": "Competencies",
+            "type": "array"
+          },
+          "frameworkLoaded": {
+            "title": "Frameworkloaded",
+            "type": "boolean"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "section": {
+            "title": "Section",
+            "type": "string"
+          },
+          "stage": {
+            "title": "Stage",
+            "type": "string"
+          },
+          "students": {
+            "items": {
+              "$ref": "#/components/schemas/SheetStudent"
+            },
+            "title": "Students",
+            "type": "array"
+          },
+          "termId": {
+            "title": "Termid",
+            "type": "string"
+          },
+          "termName": {
+            "title": "Termname",
+            "type": "string"
+          }
+        },
+        "required": [
+          "section",
+          "termId",
+          "termName",
+          "stage",
+          "competencies",
+          "students",
+          "frameworkLoaded",
+          "note"
+        ],
+        "title": "SheetResponse",
+        "type": "object"
+      },
       "SheetReviewRequest": {
         "properties": {
           "action": {
@@ -21837,6 +22205,45 @@
           "maxMarks"
         ],
         "title": "SheetReviewResponse",
+        "type": "object"
+      },
+      "SheetStudent": {
+        "properties": {
+          "entries": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ViewpointEntry"
+            },
+            "title": "Entries",
+            "type": "object"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "peer": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ViewpointEntry"
+            },
+            "title": "Peer",
+            "type": "object"
+          },
+          "studentId": {
+            "title": "Studentid",
+            "type": "string"
+          },
+          "teacherReflection": {
+            "default": "",
+            "title": "Teacherreflection",
+            "type": "string"
+          }
+        },
+        "required": [
+          "studentId",
+          "name",
+          "entries",
+          "peer"
+        ],
+        "title": "SheetStudent",
         "type": "object"
       },
       "ShortfallResponse": {
@@ -26438,6 +26845,24 @@
           "sha256"
         ],
         "title": "VersionResponse",
+        "type": "object"
+      },
+      "ViewpointEntry": {
+        "properties": {
+          "level": {
+            "title": "Level",
+            "type": "string"
+          },
+          "note": {
+            "default": "",
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "level"
+        ],
+        "title": "ViewpointEntry",
         "type": "object"
       },
       "WaiveRequest": {
@@ -41830,6 +42255,353 @@
           }
         ],
         "summary": "Read Photos"
+      }
+    },
+    "/api/v1/hpc/framework": {
+      "get": {
+        "operationId": "get_framework_api_v1_hpc_framework_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FrameworkResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Framework"
+      }
+    },
+    "/api/v1/hpc/framework/{stage}": {
+      "put": {
+        "description": "Replace a stage's competencies with the list from the official document. A competency left as it\nwas keeps the entries written about it; one removed takes its entries with it, so the audit says\nhow many were dropped.",
+        "operationId": "put_framework_api_v1_hpc_framework__stage__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "stage",
+            "required": true,
+            "schema": {
+              "enum": [
+                "foundational",
+                "preparatory",
+                "middle",
+                "secondary"
+              ],
+              "title": "Stage",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FrameworkRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FrameworkResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Framework"
+      }
+    },
+    "/api/v1/hpc/sections/{section_id}": {
+      "get": {
+        "operationId": "section_sheet_api_v1_hpc_sections__section_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "section_id",
+            "required": true,
+            "schema": {
+              "title": "Section Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "termId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Termid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SheetResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Section Sheet"
+      }
+    },
+    "/api/v1/hpc/sections/{section_id}/entries": {
+      "put": {
+        "description": "Save the class's levels. The whole batch is refused if a student is not in the section, a competency\nis not in this stage's list, or a student written about has no parental consent on record.",
+        "operationId": "save_entries_api_v1_hpc_sections__section_id__entries_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "section_id",
+            "required": true,
+            "schema": {
+              "title": "Section Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "termId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Termid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EntriesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SheetResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Save Entries"
+      }
+    },
+    "/api/v1/hpc/students/{student_id}": {
+      "get": {
+        "description": "One student's card for a term. Same readers as the report card: the student, a linked parent, the\nprincipal or a teacher given `reports`, and the section's class teacher. A read by anyone but the student is\nlogged as a read of student data.",
+        "operationId": "get_card_api_v1_hpc_students__student_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "student_id",
+            "required": true,
+            "schema": {
+              "title": "Student Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "termId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Termid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HpcCard"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Card"
+      }
+    },
+    "/api/v1/hpc/students/{student_id}/mine": {
+      "put": {
+        "description": "A student writes their own view ('self'), or a linked parent writes the family's ('parent'). Staff do\nnot write these for them. Consent for the student must be on record.",
+        "operationId": "save_mine_api_v1_hpc_students__student_id__mine_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "student_id",
+            "required": true,
+            "schema": {
+              "title": "Student Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "termId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Termid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MineRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HpcCard"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Save Mine"
       }
     },
     "/api/v1/ics/{token}.ics": {

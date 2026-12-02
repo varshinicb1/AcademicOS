@@ -21,6 +21,7 @@ from .guardians import GUARDIANS_SCHEMA, GuardiansMixin
 from .homework_photos import PHOTOS_SCHEMA, PhotosMixin
 from .homework_ai import AI_SCHEMA, HomeworkAIMixin
 from .pilot_agreement import PILOT_SCHEMA, PilotMixin
+from .hpc import HPC_SCHEMA, HpcMixin
 from .privacy import PRIVACY_SCHEMA, PrivacyMixin
 from .practice import PRACTICE_SCHEMA, PracticeMixin
 from .progress import PROGRESS_SCHEMA, ProgressMixin
@@ -43,7 +44,7 @@ from .report_remarks import REMARKS_SCHEMA, RemarksMixin
 class OperationsStore(NotificationsMixin, HomeworkMixin, LearningMixin, GuardiansMixin, AutomationsMixin,
                       ReviewsMixin, MarksMixin, ExamsMixin, GrantsMixin,
                       FeedsMixin, PhotosMixin, PracticeMixin, CodesMixin, QuestionReviewsMixin, OwnersMixin,
-                      ProgressMixin, PilotMixin, PrivacyMixin, AttendanceMixin, MessagesMixin, FeesMixin, PayrollMixin, RemarksMixin, HomeworkAIMixin, ForgetMixin, OnboardingMixin, StudentProfileMixin, PhoneOtpMixin):
+                      ProgressMixin, PilotMixin, PrivacyMixin, HpcMixin, AttendanceMixin, MessagesMixin, FeesMixin, PayrollMixin, RemarksMixin, HomeworkAIMixin, ForgetMixin, OnboardingMixin, StudentProfileMixin, PhoneOtpMixin):
     _SNAPSHOT_KEY = "operations.sqlite"
     _SNAPSHOT_DEBOUNCE_SECONDS = 20.0
 
@@ -96,7 +97,7 @@ class OperationsStore(NotificationsMixin, HomeworkMixin, LearningMixin, Guardian
                 + FEEDS_SCHEMA + PHOTOS_SCHEMA + PRACTICE_SCHEMA
                 + CODES_SCHEMA + QUESTION_REVIEWS_SCHEMA + OWNERS_SCHEMA + PROGRESS_SCHEMA + PILOT_SCHEMA
                 + ATTENDANCE_SCHEMA + MESSAGES_SCHEMA + FEES_SCHEMA + REMARKS_SCHEMA + AI_SCHEMA
-                + ONBOARDING_SCHEMA + STUDENT_PROFILE_SCHEMA + PHONE_OTP_SCHEMA + PAYROLL_SCHEMA + PRIVACY_SCHEMA)
+                + ONBOARDING_SCHEMA + STUDENT_PROFILE_SCHEMA + PHONE_OTP_SCHEMA + PAYROLL_SCHEMA + PRIVACY_SCHEMA + HPC_SCHEMA)
 
     def _exec(self, sql: str, params: tuple = ()) -> None:
         with self._conn_lock:
