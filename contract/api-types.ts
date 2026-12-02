@@ -5464,6 +5464,126 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/hpc/framework": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Framework */
+        get: operations["get_framework_api_v1_hpc_framework_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hpc/framework/{stage}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put Framework
+         * @description Replace a stage's competencies with the list from the official document. A competency left as it
+         *     was keeps the entries written about it; one removed takes its entries with it, so the audit says
+         *     how many were dropped.
+         */
+        put: operations["put_framework_api_v1_hpc_framework__stage__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hpc/sections/{section_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Section Sheet */
+        get: operations["section_sheet_api_v1_hpc_sections__section_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hpc/sections/{section_id}/entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Save Entries
+         * @description Save the class's levels. The whole batch is refused if a student is not in the section, a competency
+         *     is not in this stage's list, or a student written about has no parental consent on record.
+         */
+        put: operations["save_entries_api_v1_hpc_sections__section_id__entries_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hpc/students/{student_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Card
+         * @description One student's card for a term. Same readers as the report card: the student, a linked parent, the
+         *     principal or a teacher given `reports`, and the section's class teacher. A read by anyone but the student is
+         *     logged as a read of student data.
+         */
+        get: operations["get_card_api_v1_hpc_students__student_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hpc/students/{student_id}/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Save Mine
+         * @description A student writes their own view ('self'), or a linked parent writes the family's ('parent'). Staff do
+         *     not write these for them. Consent for the student must be on record.
+         */
+        put: operations["save_mine_api_v1_hpc_students__student_id__mine_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/ics/{token}.ics": {
         parameters: {
             query?: never;
@@ -9618,6 +9738,19 @@ export interface components {
             /** Warnings */
             warnings?: string[];
         };
+        /** CardRow */
+        CardRow: {
+            /** Area */
+            area: string;
+            /** Competency */
+            competency: string;
+            /** Competencyid */
+            competencyId: string;
+            /** Views */
+            views: {
+                [key: string]: components["schemas"]["ViewpointEntry"];
+            };
+        };
         /** CatalogEntry */
         CatalogEntry: {
             /** Chapters */
@@ -10054,6 +10187,22 @@ export interface components {
             wholeSyllabusCompetencyBased?: number | null;
             /** Wholesyllabusprinted */
             wholeSyllabusPrinted?: number | null;
+        };
+        /** CompetencyIn */
+        CompetencyIn: {
+            /** Area */
+            area: string;
+            /** Competency */
+            competency: string;
+        };
+        /** CompetencyOut */
+        CompetencyOut: {
+            /** Area */
+            area: string;
+            /** Competency */
+            competency: string;
+            /** Id */
+            id: string;
         };
         /** CompetencyWeights */
         CompetencyWeights: {
@@ -10795,6 +10944,36 @@ export interface components {
             /** Studentid */
             studentId: string;
         };
+        /** EntriesRequest */
+        EntriesRequest: {
+            /** Entries */
+            entries?: components["schemas"]["EntryIn"][];
+            /**
+             * Perspective
+             * @default teacher
+             * @enum {string}
+             */
+            perspective: "teacher" | "peer";
+            /** Teacherreflections */
+            teacherReflections?: components["schemas"]["ReflectionIn"][];
+        };
+        /** EntryIn */
+        EntryIn: {
+            /** Competencyid */
+            competencyId: string;
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "" | "beginner" | "progressing" | "proficient";
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+            /** Studentid */
+            studentId: string;
+        };
         /** ErasureKept */
         ErasureKept: {
             /** What */
@@ -11294,6 +11473,22 @@ export interface components {
             totalAwarded: number;
             /** Totalmax */
             totalMax: number;
+        };
+        /** FrameworkRequest */
+        FrameworkRequest: {
+            /** Competencies */
+            competencies: components["schemas"]["CompetencyIn"][];
+        };
+        /** FrameworkResponse */
+        FrameworkResponse: {
+            /** Levels */
+            levels: string[];
+            /** Perspectives */
+            perspectives: string[];
+            /** Stages */
+            stages: {
+                [key: string]: components["schemas"]["CompetencyOut"][];
+            };
         };
         /** GenerateFromIdsRequest */
         GenerateFromIdsRequest: {
@@ -11995,6 +12190,33 @@ export interface components {
             /** Waitingtomark */
             waitingToMark: number;
         };
+        /** HpcCard */
+        HpcCard: {
+            /** Frameworkloaded */
+            frameworkLoaded: boolean;
+            /** Note */
+            note: string;
+            /** Reflections */
+            reflections: {
+                [key: string]: string;
+            };
+            /** Rows */
+            rows: components["schemas"]["CardRow"][];
+            /** Section */
+            section: string;
+            /** Stage */
+            stage: string;
+            /** Studentid */
+            studentId: string;
+            /** Studentname */
+            studentName: string;
+            /** Termid */
+            termId: string;
+            /** Termname */
+            termName: string;
+            /** Yearlabel */
+            yearLabel: string;
+        };
         /**
          * ImportRequest
          * @description The rows as CSV text, or as an Excel workbook (.xlsx, base64): its
@@ -12586,6 +12808,13 @@ export interface components {
             senderId: string;
             /** Sendername */
             senderName: string;
+        };
+        /** MineRequest */
+        MineRequest: {
+            /** Entries */
+            entries?: components["schemas"]["EntryIn"][];
+            /** Reflection */
+            reflection?: string | null;
         };
         /** MissingConsentResponse */
         MissingConsentResponse: {
@@ -14796,6 +15025,16 @@ export interface components {
             /** Code */
             code: string;
         };
+        /** ReflectionIn */
+        ReflectionIn: {
+            /** Studentid */
+            studentId: string;
+            /**
+             * Text
+             * @default
+             */
+            text: string;
+        };
         /** RegisterRequest */
         RegisterRequest: {
             /** Email */
@@ -16486,6 +16725,25 @@ export interface components {
             /** Totalmax */
             totalMax: number;
         };
+        /** SheetResponse */
+        SheetResponse: {
+            /** Competencies */
+            competencies: components["schemas"]["CompetencyOut"][];
+            /** Frameworkloaded */
+            frameworkLoaded: boolean;
+            /** Note */
+            note: string;
+            /** Section */
+            section: string;
+            /** Stage */
+            stage: string;
+            /** Students */
+            students: components["schemas"]["SheetStudent"][];
+            /** Termid */
+            termId: string;
+            /** Termname */
+            termName: string;
+        };
         /** SheetReviewRequest */
         SheetReviewRequest: {
             /** Action */
@@ -16506,6 +16764,26 @@ export interface components {
             maxMarks: number;
             /** Questionid */
             questionId: string;
+        };
+        /** SheetStudent */
+        SheetStudent: {
+            /** Entries */
+            entries: {
+                [key: string]: components["schemas"]["ViewpointEntry"];
+            };
+            /** Name */
+            name: string;
+            /** Peer */
+            peer: {
+                [key: string]: components["schemas"]["ViewpointEntry"];
+            };
+            /** Studentid */
+            studentId: string;
+            /**
+             * Teacherreflection
+             * @default
+             */
+            teacherReflection: string;
         };
         /** ShortfallResponse */
         ShortfallResponse: {
@@ -18247,6 +18525,16 @@ export interface components {
             sha256: string;
             /** Version */
             version: number;
+        };
+        /** ViewpointEntry */
+        ViewpointEntry: {
+            /** Level */
+            level: string;
+            /**
+             * Note
+             * @default
+             */
+            note: string;
         };
         /** WaiveRequest */
         WaiveRequest: {
@@ -27971,6 +28259,201 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PhotoReading"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_framework_api_v1_hpc_framework_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FrameworkResponse"];
+                };
+            };
+        };
+    };
+    put_framework_api_v1_hpc_framework__stage__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stage: "foundational" | "preparatory" | "middle" | "secondary";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FrameworkRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FrameworkResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    section_sheet_api_v1_hpc_sections__section_id__get: {
+        parameters: {
+            query?: {
+                termId?: string | null;
+            };
+            header?: never;
+            path: {
+                section_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SheetResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_entries_api_v1_hpc_sections__section_id__entries_put: {
+        parameters: {
+            query?: {
+                termId?: string | null;
+            };
+            header?: never;
+            path: {
+                section_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntriesRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SheetResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_card_api_v1_hpc_students__student_id__get: {
+        parameters: {
+            query?: {
+                termId?: string | null;
+            };
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HpcCard"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_mine_api_v1_hpc_students__student_id__mine_put: {
+        parameters: {
+            query?: {
+                termId?: string | null;
+            };
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MineRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HpcCard"];
                 };
             };
             /** @description Validation Error */

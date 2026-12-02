@@ -52,6 +52,10 @@ ERASED = {
     "fee_concessions": "the student's fee concessions",
     "fee_rollovers": "the dues carried for the student into a new year (ERP-2)",
     "fee_reversals": "which of the student's fee payments were reversed, and why",
+    "hpc_entries": "what the teacher, the student, a peer view and the family recorded about the student's progress "
+                   "on each competency (HPC-1)",
+    "hpc_reflections": "the student's, the family's and the teacher's own words on the student's Holistic Progress "
+                       "Card (HPC-1)",
     "student_profiles": "the student's office record: admission number, birth date, parents' names and mobile (ONB-4)",
 }
 
@@ -84,6 +88,8 @@ KEPT = {
     "fee_heads": "the school's fees per class; a charge made for one student alone (previous dues) is deleted "
                  "with that student, the rest name no student or parent",
     "fee_receipt_counters": "the school's last receipt number; no student or parent",
+    "hpc_competencies": "the school's list of competencies for a stage, from the official framework (HPC-1); "
+                        "no student or parent",
     "pilot_agreements": "the school's acceptance of the pilot agreement, a legal record; names the staff member "
                         "who accepted it, no student or parent",
     "privacy_requests": "the school's register of data-principal requests (COMP-1): ids, dates and an outcome, "
@@ -135,6 +141,8 @@ class ForgetMixin:
             ("fee_rollovers", "student_id=?", (student_id,)),
             ("fee_heads", "student_id=?", (student_id,)),
             ("report_card_remarks", "student_id=?", (student_id,)),
+            ("hpc_entries", "student_id=?", (student_id,)),
+            ("hpc_reflections", "student_id=?", (student_id,)),
             ("guardianships", "student_id=?", (student_id,)),
             ("student_profiles", "student_id=?", (student_id,)),
             ("guardian_invites", f"school_id=? AND (student_id=? OR {by_email})",

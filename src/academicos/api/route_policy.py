@@ -619,6 +619,13 @@ ROUTE_POLICY: dict[tuple[str, str], Policy] = {
     # ---- UDISE-1 UDISE+ / APAAR readiness (operations/readiness_routes.py) ----
     ("GET", "/api/v1/readiness"): _p(PRINCIPAL, "names and gaps of the school's own students; no Aadhaar held"),
     ("GET", "/api/v1/readiness/export"): _p(PRINCIPAL, "names, birth dates and parent phones; audited and logged"),
+    # ---- HPC-1 Holistic Progress Card (operations/hpc_routes.py) ----
+    ("GET", "/api/v1/hpc/framework"): _p(STAFF, "the school's list of competencies; no student data"),
+    ("PUT", "/api/v1/hpc/framework/{stage}"): _p(PRINCIPAL, "replaces a stage's list from the official document; audited"),
+    ("GET", "/api/v1/hpc/sections/{section_id}"): _p(ANY_USER, "handler admits the principal, a teacher given reports and the class teacher; logged as a read of student data"),
+    ("PUT", "/api/v1/hpc/sections/{section_id}/entries"): _p(ANY_USER, "handler admits the principal, a teacher given reports and the class teacher; needs consent; audited"),
+    ("PUT", "/api/v1/hpc/students/{student_id}/mine"): _p(ANY_USER, "handler admits the student themselves or a linked parent only; needs consent; audited"),
+    ("GET", "/api/v1/hpc/students/{student_id}"): _p(ANY_USER, "handler admits the student, a linked parent, the principal, a teacher given reports and the class teacher; logged"),
     # ---- ROLE-4 multi-campus (operations/owner_routes.py) ----
     # A school's own principal links an owner. An owner acting as the school's
     # principal is refused here in the handler: it must not mint or withdraw
@@ -695,6 +702,9 @@ PARENT_PATHS = frozenset({
     "/api/v1/children/{student_id}/fees/receipts/{payment_id}",
     # MS-16: a linked child's class syllabus tracker and locked exam scopes (checked in the handler).
     "/api/v1/curriculum/syllabus/class-tracker",
+    # HPC-1: a linked child's Holistic Progress Card, and the family's own view of it (checked in the handler).
+    "/api/v1/hpc/students/{student_id}",
+    "/api/v1/hpc/students/{student_id}/mine",
 })
 
 
