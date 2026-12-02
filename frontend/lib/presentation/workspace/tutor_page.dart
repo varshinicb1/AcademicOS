@@ -72,7 +72,7 @@ class _TutorPageState extends State<TutorPage> {
         child: Column(children: [
           Expanded(
             child: history == null
-                ? (_error != null ? ErrorDisplay(message: _error!) : const LoadingIndicator())
+                ? (_error != null ? ErrorDisplay(message: _error!, onRetry: () { setState(() => _error = null); _load(); }) : const LoadingIndicator())
                 : Center(
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 720),
@@ -97,6 +97,7 @@ class _TutorPageState extends State<TutorPage> {
                     ),
                   ),
           ),
+          if (_error == null && history != null)
           Material(
             elevation: 2,
             child: Center(
