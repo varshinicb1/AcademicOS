@@ -252,7 +252,7 @@ class _TermReportPageState extends State<TermReportPage> {
             key: const Key('term-report-no-questions'),
             '${tr('The question bank has no questions for these classes yet')}: '
             '${(exams['noQuestions'] as List).cast<Map>().map((c) => '${c['grade']} ${c['subject']}').join(', ')}')),
-      Text('${tr('Time saved is an estimate')}: ${time['minutesPerPaper']} min × ${time['papers']} · '
+      Text('${tr('Time saved is an estimate')}: ${trf('{m} min × {p} · ', {'m': time['minutesPerPaper'], 'p': time['papers']})}'
           '${time['papersWithTeacherTime'] ?? 0} ${tr('of')} ${time['papers']} ${tr('less the teacher\'s measured time')} · '
           '${time['baselineProvenance']}',
           style: theme.textTheme.bodySmall),
