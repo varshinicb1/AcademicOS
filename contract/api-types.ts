@@ -6378,6 +6378,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/my-tutor": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Doubts */
+        get: operations["my_doubts_api_v1_my_tutor_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my-tutor/ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask
+         * @description A doubt answered from the class's reviewed question bank, or declined
+         *     (and shown to the teacher) when the bank does not cover it.
+         */
+        post: operations["ask_api_v1_my_tutor_ask_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/notification-preferences": {
         parameters: {
             query?: never;
@@ -8173,6 +8211,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tutor/exchanges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Staff Exchanges
+         * @description The doubts students asked, newest first: a principal's whole school, a
+         *     teacher's own sections. `flagged` keeps those the tutor declined or that
+         *     raised a safeguarding concern. Reading is logged (docs/compliance.md).
+         */
+        get: operations["staff_exchanges_api_v1_tutor_exchanges_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/verify/{code}": {
         parameters: {
             query?: never;
@@ -9069,6 +9129,13 @@ export interface components {
             topicIds: string[];
             /** Topicscreated */
             topicsCreated: number;
+        };
+        /** AskRequest */
+        AskRequest: {
+            /** Question */
+            question: string;
+            /** Subject */
+            subject: string;
         };
         /** Assessment */
         Assessment: {
@@ -11544,6 +11611,29 @@ export interface components {
             scheduled: components["schemas"]["ExamRow"][];
             /** Unattributed */
             unattributed: number;
+        };
+        /** ExchangeView */
+        ExchangeView: {
+            /** Answer */
+            answer: string;
+            /** Createdat */
+            createdAt: string;
+            /** Flagged */
+            flagged: boolean;
+            /** Grade */
+            grade: number;
+            /** Id */
+            id: string;
+            /** Mode */
+            mode: string;
+            /** Outcome */
+            outcome: string;
+            /** Question */
+            question: string;
+            /** Sources */
+            sources?: components["schemas"]["SourceItem"][];
+            /** Subject */
+            subject: string;
         };
         /** ExtractRequest */
         ExtractRequest: {
@@ -17244,6 +17334,13 @@ export interface components {
             /** Status */
             status: string;
         };
+        /** SourceItem */
+        SourceItem: {
+            /** Id */
+            id: string;
+            /** Stem */
+            stem: string;
+        };
         /** Staff */
         Staff: {
             /** Department */
@@ -17264,6 +17361,37 @@ export interface components {
             status: string;
             /** Userid */
             userId?: string | null;
+        };
+        /** StaffExchangeView */
+        StaffExchangeView: {
+            /** Answer */
+            answer: string;
+            /** Createdat */
+            createdAt: string;
+            /** Flagged */
+            flagged: boolean;
+            /** Grade */
+            grade: number;
+            /** Id */
+            id: string;
+            /** Mode */
+            mode: string;
+            /** Outcome */
+            outcome: string;
+            /** Question */
+            question: string;
+            /** Sectionid */
+            sectionId: string;
+            /** Sectionname */
+            sectionName: string;
+            /** Sources */
+            sources?: components["schemas"]["SourceItem"][];
+            /** Studentid */
+            studentId: string;
+            /** Studentname */
+            studentName: string;
+            /** Subject */
+            subject: string;
         };
         /** StaffMember */
         StaffMember: {
@@ -30189,6 +30317,59 @@ export interface operations {
             };
         };
     };
+    my_doubts_api_v1_my_tutor_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExchangeView"][];
+                };
+            };
+        };
+    };
+    ask_api_v1_my_tutor_ask_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AskRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExchangeView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_preferences_api_v1_notification_preferences_get: {
         parameters: {
             query?: never;
@@ -33401,6 +33582,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TimetableResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_exchanges_api_v1_tutor_exchanges_get: {
+        parameters: {
+            query?: {
+                flagged?: boolean;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffExchangeView"][];
                 };
             };
             /** @description Validation Error */
