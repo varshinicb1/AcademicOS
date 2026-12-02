@@ -341,7 +341,7 @@ class _TemplateMakerPageState extends State<TemplateMakerPage> {
                 radius: 15,
                 backgroundColor: theme.colorScheme.primaryContainer,
                 child: Text(s.label,
-                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
               ),
               const Gap(10),
               Expanded(

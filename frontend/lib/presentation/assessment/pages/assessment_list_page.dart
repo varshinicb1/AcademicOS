@@ -277,7 +277,7 @@ class _AssessmentListPageState extends State<AssessmentListPage> {
                   children: [
                     Text(
                       tr('Instantly compile a PARAKH / CBSE standard assessment with competency questions and parallel sets.'),
-                      style: const TextStyle(fontSize: 13),
+                      style: const TextStyle(fontSize: 14),
                     ),
                     const SizedBox(height: 16),
                     DropdownButtonFormField<int>(
