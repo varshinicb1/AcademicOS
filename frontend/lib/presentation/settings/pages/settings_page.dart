@@ -47,13 +47,12 @@ class _SettingsPageState extends State<SettingsPage> {
   // same value (strings.dart). Settings used to keep its own 'pref_language',
   // which nothing read, and offered English only while the School page
   // offered Hindi (QA S-16).
-  String _selectedLanguage = uiHindi ? 'hi' : 'en';
+  String _selectedLanguage = uiLanguageChoices().containsKey(uiLanguageCode) ? uiLanguageCode : 'en';
 
   // Only what is translated is offered. This once listed 13 languages that
   // no string was translated into; Hindi now covers the School pages and
   // the phone apps (strings.dart), and the subtitle says which screens stay
   // in English.
-  static const _languageNames = {'en': 'English', 'hi': 'हिन्दी (Hindi)'};
 
   @override
   void initState() {
@@ -138,7 +137,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 _ => ThemeMode.system,
               });
             }),
-            _buildDropdownTile(Icons.language, tr('Language'), _selectedLanguage, _languageNames, (v) {
+            _buildDropdownTile(Icons.language, tr('Language'), _selectedLanguage, uiLanguageChoices(), (v) {
               setState(() => _selectedLanguage = v);
               setUiLanguage(v);
             }, subtitle: tr(hindiCoverage)),

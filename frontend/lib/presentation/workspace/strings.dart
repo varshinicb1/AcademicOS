@@ -8,14 +8,53 @@ import 'strings_hi_review.dart';
 /// own), set from the School page's language button.
 const _key = 'ui_language';
 
-bool get uiHindi {
+/// The code of the language the screens are shown in: `en`, `hi`, or one registered with [registerUiLanguage].
+String get uiLanguageCode {
   try {
-    return LocalStore.instance.box.get(_key) == 'hi';
+    final c = LocalStore.instance.box.get(_key);
+    return c is String && c.isNotEmpty ? c : 'en';
   } catch (_) {
     // not-a-failure: before the local store opens (tests, first frame) the language is English
-    return false;
+    return 'en';
   }
 }
+
+bool get uiHindi => uiLanguageCode == 'hi';
+
+/// A language beyond English and Hindi (LANG-1). The app ships none yet: a language is added by a native reader's
+/// reviewed table, never by machine alone, and until then English shows. [reviewed] false means the table is
+/// machine-translated and the language picker says so.
+class UiLanguage {
+  final String code;
+  final String englishName;
+  final String nativeName;
+  final bool reviewed;
+  final Map<String, String> table;
+  const UiLanguage({required this.code, required this.englishName, required this.nativeName, required this.table,
+      this.reviewed = false});
+}
+
+final Map<String, UiLanguage> _registered = {};
+
+/// Make [lang] pickable and used by [tr]. `en` and `hi` are built in and cannot be replaced.
+void registerUiLanguage(UiLanguage lang) {
+  if (lang.code == 'en' || lang.code == 'hi') {
+    throw ArgumentError('en and hi are built in');
+  }
+  _registered[lang.code] = lang;
+}
+
+/// For tests: forget every registered language.
+void clearRegisteredUiLanguages() => _registered.clear();
+
+/// The choices the language picker lists, code to label: English, Hindi, then each registered language with a note
+/// when its words have not been reviewed by a native reader.
+Map<String, String> uiLanguageChoices() => {
+      'en': 'English',
+      'hi': 'हिन्दी (Hindi)',
+      for (final l in _registered.values)
+        l.code: l.reviewed ? '${l.nativeName} (${l.englishName})' : '${l.nativeName} (${l.englishName}, not yet reviewed)',
+    };
 
 void setUiLanguage(String code) => LocalStore.instance.box.put(_key, code);
 
@@ -29,7 +68,13 @@ const hindiCoverage = 'Hindi covers the phone apps\' screens: the School page an
     'the paper builder, the Guide and the setup wizard. The side menu, the timetable, lesson plans, periods owed '
     'and the term report stay in English for now.';
 
-String tr(String en) => uiHindi ? (_hi[en] ?? hiMachineTranslated[en] ?? en) : en;
+String tr(String en) {
+  final code = uiLanguageCode;
+  if (code == 'en') return en;
+  if (code == 'hi') return _hi[en] ?? hiMachineTranslated[en] ?? en;
+  // A registered language, or a code nothing registered (a stale setting): the English text, never a blank.
+  return _registered[code]?.table[en] ?? en;
+}
 
 /// [tr] for a sentence that carries values: the English is a template with
 /// `{name}` placeholders, translated whole and then filled. Joining fragments
