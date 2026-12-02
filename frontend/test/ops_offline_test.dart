@@ -119,6 +119,26 @@ void main() {
     expect(Ops.refused.value, isEmpty);
   });
 
+  test('sign-offs for different subtopics each wait; a second choice for one subtopic replaces its first (MS-13)',
+      () async {
+    adapter.offline = true;
+    const path = '/curriculum/syllabus/progress';
+    await expectLater(Ops.send('PUT', path, body: {'subtopicId': 'a', 'status': 'in_progress', 'opId': 'op-aaaaaaa1'},
+        label: 'Sign-off', dedupeKey: 'a'), throwsA(isA<OpsQueued>()));
+    await expectLater(Ops.send('PUT', path, body: {'subtopicId': 'b', 'status': 'completed', 'opId': 'op-bbbbbbb1'},
+        label: 'Sign-off', dedupeKey: 'b'), throwsA(isA<OpsQueued>()));
+    await expectLater(Ops.send('PUT', path, body: {'subtopicId': 'a', 'status': 'completed', 'opId': 'op-aaaaaaa2'},
+        label: 'Sign-off', dedupeKey: 'a'), throwsA(isA<OpsQueued>()));
+    expect(Ops.pending.value, 2);
+    adapter.offline = false;
+    await Ops.flush();
+    expect(adapter.sent, [
+      'PUT $path {"subtopicId":"b","status":"completed","opId":"op-bbbbbbb1"}',
+      'PUT $path {"subtopicId":"a","status":"completed","opId":"op-aaaaaaa2"}',
+    ]);
+    expect(Ops.pending.value, 0);
+  });
+
   test('a queued change the server refuses is kept with its reason; the rest are sent', () async {
     adapter.offline = true;
     for (final path in ['/substitutions/s1/respond', '/notifications/n1/read']) {

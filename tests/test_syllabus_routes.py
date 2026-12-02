@@ -258,3 +258,77 @@ def test_a_chapter_with_only_started_work_shows_in_progress(w):
     got = w.c.get(f"{SYL}/progress", params={"bookId": book, "sectionId": w.a10}, headers=w.t["ana"]).json()
     assert [c["status"] for c in got["chapters"]] == ["in_progress", "in_progress"]
     assert [c["completed"] for c in got["chapters"]] == [0, 0]
+
+
+# ----------------------------------------------------------- offline replay and the principal's overview
+
+BATCH = f"{SYL}/progress/batch"
+
+
+def _item(section, subtopic, status="completed", op=None, **extra):
+    return {"sectionId": section, "subtopicId": subtopic, "status": status,
+            "opId": op or f"off-{section}-{subtopic}-{status}", **extra}
+
+
+def test_offline_sign_offs_replay_once_and_one_bad_item_stops_nothing(w):
+    book, _, subs = _book(w)
+    items = [_item(w.a10, subs[0][0]), _item(w.a10, subs[0][1], "in_progress"),
+             _item(w.a9, subs[0][2]),                                    # not a book that class uses
+             _item(w.a10, subs[0][2], "deferred")]                       # deferred needs a reason
+    r = w.c.post(BATCH, json={"items": items}, headers=w.t["ana"])
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert [x["outcome"] for x in body["results"]] == ["applied", "applied", "rejected", "rejected"]
+    assert [x["httpStatus"] for x in body["results"]][2:] == [422, 422]
+    assert (body["applied"], body["rejected"], body["alreadyApplied"], body["conflicts"]) == (2, 2, 0, 0)
+    # The app resends the whole batch (the first reply never arrived): nothing changes twice.
+    again = w.c.post(BATCH, json={"items": items[:2]}, headers=w.t["ana"]).json()
+    assert [x["outcome"] for x in again["results"]] == ["already_applied", "already_applied"]
+    got = w.c.get(f"{SYL}/progress", params={"bookId": book, "sectionId": w.a10}, headers=w.t["ana"]).json()
+    by = {s["subtopicId"]: s for s in got["subtopics"]}
+    assert by[subs[0][0]]["status"] == "completed" and by[subs[0][0]]["version"] == 1
+    assert by[subs[0][1]]["status"] == "in_progress"
+
+
+def test_an_offline_sign_off_over_a_newer_save_is_a_conflict_not_an_overwrite(w):
+    _, _, subs = _book(w)
+    assert _sign(w, w.a10, subs[0][0], "in_progress", op="live-save-1").status_code == 200       # version 1
+    stale = _item(w.a10, subs[0][0], "completed", op="queued-offline-1", expectedVersion=0)
+    r = w.c.post(BATCH, json={"items": [stale]}, headers=w.t["ana"]).json()
+    assert r["results"][0]["outcome"] == "conflict" and r["results"][0]["httpStatus"] == 409 and r["conflicts"] == 1
+
+
+def test_a_batch_is_the_teachers_own_and_bounded(w):
+    _, _, subs = _book(w)
+    other = w.c.post(BATCH, json={"items": [_item(w.a10, subs[0][0])]}, headers=w.t["bala"]).json()
+    assert other["results"][0]["outcome"] == "rejected" and other["results"][0]["httpStatus"] == 403
+    assert w.c.post(BATCH, json={"items": []}, headers=w.t["ana"]).status_code == 422
+    assert w.c.post(BATCH, json={"items": [_item(w.a10, subs[0][0], op=f"op-{i:03d}") for i in range(101)]},
+                    headers=w.t["ana"]).status_code == 422
+    assert w.c.post(BATCH, json={"items": [_item(w.a10, subs[0][0])], "schoolId": "school_2"},
+                    headers=w.t["ana"]).status_code == 422                         # unknown fields are refused
+    assert w.c.post(BATCH, json={"items": [_item(w.a10, subs[0][0])]}, headers=w.stu).status_code == 403
+    assert w.c.post(BATCH, json={"items": [_item(w.a10, subs[0][0])]}).status_code == 401
+
+
+def test_the_principals_overview_shows_coverage_pace_and_capacity_for_every_class(w):
+    book, _, subs = _book(w)
+    _finish_chapter(w, w.a10, subs[0])
+    r = w.c.get(f"{SYL}/coverage-overview", headers=w.p)
+    assert r.status_code == 200, r.text
+    body = r.json()
+    mine = next(x for x in body["rows"] if x["sectionId"] == w.a10 and x["bookId"] == book)
+    assert mine["subject"] == "Science" and mine["completedSubtopics"] == 3 and mine["totalSubtopics"] == 6
+    assert mine["percent"] == 50 and mine["pace"] in ("on_track", "using_buffer", "behind")
+    assert mine["teacherId"] == w.uid["ana"]
+    b = next(x for x in body["rows"] if x["sectionId"] == w.b10 and x["bookId"] == book)
+    assert b["percent"] == 0                                                      # B has signed nothing off
+    assert body["behind"] == sum(x["pace"] == "behind" for x in body["rows"])
+    # nothing from another school, and only a principal (or a reports admin) may look
+    assert all(x["sectionId"] not in (w.a9,) or x["grade"] == 9 for x in body["rows"])
+    assert w.c.get(f"{SYL}/coverage-overview", headers=w.t["ana"]).status_code == 403
+    assert w.c.get(f"{SYL}/coverage-overview", headers=w.stu).status_code == 403
+    assert w.c.get(f"{SYL}/coverage-overview").status_code == 401
+    assert w.c.get(f"{SYL}/coverage-overview", headers=w.p2).status_code in (200, 404)
+    if w.c.get(f"{SYL}/coverage-overview", headers=w.p2).status_code == 200:
+        assert w.c.get(f"{SYL}/coverage-overview", headers=w.p2).json()["rows"] == []

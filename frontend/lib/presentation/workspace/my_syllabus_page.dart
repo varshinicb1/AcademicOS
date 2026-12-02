@@ -120,6 +120,10 @@ class _PairViewState extends State<_PairView> {
   /// action and the server applies it at most once.
   final Map<String, ({Map<String, dynamic> body, String error})> _failed = {};
   final Set<String> _saving = {};
+
+  /// Sign-offs made with no connection, by subtopic: kept on this phone and sent when it returns
+  /// (MS-13). The row shows the status the teacher chose, marked as waiting.
+  final Map<String, String> _waiting = {};
   int _epoch = 0;
 
   Future<String?> _loadBook() async {
@@ -148,6 +152,10 @@ class _PairViewState extends State<_PairView> {
     try {
       final p = await Ops.map('$syllabusBase/progress', query: {'bookId': bookId, 'sectionId': widget.sectionId});
       if (!mounted) return;
+      // A sign-off still waiting on this phone shows the status the teacher chose, not the saved one.
+      for (final row in (p['subtopics'] as List? ?? const [])) {
+        if (row is Map && _waiting.containsKey(row['subtopicId'])) row['status'] = _waiting[row['subtopicId']];
+      }
       setState(() {
         _progress = p;
         _progressError = null;
@@ -197,8 +205,10 @@ class _PairViewState extends State<_PairView> {
       _failed.remove(id);
     });
     try {
-      final r = Map<String, dynamic>.from(await Ops.put('$syllabusBase/progress', body: body) as Map);
+      final r = Map<String, dynamic>.from(await Ops.send('PUT', '$syllabusBase/progress',
+          body: body, label: tr('Sign-off'), dedupeKey: id) as Map);
       if (!mounted) return;
+      _waiting.remove(id);
       final done = r['chapterCompleted'];
       if (done != null) {
         ScaffoldMessenger.maybeOf(context)?.showSnackBar(
@@ -206,6 +216,17 @@ class _PairViewState extends State<_PairView> {
       }
       await _loadProgress(bookId);
       if (mounted) setState(() { _plan = _loadPlan(bookId); });
+    } on OpsQueued catch (e) {
+      if (!mounted) return;
+      // No connection: the choice waits on this phone and the row shows it.
+      setState(() {
+        _waiting[id] = '${body['status']}';
+        final rows = (_progress?['subtopics'] as List?) ?? const [];
+        for (final row in rows) {
+          if (row is Map && row['subtopicId'] == id) row['status'] = body['status'];
+        }
+      });
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(serverErrorMessage(e))));
     } on OpsError catch (e) {
       if (!mounted) return;
       setState(() {
@@ -419,6 +440,9 @@ class _PairViewState extends State<_PairView> {
             )),
           ),
         ]),
+        if (_waiting.containsKey(id))
+          Text(tr('Waiting to send: saved on this phone'),
+              key: ValueKey('syl-waiting-$id'), style: theme.textTheme.bodySmall),
         if (status == 'deferred' && '${r['reason'] ?? ''}'.isNotEmpty)
           Text(trf('Deferred: {reason}', {'reason': r['reason']}),
               style: theme.textTheme.bodySmall?.copyWith(fontStyle: FontStyle.italic)),
