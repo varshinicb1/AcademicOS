@@ -258,3 +258,30 @@ def test_a_chapter_with_only_started_work_shows_in_progress(w):
     got = w.c.get(f"{SYL}/progress", params={"bookId": book, "sectionId": w.a10}, headers=w.t["ana"]).json()
     assert [c["status"] for c in got["chapters"]] == ["in_progress", "in_progress"]
     assert [c["completed"] for c in got["chapters"]] == [0, 0]
+
+
+def test_the_availability_check_takes_the_lock_and_says_what_the_bank_cannot_fill(w, monkeypatch):
+    """Demo step 15's check: before any paper is made, the teacher sees, from the same lock the paper
+    will use, whether the bank can fill it (6.9, 6.10)."""
+    from academicos.assessment import pool as pool_mod
+    from test_paper_templates import _fixture_pool, _record
+    ch1, ch2 = "chemical-reactions-equations", "acids-bases-salts"
+    full = ([_record(f"in1_{i}", 1, ch1) for i in range(12)] + [_record(f"in3_{i}", 3, ch1) for i in range(8)]
+            + [_record(f"out1_{i}", 1, ch2) for i in range(12)])
+    book, chapters, _ = _book(w)
+    _, locked = _locked(w, book, [chapters[0]])
+    url = f"/api/v1/schools/school_1/teacher-templates/{PRESET10}/availability"
+    monkeypatch.setitem(pool_mod._CACHE, ("Science", "X"), _fixture_pool(full))
+    ok = w.c.post(url, json={"syllabusLockId": locked["id"]}, headers=w.t["ana"])
+    assert ok.status_code == 200, ok.text
+    assert ok.json()["complete"] is True and all(s["shortfall"] == 0 for s in ok.json()["sections"])
+    # the other chapter's questions never count toward the locked scope
+    monkeypatch.setitem(pool_mod._CACHE, ("Science", "X"), _fixture_pool([q for q in full if q["id"].startswith("out")]))
+    thin = w.c.post(url, json={"syllabusLockId": locked["id"]}, headers=w.t["ana"]).json()
+    assert thin["complete"] is False and sum(s["shortfall"] for s in thin["sections"]) > 0
+    # the same refusals as generation
+    for body in ({"syllabusLockId": locked["id"], "fillFromOutsideScope": True},
+                 {"syllabusLockId": locked["id"], "scope": {"chapterIds": [ch2]}}):
+        assert w.c.post(url, json=body, headers=w.t["ana"]).status_code == 422
+    assert w.c.post(url, json={"syllabusLockId": "lock_missing"}, headers=w.t["ana"]).status_code == 404
+    assert w.c.post(url, json={"syllabusLockId": locked["id"]}, headers=w.p2).status_code in (403, 404)
