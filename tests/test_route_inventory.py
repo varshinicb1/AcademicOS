@@ -279,6 +279,11 @@ API_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("POST", "/api/v1/auth/code/verify"),
     ("GET", "/api/v1/pilot-agreement"),
     ("POST", "/api/v1/pilot-agreement/accept"),
+    ("POST", "/api/v1/documents"),
+    ("GET", "/api/v1/documents"),
+    ("GET", "/api/v1/documents/{document_id}/pdf"),
+    ("POST", "/api/v1/documents/{document_id}/revoke"),
+    ("GET", "/api/v1/verify/{code}"),
     ("GET", "/api/v1/hpc/framework"),
     ("PUT", "/api/v1/hpc/framework/{stage}"),
     ("GET", "/api/v1/hpc/sections/{section_id}"),
@@ -740,6 +745,11 @@ AUTH_FIRST_ROUTES: frozenset[tuple[str, str]] = frozenset({
     # The Phase 1 pilot agreement (authenticates first).
     ("GET", "/api/v1/pilot-agreement"),
     ("POST", "/api/v1/pilot-agreement/accept"),
+    ("POST", "/api/v1/documents"),
+    ("GET", "/api/v1/documents"),
+    ("GET", "/api/v1/documents/{document_id}/pdf"),
+    ("POST", "/api/v1/documents/{document_id}/revoke"),
+    ("GET", "/api/v1/verify/{code}"),
     ("GET", "/api/v1/hpc/framework"),
     ("PUT", "/api/v1/hpc/framework/{stage}"),
     ("GET", "/api/v1/hpc/sections/{section_id}"),
@@ -1352,7 +1362,8 @@ def test_canonical_route_inventory_matches_live_app():
     # UDISE-1: the readiness review and its prep sheet: 2.
     # HPC-1: the Holistic Progress Card (framework read and replace, a class's sheet and its entries, the
     # student's and family's own view, the card): 6.
-    assert len(API_ROUTES) == 465
+    # DOC-1: verifiable documents (issue, list, pdf, revoke) and the public verify: 5.
+    assert len(API_ROUTES) == 470
 
 
 def test_docs_routes_present():
