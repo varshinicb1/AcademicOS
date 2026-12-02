@@ -6,6 +6,8 @@ each linked school and for the whole network over the last N days:
 
 - students on the roll, and how many were active (answered a marked question);
 - questions answered, practice sets finished, homework handed in;
+- doubts students asked the tutor, and how many it answered from the reviewed
+  bank or declined (counts only; the questions themselves are never here);
 - homework submissions read by AI (the teacher still confirms the marks);
 - **teacher time saved, an estimate**: the assumptions are returned beside the
   number and are minutes per AI-read submission and seconds per question
@@ -42,7 +44,8 @@ def school_usage(ops, student_ids: Iterable[str], since: str) -> dict[str, Any]:
     ids = sorted(set(student_ids))
     if not ids:
         return {"students": 0, "active_students": 0, "questions_answered": 0, "practice_answers": 0,
-                "practice_sets_done": 0, "homework_submitted": 0, "ai_read_submissions": 0}
+                "practice_sets_done": 0, "homework_submitted": 0, "ai_read_submissions": 0,
+                "doubts_asked": 0, "doubts_answered": 0, "doubts_declined": 0}
     active: set[str] = set()
     for i in range(0, len(ids), _CHUNK):
         part = ids[i:i + _CHUNK]

@@ -341,6 +341,9 @@ class UsageFigures(Camel):
     practice_sets_done: int
     homework_submitted: int
     ai_read_submissions: int
+    doubts_asked: int
+    doubts_answered: int
+    doubts_declined: int
     teacher_minutes_saved_estimated: int
 
 
@@ -365,6 +368,8 @@ def _figures(u: dict[str, Any]) -> UsageFigures:
     return UsageFigures(students=u["students"], active_students=u["active_students"],
                         questions_answered=u["questions_answered"], practice_sets_done=u["practice_sets_done"],
                         homework_submitted=u["homework_submitted"], ai_read_submissions=u["ai_read_submissions"],
+                        doubts_asked=u["doubts_asked"], doubts_answered=u["doubts_answered"],
+                        doubts_declined=u["doubts_declined"],
                         teacher_minutes_saved_estimated=minutes_saved(u))
 
 
@@ -381,6 +386,8 @@ def owner_usage(days: int = Query(default=30, ge=1, le=365), owner: User = Depen
     for sid in s.linked_school_ids(owner.id):
         ids = [u.id for u in users.users_for_school(sid, role="student")]
         u = school_usage(s, ids, since)
+        td = s.tutor_usage(sid, since)
+        u.update(doubts_asked=td["asked"], doubts_answered=td["answered"], doubts_declined=td["declined"])
         for k, v in u.items():
             total[k] = total.get(k, 0) + v
         hidden = u["students"] > 0 and u["active_students"] < MIN_CELL or u["students"] == 0

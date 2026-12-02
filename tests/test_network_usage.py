@@ -58,3 +58,25 @@ def test_only_an_owner_reads_it_and_the_window_is_bounded(w):
     assert w.c.get("/api/v1/owner/usage").status_code in (401, 403)
     for bad in ("0", "400", "x"):
         assert w.c.get(f"/api/v1/owner/usage?days={bad}", headers=w.oh).status_code == 422
+
+
+def test_tutor_doubts_are_counted_without_their_text(w):
+    from academicos.operations.routes import store
+    now = datetime.now(timezone.utc).isoformat()
+    a = w.school("A")["id"]
+    kids = [register_invited(w.c, a, f"td{i}-{w.tag}@example.com", name=f"Td{i}-{w.tag}", role="student")
+            for i in range(5)]
+    for k in kids:
+        _evidence(k["user"]["id"], "practice", 1, now)
+    for i, outcome in enumerate(["answered", "answered", "declined"]):
+        store()._exec(
+            "INSERT INTO tutor_exchanges (id, school_id, student_id, section_id, subject, grade, question, answer,"
+            " outcome, mode, sources_json, flagged, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (f"tx{i}-{w.tag}", a, kids[i]["user"]["id"], "s", "Science", 10, "SECRET QUESTION TEXT", "ans", outcome,
+             "bank", "[]", 0, now))
+    store()._commit()
+    r = w.c.get("/api/v1/owner/usage", headers=w.oh)
+    f = {s["schoolId"]: s for s in r.json()["schools"]}[a]["figures"]
+    assert (f["doubtsAsked"], f["doubtsAnswered"], f["doubtsDeclined"]) == (3, 2, 1)
+    assert r.json()["total"]["doubtsAsked"] == 3
+    assert "SECRET QUESTION TEXT" not in r.text
