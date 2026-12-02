@@ -47,22 +47,51 @@ Run `python scripts/smoke_live.py <backend-url> --commit <sha>` against a deploy
 
 The school pages and phone apps keep each signed-in user's last read and show it, labelled with the time it
 was saved, when the server cannot be reached; a refusal from the server is never covered up and another
-user on the same phone never sees it (`frontend/test/ops_offline_test.dart`, TA-8 and SA-8). Writes are not
-queued by the macro and syllabus screens: a teacher's sign-off needs the connection. Queued offline
-sign-offs would be a separate piece of work and would need the school's answer on conflicts.
+user on the same phone never sees it (`frontend/test/ops_offline_test.dart`, TA-8 and SA-8).
+
+**Sign-offs are queued** (MS-13). A subtopic signed off with no signal is kept on the phone, shown as
+"Waiting to send", and sent when the connection returns with the `opId` it was made with, so the server
+applies it once however often it is sent. One waiting change per subtopic (a second choice replaces the
+first); different subtopics each wait. A sign-off that meets a newer version on the server (409) or is
+refused is kept in the refused list with the server's reason and is never overwritten silently.
+`POST /api/v1/curriculum/syllabus/progress/batch` replays up to 100 items in one request with the same
+checks as a single save, for a client that prefers one request. Proved by `frontend/test/ops_offline_test.dart`,
+`frontend/test/widget/syllabus_pages_test.dart` and `tests/test_syllabus_routes.py` (replay, conflict,
+bounds, role). **Not tested:** on a real phone with the radio off; two phones signing off the same
+subtopic while both are offline (the second to reconnect gets the 409 and is told).
 
 ## Estimated cost by number of schools (not billed)
 
-From [infrastructure.md](infrastructure.md): about 90-110 USD a month for one school on the current setup
-(Cloud SQL about 50-60, one always-on Cloud Run instance about 35-45, the rest under 5). The first two are
-fixed per deployment, not per school, so the estimate below treats them as shared until the single-instance
-limit above is lifted.
+Command: `python scripts/cost_model.py` (add `--schools N` for one size, `--json` for the assumptions). Every
+price and usage figure in it is an **assumption** listed at the top of the script; none was read from a bill,
+and the AI price is a placeholder until the provider's rate card is put in. The range is the point estimate
+x0.75 to x1.6.
 
-| Schools | Estimated monthly total (USD) | Assumption |
-|---------|------------------------------|------------|
-| 1 | 90-110 | as above |
-| 10 | 100-150 | same instance and database; more storage and traffic; one Cloud Run instance still enough only if tap rates stay low |
-| 100 | not estimated | needs R-A1 (Cloud SQL for the two stores) and more than one Cloud Run instance; price after a concurrent load test on staging |
-| 1000 | not estimated | same, plus a sizing exercise; any figure now would be a guess |
+| Schools | Estimated monthly total (USD) | Per school | Needs R-A1 | Largest line |
+|---------|-------------------------------|------------|------------|--------------|
+| 1 | 79-168 (point 105) | 104.79 | no | Cloud SQL (55) |
+| 10 | 111-237 (point 148) | 14.79 | no | Cloud SQL (55) |
+| 100 | 566-1206 (point 754) | 7.54 | yes | AI provider (220) |
+| 1000 | 4594-9800 (point 6125) | 6.12 | yes | AI provider (2200) |
+
+What it says, and what it does not:
+
+- **Up to about 10 schools** the bill is the fixed floor (Cloud SQL and one Cloud Run instance, about
+  [infrastructure.md](infrastructure.md)'s 90-110 USD) and a school adds little.
+- **Past 10 schools** the SQLite snapshot stores cannot run on more than one instance, so R-A1 (Cloud SQL
+  for the two stores) comes first; the 100 and 1000 rows assume it is done and are the least certain.
+- **From about 100 schools the AI provider and SMS lines, not the servers, are the largest costs**, so the
+  token counts below matter more than the instance size.
+- Not modelled: egress, a staging environment, support time, taxes, and the payment-gateway fee (no gateway
+  is chosen).
+
+## AI usage is now countable
+
+Each provider call records the provider's own `prompt_tokens` and `completion_tokens` (counts only, never
+prompt text) beside its latency and outcome, and `/health/llm` sums them since the process started
+(`llm/telemetry.py`, `tests/test_llm_sarvam_hardening.py`). That gives the real per-month token figure to put
+in `scripts/cost_model.py` in place of the assumption. **Still missing:** a per-school split, persistence
+across restarts (the totals reset with the process; `ACOS_LLM_TELEMETRY_PATH` keeps the per-call lines), and
+an alert on a spend threshold; those need the owner's choice of limit.
 
 Put the first month's real bill beside this page when it arrives and replace the estimates.

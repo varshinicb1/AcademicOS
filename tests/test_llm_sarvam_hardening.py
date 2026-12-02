@@ -462,3 +462,32 @@ def test_real_env_key_still_used(monkeypatch):
     llm = SarvamLLM()
     assert llm.api_key == "sk-real-looking-key"
     assert llm.available is True
+
+
+# --------------------------------------------------------------------------- #
+# token accounting (mandate section 14: AI usage and cost are visible)
+# --------------------------------------------------------------------------- #
+
+def _with_usage(content, usage):
+    return FakeResponse(200, {"choices": [{"message": {"content": content}, "finish_reason": "stop"}],
+                              "usage": usage})
+
+
+def test_the_providers_token_counts_are_recorded_and_summed(build):
+    llm, _, _, telemetry = build([_with_usage("a", {"prompt_tokens": 120, "completion_tokens": 30}),
+                                  _with_usage("b", {"prompt_tokens": 80, "completion_tokens": 20})])
+    llm.chat(MESSAGES, operation="op.a")
+    llm.chat(MESSAGES, operation="op.b")
+    assert [(r.prompt_tokens, r.completion_tokens) for r in telemetry.recent()] == [(120, 30), (80, 20)]
+    s = telemetry.summary()
+    assert (s["prompt_tokens"], s["completion_tokens"], s["calls"]) == (200, 50, 2)
+    telemetry.reset()
+    assert telemetry.summary()["prompt_tokens"] == 0
+
+
+@pytest.mark.parametrize("usage", [None, {}, {"prompt_tokens": "many"}, {"prompt_tokens": -5}, "oops"])
+def test_a_missing_or_odd_usage_block_never_fails_the_call(build, usage):
+    resp = ok("fine") if usage is None else _with_usage("fine", usage)
+    llm, _, _, telemetry = build([resp])
+    assert llm.chat(MESSAGES, operation="op") == "fine"
+    assert telemetry.recent()[0].prompt_tokens >= 0
