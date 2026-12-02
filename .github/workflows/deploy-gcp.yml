@@ -415,59 +415,35 @@ jobs:
           # production default, "required": if the scanner is down, uploads are refused, never
           # waved through. Both containers start together; clamd needs a minute or two to
           # load signatures, and until it answers uploads are refused ("uploads are paused"), not
-          # accepted. No startup probe or start-order dependency: with a probe on 3310, gcloud-deployed
-          # revisions were refused with "exactly one container with an exposed port" (2026-12-02).
-          # clamd holds ~1.5 GiB of signatures, hence the sidecar's 3Gi. --no-cpu-throttling
-          # keeps CPU between requests so freshclam can update signatures (docs/clamav-sidecar.md).
+          # accepted. clamd holds ~1.5 GiB of signatures, hence the sidecar's 3Gi; CPU is kept between
+          # requests so freshclam can update signatures (docs/clamav-sidecar.md).
           CLAM_IMAGE="${AR_IMAGE%/*}/clamav:${GITHUB_SHA}"
           ENV_VARS="$ENV_VARS@ACOS_CLAMD_HOST=127.0.0.1@ACOS_CLAMD_PORT=3310"
 
-          # A service first deployed with one container has one container whose name the v1 API
-          # leaves blank (gcloud run services describe shows none), so the loop below saw nothing
-          # to remove. Naming ours "backend" then ADDED a second container with a port, and Cloud Run
-          # refused: "exactly one container with an exposed port". The v2 API reports the real name
-          # (normally "<service>-1"); remove every container that is not one of ours. Empty on a first
-          # deploy. Read-only call; the list is printed so the log shows what was found.
-          TOKEN="$(gcloud auth print-access-token)"
-          EXISTING="$(curl -sS --max-time 30 -H "Authorization: Bearer ${TOKEN}" \
-            "https://run.googleapis.com/v2/projects/${PROJECT_ID}/locations/${REGION}/services/${SERVICE}" \
-            | jq -r '.template.containers[]? | (.name // "")' 2>/dev/null || true)"
-          echo "containers on the service now: [$(echo "$EXISTING" | tr '\n' ' ')]"
-          REMOVE=""
-          while IFS= read -r c; do
-            case "$c" in
-              backend|clamav) ;;
-              "") ;;
-              *) REMOVE="${REMOVE:+$REMOVE,}$c" ;;
-            esac
-          done <<< "$EXISTING"
-          REMOVE_FLAG=""
-          if [ -n "$REMOVE" ]; then echo "removing old container(s): $REMOVE"; REMOVE_FLAG="--remove-containers=$REMOVE"; fi
-
-          gcloud run deploy "$SERVICE" \
+          # The service is written as a manifest and applied with `services replace`, not built from
+          # `gcloud run deploy --container` flags: the live service has ONE container with no name,
+          # flag deploys kept it and added ours, and Cloud Run refused two containers with ports.
+          # A manifest replaces the whole template (deploy/gcp/render_service.py explains).
+          export SERVICE SQL_CONNECTION RUNTIME_SA SECRETS ENV_VARS CLAM_IMAGE
+          export APP_IMAGE="${AR_IMAGE}:${GITHUB_SHA}"
+          python3 deploy/gcp/render_service.py > service.yaml
+          python3 - <<'PY'
+          import json
+          d = json.load(open("service.yaml"))
+          cs = d["spec"]["template"]["spec"]["containers"]
+          print("deploying containers:", [(c["name"], [p["containerPort"] for p in c.get("ports", [])]) for c in cs])
+          assert sum(1 for c in cs if c.get("ports")) == 1
+          PY
+          gcloud run services replace service.yaml \
             --project "$PROJECT_ID" \
             --region "$REGION" \
             --platform=managed \
-            --quiet \
-            $REMOVE_FLAG \
-            --allow-unauthenticated \
-            --concurrency=40 \
-            --timeout=300 \
-            --min-instances=1 \
-            --max-instances=1 \
-            --cpu-boost \
-            --no-cpu-throttling \
-            --add-cloudsql-instances "${SQL_CONNECTION}" \
-            --service-account "$RUNTIME_SA" \
-            --container=backend \
-            --image "${AR_IMAGE}:${GITHUB_SHA}" \
-            --port=8080 \
-            --cpu=1 --memory=1Gi \
-            --set-secrets "$SECRETS" \
-            --set-env-vars "^@^$ENV_VARS" \
-            --container=clamav \
-            --image "$CLAM_IMAGE" \
-            --cpu=1 --memory=3Gi
+            --quiet
+          # Public site: the invoker binding is IAM, not part of the manifest. Idempotent.
+          gcloud run services add-iam-policy-binding "$SERVICE" \
+            --project "$PROJECT_ID" \
+            --region "$REGION" \
+            --member=allUsers --role=roles/run.invoker --quiet >/dev/null
 
           URL="$(gcloud run services describe "$SERVICE" \
             --project "$PROJECT_ID" --region "$REGION" \
