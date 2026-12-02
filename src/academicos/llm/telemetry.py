@@ -47,6 +47,7 @@ from typing import Any, Iterable
 log = logging.getLogger(__name__)
 
 DEFAULT_RING_SIZE = 500
+_ZERO_TOTALS = {"calls": 0, "failures": 0, "retries": 0, "prompt_tokens": 0, "completion_tokens": 0}
 
 
 @dataclass(frozen=True)
@@ -64,6 +65,10 @@ class LLMCallRecord:
     completion_chars: int = 0
     error: str | None = None
     endpoint: str | None = None
+    # What the provider itself billed (its `usage` block); 0 when it did not say. Counts only,
+    # never content. These are what a per-month AI cost is built from (docs/monitoring.md).
+    prompt_tokens: int = 0
+    completion_tokens: int = 0
     extra: dict[str, Any] = field(default_factory=dict)
 
     @property
@@ -84,7 +89,7 @@ class LLMTelemetry:
         self._records: deque[LLMCallRecord] = deque(maxlen=ring_size)
         self._lock = threading.Lock()
         self._sink = sink
-        self._totals = {"calls": 0, "failures": 0, "retries": 0}
+        self._totals = dict(_ZERO_TOTALS)
 
     def record(self, record: LLMCallRecord) -> None:
         with self._lock:
@@ -94,6 +99,8 @@ class LLMTelemetry:
                 self._totals["failures"] += 1
             if record.retried:
                 self._totals["retries"] += 1
+            self._totals["prompt_tokens"] += record.prompt_tokens
+            self._totals["completion_tokens"] += record.completion_tokens
         if self._sink is not None:
             self._write_sink(record)
 
@@ -156,7 +163,7 @@ class LLMTelemetry:
         """Clear the retained window and counters (test isolation)."""
         with self._lock:
             self._records.clear()
-            self._totals = {"calls": 0, "failures": 0, "retries": 0}
+            self._totals = dict(_ZERO_TOTALS)
 
 
 def default_sink() -> Path | None:

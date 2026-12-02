@@ -192,9 +192,10 @@ class SarvamLLM(LLMProvider):
                 )
 
             content = self._read_content(response)
+            used = self._usage(response)
             self._record(operation, attempt, ok=latency_ok, started=started,
                          prompt_chars=prompt_chars, status_code=status,
-                         completion_chars=len(content))
+                         completion_chars=len(content), prompt_tokens=used[0], completion_tokens=used[1])
             return content
 
         # Every attempt was retryable and the budget ran out. `last_error` is
@@ -241,9 +242,20 @@ class SarvamLLM(LLMProvider):
             f"Sarvam LLM returned no content (finish={choice.get('finish_reason')})"
         )
 
+    @staticmethod
+    def _usage(response) -> tuple[int, int]:
+        """The provider's own token counts (prompt, completion), or (0, 0) when it gave none.
+        A missing or odd `usage` block must never fail a call that already succeeded."""
+        try:
+            usage = response.json().get("usage") or {}
+            return max(0, int(usage.get("prompt_tokens") or 0)), max(0, int(usage.get("completion_tokens") or 0))
+        except (ValueError, TypeError, AttributeError):
+            return 0, 0
+
     def _record(self, operation: str, attempt: int, *, ok: bool, started: float,
                 prompt_chars: int, status_code: int | None = None,
-                completion_chars: int = 0, error: str | None = None) -> None:
+                completion_chars: int = 0, error: str | None = None,
+                prompt_tokens: int = 0, completion_tokens: int = 0) -> None:
         if self._telemetry is None:
             return
         self._telemetry.record(LLMCallRecord(
@@ -256,6 +268,8 @@ class SarvamLLM(LLMProvider):
             status_code=status_code,
             prompt_chars=prompt_chars,
             completion_chars=completion_chars,
+            prompt_tokens=prompt_tokens,
+            completion_tokens=completion_tokens,
             error=error,
         ))
 
