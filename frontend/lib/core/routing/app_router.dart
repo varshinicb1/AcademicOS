@@ -43,6 +43,8 @@ import '../../presentation/workspace/messages_page.dart';
 import '../../presentation/workspace/fee_tools_page.dart';
 import '../../presentation/workspace/fees_page.dart';
 import '../../presentation/workspace/payroll_page.dart';
+import '../../presentation/workspace/privacy_page.dart';
+import '../../presentation/workspace/readiness_page.dart';
 import '../../presentation/workspace/question_bank_console.dart';
 import '../../presentation/workspace/term_report_page.dart';
 import '../../presentation/workspace/cover_pages.dart';
@@ -355,6 +357,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               // ERP-2, ERP-3: the fee master, dues carried over and the fee report; staff pay.
               GoRoute(path: 'fee-tools', builder: (context, state) => const FeeToolsPage()),
               GoRoute(path: 'payroll', builder: (context, state) => const PayrollPage()),
+              // PRIV-1, UDISE-1: data requests and incidents; census and APAAR readiness.
+              GoRoute(path: 'privacy', builder: (context, state) => const PrivacyPage()),
+              GoRoute(path: 'readiness', builder: (context, state) => const ReadinessPage()),
               GoRoute(path: 'my-pay', builder: (context, state) => const MyPayslipsPage()),
               GoRoute(path: 'my-fees', builder: (context, state) => const MyFeesPage()),
               GoRoute(path: 'question-bank',

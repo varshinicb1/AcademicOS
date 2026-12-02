@@ -48,6 +48,8 @@ const appScreens = [
   'lib/presentation/workspace/calendar_import_page.dart',
   'lib/presentation/workspace/macro_shared.dart',
   'lib/presentation/workspace/planning_settings_page.dart',
+  'lib/presentation/workspace/privacy_page.dart',
+  'lib/presentation/workspace/readiness_page.dart',
   'lib/presentation/guide/guide_welcome.dart',
   'lib/presentation/guide/guide_content.dart',
   // Admin, Settings, the paper builder, the Guide and the setup wizard.
