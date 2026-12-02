@@ -5,6 +5,7 @@ import '../../../data/datasources/api/api_error.dart';
 import '../../../data/datasources/api/paper_builder_api.dart';
 import '../../../data/datasources/api/pillar_api.dart' show ChapterEntry;
 import '../paper_builder_controller.dart';
+import '../../workspace/strings.dart';
 
 /// What the picker searches and what it must not offer again: the paper's
 /// class, subject and chapters, and the questions already on it. The
@@ -144,16 +145,16 @@ class _BankPickerState extends State<BankPicker> {
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text('Pick question ${widget.slot.replaceAll('_OR', ' (OR)')} · ${marksText(widget.marks)}',
+            Text(trf('Pick question {replaceAll} · {marks}', {'replaceAll': widget.slot.replaceAll('_OR', tr(' (OR)')), 'marks': marksText(widget.marks)}),
                 style: theme.textTheme.titleMedium),
             const SizedBox(height: 8),
             TextField(
               controller: _search,
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
-                labelText: 'Search the question text',
+                labelText: tr('Search the question text'),
                 prefixIcon: const Icon(Icons.search),
-                suffixIcon: IconButton(tooltip: 'Search', icon: const Icon(Icons.arrow_forward), onPressed: _load),
+                suffixIcon: IconButton(tooltip: tr('Search'), icon: const Icon(Icons.arrow_forward), onPressed: _load),
               ),
               onSubmitted: (_) => _load(),
             ),
@@ -164,7 +165,7 @@ class _BankPickerState extends State<BankPicker> {
                 items: [
                   DropdownMenuItem<String?>(
                     value: null,
-                    child: Text(widget.source.chapterIds.isEmpty ? 'All chapters' : "This paper's chapters"),
+                    child: Text(widget.source.chapterIds.isEmpty ? tr('All chapters') : tr("This paper's chapters")),
                   ),
                   for (final ch in widget.source.chapters)
                     DropdownMenuItem<String?>(
@@ -182,12 +183,12 @@ class _BankPickerState extends State<BankPicker> {
         if (_loading) const LinearProgressIndicator(),
         Expanded(
           child: _error != null
-              ? _message(context, 'Could not search the bank: $_error', retry: _errorRetryable)
+              ? _message(context, trf('Could not search the bank: {error}', {'error': _error}), retry: _errorRetryable)
               : _items == null
                   ? const SizedBox.shrink()
                   : items.isEmpty
                       ? _message(context,
-                          'No ${widget.marks}-mark questions match. Clear the search or choose another chapter.')
+                          trf('No {marks}-mark questions match. Clear the search or choose another chapter.', {'marks': widget.marks}))
                       : ListView.separated(
                           itemCount: items.length,
                           separatorBuilder: (_, __) => const Divider(height: 1),
@@ -202,17 +203,17 @@ class _BankPickerState extends State<BankPicker> {
     final theme = Theme.of(context);
     final usable = q.hasAnswerKey && !alreadyOn;
     final status = alreadyOn
-        ? 'Already on this paper'
+        ? tr('Already on this paper')
         : q.hasAnswerKey
-            ? 'Has answer key'
-            : "No answer key -- can't be used";
+            ? tr('Has answer key')
+            : tr("No answer key -- can't be used");
     return ListTile(
       enabled: usable,
       minVerticalPadding: 10,
       title: Text(q.stem, maxLines: 4, overflow: TextOverflow.ellipsis),
       subtitle: Text('${marksText(q.marks)} · $status',
           style: TextStyle(color: q.hasAnswerKey ? null : theme.colorScheme.error)),
-      trailing: usable ? const Icon(Icons.add_circle_outline, semanticLabel: 'Use this question') : null,
+      trailing: usable ? Icon(Icons.add_circle_outline, semanticLabel: tr('Use this question')) : null,
       onTap: usable ? () => Navigator.of(context).pop(q.id) : null,
     );
   }
@@ -221,7 +222,7 @@ class _BankPickerState extends State<BankPicker> {
         padding: const EdgeInsets.all(24),
         child: Column(children: [
           Text(text, textAlign: TextAlign.center),
-          if (retry) TextButton.icon(onPressed: _load, icon: const Icon(Icons.refresh), label: const Text('Try again')),
+          if (retry) TextButton.icon(onPressed: _load, icon: const Icon(Icons.refresh), label: Text(tr('Try again'))),
         ]),
       );
 }

@@ -51,7 +51,7 @@ OWNER = "owner"
 # Delegable principal actions (M1.4): the principal, or a teacher granted
 # that capability (auth_routes.require_admin). ADMIN["leave"] == "admin:leave".
 ADMIN = {c: f"admin:{c}" for c in ("users", "calendar", "timetable", "leave", "exams", "qbank_review", "reports",
-                                     "fees")}
+                                     "fees", "payroll")}
 
 LEVELS = (PUBLIC, API_KEY, ANY_USER, SELF_OR_STAFF, STAFF, PRINCIPAL, OWNER, *ADMIN.values())
 
@@ -262,6 +262,32 @@ ROUTE_POLICY: dict[tuple[str, str], Policy] = {
     # personal data, so staff may read them, as they read /rooms.
     ("GET", "/api/v1/curriculum/academic-years/{academic_year_id}/room-unavailability"): _p(STAFF),
     ("PUT", "/api/v1/curriculum/academic-years/{academic_year_id}/room-unavailability/{room_id}"): _p(ADMIN["timetable"]),
+    # ONB-6: the fixed-date national holidays in one press (operations/holiday_sync.py).
+    ("POST", "/api/v1/admin/holidays/national"): _p(ADMIN["calendar"], "adds only fixed-date national holidays, through the Holidays planner"),
+    # ONB-5: parent sign-in by a code to their mobile (operations/phone_otp.py), like /auth/code.
+    ("POST", "/api/v1/auth/phone/request"): _p(PUBLIC, "sign-in step: sends nothing to a number no school holds; rate-limited per client, number and day; off unless ACOS_PHONE_OTP=on"),
+    ("POST", "/api/v1/auth/phone/verify"): _p(PUBLIC, "sign-in step: a six-digit code, five tries, rate-limited per client and per number per day"),
+    ("POST", "/api/v1/admin/students/{student_id}/reset-pin"): _p(PRINCIPAL, "issues a new one-time PIN for a student who has no email; audited"),
+    # ONB-4: the office record of a student (operations/student_profile.py).
+    ("GET", "/api/v1/admin/students/profiles"): _p(PRINCIPAL, "every student profile of the principal's own school"),
+    ("GET", "/api/v1/admin/students/{student_id}/profile"): _p(PRINCIPAL, "one student of the principal's own school"),
+    ("PUT", "/api/v1/admin/students/{student_id}/profile"): _p(PRINCIPAL, "changes one student's profile; audited"),
+    # ONB-1/ONB-2: the onboarding wizard and the upload harness (operations/onboarding_routes.py).
+    ("GET", "/api/v1/admin/onboarding"): _p(PRINCIPAL, "steps, saved answers and the readiness checklist of the principal's own school"),
+    ("PUT", "/api/v1/admin/onboarding/sections/{section}"): _p(PRINCIPAL, "saves one step's answers; audited"),
+    ("POST", "/api/v1/admin/onboarding/setup"): _p(PRINCIPAL, "makes the year, classes, terms and bell from the answers; idempotent; audited"),
+    ("POST", "/api/v1/admin/onboarding/items/{key}/skip"): _p(PRINCIPAL, "sets a non-required checklist item aside"),
+    ("POST", "/api/v1/admin/onboarding/launch"): _p(PRINCIPAL, "records go-live when nothing required is missing; audited"),
+    ("GET", "/api/v1/admin/onboarding/kinds"): _p(PRINCIPAL, "what can be uploaded, with columns and help"),
+    ("GET", "/api/v1/admin/onboarding/templates/{kind}"): _p(PRINCIPAL, "a CSV or Excel template"),
+    ("POST", "/api/v1/admin/onboarding/uploads"): _p(PRINCIPAL, "checks, keeps and plans a file; writes nothing to the school's data except a logo; audited"),
+    ("GET", "/api/v1/admin/onboarding/uploads"): _p(PRINCIPAL),
+    ("GET", "/api/v1/admin/onboarding/uploads/{upload_id}"): _p(PRINCIPAL),
+    ("POST", "/api/v1/admin/onboarding/uploads/{upload_id}/preview"): _p(PRINCIPAL, "the plan again; writes nothing"),
+    ("POST", "/api/v1/admin/onboarding/uploads/{upload_id}/apply"): _p(PRINCIPAL, "applies a plan; claimed atomically; audited"),
+    ("GET", "/api/v1/admin/onboarding/uploads/{upload_id}/errors.csv"): _p(PRINCIPAL, "the rows to fix"),
+    ("GET", "/api/v1/admin/onboarding/uploads/{upload_id}/file"): _p(PRINCIPAL, "a stored document of the principal's own school"),
+    ("DELETE", "/api/v1/admin/onboarding/uploads/{upload_id}"): _p(PRINCIPAL, "removes a file and its record; audited"),
     # EX-5 / D41: the school's own name and logo, printed on its papers.
     ("GET", "/api/v1/curriculum/school-profile"): _p(ANY_USER, "the school's name; the apps show it"),
     ("PUT", "/api/v1/curriculum/school-profile"): _p(PRINCIPAL),
@@ -312,6 +338,8 @@ ROUTE_POLICY: dict[tuple[str, str], Policy] = {
     # Sign-off, recalculation, the class tracker and syllabus locks (curriculum/syllabus_routes.py).
     ("GET", "/api/v1/curriculum/syllabus/progress"): _p(STAFF, "the class's own teacher, a reports admin for it, or the principal"),
     ("PUT", "/api/v1/curriculum/syllabus/progress"): _p(STAFF, "the class's own teacher, a reports admin for it, or the principal; idempotent by opId; audited"),
+    ("POST", "/api/v1/curriculum/syllabus/progress/batch"): _p(STAFF, "offline sign-offs replayed; each item is checked as a single save is (class teacher, school, version); idempotent by opId; audited"),
+    ("GET", "/api/v1/curriculum/syllabus/coverage-overview"): _p(ADMIN["reports"], "the principal's coverage, pace and capacity page for the whole school"),
     ("POST", "/api/v1/curriculum/syllabus/recalculate"): _p(STAFF, "the class's own teacher, a reports admin for it, or the principal; audited"),
     ("GET", "/api/v1/curriculum/syllabus/class-tracker"): _p(ANY_USER, "a student their own class, a parent a linked child's, staff any section of the school"),
     ("GET", "/api/v1/curriculum/syllabus/locks"): _p(STAFF, "the callers own schools exam scopes"),
@@ -362,6 +390,10 @@ ROUTE_POLICY: dict[tuple[str, str], Policy] = {
     ("GET", "/api/v1/my-practice"): _p(ANY_USER, "students only, their own sets"),
     ("GET", "/api/v1/my-practice/{practice_id}"): _p(ANY_USER, "students only, their own sets"),
     ("POST", "/api/v1/my-practice/{practice_id}/submit"): _p(ANY_USER, "students only, their own sets"),
+    # TUT-1 grounded AI tutor (operations/tutor_routes.py).
+    ("POST", "/api/v1/my-tutor/ask"): _p(ANY_USER, "students only; consent checked; a doubt is kept for the class's teachers"),
+    ("GET", "/api/v1/my-tutor"): _p(ANY_USER, "students only, their own doubts"),
+    ("GET", "/api/v1/tutor/exchanges"): _p(STAFF, "a teacher's own sections or the principal's school; logged"),
     ("GET", "/api/v1/sections/{section_id}/progress"): _p(STAFF, "the sections teachers or a reports admin; logged"),
     ("POST", "/api/v1/auth/code/request"): _p(PUBLIC, "sign-in: same answer whether or not the email exists; rate-limited"),
     ("POST", "/api/v1/auth/code/verify"): _p(PUBLIC, "sign-in: hashed six-digit code, 10 minutes, 5 tries, 30 a day; rate-limited"),
@@ -437,6 +469,27 @@ ROUTE_POLICY: dict[tuple[str, str], Policy] = {
     ("GET", "/api/v1/fees/payments/{payment_id}/receipt"): _p(ADMIN["fees"], "the receipt as a PDF"),
     ("GET", "/api/v1/children/{student_id}/fees/receipts/{payment_id}"): _p(ANY_USER, "handler admits the childs linked guardians only"),
     ("GET", "/api/v1/my-fees/receipts/{payment_id}"): _p(ANY_USER, "students only, their own receipt"),
+    ("GET", "/api/v1/fees/report/export"): _p(ADMIN["fees"], "CSV or Excel of every student's fees; names, admission numbers and parent phones; audited and logged"),
+    ("PATCH", "/api/v1/fees/heads/{head_id}"): _p(ADMIN["fees"], "old and new values audited"),
+    ("PUT", "/api/v1/fees/master"): _p(ADMIN["fees"], "a class fee master in one call; audited"),
+    ("POST", "/api/v1/fees/students/{student_id}/heads"): _p(ADMIN["fees"], "a charge for one student; audited"),
+    ("POST", "/api/v1/fees/rollover"): _p(ADMIN["fees"], "previews unless told otherwise; audited"),
+    # PAY-1 staff records and payroll: the principal or a teacher granted "payroll", never anyone else.
+    ("GET", "/api/v1/payroll/staff"): _p(ADMIN["payroll"], "the staff list; the read is logged"),
+    ("POST", "/api/v1/payroll/staff"): _p(ADMIN["payroll"], "audited"),
+    ("PATCH", "/api/v1/payroll/staff/{staff_id}"): _p(ADMIN["payroll"], "audited"),
+    ("GET", "/api/v1/payroll/months"): _p(ADMIN["payroll"], "salaries of one month; the read is logged"),
+    ("GET", "/api/v1/payroll/months/export"): _p(ADMIN["payroll"], "CSV of one month; audited and logged"),
+    ("POST", "/api/v1/payroll/months"): _p(ADMIN["payroll"], "a draft; audited"),
+    ("POST", "/api/v1/payroll/months/copy"): _p(ADMIN["payroll"], "drafts from last month; audited"),
+    ("PATCH", "/api/v1/payroll/months/{payroll_id}"): _p(ADMIN["payroll"], "drafts only; audited"),
+    ("POST", "/api/v1/payroll/months/{payroll_id}/approve"): _p(ADMIN["payroll"], "not by the person who prepared it unless principal; audited"),
+    ("POST", "/api/v1/payroll/months/{payroll_id}/reopen"): _p(ADMIN["payroll"], "audited"),
+    ("POST", "/api/v1/payroll/months/{payroll_id}/pay"): _p(ADMIN["payroll"], "records a payment made elsewhere; audited"),
+    ("POST", "/api/v1/payroll/months/{payroll_id}/reverse"): _p(ADMIN["payroll"], "needs a reason; the row stays; audited"),
+    ("GET", "/api/v1/payroll/months/{payroll_id}/events"): _p(ADMIN["payroll"], "the months history"),
+    ("GET", "/api/v1/payroll/summary"): _p(ADMIN["payroll"], "totals only"),
+    ("GET", "/api/v1/my-payslips"): _p(ANY_USER, "staff only, their own paid months"),
     ("POST", "/api/v1/admin/import/{kind}"): _p(ADMIN["users"]),
     ("GET", "/api/v1/admin/import/{kind}/template"): _p(ADMIN["users"]),
     ("GET", "/api/v1/admin/export/{kind}"): _p(ADMIN["users"]),
@@ -558,6 +611,40 @@ ROUTE_POLICY: dict[tuple[str, str], Policy] = {
         PRINCIPAL, "the term's manual paper baseline, which time saved is measured "
         "against; Depends(require_principal)"),
 
+    # ---- COMP-1 DPDP requests, breach clock, data inventory (operations/privacy_routes.py) ----
+    ("GET", "/api/v1/privacy/inventory"): _p(STAFF, "what the product holds about children and who else receives it; no person's data"),
+    ("GET", "/api/v1/privacy/requests"): _p(PRINCIPAL, "the school's own register; ids and dates, no names"),
+    ("POST", "/api/v1/privacy/requests"): _p(PRINCIPAL, "records a request on the day it arrived; subject must be in the school; audited"),
+    ("POST", "/api/v1/privacy/requests/{request_id}/resolve"): _p(PRINCIPAL, "closes the school's own request once; audited"),
+    ("GET", "/api/v1/privacy/breaches"): _p(PRINCIPAL, "the school's own breach register; counts, no names"),
+    ("POST", "/api/v1/privacy/breaches"): _p(PRINCIPAL, "starts the 6-hour CERT-In clock; audited"),
+    ("POST", "/api/v1/privacy/breaches/{breach_id}/steps"): _p(PRINCIPAL, "records a notice; first record stands; audited"),
+    ("POST", "/api/v1/privacy/breaches/{breach_id}/close"): _p(PRINCIPAL, "closes an incident once; audited"),
+    # ---- UDISE-1 UDISE+ / APAAR readiness (operations/readiness_routes.py) ----
+    ("GET", "/api/v1/readiness"): _p(PRINCIPAL, "names and gaps of the school's own students; no Aadhaar held"),
+    ("GET", "/api/v1/readiness/export"): _p(PRINCIPAL, "names, birth dates and parent phones; audited and logged"),
+    # ---- HPC-1 Holistic Progress Card (operations/hpc_routes.py) ----
+    ("GET", "/api/v1/hpc/framework"): _p(STAFF, "the school's list of competencies; no student data"),
+    ("PUT", "/api/v1/hpc/framework/{stage}"): _p(PRINCIPAL, "replaces a stage's list from the official document; audited"),
+    ("GET", "/api/v1/hpc/sections/{section_id}"): _p(ANY_USER, "handler admits the principal, a teacher given reports and the class teacher; logged as a read of student data"),
+    ("PUT", "/api/v1/hpc/sections/{section_id}/entries"): _p(ANY_USER, "handler admits the principal, a teacher given reports and the class teacher; needs consent; audited"),
+    ("PUT", "/api/v1/hpc/students/{student_id}/mine"): _p(ANY_USER, "handler admits the student themselves or a linked parent only; needs consent; audited"),
+    ("GET", "/api/v1/hpc/students/{student_id}"): _p(ANY_USER, "handler admits the student, a linked parent, the principal, a teacher given reports and the class teacher; logged"),
+    # ---- DOC-1 verifiable documents (operations/documents_routes.py) ----
+    ("POST", "/api/v1/documents"): _p(PRINCIPAL, "issues a bonafide or an attested report card for a student of the school; needs consent for marks; audited"),
+    ("GET", "/api/v1/documents"): _p(PRINCIPAL, "the school's own issued documents"),
+    ("GET", "/api/v1/documents/{document_id}/pdf"): _p(PRINCIPAL, "the school's own document; audited"),
+    ("POST", "/api/v1/documents/{document_id}/revoke"): _p(PRINCIPAL, "withdraws the school's own document once; audited"),
+    ("GET", "/api/v1/verify/{code}"): _p(PUBLIC, "the printed code is the key; answers school, kind, number, date and a short name only; rate limited"),
+    # ---- FEE-UPI-1 UPI fee payment without a gateway (operations/upi_routes.py) ----
+    ("GET", "/api/v1/fees/upi-settings"): _p(ADMIN["fees"], "the school's own UPI address"),
+    ("PUT", "/api/v1/fees/upi-settings"): _p(ADMIN["fees"], "sets or clears the school's UPI address; audited"),
+    ("GET", "/api/v1/children/{student_id}/fees/upi"): _p(ANY_USER, "handler admits a linked parent only; whether UPI is on and this child's own payments"),
+    ("POST", "/api/v1/children/{student_id}/fees/upi-intents"): _p(ANY_USER, "handler admits a linked parent only; cannot exceed what is owed; audited"),
+    ("POST", "/api/v1/children/{student_id}/fees/upi-intents/{intent_id}/paid"): _p(ANY_USER, "handler admits a linked parent only; a claim the office must confirm; audited"),
+    ("GET", "/api/v1/fees/upi-intents"): _p(ADMIN["fees"], "the school's own claims, with student names"),
+    ("POST", "/api/v1/fees/upi-intents/{intent_id}/confirm"): _p(ADMIN["fees"], "records the payment once; one UPI reference confirms one claim; audited"),
+    ("POST", "/api/v1/fees/upi-intents/{intent_id}/reject"): _p(ADMIN["fees"], "declines a claim once; audited"),
     # ---- ROLE-4 multi-campus (operations/owner_routes.py) ----
     # A school's own principal links an owner. An owner acting as the school's
     # principal is refused here in the handler: it must not mint or withdraw
@@ -571,6 +658,7 @@ ROUTE_POLICY: dict[tuple[str, str], Policy] = {
     ("POST", "/api/v1/owner/active-school"): _p(OWNER, "a linked school only; the session then acts as its principal"),
     ("DELETE", "/api/v1/owner/active-school"): _p(OWNER, "back to no school"),
     ("GET", "/api/v1/owner/overview"): _p(OWNER, "per-school aggregates only: no student, teacher or record named"),
+    ("GET", "/api/v1/owner/usage"): _p(OWNER, "NET-1 counts per linked school and in total; small schools hidden; no name"),
 }
 
 
@@ -634,6 +722,13 @@ PARENT_PATHS = frozenset({
     "/api/v1/children/{student_id}/fees/receipts/{payment_id}",
     # MS-16: a linked child's class syllabus tracker and locked exam scopes (checked in the handler).
     "/api/v1/curriculum/syllabus/class-tracker",
+    # HPC-1: a linked child's Holistic Progress Card, and the family's own view of it (checked in the handler).
+    "/api/v1/hpc/students/{student_id}",
+    "/api/v1/hpc/students/{student_id}/mine",
+    # FEE-UPI-1: a linked child's UPI payment, and the parent's report that it was made (checked in the handler).
+    "/api/v1/children/{student_id}/fees/upi",
+    "/api/v1/children/{student_id}/fees/upi-intents",
+    "/api/v1/children/{student_id}/fees/upi-intents/{intent_id}/paid",
 })
 
 

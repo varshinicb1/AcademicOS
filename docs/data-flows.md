@@ -55,6 +55,10 @@ set.
 | Error reports | No person by design | Cloud Logging / Error Reporting | Google Cloud | Cloud Logging's own retention. Messages are scrubbed of emails and long numbers (`api/error_tracking.py`) |
 | Backups | Everything above | Cloud SQL backups and point-in-time recovery; the backups bucket | Google Cloud | The backup settings' own expiry. **Owner to confirm** (D6) |
 
+The same list is served as data by `GET /api/v1/privacy/inventory` (`operations/privacy_inventory.py`). Change both together.
+The request and breach registers (`privacy_requests`, `breach_incidents`, `breach_steps`, operations store) hold ids,
+dates and counts only and are kept on erasure as the school's evidence.
+
 ## Processors in one list
 
 Google Cloud (Cloud Run, Cloud SQL, Cloud Storage, Secret Manager, Logging,

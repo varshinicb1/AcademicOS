@@ -44,16 +44,64 @@ const appScreens = [
   'lib/presentation/workspace/syllabus_shared.dart',
   'lib/presentation/workspace/macro_month_card.dart',
   'lib/presentation/workspace/macro_calendar_page.dart',
+  'lib/presentation/workspace/coverage_page.dart',
   'lib/presentation/workspace/calendar_import_page.dart',
   'lib/presentation/workspace/macro_shared.dart',
   'lib/presentation/workspace/planning_settings_page.dart',
+  'lib/presentation/workspace/privacy_page.dart',
+  'lib/presentation/workspace/readiness_page.dart',
+  'lib/presentation/workspace/documents_page.dart',
+  'lib/presentation/workspace/upi_page.dart',
+  'lib/presentation/workspace/hpc_page.dart',
+  'lib/presentation/workspace/upi_pay.dart',
+  'lib/presentation/workspace/hpc_card_page.dart',
+  'lib/presentation/workspace/verify_page.dart',
   'lib/presentation/guide/guide_welcome.dart',
+  'lib/presentation/guide/guide_content.dart',
+  // Admin, Settings, the paper builder, the Guide and the setup wizard.
+  'lib/presentation/admin/pages/principal_admin_page.dart',
+  'lib/presentation/admin/widgets/book_edition_card.dart',
+  'lib/presentation/admin/widgets/calendar_days_card.dart',
+  'lib/presentation/admin/widgets/calendar_rules_card.dart',
+  'lib/presentation/admin/widgets/erasure_card.dart',
+  'lib/presentation/admin/widgets/insights_card.dart',
+  'lib/presentation/admin/widgets/invites_panel.dart',
+  'lib/presentation/admin/widgets/password_reset.dart',
+  'lib/presentation/admin/widgets/pending_topics_card.dart',
+  'lib/presentation/admin/widgets/school_setup_card.dart',
+  'lib/presentation/admin/widgets/sections_card.dart',
+  'lib/presentation/admin/widgets/terms_card.dart',
+  'lib/presentation/settings/pages/classes_page.dart',
+  'lib/presentation/settings/pages/legal_page.dart',
+  'lib/presentation/settings/pages/profile_page.dart',
+  'lib/presentation/settings/pages/settings_page.dart',
+  'lib/presentation/settings/pages/template_maker_page.dart',
+  'lib/presentation/paper_builder/builder_memory.dart',
+  'lib/presentation/paper_builder/pages/paper_builder_page.dart',
+  'lib/presentation/paper_builder/widgets/bank_picker.dart',
+  'lib/presentation/paper_builder/widgets/class_subject_step.dart',
+  'lib/presentation/paper_builder/widgets/finish_step.dart',
+  'lib/presentation/paper_builder/widgets/hand_pick_step.dart',
+  'lib/presentation/paper_builder/widgets/paper_step.dart',
+  'lib/presentation/paper_builder/widgets/quick_paper_dialog.dart',
+  'lib/presentation/paper_builder/widgets/scope_step.dart',
+  'lib/presentation/paper_builder/widgets/section_editor.dart',
+  'lib/presentation/paper_builder/widgets/template_step.dart',
+  'lib/presentation/guide/guide_content.dart',
+  'lib/presentation/guide/guide_page.dart',
+  'lib/presentation/onboarding/pages/app_tour_page.dart',
+  'lib/presentation/onboarding/pages/setup_wizard_page.dart',
+  'lib/presentation/onboarding/setup_wizard_logic.dart',
 ];
 
 /// Strings that are rightly not translated: a language's own name, the
 /// button back to English (written in the language it switches to), and
 /// names that read the same in Hindi.
-const untranslatable = {'English', 'हिन्दी', 'Switch to English', 'SMS', 'WhatsApp'};
+const untranslatable = {
+  'English', 'हिन्दी', 'Switch to English', 'SMS', 'WhatsApp',
+  'हिन्दी (Hindi)', // the language list names Hindi in Hindi
+  '1st', '2nd', '3rd', '4th', '5th', // ordinals read the same in a Hindi sentence ("2nd and 4th Saturdays")
+};
 
 const _lit = r"""'(?:[^'\\]|\\.)*'""";
 
@@ -218,6 +266,15 @@ const notShown = <String>{
   'Leave', // the reason a leave request is sent with when none is typed
   'social science', 'social studies', 'computer science', // subject colour keys (week_page)
   r'$…-template', // a downloaded file's name
+  'ACADEMICOS_OFFLINE', // the build flag
+  'Term 1', 'Term 2', // the term names a school's year is first created with: stored, not shown as a label
+  'name,email', 'grade,section,subject,teacher_email,periods_per_week', // the CSV templates' header rows
+  'support@academicos.app', r'subject=$…', r'AcademicOS bug report (v$…)', // the support address and subject a bug report is sent with
+  '_OR', r'$…_OR', r'$…-less', r'$…-more', // slot and widget-key ids
+  '2nd,4th', r'^[1-5](st|nd|rd|th)$', 'Bad state: ', // stored values and matching patterns
+  r'$…, Class $…: first paper', // the title a first paper is saved under
+  r'Class $… $… test', // the name a template made for a class is saved under
+  r'Term $…', r'$… (new)', r'Section $…', // default names a term, a copied template and a paper section are saved with
 };
 
 /// Whether [text] reads as English to a user: words, and either a space or a

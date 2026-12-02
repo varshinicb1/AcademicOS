@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/download/pdf_saver.dart';
 import '../../core/session/current_session.dart';
@@ -7,8 +8,10 @@ import '../../data/datasources/api/api_error.dart';
 import '../shared/widgets/common_widgets.dart';
 import '../shared/widgets/shell.dart';
 import 'dashboard_card.dart' show friendlyDate;
+import 'grade_label.dart';
 import 'ops_api.dart';
 import 'strings.dart';
+import 'upi_pay.dart';
 
 /// Whole paise as "Rs 1,500" or "Rs 1,500.50", grouped the Indian way.
 String formatRupees(int paise) {
@@ -37,11 +40,12 @@ String feeStatusLabel(String s) => switch (s) {
       _ => s,
     };
 
-const _methods = ['cash', 'upi', 'bank', 'cheque', 'other'];
+const _methods = ['cash', 'upi', 'card', 'bank', 'cheque', 'other'];
 
 String _methodLabel(String m) => switch (m) {
       'cash' => tr('Cash'),
       'upi' => 'UPI',
+      'card' => tr('Card'),
       'bank' => tr('Bank transfer'),
       'cheque' => tr('Cheque'),
       _ => tr('Other'),
@@ -54,7 +58,9 @@ class FeeStatementView extends StatefulWidget {
   final String path;
   /// The school's view: a button to record a payment.
   final bool canRecord;
-  const FeeStatementView({super.key, required this.path, this.canRecord = false});
+  /// A parent's view of one child: where the Pay by UPI card goes (only if the school takes UPI).
+  final String? upiStudentId;
+  const FeeStatementView({super.key, required this.path, this.canRecord = false, this.upiStudentId});
 
   @override
   State<FeeStatementView> createState() => _FeeStatementViewState();
@@ -91,6 +97,11 @@ class _FeeStatementViewState extends State<FeeStatementView> {
 
   Future<void> _reverse(Map p) async {
     final done = await showDialog<bool>(context: context, builder: (_) => _ReverseDialog(receipt: p));
+    if (done == true && mounted) _reload();
+  }
+
+  Future<void> _charge(Map<String, dynamic> s) async {
+    final done = await showDialog<bool>(context: context, builder: (_) => _ChargeDialog(studentId: '${s['studentId']}'));
     if (done == true && mounted) _reload();
   }
 
@@ -131,7 +142,16 @@ class _FeeStatementViewState extends State<FeeStatementView> {
               icon: const Icon(Icons.add_card_outlined),
               label: Text(tr('Record a payment')),
             )),
+            const SizedBox(height: 8),
+            Align(alignment: Alignment.centerLeft, child: OutlinedButton.icon(
+              key: const ValueKey('charge-student'),
+              onPressed: () => _charge(s),
+              icon: const Icon(Icons.add_circle_outline),
+              label: Text(tr('Charge this student')),
+            )),
           ],
+          if (widget.upiStudentId != null)
+            UpiPayCard(studentId: widget.upiStudentId!, rows: rows, onChanged: _reload),
           SectionHeader(title: tr('Fees')),
           if (_note != null)
             Padding(padding: const EdgeInsets.only(top: 8),
@@ -165,6 +185,7 @@ class _FeeStatementViewState extends State<FeeStatementView> {
                   friendlyDate('${p['paidOn']}'),
                   _methodLabel('${p['method']}'),
                   if ('${p['reference']}'.isNotEmpty) '${p['reference']}',
+                  if ('${p['remarks'] ?? ''}'.isNotEmpty) '${p['remarks']}',
                 ].join(' · ')),
                 trailing: PopupMenuButton<String>(
                   key: ValueKey('receipt-menu-${p['receiptNo']}'),
@@ -195,7 +216,7 @@ class _PaymentDialog extends StatefulWidget {
 class _PaymentDialogState extends State<_PaymentDialog> {
   String? _head, _error;
   String _method = 'cash';
-  final _amount = TextEditingController(), _reference = TextEditingController();
+  final _amount = TextEditingController(), _reference = TextEditingController(), _remarks = TextEditingController();
   bool _saving = false;
 
   List<Map> get _rows => (widget.statement['rows'] as List).cast<Map>();
@@ -218,6 +239,7 @@ class _PaymentDialogState extends State<_PaymentDialog> {
   void dispose() {
     _amount.dispose();
     _reference.dispose();
+    _remarks.dispose();
     super.dispose();
   }
 
@@ -234,7 +256,7 @@ class _PaymentDialogState extends State<_PaymentDialog> {
     try {
       await Ops.post('/fees/payments', body: {
         'studentId': widget.statement['studentId'], 'feeHeadId': _head, 'amountPaise': (rupees * 100).round(),
-        'method': _method, 'reference': _reference.text.trim(),
+        'method': _method, 'reference': _reference.text.trim(), 'remarks': _remarks.text.trim(),
       });
       if (mounted) Navigator.of(context).pop(true);
     } catch (e) {
@@ -278,6 +300,12 @@ class _PaymentDialogState extends State<_PaymentDialog> {
           controller: _reference,
           maxLength: 80,
           decoration: InputDecoration(labelText: tr('Reference (cheque or transaction number)')),
+        ),
+        TextField(
+          key: const ValueKey('payment-remarks'),
+          controller: _remarks,
+          maxLength: 200,
+          decoration: InputDecoration(labelText: tr('Remarks (optional)')),
         ),
         if (_error != null) Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
       ]))),
@@ -353,6 +381,84 @@ class _ReverseDialogState extends State<_ReverseDialog> {
       ],
     );
   }
+}
+
+/// A charge for one student only: dues brought from last year, or a one-off such as a lost book.
+class _ChargeDialog extends StatefulWidget {
+  final String studentId;
+  const _ChargeDialog({required this.studentId});
+
+  @override
+  State<_ChargeDialog> createState() => _ChargeDialogState();
+}
+
+class _ChargeDialogState extends State<_ChargeDialog> {
+  final _name = TextEditingController(), _amount = TextEditingController();
+  DateTime? _due;
+  String? _error;
+  bool _saving = false;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _amount.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final rupees = double.tryParse(_amount.text.trim().replaceAll(',', ''));
+    if (_name.text.trim().isEmpty || rupees == null || rupees <= 0 || _due == null) {
+      setState(() => _error = tr('Give the charge a name, an amount in rupees and a due date.'));
+      return;
+    }
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    try {
+      await Ops.post('/fees/students/${widget.studentId}/heads',
+          body: {'name': _name.text.trim(), 'amountPaise': (rupees * 100).round(), 'dueDate': isoDate(_due!)});
+      if (mounted) Navigator.of(context).pop(true);
+    } catch (e) {
+      if (mounted) setState(() => _error = serverErrorMessage(e));
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+        title: Text(tr('Charge this student')),
+        content: SizedBox(
+          width: 420,
+          child: SingleChildScrollView(
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              TextField(key: const ValueKey('charge-name'), controller: _name, maxLength: 80,
+                  decoration: InputDecoration(labelText: tr('What for, e.g. Lost library book'))),
+              TextField(key: const ValueKey('charge-amount'), controller: _amount,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  decoration: InputDecoration(labelText: tr('Amount (rupees)'))),
+              const SizedBox(height: 8),
+              Align(alignment: Alignment.centerLeft, child: OutlinedButton.icon(
+                key: const ValueKey('charge-due'),
+                onPressed: () async {
+                  final now = DateTime.now();
+                  final d = await showDatePicker(context: context, initialDate: _due ?? now,
+                      firstDate: DateTime(now.year - 1), lastDate: DateTime(now.year + 2));
+                  if (d != null) setState(() => _due = d);
+                },
+                icon: const Icon(Icons.event_outlined),
+                label: Text(_due == null ? tr('Due date') : friendlyDate(isoDate(_due!))),
+              )),
+              if (_error != null) Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+            ]),
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(tr('Cancel'))),
+          FilledButton(key: const ValueKey('save-charge'), onPressed: _saving ? null : _save, child: Text(tr('Save'))),
+        ],
+      );
 }
 
 /// Lower what one student owes on one fee; 0 removes the concession.
@@ -478,7 +584,7 @@ class _FeesAdminPageState extends State<FeesAdminPage> {
       final year = years.last['id'] as String;
       final sections = await Ops.list('/curriculum/academic-years/$year/sections');
       final heads = await Ops.list('/fees/heads', query: {'academicYearId': year});
-      final labels = {for (final s in sections) s['id'] as String: '${s['gradeNumber']}-${s['name']}'};
+      final labels = {for (final s in sections) s['id'] as String: sectionLabel(s['gradeNumber'] as int, '${s['name']}')};
       final ids = labels.keys.toList()..sort((a, b) => labels[a]!.compareTo(labels[b]!));
       if (!mounted) return;
       setState(() {
@@ -520,6 +626,14 @@ class _FeesAdminPageState extends State<FeesAdminPage> {
       length: 3,
       child: Scaffold(
         appBar: destinationAppBar(context, title: Text(tr('Fees')),
+            actions: [
+              IconButton(
+                key: const ValueKey('open-fee-tools'),
+                tooltip: tr('Fee set-up'),
+                onPressed: () => context.push('/school/fee-tools'),
+                icon: const Icon(Icons.table_rows_outlined),
+              ),
+            ],
             bottom: TabBar(isScrollable: true, tabs: [
               Tab(text: tr('School')),
               Tab(text: tr('Dues by class')),
@@ -572,7 +686,7 @@ class _FeesAdminPageState extends State<FeesAdminPage> {
                         ListTile(
                           contentPadding: EdgeInsets.zero,
                           title: Text('${h['name']}'),
-                          subtitle: Text('${h['grade'] == null ? tr('Every class') : '${tr('Class')} ${h['grade']}'} · '
+                          subtitle: Text('${h['grade'] == null ? tr('Every class') : gradeLabel(h['grade'] as int)} · '
                               '${formatRupees(h['amountPaise'] as int)} · ${tr('due')} ${friendlyDate('${h['dueDate']}')}'),
                         ),
                     ]),
@@ -640,7 +754,7 @@ class _HeadDialogState extends State<_HeadDialog> {
           decoration: InputDecoration(labelText: tr('Class')),
           items: [
             DropdownMenuItem<int?>(value: null, child: Text(tr('Every class'))),
-            for (final g in widget.grades) DropdownMenuItem<int?>(value: g, child: Text('${tr('Class')} $g')),
+            for (final g in widget.grades) DropdownMenuItem<int?>(value: g, child: Text(gradeLabel(g))),
           ],
           onChanged: (v) => setState(() => _grade = v),
         ),

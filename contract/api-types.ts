@@ -86,6 +86,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/holidays/national": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sync National */
+        post: operations["sync_national_api_v1_admin_holidays_national_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/import/{kind}": {
         parameters: {
             query?: never;
@@ -121,6 +138,329 @@ export interface paths {
         get: operations["import_template_api_v1_admin_import__kind__template_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/onboarding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Overview
+         * @description Every step, the school's saved answers, and the checklist computed from its data.
+         */
+        get: operations["overview_api_v1_admin_onboarding_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/onboarding/items/{key}/skip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Skip Item
+         * @description Set an optional or recommended item aside, or bring it back. A required item cannot be skipped.
+         */
+        post: operations["skip_item_api_v1_admin_onboarding_items__key__skip_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/onboarding/kinds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Kinds */
+        get: operations["kinds_api_v1_admin_onboarding_kinds_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/onboarding/launch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Launch
+         * @description Record that the school is live. Refused while anything required is missing; pressing it again keeps the
+         *     first time.
+         */
+        post: operations["launch_api_v1_admin_onboarding_launch_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/onboarding/sections/{section}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Save Section
+         * @description Check and keep one step's answers. A wrong answer is a 422 naming each field; a step someone else
+         *     saved since `baseVersion` is a 409, so two people never silently overwrite each other.
+         */
+        put: operations["save_section_api_v1_admin_onboarding_sections__section__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/onboarding/setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Setup Structure
+         * @description Make the academic year, terms, classes, sections, calendar and bell from the saved answers. Safe to
+         *     press again: it adds only what is missing.
+         */
+        post: operations["setup_structure_api_v1_admin_onboarding_setup_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/onboarding/templates/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Template
+         * @description The header and one example row. The Excel version has a second sheet saying what each column means. The
+         *     example row is not imported if it is left in.
+         */
+        get: operations["template_api_v1_admin_onboarding_templates__kind__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/onboarding/uploads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Uploads */
+        get: operations["list_uploads_api_v1_admin_onboarding_uploads_get"];
+        put?: never;
+        /**
+         * Send File
+         * @description Check, keep and plan a file. The same file sent again for the same purpose is the same upload, with
+         *     whatever has happened to it since. Nothing in the school's data changes until Apply.
+         */
+        post: operations["send_file_api_v1_admin_onboarding_uploads_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/onboarding/uploads/{upload_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Upload
+         * @description Where an upload stands; poll this while a long apply runs.
+         */
+        get: operations["get_upload_api_v1_admin_onboarding_uploads__upload_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Remove Upload
+         * @description Remove a file and its record. What an apply already did stays; this does not undo it.
+         */
+        delete: operations["remove_upload_api_v1_admin_onboarding_uploads__upload_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/onboarding/uploads/{upload_id}/apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Apply Upload
+         * @description Apply the plan. `all_or_nothing` (the default) refuses while any row has an error; `valid_rows` applies
+         *     the rows that are fine and leaves the rest for you to fix and upload again. A row that fails while
+         *     applying is reported and the others carry on. Run it again after a dropped connection: rows that were
+         *     done show as already there, so nothing is done twice.
+         */
+        post: operations["apply_upload_api_v1_admin_onboarding_uploads__upload_id__apply_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/onboarding/uploads/{upload_id}/errors.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Errors File
+         * @description The rows that have a problem, in the template's columns plus a `problem` column saying what to fix.
+         *     Fix the rows, delete the `problem` column, and upload it: the rows that were fine are already done.
+         */
+        get: operations["errors_file_api_v1_admin_onboarding_uploads__upload_id__errors_csv_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/onboarding/uploads/{upload_id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Stored Document */
+        get: operations["stored_document_api_v1_admin_onboarding_uploads__upload_id__file_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/onboarding/uploads/{upload_id}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview Upload
+         * @description The plan again, against the school's data as it is now (it may have changed since the file was sent).
+         */
+        post: operations["preview_upload_api_v1_admin_onboarding_uploads__upload_id__preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/students/profiles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Profiles */
+        get: operations["list_profiles_api_v1_admin_students_profiles_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/students/{student_id}/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Profile */
+        get: operations["get_profile_api_v1_admin_students__student_id__profile_get"];
+        /** Put Profile */
+        put: operations["put_profile_api_v1_admin_students__student_id__profile_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/students/{student_id}/reset-pin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reset Pin
+         * @description A new one-time PIN for a student who has no email, shown once. Their open sessions end.
+         */
+        post: operations["reset_pin_api_v1_admin_students__student_id__reset_pin_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -612,6 +952,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/phone/request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Request Code */
+        post: operations["request_code_api_v1_auth_phone_request_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/phone/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Verify Code */
+        post: operations["verify_code_api_v1_auth_phone_verify_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/providers": {
         parameters: {
             query?: never;
@@ -1059,6 +1433,65 @@ export interface paths {
         get: operations["child_receipt_api_v1_children__student_id__fees_receipts__payment_id__get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/children/{student_id}/fees/upi": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Child Upi
+         * @description Whether the school takes UPI, and this child's payments so far, newest first. A payment not yet made
+         *     carries its link so a parent can come back to it. Only a linked parent.
+         */
+        get: operations["child_upi_api_v1_children__student_id__fees_upi_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/children/{student_id}/fees/upi-intents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start
+         * @description A linked parent starts a payment of part or all of one fee. The amount cannot exceed what is still owed
+         *     on it, counting payments already claimed and not yet decided, so two taps cannot overpay.
+         */
+        post: operations["start_api_v1_children__student_id__fees_upi_intents_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/children/{student_id}/fees/upi-intents/{intent_id}/paid": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Paid */
+        post: operations["paid_api_v1_children__student_id__fees_upi_intents__intent_id__paid_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3708,6 +4141,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/curriculum/syllabus/coverage-overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Coverage Overview
+         * @description The principal's one page: for every class and subject, how much is taught, whether the pace is on
+         *     track, how many buffer periods are left, and whether the year can still hold what remains (MS-12,
+         *     demo step 18). Built from the same plan and sign-offs the teachers and the class tracker use, so the
+         *     three never disagree. Worst first.
+         */
+        get: operations["coverage_overview_api_v1_curriculum_syllabus_coverage_overview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/curriculum/syllabus/locks": {
         parameters: {
             query?: never;
@@ -3827,6 +4283,30 @@ export interface paths {
          */
         put: operations["set_progress_api_v1_curriculum_syllabus_progress_put"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/curriculum/syllabus/progress/batch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set Progress Batch
+         * @description Replay sign-offs made offline, in the order they were made (MS-13). Each item goes through the
+         *     same checks as `PUT /progress` (class teacher, school, book, version, audit, the chapter notice),
+         *     so a batch can do nothing a single save could not. One bad item never stops the rest: its result
+         *     says `conflict` (a newer version exists) or `rejected` (and why), and the app keeps it to show the
+         *     teacher. Replaying the same batch changes nothing the second time.
+         */
+        post: operations["set_progress_batch_api_v1_curriculum_syllabus_progress_batch_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4183,6 +4663,58 @@ export interface paths {
         post?: never;
         /** Remove Device */
         delete: operations["remove_device_api_v1_devices__token__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Documents */
+        get: operations["list_documents_api_v1_documents_get"];
+        put?: never;
+        /** Issue */
+        post: operations["issue_api_v1_documents_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/documents/{document_id}/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Document Pdf */
+        get: operations["document_pdf_api_v1_documents__document_id__pdf_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/documents/{document_id}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Revoke */
+        post: operations["revoke_api_v1_documents__document_id__revoke_post"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -4554,6 +5086,33 @@ export interface paths {
         delete: operations["delete_head_api_v1_fees_heads__head_id__delete"];
         options?: never;
         head?: never;
+        /**
+         * Change Head
+         * @description Correct a fee's name, amount or due date. What students already paid stays; their balance
+         *     follows the new amount. The old and new values are in the audit log.
+         */
+        patch: operations["change_head_api_v1_fees_heads__head_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/fees/master": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Master
+         * @description The school's fee master: for each class its tuition, transport and other charges for the year,
+         *     charged to every student of that class (transport only to those who use it). Running it again
+         *     updates the amounts in place; a class's charge set to 0 is left as it is, never deleted.
+         */
+        put: operations["set_master_api_v1_fees_master_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
         patch?: never;
         trace?: never;
     };
@@ -4638,6 +5197,51 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/fees/report/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Fee Report
+         * @description The school's detailed fee and due report: every student (or one class, or only those Paid, Partial or
+         *     Pending), as CSV or Excel. Names, admission numbers and parent phones are read, so the read is logged.
+         */
+        get: operations["export_fee_report_api_v1_fees_report_export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fees/rollover": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Roll Over
+         * @description Carry what each student still owes for one year into the next as "Previous year dues".
+         *
+         *     Preview first (`dryRun`, the default). Applying twice carries each student once, because each
+         *     student's carry is claimed by one insert. Students not yet in a class in the new year are
+         *     counted, and their dues are carried too, so they show once the student is placed.
+         */
+        post: operations["roll_over_api_v1_fees_rollover_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/fees/sections/{section_id}": {
         parameters: {
             query?: never;
@@ -4669,6 +5273,100 @@ export interface paths {
         /** Student Statement */
         get: operations["student_statement_api_v1_fees_students__student_id__get"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fees/students/{student_id}/heads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Charge Student
+         * @description A charge for one student only: dues brought from last year, a one-off. It shows on their
+         *     statement and nobody else's.
+         */
+        post: operations["charge_student_api_v1_fees_students__student_id__heads_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fees/upi-intents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Office List */
+        get: operations["office_list_api_v1_fees_upi_intents_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fees/upi-intents/{intent_id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm
+         * @description The office has seen the money in its bank statement. Records the payment as UPI with the UTR as its reference
+         *     (a receipt number, the parents told) exactly as a counter payment is. Once only; one UTR confirms one claim.
+         */
+        post: operations["confirm_api_v1_fees_upi_intents__intent_id__confirm_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fees/upi-intents/{intent_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject */
+        post: operations["reject_api_v1_fees_upi_intents__intent_id__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fees/upi-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Settings */
+        get: operations["get_settings_api_v1_fees_upi_settings_get"];
+        /** Put Settings */
+        put: operations["put_settings_api_v1_fees_upi_settings_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -4944,6 +5642,126 @@ export interface paths {
          *     no AI key configured.
          */
         post: operations["read_photos_api_v1_homework__homework_id__submissions__student_id__read_photos_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hpc/framework": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Framework */
+        get: operations["get_framework_api_v1_hpc_framework_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hpc/framework/{stage}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put Framework
+         * @description Replace a stage's competencies with the list from the official document. A competency left as it
+         *     was keeps the entries written about it; one removed takes its entries with it, so the audit says
+         *     how many were dropped.
+         */
+        put: operations["put_framework_api_v1_hpc_framework__stage__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hpc/sections/{section_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Section Sheet */
+        get: operations["section_sheet_api_v1_hpc_sections__section_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hpc/sections/{section_id}/entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Save Entries
+         * @description Save the class's levels. The whole batch is refused if a student is not in the section, a competency
+         *     is not in this stage's list, or a student written about has no parental consent on record.
+         */
+        put: operations["save_entries_api_v1_hpc_sections__section_id__entries_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hpc/students/{student_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Card
+         * @description One student's card for a term. Same readers as the report card: the student, a linked parent, the
+         *     principal or a teacher given `reports`, and the section's class teacher. A read by anyone but the student is
+         *     logged as a read of student data.
+         */
+        get: operations["get_card_api_v1_hpc_students__student_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hpc/students/{student_id}/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Save Mine
+         * @description A student writes their own view ('self'), or a linked parent writes the family's ('parent'). Staff do
+         *     not write these for them. Consent for the student must be on record.
+         */
+        put: operations["save_mine_api_v1_hpc_students__student_id__mine_put"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -5480,6 +6298,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/my-payslips": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Payslips
+         * @description The signed-in staff member's own paid months, newest first. A draft is not shown until paid.
+         */
+        get: operations["my_payslips_api_v1_my_payslips_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/my-practice": {
         parameters: {
             query?: never;
@@ -5534,6 +6372,44 @@ export interface paths {
          *     practice. A set is submitted once -- start another to practise again.
          */
         post: operations["submit_practice_api_v1_my_practice__practice_id__submit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my-tutor": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Doubts */
+        get: operations["my_doubts_api_v1_my_tutor_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my-tutor/ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask
+         * @description A doubt answered from the class's reviewed question bank, or declined
+         *     (and shown to the teacher) when the bank does not cover it.
+         */
+        post: operations["ask_api_v1_my_tutor_ask_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5810,6 +6686,29 @@ export interface paths {
          *     session acts in. A revoked link is gone from the list at once.
          */
         get: operations["owner_schools_api_v1_owner_schools_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/owner/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Owner Usage
+         * @description What the linked schools used in the last `days` days: counts only, per
+         *     school and in total. A school with fewer than five active students shows
+         *     no figures of its own (they could point at a child) but is in the total.
+         *     Teacher time saved is an estimate; its assumptions come with it.
+         */
+        get: operations["owner_usage_api_v1_owner_usage_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -6106,6 +7005,222 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/payroll/months": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Months */
+        get: operations["list_months_api_v1_payroll_months_get"];
+        put?: never;
+        /** Prepare Month */
+        post: operations["prepare_month_api_v1_payroll_months_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payroll/months/copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Copy Month
+         * @description Draft this month for every active staff member from their figures last month. Anyone who
+         *     already has a row this month is left alone, so running it twice adds nothing.
+         */
+        post: operations["copy_month_api_v1_payroll_months_copy_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payroll/months/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Month
+         * @description The month's register as CSV, for the school's bank upload or its auditor.
+         */
+        get: operations["export_month_api_v1_payroll_months_export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payroll/months/{payroll_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Edit Month */
+        patch: operations["edit_month_api_v1_payroll_months__payroll_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/payroll/months/{payroll_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve Month */
+        post: operations["approve_month_api_v1_payroll_months__payroll_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payroll/months/{payroll_id}/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Month Events */
+        get: operations["month_events_api_v1_payroll_months__payroll_id__events_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payroll/months/{payroll_id}/pay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pay Month */
+        post: operations["pay_month_api_v1_payroll_months__payroll_id__pay_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payroll/months/{payroll_id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reopen Month */
+        post: operations["reopen_month_api_v1_payroll_months__payroll_id__reopen_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payroll/months/{payroll_id}/reverse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reverse Month */
+        post: operations["reverse_month_api_v1_payroll_months__payroll_id__reverse_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payroll/staff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Staff */
+        get: operations["list_staff_api_v1_payroll_staff_get"];
+        put?: never;
+        /** Add Staff */
+        post: operations["add_staff_api_v1_payroll_staff_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payroll/staff/{staff_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change Staff */
+        patch: operations["change_staff_api_v1_payroll_staff__staff_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/payroll/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Summary
+         * @description The dashboard tile: staff, what the month costs, what is paid and what is still to pay.
+         */
+        get: operations["summary_api_v1_payroll_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pilot-agreement": {
         parameters: {
             query?: never;
@@ -6175,6 +7290,131 @@ export interface paths {
         put?: never;
         /** Submit Practice */
         post: operations["submit_practice_api_v1_practice_submit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/privacy/breaches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Breaches */
+        get: operations["list_breaches_api_v1_privacy_breaches_get"];
+        put?: never;
+        /**
+         * Add Breach
+         * @description Start the clock. `awareAt` is when the school first knew, and defaults to now: the 6-hour CERT-In
+         *     period runs from awareness, not from the end of the investigation. Write no student's name in the
+         *     summary; a count goes in studentsAffected.
+         */
+        post: operations["add_breach_api_v1_privacy_breaches_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/privacy/breaches/{breach_id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Close Breach
+         * @description Close an incident once every step is recorded (sent, or marked not needed with a reason).
+         */
+        post: operations["close_breach_api_v1_privacy_breaches__breach_id__close_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/privacy/breaches/{breach_id}/steps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record Step
+         * @description Record that a notice went out, when. A step marked 'not needed' needs a reason. The first record of a
+         *     step stands (409 after), so the time a notice went out cannot be rewritten. Close the incident with
+         *     POST .../close once every step is recorded.
+         */
+        post: operations["record_step_api_v1_privacy_breaches__breach_id__steps_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/privacy/inventory": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Inventory */
+        get: operations["inventory_api_v1_privacy_inventory_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/privacy/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Requests */
+        get: operations["list_requests_api_v1_privacy_requests_get"];
+        put?: never;
+        /**
+         * Add Request
+         * @description Record a request on the day it ARRIVED. The due date counts from that day, so a request taken
+         *     on paper last week is entered with last week's date, not today's.
+         */
+        post: operations["add_request_api_v1_privacy_requests_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/privacy/requests/{request_id}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Resolve Request
+         * @description Close a request with what was done. A refusal or a partial answer needs its reason in the note.
+         *     The first answer stands: closing a closed request is a 409.
+         */
+        post: operations["resolve_request_api_v1_privacy_requests__request_id__resolve_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6277,6 +7517,44 @@ export interface paths {
         put?: never;
         /** Search Questions */
         post: operations["search_questions_api_v1_questions_search_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/readiness": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Readiness */
+        get: operations["get_readiness_api_v1_readiness_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/readiness/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Sheet
+         * @description One row per active enrolled student with the fields a census and an APAAR form ask for, and what is
+         *     left to fix. Names, birth dates and parent phones leave the screen, so the read is audited.
+         */
+        get: operations["export_sheet_api_v1_readiness_export_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -6948,6 +8226,50 @@ export interface paths {
          *     for why marks-weightage, not hours, is the source signal).
          */
         get: operations["get_timetable_api_v1_syllabus__subject___grade__timetable_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutor/exchanges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Staff Exchanges
+         * @description The doubts students asked, newest first: a principal's whole school, a
+         *     teacher's own sections. `flagged` keeps those the tutor declined or that
+         *     raised a safeguarding concern. Reading is logged (docs/compliance.md).
+         */
+        get: operations["staff_exchanges_api_v1_tutor_exchanges_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/verify/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Verify
+         * @description PUBLIC. Anyone with the printed code may ask. The answer is the school, the kind, the number, the date and
+         *     the student's short name, and whether it is revoked: no date of birth, marks or admission number. Rate
+         *     limited per address, and an unknown code is an ordinary 'unknown', not an error that helps a guesser.
+         */
+        get: operations["verify_api_v1_verify__code__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -7767,6 +9089,29 @@ export interface components {
             /** Subjects */
             subjects?: string[];
         };
+        /** ApplyOut */
+        ApplyOut: {
+            /** Applied */
+            applied: number;
+            /** Failed */
+            failed: components["schemas"]["FailedRow"][];
+            /** Finished */
+            finished: boolean;
+            /** Invites */
+            invites: components["schemas"]["InviteOut"][];
+            /** Leftwitherrors */
+            leftWithErrors: number;
+            upload: components["schemas"]["UploadOut"];
+        };
+        /** ApplyRequest */
+        ApplyRequest: {
+            /**
+             * Mode
+             * @default all_or_nothing
+             * @enum {string}
+             */
+            mode: "all_or_nothing" | "valid_rows";
+        };
         /**
          * ApproveChapterTopicsResponse
          * @description Result of "Approve all for this chapter" -- possibly several runs, since
@@ -7807,6 +9152,13 @@ export interface components {
             topicIds: string[];
             /** Topicscreated */
             topicsCreated: number;
+        };
+        /** AskRequest */
+        AskRequest: {
+            /** Question */
+            question: string;
+            /** Subject */
+            subject: string;
         };
         /** Assessment */
         Assessment: {
@@ -8019,6 +9371,8 @@ export interface components {
              */
             fillFromOutsideScope: boolean;
             scope?: components["schemas"]["TemplateScope"] | null;
+            /** Syllabuslockid */
+            syllabusLockId?: string | null;
         };
         /** BalanceResponse */
         BalanceResponse: {
@@ -8056,6 +9410,47 @@ export interface components {
             questions: number;
             /** Subject */
             subject: string;
+        };
+        /** BatchItemResult */
+        BatchItemResult: {
+            /** Detail */
+            detail?: string | null;
+            /**
+             * Httpstatus
+             * @default 200
+             */
+            httpStatus: number;
+            /** Opid */
+            opId: string;
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "applied" | "already_applied" | "conflict" | "rejected";
+            progress?: components["schemas"]["academicos__curriculum__syllabus_routes__ProgressResponse"] | null;
+        };
+        /**
+         * BatchSignOffRequest
+         * @description Sign-offs a teacher made without a connection, sent together when it returns (MS-13).
+         *     Each item is its own operation: it keeps the `opId` it was made with, so a batch sent twice, or
+         *     half-sent and sent again, changes each record once.
+         */
+        BatchSignOffRequest: {
+            /** Items */
+            items: components["schemas"]["SetProgressRequest"][];
+        };
+        /** BatchSignOffResponse */
+        BatchSignOffResponse: {
+            /** Alreadyapplied */
+            alreadyApplied: number;
+            /** Applied */
+            applied: number;
+            /** Conflicts */
+            conflicts: number;
+            /** Rejected */
+            rejected: number;
+            /** Results */
+            results: components["schemas"]["BatchItemResult"][];
         };
         /** BellScheduleRequest */
         BellScheduleRequest: {
@@ -8307,6 +9702,54 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** BreachOut */
+        BreachOut: {
+            /** Awareat */
+            awareAt: string;
+            /** Boardreportdueat */
+            boardReportDueAt: string;
+            /** Certindueat */
+            certInDueAt: string;
+            /** Closedat */
+            closedAt?: string | null;
+            /** Id */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Occurredat */
+            occurredAt?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "overdue" | "closed";
+            /** Steps */
+            steps: components["schemas"]["StepOut"][];
+            /** Studentsaffected */
+            studentsAffected?: number | null;
+            /** Summary */
+            summary: string;
+        };
+        /** BreachStepRequest */
+        BreachStepRequest: {
+            /** Doneat */
+            doneAt?: string | null;
+            /**
+             * Notneeded
+             * @default false
+             */
+            notNeeded: boolean;
+            /**
+             * Reason
+             * @default
+             */
+            reason: string;
+            /**
+             * Step
+             * @enum {string}
+             */
+            step: "cert_in_reported" | "board_intimated" | "board_report_filed" | "school_informed" | "guardians_informed";
+        };
         /** BufferBody */
         BufferBody: {
             /** Buffer */
@@ -8475,9 +9918,12 @@ export interface components {
         };
         /**
          * CalendarReadRequest
-         * @description The calendar as text (pasted, or a CSV), or an Excel workbook (.xlsx, base64): its first sheet, a row a line.
+         * @description The calendar as text (pasted, or a CSV), an Excel workbook (.xlsx, base64: its first sheet, a row a line),
+         *     or a PDF (base64: a month-grid calendar's lists are read with their months, any other PDF as plain text).
          */
         CalendarReadRequest: {
+            /** Pdf */
+            pdf?: string | null;
             /** Text */
             text?: string | null;
             /** Xlsx */
@@ -8587,6 +10033,19 @@ export interface components {
             pageNo: number;
             /** Warnings */
             warnings?: string[];
+        };
+        /** CardRow */
+        CardRow: {
+            /** Area */
+            area: string;
+            /** Competency */
+            competency: string;
+            /** Competencyid */
+            competencyId: string;
+            /** Views */
+            views: {
+                [key: string]: components["schemas"]["ViewpointEntry"];
+            };
         };
         /** CatalogEntry */
         CatalogEntry: {
@@ -8800,6 +10259,18 @@ export interface components {
                 [key: string]: string;
             };
         };
+        /** ChildUpiOut */
+        ChildUpiOut: {
+            /** Enabled */
+            enabled: boolean;
+            /** Intents */
+            intents: components["schemas"]["IntentOut"][];
+            /**
+             * Payeename
+             * @default
+             */
+            payeeName: string;
+        };
         /** ClassAnalysis */
         ClassAnalysis: {
             /** Absent */
@@ -8859,6 +10330,17 @@ export interface components {
             headline: string;
             /** Sharedmistakes */
             sharedMistakes: components["schemas"]["SharedMistakeResponse"][];
+            /** Students */
+            students: number;
+        };
+        /** ClassOut */
+        ClassOut: {
+            /** Apaardone */
+            apaarDone: number;
+            /** Ready */
+            ready: number;
+            /** Section */
+            section: string;
             /** Students */
             students: number;
         };
@@ -9014,6 +10496,22 @@ export interface components {
             /** Wholesyllabusprinted */
             wholeSyllabusPrinted?: number | null;
         };
+        /** CompetencyIn */
+        CompetencyIn: {
+            /** Area */
+            area: string;
+            /** Competency */
+            competency: string;
+        };
+        /** CompetencyOut */
+        CompetencyOut: {
+            /** Area */
+            area: string;
+            /** Competency */
+            competency: string;
+            /** Id */
+            id: string;
+        };
         /** CompetencyWeights */
         CompetencyWeights: {
             /** Weights */
@@ -9130,6 +10628,14 @@ export interface components {
             reason: string;
             /** Studentid */
             studentId: string;
+        };
+        /** ConfirmRequest */
+        ConfirmRequest: {
+            /**
+             * Note
+             * @default
+             */
+            note: string;
         };
         /** ConsentResponse */
         ConsentResponse: {
@@ -9259,6 +10765,20 @@ export interface components {
             /** Withrole */
             withRole: string;
         };
+        /** CopyRequest */
+        CopyRequest: {
+            /** Frommonth */
+            fromMonth: string;
+            /** Tomonth */
+            toMonth: string;
+        };
+        /** CopyResult */
+        CopyResult: {
+            /** Created */
+            created: number;
+            /** Skipped */
+            skipped: number;
+        };
         /** Cover */
         Cover: {
             /** Compensated */
@@ -9326,6 +10846,24 @@ export interface components {
             /** Subjects */
             subjects: components["schemas"]["SubjectCoverage"][];
         };
+        /** CoverageOverviewResponse */
+        CoverageOverviewResponse: {
+            /** Academicyearid */
+            academicYearId: string;
+            /** Behind */
+            behind: number;
+            /** Capacityalerts */
+            capacityAlerts: number;
+            /**
+             * Measure
+             * @default class completion against the plan: what was taught, not what a student has mastered
+             */
+            measure: string;
+            /** Rows */
+            rows: components["schemas"]["CoverageRow"][];
+            /** Usingbuffer */
+            usingBuffer: number;
+        };
         /** CoverageReportResponse */
         CoverageReportResponse: {
             /** Academicyearid */
@@ -9352,6 +10890,49 @@ export interface components {
             subjects: components["schemas"]["SubjectCoverageResponse"][];
             /** Totallessons */
             totalLessons: number;
+        };
+        /** CoverageRow */
+        CoverageRow: {
+            /**
+             * Alerts
+             * @default []
+             */
+            alerts: string[];
+            /** Bookid */
+            bookId: string;
+            /**
+             * Bufferremaining
+             * @default 0
+             */
+            bufferRemaining: number;
+            /**
+             * Capacityshortperiods
+             * @default 0
+             */
+            capacityShortPeriods: number;
+            /** Completedsubtopics */
+            completedSubtopics: number;
+            /** Grade */
+            grade: number | null;
+            /**
+             * Lagperiods
+             * @default 0
+             */
+            lagPeriods: number;
+            /** Pace */
+            pace?: string | null;
+            /** Percent */
+            percent: number;
+            /** Section */
+            section: string;
+            /** Sectionid */
+            sectionId: string;
+            /** Subject */
+            subject: string;
+            /** Teacherid */
+            teacherId?: string | null;
+            /** Totalsubtopics */
+            totalSubtopics: number;
         };
         /** CreateAssessmentRequest */
         CreateAssessmentRequest: {
@@ -9618,6 +11199,40 @@ export interface components {
             /** Status */
             status: string;
         };
+        /** DocumentOut */
+        DocumentOut: {
+            /** Code */
+            code: string;
+            /** Factssha256 */
+            factsSha256: string;
+            /** Id */
+            id: string;
+            /** Issuedat */
+            issuedAt: string;
+            /** Issuedby */
+            issuedBy: string;
+            /** Kind */
+            kind: string;
+            /** Number */
+            number: number;
+            /** Pushedto */
+            pushedTo: string;
+            /** Revokereason */
+            revokeReason?: string | null;
+            /** Revokedat */
+            revokedAt?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "valid" | "revoked";
+            /** Studentid */
+            studentId: string;
+            /** Title */
+            title: string;
+            /** Wordingversion */
+            wordingVersion: string;
+        };
         /** DoubtRequest */
         DoubtRequest: {
             /** Doubt */
@@ -9676,6 +11291,36 @@ export interface components {
             gradeId?: string | null;
             /** Sectionid */
             sectionId?: string | null;
+            /** Studentid */
+            studentId: string;
+        };
+        /** EntriesRequest */
+        EntriesRequest: {
+            /** Entries */
+            entries?: components["schemas"]["EntryIn"][];
+            /**
+             * Perspective
+             * @default teacher
+             * @enum {string}
+             */
+            perspective: "teacher" | "peer";
+            /** Teacherreflections */
+            teacherReflections?: components["schemas"]["ReflectionIn"][];
+        };
+        /** EntryIn */
+        EntryIn: {
+            /** Competencyid */
+            competencyId: string;
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "" | "beginner" | "progressing" | "proficient";
+            /**
+             * Note
+             * @default
+             */
+            note: string;
             /** Studentid */
             studentId: string;
         };
@@ -9990,6 +11635,29 @@ export interface components {
             /** Unattributed */
             unattributed: number;
         };
+        /** ExchangeView */
+        ExchangeView: {
+            /** Answer */
+            answer: string;
+            /** Createdat */
+            createdAt: string;
+            /** Flagged */
+            flagged: boolean;
+            /** Grade */
+            grade: number;
+            /** Id */
+            id: string;
+            /** Mode */
+            mode: string;
+            /** Outcome */
+            outcome: string;
+            /** Question */
+            question: string;
+            /** Sources */
+            sources?: components["schemas"]["SourceItem"][];
+            /** Subject */
+            subject: string;
+        };
         /** ExtractRequest */
         ExtractRequest: {
             /** Groundingtext */
@@ -10022,18 +11690,41 @@ export interface components {
             proposals: components["schemas"]["ProposalResponse"][];
             run: components["schemas"]["ExtractionRunResponse"];
         };
+        /** FailedRow */
+        FailedRow: {
+            /** Message */
+            message: string;
+            /** Row */
+            row: number;
+        };
         /** FeeHead */
         FeeHead: {
             /** Academicyearid */
             academicYearId: string;
             /** Amountpaise */
             amountPaise: number;
+            /**
+             * Appliesto
+             * @default all
+             */
+            appliesTo: string;
             /** Duedate */
             dueDate: string;
             /** Grade */
             grade?: number | null;
             /** Id */
             id: string;
+            /** Name */
+            name: string;
+            /** Studentid */
+            studentId?: string | null;
+        };
+        /** FeeHeadPatch */
+        FeeHeadPatch: {
+            /** Amountpaise */
+            amountPaise: number;
+            /** Duedate */
+            dueDate: string;
             /** Name */
             name: string;
         };
@@ -10043,6 +11734,12 @@ export interface components {
             academicYearId: string;
             /** Amountpaise */
             amountPaise: number;
+            /**
+             * Appliesto
+             * @default all
+             * @enum {string}
+             */
+            appliesTo: "all" | "transport";
             /** Duedate */
             dueDate: string;
             /** Grade */
@@ -10099,6 +11796,35 @@ export interface components {
             /** Totalpaise */
             totalPaise: number;
         };
+        /** FieldOut */
+        FieldOut: {
+            /** Choices */
+            choices: {
+                [key: string]: string;
+            }[];
+            /** Default */
+            default?: unknown;
+            /** Help */
+            help: string;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Maxlength */
+            maxLength: number;
+            /** Maximum */
+            maximum?: number | null;
+            /** Minimum */
+            minimum?: number | null;
+            /** Patternhint */
+            patternHint: string;
+            /** Required */
+            required: boolean;
+            /** Showif */
+            showIf?: string[] | null;
+            /** Type */
+            type: string;
+        };
         /** Filters */
         Filters: {
             /** Grade */
@@ -10120,6 +11846,22 @@ export interface components {
             totalAwarded: number;
             /** Totalmax */
             totalMax: number;
+        };
+        /** FrameworkRequest */
+        FrameworkRequest: {
+            /** Competencies */
+            competencies: components["schemas"]["CompetencyIn"][];
+        };
+        /** FrameworkResponse */
+        FrameworkResponse: {
+            /** Levels */
+            levels: string[];
+            /** Perspectives */
+            perspectives: string[];
+            /** Stages */
+            stages: {
+                [key: string]: components["schemas"]["CompetencyOut"][];
+            };
         };
         /** GenerateFromIdsRequest */
         GenerateFromIdsRequest: {
@@ -10576,6 +12318,17 @@ export interface components {
             /** Timetableweekday */
             timetableWeekday?: number | null;
         };
+        /** HolidaySyncOut */
+        HolidaySyncOut: {
+            /** Added */
+            added: string[];
+            /** Alreadythere */
+            alreadyThere: string[];
+            /** Notdone */
+            notDone: string[];
+            /** Note */
+            note: string;
+        };
         /** Homework */
         Homework: {
             /** Expected */
@@ -10810,6 +12563,33 @@ export interface components {
             /** Waitingtomark */
             waitingToMark: number;
         };
+        /** HpcCard */
+        HpcCard: {
+            /** Frameworkloaded */
+            frameworkLoaded: boolean;
+            /** Note */
+            note: string;
+            /** Reflections */
+            reflections: {
+                [key: string]: string;
+            };
+            /** Rows */
+            rows: components["schemas"]["CardRow"][];
+            /** Section */
+            section: string;
+            /** Stage */
+            stage: string;
+            /** Studentid */
+            studentId: string;
+            /** Studentname */
+            studentName: string;
+            /** Termid */
+            termId: string;
+            /** Termname */
+            termName: string;
+            /** Yearlabel */
+            yearLabel: string;
+        };
         /**
          * ImportRequest
          * @description The rows as CSV text, or as an Excel workbook (.xlsx, base64): its
@@ -10866,6 +12646,92 @@ export interface components {
             /** Unitscreated */
             unitsCreated: number;
         };
+        /** IntentOut */
+        IntentOut: {
+            /** Amountpaise */
+            amountPaise: number;
+            /** Claimedat */
+            claimedAt?: string | null;
+            /** Createdat */
+            createdAt: string;
+            /**
+             * Decisionnote
+             * @default
+             */
+            decisionNote: string;
+            /** Feeheadid */
+            feeHeadId: string;
+            /**
+             * Feeheadname
+             * @default
+             */
+            feeHeadName: string;
+            /** Id */
+            id: string;
+            /** Payeename */
+            payeeName?: string | null;
+            /** Paymentid */
+            paymentId?: string | null;
+            /** Reference */
+            reference: string;
+            /** Status */
+            status: string;
+            /** Studentid */
+            studentId: string;
+            /**
+             * Studentname
+             * @default
+             */
+            studentName: string;
+            /** Upilink */
+            upiLink?: string | null;
+            /**
+             * Utr
+             * @default
+             */
+            utr: string;
+            /** Vpa */
+            vpa?: string | null;
+        };
+        /** IntentRequest */
+        IntentRequest: {
+            /** Amountpaise */
+            amountPaise: number;
+            /** Feeheadid */
+            feeHeadId: string;
+        };
+        /** InventoryItem */
+        InventoryItem: {
+            /** Children */
+            children: boolean;
+            /** Data */
+            data: string;
+            /** Erasedonrequest */
+            erasedOnRequest: boolean;
+            /** Id */
+            id: string;
+            /** Processors */
+            processors: string[];
+            /** Purpose */
+            purpose: string;
+            /** Retention */
+            retention: string;
+            /** Retentionset */
+            retentionSet: boolean;
+            /** Storedin */
+            storedIn: string;
+            /** Whose */
+            whose: string;
+        };
+        /** InventoryResponse */
+        InventoryResponse: {
+            /** Items */
+            items: components["schemas"]["InventoryItem"][];
+            /** Never */
+            never: string[];
+            /** Retentionunset */
+            retentionUnset: number;
+        };
         /** InviteCreateRequest */
         InviteCreateRequest: {
             /** Email */
@@ -10874,6 +12740,22 @@ export interface components {
             expiresInDays?: number | null;
             /** Role */
             role: string;
+        };
+        /** InviteOut */
+        InviteOut: {
+            /** Code */
+            code: string;
+            /** Email */
+            email: string;
+            /**
+             * Kind
+             * @default invite
+             */
+            kind: string;
+            /** Name */
+            name: string;
+            /** Row */
+            row: number;
         };
         /** InviteResponse */
         InviteResponse: {
@@ -10898,6 +12780,30 @@ export interface components {
             /** Usedby */
             usedBy?: string | null;
         };
+        /** IssueOut */
+        IssueOut: {
+            /** Code */
+            code: string;
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "error" | "warning";
+            /** Text */
+            text: string;
+        };
+        /** IssueRequest */
+        IssueRequest: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "bonafide" | "report_card";
+            /** Studentid */
+            studentId: string;
+            /** Termid */
+            termId?: string | null;
+        };
         /** IssueResponse */
         IssueResponse: {
             /** Code */
@@ -10911,6 +12817,50 @@ export interface components {
              * @default []
              */
             subjects: string[];
+        };
+        /** ItemOut */
+        ItemOut: {
+            /** Detail */
+            detail: string;
+            /** Done */
+            done: boolean;
+            /** Fix */
+            fix: string;
+            /** Key */
+            key: string;
+            /** Level */
+            level: string;
+            /** Owner */
+            owner: string;
+            /** Section */
+            section: string;
+            /** Skipped */
+            skipped: boolean;
+            /** Title */
+            title: string;
+        };
+        /** KindOut */
+        KindOut: {
+            /** Accepts */
+            accepts: string[];
+            /** Columns */
+            columns: string[];
+            /** Example */
+            example: string[];
+            /** Help */
+            help: string;
+            /** Key */
+            key: string;
+            /** Kind */
+            kind: string;
+            /** Maxbytes */
+            maxBytes: number;
+            /** Needs */
+            needs: string[];
+            /** Requiredcolumns */
+            requiredColumns: string[];
+            /** Title */
+            title: string;
         };
         /** KindPreference */
         KindPreference: {
@@ -10931,6 +12881,11 @@ export interface components {
             kind: string;
             /** Push */
             push?: boolean | null;
+        };
+        /** LaunchResponse */
+        LaunchResponse: {
+            /** Launchedat */
+            launchedAt: string;
         };
         /** LearningProgressResponse */
         LearningProgressResponse: {
@@ -11249,6 +13204,35 @@ export interface components {
             /** Present */
             present?: string[];
         };
+        /** MasterRequest */
+        MasterRequest: {
+            /** Academicyearid */
+            academicYearId: string;
+            /** Duedate */
+            dueDate: string;
+            /** Rows */
+            rows: components["schemas"]["MasterRow"][];
+        };
+        /** MasterRow */
+        MasterRow: {
+            /** Grade */
+            grade: number;
+            /**
+             * Otherpaise
+             * @default 0
+             */
+            otherPaise: number;
+            /**
+             * Transportpaise
+             * @default 0
+             */
+            transportPaise: number;
+            /**
+             * Tuitionpaise
+             * @default 0
+             */
+            tuitionPaise: number;
+        };
         /** MessageResponse */
         MessageResponse: {
             /** Body */
@@ -11263,6 +13247,13 @@ export interface components {
             senderId: string;
             /** Sendername */
             senderName: string;
+        };
+        /** MineRequest */
+        MineRequest: {
+            /** Entries */
+            entries?: components["schemas"]["EntryIn"][];
+            /** Reflection */
+            reflection?: string | null;
         };
         /** MissingConsentResponse */
         MissingConsentResponse: {
@@ -11526,6 +13517,61 @@ export interface components {
             /** Sectionid */
             sectionId?: string | null;
         };
+        /** NetworkUsage */
+        NetworkUsage: {
+            /** Assumptions */
+            assumptions: {
+                [key: string]: unknown;
+            };
+            /** Days */
+            days: number;
+            /** Schools */
+            schools: components["schemas"]["academicos__operations__owner_routes__SchoolUsage"][];
+            /** Since */
+            since: string;
+            total: components["schemas"]["UsageFigures"];
+        };
+        /** NewBreach */
+        NewBreach: {
+            /** Awareat */
+            awareAt?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "data_breach" | "data_leak" | "unauthorised_access" | "identity_theft" | "phishing" | "other";
+            /** Occurredat */
+            occurredAt?: string | null;
+            /** Studentsaffected */
+            studentsAffected?: number | null;
+            /**
+             * Summary
+             * @default
+             */
+            summary: string;
+        };
+        /** NewRequest */
+        NewRequest: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "access" | "correction" | "erasure" | "grievance" | "nomination";
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+            /** Receivedon */
+            receivedOn?: string | null;
+            /**
+             * Requesterrole
+             * @enum {string}
+             */
+            requesterRole: "parent" | "guardian" | "student" | "school";
+            /** Subjectuserid */
+            subjectUserId?: string | null;
+        };
         /** NodeQuery */
         NodeQuery: {
             /**
@@ -11586,6 +13632,25 @@ export interface components {
             teacherAssignments: number;
             /** Title */
             title: string;
+        };
+        /** OverviewOut */
+        OverviewOut: {
+            /** Blockers */
+            blockers: string[];
+            /** Items */
+            items: components["schemas"]["ItemOut"][];
+            /** Launchedat */
+            launchedAt?: string | null;
+            /** Next */
+            next?: string | null;
+            /** Percent */
+            percent: number;
+            /** Readytolaunch */
+            readyToLaunch: boolean;
+            /** Sections */
+            sections: components["schemas"]["SectionOut"][];
+            /** Uploads */
+            uploads: components["schemas"]["UploadOut"][];
         };
         /** OwnerLinkCreateRequest */
         OwnerLinkCreateRequest: {
@@ -11707,6 +13772,11 @@ export interface components {
             lag: number;
             /** Status */
             status: string;
+        };
+        /** PaidRequest */
+        PaidRequest: {
+            /** Utr */
+            utr: string;
         };
         /** PaperAnalysis */
         PaperAnalysis: {
@@ -12136,6 +14206,123 @@ export interface components {
             /** Target */
             target: string;
         };
+        /** PayEvent */
+        PayEvent: {
+            /** Action */
+            action: string;
+            /** Actor */
+            actor: string;
+            /** At */
+            at: string;
+            /** Details */
+            details: {
+                [key: string]: unknown;
+            };
+        };
+        /** PayMonth */
+        PayMonth: {
+            /** Allowancespaise */
+            allowancesPaise: number;
+            /** Basicpaise */
+            basicPaise: number;
+            /** Deductionspaise */
+            deductionsPaise: number;
+            /**
+             * Department
+             * @default
+             */
+            department: string;
+            /** Id */
+            id: string;
+            /** Month */
+            month: string;
+            /** Netpaise */
+            netPaise: number;
+            /** Note */
+            note: string;
+            /** Paidon */
+            paidOn?: string | null;
+            /** Paymethod */
+            payMethod?: string | null;
+            /**
+             * Payreference
+             * @default
+             */
+            payReference: string;
+            /**
+             * Staffcode
+             * @default
+             */
+            staffCode: string;
+            /** Staffid */
+            staffId: string;
+            /**
+             * Staffname
+             * @default
+             */
+            staffName: string;
+            /** Status */
+            status: string;
+        };
+        /** PayMonthPatch */
+        PayMonthPatch: {
+            /**
+             * Allowancespaise
+             * @default 0
+             */
+            allowancesPaise: number;
+            /** Basicpaise */
+            basicPaise: number;
+            /**
+             * Deductionspaise
+             * @default 0
+             */
+            deductionsPaise: number;
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+        };
+        /** PayMonthRequest */
+        PayMonthRequest: {
+            /**
+             * Allowancespaise
+             * @default 0
+             */
+            allowancesPaise: number;
+            /** Basicpaise */
+            basicPaise: number;
+            /**
+             * Deductionspaise
+             * @default 0
+             */
+            deductionsPaise: number;
+            /** Month */
+            month: string;
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+            /** Staffid */
+            staffId: string;
+        };
+        /** PayRequest */
+        PayRequest: {
+            /**
+             * Method
+             * @enum {string}
+             */
+            method: "bank" | "cash" | "cheque" | "upi" | "other";
+            /** Paidon */
+            paidOn: string;
+            /**
+             * Reference
+             * @default
+             */
+            reference: string;
+        };
         /** PaymentRequest */
         PaymentRequest: {
             /** Amountpaise */
@@ -12146,7 +14333,7 @@ export interface components {
              * Method
              * @enum {string}
              */
-            method: "cash" | "cheque" | "bank" | "upi" | "other";
+            method: "cash" | "cheque" | "bank" | "upi" | "card" | "other";
             /** Paidon */
             paidOn?: string | null;
             /**
@@ -12154,8 +14341,28 @@ export interface components {
              * @default
              */
             reference: string;
+            /**
+             * Remarks
+             * @default
+             */
+            remarks: string;
             /** Studentid */
             studentId: string;
+        };
+        /** PayrollSummary */
+        PayrollSummary: {
+            /** Activestaff */
+            activeStaff: number;
+            /** Month */
+            month: string;
+            /** Paidpaise */
+            paidPaise: number;
+            /** Staffwithpay */
+            staffWithPay: number;
+            /** Totalnetpaise */
+            totalNetPaise: number;
+            /** Unpaidpaise */
+            unpaidPaise: number;
         };
         /**
          * PeriodChangeResponse
@@ -12210,6 +14417,18 @@ export interface components {
             teacherId?: string | null;
             /** Teachername */
             teacherName?: string | null;
+        };
+        /** PhoneRequest */
+        PhoneRequest: {
+            /** Phone */
+            phone: string;
+        };
+        /** PhoneVerify */
+        PhoneVerify: {
+            /** Code */
+            code: string;
+            /** Phone */
+            phone: string;
         };
         /** PhotoReading */
         PhotoReading: {
@@ -12273,6 +14492,13 @@ export interface components {
             title: string;
             /** Version */
             version: string;
+        };
+        /** PinOut */
+        PinOut: {
+            /** Login */
+            login: string;
+            /** Pin */
+            pin: string;
         };
         /** PlanBuiltResponse */
         PlanBuiltResponse: {
@@ -12506,12 +14732,150 @@ export interface components {
             /** Quietstart */
             quietStart: string;
         };
+        /** PreviewOut */
+        PreviewOut: {
+            /** Canapply */
+            canApply: boolean;
+            /** Canapplyvalidrows */
+            canApplyValidRows: boolean;
+            /** Columns */
+            columns: string[];
+            /** Counts */
+            counts: {
+                [key: string]: number;
+            };
+            /** Ignored */
+            ignored: string[];
+            /** Notes */
+            notes: string[];
+            /** Problems */
+            problems: string[];
+            /** Renamed */
+            renamed: string[];
+            /** Rows */
+            rows: components["schemas"]["RowOut"][];
+            /** Truncated */
+            truncated: boolean;
+            upload: components["schemas"]["UploadOut"];
+        };
+        /** PrivacyRequestOut */
+        PrivacyRequestOut: {
+            /** Closedon */
+            closedOn?: string | null;
+            /** Daysleft */
+            daysLeft?: number | null;
+            /** Dueon */
+            dueOn: string;
+            /** Id */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Note */
+            note: string;
+            /** Outcome */
+            outcome?: string | null;
+            /** Outcomenote */
+            outcomeNote?: string | null;
+            /** Receivedon */
+            receivedOn: string;
+            /** Requesterrole */
+            requesterRole: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "overdue" | "closed";
+            /** Subjectuserid */
+            subjectUserId?: string | null;
+        };
+        /** PrivacyRequestsResponse */
+        PrivacyRequestsResponse: {
+            /** Open */
+            open: number;
+            /** Overdue */
+            overdue: number;
+            /** Requests */
+            requests: components["schemas"]["PrivacyRequestOut"][];
+            /** Today */
+            today: string;
+        };
         /** ProcessSessionResponse */
         ProcessSessionResponse: {
             /** Items */
             items: components["schemas"]["ReviewItemResponse"][];
             /** Warnings */
             warnings?: string[];
+        };
+        /** ProfileIn */
+        ProfileIn: {
+            /** Admissionno */
+            admissionNo?: string | null;
+            /** Apaarid */
+            apaarId?: string | null;
+            /** Apaarstatus */
+            apaarStatus?: ("not_started" | "consent_pending" | "applied" | "created" | "declined") | null;
+            /** Dob */
+            dob?: string | null;
+            /** Fathername */
+            fatherName?: string | null;
+            /** Gender */
+            gender?: ("" | "male" | "female" | "other") | null;
+            /** Mothername */
+            motherName?: string | null;
+            /** Parentphone */
+            parentPhone?: string | null;
+            /** Status */
+            status?: ("active" | "left" | "transferred" | "passed_out") | null;
+            /** Transport */
+            transport?: boolean | null;
+        };
+        /** ProfileOut */
+        ProfileOut: {
+            /** Admissionno */
+            admissionNo: string;
+            /**
+             * Apaarid
+             * @default
+             */
+            apaarId: string;
+            /**
+             * Apaarstatus
+             * @default not_started
+             */
+            apaarStatus: string;
+            /** Dob */
+            dob: string;
+            /** Fathername */
+            fatherName: string;
+            /** Gender */
+            gender: string;
+            /**
+             * Login
+             * @default
+             */
+            login: string;
+            /** Mothername */
+            motherName: string;
+            /**
+             * Name
+             * @default
+             */
+            name: string;
+            /** Parentphone */
+            parentPhone: string;
+            /**
+             * Section
+             * @default
+             */
+            section: string;
+            /** Status */
+            status: string;
+            /** Studentid */
+            studentId: string;
+            /** Transport */
+            transport: boolean;
+            /** Updatedat */
+            updatedAt: string;
         };
         /** ProgressEntry */
         ProgressEntry: {
@@ -13003,6 +15367,34 @@ export interface components {
              */
             totalMarks: number;
         };
+        /** ReadinessOut */
+        ReadinessOut: {
+            /** Apaardone */
+            apaarDone: number;
+            /** Asof */
+            asOf: string;
+            /** Classes */
+            classes: components["schemas"]["ClassOut"][];
+            /** Issuecounts */
+            issueCounts: {
+                [key: string]: number;
+            };
+            /** Ready */
+            ready: number;
+            /** Students */
+            students: components["schemas"]["StudentOut"][];
+            /** Total */
+            total: number;
+            /** Whatthisisnot */
+            whatThisIsNot: string;
+            /** Yearlabel */
+            yearLabel: string;
+        };
+        /** ReasonRequest */
+        ReasonRequest: {
+            /** Reason */
+            reason: string;
+        };
         /** RecalculateRequest */
         RecalculateRequest: {
             /** Bookid */
@@ -13052,6 +15444,11 @@ export interface components {
              * @default
              */
             reference: string;
+            /**
+             * Remarks
+             * @default
+             */
+            remarks: string;
             /** Reversalreason */
             reversalReason?: string | null;
             /**
@@ -13085,6 +15482,16 @@ export interface components {
         RedeemRequest: {
             /** Code */
             code: string;
+        };
+        /** ReflectionIn */
+        ReflectionIn: {
+            /** Studentid */
+            studentId: string;
+            /**
+             * Text
+             * @default
+             */
+            text: string;
         };
         /** RegisterRequest */
         RegisterRequest: {
@@ -13140,6 +15547,11 @@ export interface components {
             status?: string | null;
             /** Studentid */
             studentId: string;
+        };
+        /** RejectRequest */
+        RejectRequest: {
+            /** Reason */
+            reason: string;
         };
         /** RemarkEntry */
         RemarkEntry: {
@@ -13257,6 +15669,16 @@ export interface components {
             reason: string;
             /** Subtopicid */
             subtopicId: string;
+        };
+        /** ResolveRequest */
+        ResolveRequest: {
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "done" | "partly_done" | "refused";
+            /** Outcomenote */
+            outcomeNote: string;
         };
         /** RespondRequest */
         RespondRequest: {
@@ -13466,6 +15888,11 @@ export interface components {
              */
             model: string;
         };
+        /** RevokeRequest */
+        RevokeRequest: {
+            /** Reason */
+            reason: string;
+        };
         /**
          * RightsSchema
          * @description The rights position for a question's *content*.
@@ -13497,6 +15924,33 @@ export interface components {
              * @enum {string}
              */
             redistribution: "unknown" | "private-only" | "public";
+        };
+        /** RolloverRequest */
+        RolloverRequest: {
+            /**
+             * Dryrun
+             * @default true
+             */
+            dryRun: boolean;
+            /** Duedate */
+            dueDate?: string | null;
+            /** Fromyearid */
+            fromYearId: string;
+            /** Toyearid */
+            toYearId: string;
+        };
+        /** RolloverResult */
+        RolloverResult: {
+            /** Alreadycarried */
+            alreadyCarried: number;
+            /** Carried */
+            carried: number;
+            /** Carriedpaise */
+            carriedPaise: number;
+            /** Dryrun */
+            dryRun: boolean;
+            /** Studentswithdues */
+            studentsWithDues: number;
         };
         /** RoomRequest */
         RoomRequest: {
@@ -13542,6 +15996,19 @@ export interface components {
             /** Duties */
             duties: components["schemas"]["DutyChange"][];
         };
+        /** RowOut */
+        RowOut: {
+            /** Cells */
+            cells?: {
+                [key: string]: string;
+            };
+            /** Message */
+            message: string;
+            /** Row */
+            row: number;
+            /** Status */
+            status: string;
+        };
         /** RowOutcome */
         RowOutcome: {
             /** Invitecode */
@@ -13568,6 +16035,27 @@ export interface components {
             maxMarks: number;
             /** Minmarks */
             minMarks: number;
+        };
+        /** SaveAnswersRequest */
+        SaveAnswersRequest: {
+            /** Answers */
+            answers?: {
+                [key: string]: unknown;
+            };
+            /**
+             * Baseversion
+             * @default 0
+             */
+            baseVersion: number;
+        };
+        /** SaveAnswersResponse */
+        SaveAnswersResponse: {
+            /** Answers */
+            answers: {
+                [key: string]: unknown;
+            };
+            /** Version */
+            version: number;
         };
         /** SaveSettingsRequest */
         SaveSettingsRequest: {
@@ -13930,35 +16418,6 @@ export interface components {
              */
             tagline: string;
         };
-        /** SchoolUsage */
-        SchoolUsage: {
-            /** Homeworklast30Days */
-            homeworkLast30Days: number;
-            /** Lastactivity */
-            lastActivity?: string | null;
-            /** Lessonsmarkedlast30Days */
-            lessonsMarkedLast30Days: number;
-            /** Name */
-            name?: string | null;
-            /** Paperslast30Days */
-            papersLast30Days: number;
-            /** Paperslast7Days */
-            papersLast7Days: number;
-            /** Paperstotal */
-            papersTotal: number;
-            /** Parents */
-            parents: number;
-            /** Pilotagreementacceptedat */
-            pilotAgreementAcceptedAt?: string | null;
-            /** Principals */
-            principals: number;
-            /** Schoolid */
-            schoolId: string;
-            /** Students */
-            students: number;
-            /** Teachers */
-            teachers: number;
-        };
         /** Scope */
         Scope: {
             /** Asof */
@@ -14178,6 +16637,35 @@ export interface components {
             movedStudents: number;
             /** Periodsremoved */
             periodsRemoved: number;
+        };
+        /** SectionOut */
+        SectionOut: {
+            /** Action */
+            action?: string | null;
+            /** Answers */
+            answers: {
+                [key: string]: unknown;
+            };
+            /** Fields */
+            fields: components["schemas"]["FieldOut"][];
+            /** Intro */
+            intro: string;
+            /** Items */
+            items: components["schemas"]["ItemOut"][];
+            /** Key */
+            key: string;
+            /** Link */
+            link?: string | null;
+            /** Status */
+            status: string;
+            /** Title */
+            title: string;
+            /** Titlehi */
+            titleHi: string;
+            /** Uploads */
+            uploads: string[];
+            /** Version */
+            version: number;
         };
         /**
          * SectionResponse
@@ -14499,6 +16987,39 @@ export interface components {
             /** Subject */
             subject: string;
         };
+        /** SettingsIn */
+        SettingsIn: {
+            /**
+             * Payeename
+             * @default
+             */
+            payeeName: string;
+            /**
+             * Vpa
+             * @default
+             */
+            vpa: string;
+        };
+        /** SettingsOut */
+        SettingsOut: {
+            /** Enabled */
+            enabled: boolean;
+            /**
+             * Howitworks
+             * @default Parents pay your UPI address from any UPI app, then tell the office with the bank's UPI reference. AcademicOS never touches the money and does not know it arrived: the office confirms each claim against its bank statement.
+             */
+            howItWorks: string;
+            /**
+             * Payeename
+             * @default
+             */
+            payeeName: string;
+            /**
+             * Vpa
+             * @default
+             */
+            vpa: string;
+        };
         /** SettingsResponse */
         SettingsResponse: {
             /** Allocatedperiods */
@@ -14572,7 +17093,7 @@ export interface components {
         };
         /**
          * SetupClassBody
-         * @description One class and its sections. Classes 6-10 can be set up here.
+         * @description One class and its sections: Nursery (-2), LKG (-1), UKG (0) or classes 1 to 12.
          */
         SetupClassBody: {
             /** Grade */
@@ -14594,6 +17115,15 @@ export interface components {
             sections: string[];
             /** Subjects */
             subjects: number;
+        };
+        /** SetupResponse */
+        SetupResponse: {
+            /** Alreadyexisted */
+            alreadyExisted: string[];
+            /** Created */
+            created: string[];
+            /** Skipped */
+            skipped: string[];
         };
         /** SetupStatus */
         SetupStatus: {
@@ -14667,6 +17197,25 @@ export interface components {
             /** Totalmax */
             totalMax: number;
         };
+        /** SheetResponse */
+        SheetResponse: {
+            /** Competencies */
+            competencies: components["schemas"]["CompetencyOut"][];
+            /** Frameworkloaded */
+            frameworkLoaded: boolean;
+            /** Note */
+            note: string;
+            /** Section */
+            section: string;
+            /** Stage */
+            stage: string;
+            /** Students */
+            students: components["schemas"]["SheetStudent"][];
+            /** Termid */
+            termId: string;
+            /** Termname */
+            termName: string;
+        };
         /** SheetReviewRequest */
         SheetReviewRequest: {
             /** Action */
@@ -14688,6 +17237,26 @@ export interface components {
             /** Questionid */
             questionId: string;
         };
+        /** SheetStudent */
+        SheetStudent: {
+            /** Entries */
+            entries: {
+                [key: string]: components["schemas"]["ViewpointEntry"];
+            };
+            /** Name */
+            name: string;
+            /** Peer */
+            peer: {
+                [key: string]: components["schemas"]["ViewpointEntry"];
+            };
+            /** Studentid */
+            studentId: string;
+            /**
+             * Teacherreflection
+             * @default
+             */
+            teacherReflection: string;
+        };
         /** ShortfallResponse */
         ShortfallResponse: {
             /** Name */
@@ -14696,6 +17265,14 @@ export interface components {
             periods: number;
             /** Subtopicid */
             subtopicId: string;
+        };
+        /** SkipRequest */
+        SkipRequest: {
+            /**
+             * Skipped
+             * @default true
+             */
+            skipped: boolean;
         };
         /** SlotResponse */
         SlotResponse: {
@@ -14765,6 +17342,65 @@ export interface components {
             /** Status */
             status: string;
         };
+        /** SourceItem */
+        SourceItem: {
+            /** Id */
+            id: string;
+            /** Stem */
+            stem: string;
+        };
+        /** Staff */
+        Staff: {
+            /** Department */
+            department: string;
+            /** Designation */
+            designation: string;
+            /** Id */
+            id: string;
+            /** Joiningdate */
+            joiningDate?: string | null;
+            /** Name */
+            name: string;
+            /** Phone */
+            phone: string;
+            /** Staffcode */
+            staffCode: string;
+            /** Status */
+            status: string;
+            /** Userid */
+            userId?: string | null;
+        };
+        /** StaffExchangeView */
+        StaffExchangeView: {
+            /** Answer */
+            answer: string;
+            /** Createdat */
+            createdAt: string;
+            /** Flagged */
+            flagged: boolean;
+            /** Grade */
+            grade: number;
+            /** Id */
+            id: string;
+            /** Mode */
+            mode: string;
+            /** Outcome */
+            outcome: string;
+            /** Question */
+            question: string;
+            /** Sectionid */
+            sectionId: string;
+            /** Sectionname */
+            sectionName: string;
+            /** Sources */
+            sources?: components["schemas"]["SourceItem"][];
+            /** Studentid */
+            studentId: string;
+            /** Studentname */
+            studentName: string;
+            /** Subject */
+            subject: string;
+        };
         /** StaffMember */
         StaffMember: {
             /** Id */
@@ -14773,6 +17409,23 @@ export interface components {
             name: string;
             /** Role */
             role: string;
+        };
+        /** StaffPatch */
+        StaffPatch: {
+            /** Department */
+            department?: string | null;
+            /** Designation */
+            designation?: string | null;
+            /** Joiningdate */
+            joiningDate?: string | null;
+            /** Name */
+            name?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /** Status */
+            status?: ("active" | "left") | null;
+            /** Userid */
+            userId?: string | null;
         };
         /** StaffPolicyBody */
         StaffPolicyBody: {
@@ -14864,6 +17517,32 @@ export interface components {
             /** Updatedat */
             updatedAt?: string | null;
         };
+        /** StaffRequest */
+        StaffRequest: {
+            /**
+             * Department
+             * @default
+             */
+            department: string;
+            /**
+             * Designation
+             * @default
+             */
+            designation: string;
+            /** Joiningdate */
+            joiningDate?: string | null;
+            /** Name */
+            name: string;
+            /**
+             * Phone
+             * @default
+             */
+            phone: string;
+            /** Staffcode */
+            staffCode: string;
+            /** Userid */
+            userId?: string | null;
+        };
         /** StartConversationRequest */
         StartConversationRequest: {
             /** Body */
@@ -14885,6 +17564,30 @@ export interface components {
             /** Status */
             status: string;
         };
+        /** StepOut */
+        StepOut: {
+            /** Doneat */
+            doneAt?: string | null;
+            /** Dueat */
+            dueAt?: string | null;
+            /**
+             * Late
+             * @default false
+             */
+            late: boolean;
+            /**
+             * Notneeded
+             * @default false
+             */
+            notNeeded: boolean;
+            /**
+             * Reason
+             * @default
+             */
+            reason: string;
+            /** Step */
+            step: string;
+        };
         /** StudentAttendanceResponse */
         StudentAttendanceResponse: {
             /** Counts */
@@ -14903,6 +17606,15 @@ export interface components {
             start: string;
             /** Studentid */
             studentId: string;
+        };
+        /** StudentChargeRequest */
+        StudentChargeRequest: {
+            /** Amountpaise */
+            amountPaise: number;
+            /** Duedate */
+            dueDate: string;
+            /** Name */
+            name: string;
         };
         /** StudentConcern */
         StudentConcern: {
@@ -14953,6 +17665,21 @@ export interface components {
             studentId: string;
             /** Weakconcepts */
             weakConcepts: string[];
+        };
+        /** StudentOut */
+        StudentOut: {
+            /** Apaardone */
+            apaarDone: boolean;
+            /** Issues */
+            issues: components["schemas"]["IssueOut"][];
+            /** Name */
+            name: string;
+            /** Ready */
+            ready: boolean;
+            /** Section */
+            section: string;
+            /** Studentid */
+            studentId: string;
         };
         /** StudentQuestion */
         StudentQuestion: {
@@ -16131,6 +18858,74 @@ export interface components {
             /** Name */
             name?: string | null;
         };
+        /** UploadOut */
+        UploadOut: {
+            /** Appliedtotal */
+            appliedTotal: number;
+            /** Contenttype */
+            contentType: string;
+            /** Counts */
+            counts: {
+                [key: string]: unknown;
+            };
+            /** Createdat */
+            createdAt: string;
+            /**
+             * Duplicate
+             * @default false
+             */
+            duplicate: boolean;
+            /** Filepresent */
+            filePresent: boolean;
+            /** Filename */
+            filename: string;
+            /** Id */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Lastrun */
+            lastRun: {
+                [key: string]: unknown;
+            };
+            /** Notes */
+            notes: string[];
+            /** Scanned */
+            scanned: string;
+            /** Size */
+            size: number;
+            /** Status */
+            status: string;
+            /** Updatedat */
+            updatedAt: string;
+        };
+        /** UploadRequest */
+        UploadRequest: {
+            /** Academicyearid */
+            academicYearId?: string | null;
+            /** Contentbase64 */
+            contentBase64: string;
+            /** Filename */
+            filename: string;
+            /** Kind */
+            kind: string;
+        };
+        /** UsageFigures */
+        UsageFigures: {
+            /** Activestudents */
+            activeStudents: number;
+            /** Aireadsubmissions */
+            aiReadSubmissions: number;
+            /** Homeworksubmitted */
+            homeworkSubmitted: number;
+            /** Practicesetsdone */
+            practiceSetsDone: number;
+            /** Questionsanswered */
+            questionsAnswered: number;
+            /** Students */
+            students: number;
+            /** Teacherminutessavedestimated */
+            teacherMinutesSavedEstimated: number;
+        };
         /** UsageWindow */
         UsageWindow: {
             /** Count */
@@ -16247,6 +19042,35 @@ export interface components {
             /** Error Type */
             type: string;
         };
+        /** VerifyOut */
+        VerifyOut: {
+            /** Issuedon */
+            issuedOn?: string | null;
+            /** Kind */
+            kind?: string | null;
+            /**
+             * Note
+             * @default This confirms the school issued a document with this code. It does not show the document's contents: compare them with the paper you hold.
+             */
+            note: string;
+            /** Number */
+            number?: number | null;
+            /** Revokedon */
+            revokedOn?: string | null;
+            /** School */
+            school?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "valid" | "revoked" | "unknown";
+            /** Student */
+            student?: string | null;
+            /** Title */
+            title?: string | null;
+            /** Valid */
+            valid: boolean;
+        };
         /** VersionResponse */
         VersionResponse: {
             /** Createdat */
@@ -16257,6 +19081,16 @@ export interface components {
             sha256: string;
             /** Version */
             version: number;
+        };
+        /** ViewpointEntry */
+        ViewpointEntry: {
+            /** Level */
+            level: string;
+            /**
+             * Note
+             * @default
+             */
+            note: string;
         };
         /** WaiveRequest */
         WaiveRequest: {
@@ -16424,12 +19258,56 @@ export interface components {
              */
             version: number;
         };
+        /** SchoolUsage */
+        academicos__operations__owner_routes__SchoolUsage: {
+            figures?: components["schemas"]["UsageFigures"] | null;
+            /** Name */
+            name?: string | null;
+            /** Schoolid */
+            schoolId: string;
+            /** Students */
+            students: number;
+            /**
+             * Suppressed
+             * @default false
+             */
+            suppressed: boolean;
+        };
         /** ProgressResponse */
         academicos__operations__progress_routes__ProgressResponse: {
             /** Items */
             items: {
                 [key: string]: components["schemas"]["ProgressEntry"];
             };
+        };
+        /** SchoolUsage */
+        academicos__operations__usage_routes__SchoolUsage: {
+            /** Homeworklast30Days */
+            homeworkLast30Days: number;
+            /** Lastactivity */
+            lastActivity?: string | null;
+            /** Lessonsmarkedlast30Days */
+            lessonsMarkedLast30Days: number;
+            /** Name */
+            name?: string | null;
+            /** Paperslast30Days */
+            papersLast30Days: number;
+            /** Paperslast7Days */
+            papersLast7Days: number;
+            /** Paperstotal */
+            papersTotal: number;
+            /** Parents */
+            parents: number;
+            /** Pilotagreementacceptedat */
+            pilotAgreementAcceptedAt?: string | null;
+            /** Principals */
+            principals: number;
+            /** Schoolid */
+            schoolId: string;
+            /** Students */
+            students: number;
+            /** Teachers */
+            teachers: number;
         };
     };
     responses: never;
@@ -16600,6 +19478,37 @@ export interface operations {
             };
         };
     };
+    sync_national_api_v1_admin_holidays_national_post: {
+        parameters: {
+            query?: {
+                academicYearId?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HolidaySyncOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     bulk_import_api_v1_admin_import__kind__post: {
         parameters: {
             query?: {
@@ -16657,6 +19566,551 @@ export interface operations {
                 };
                 content: {
                     "text/plain": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    overview_api_v1_admin_onboarding_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OverviewOut"];
+                };
+            };
+        };
+    };
+    skip_item_api_v1_admin_onboarding_items__key__skip_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SkipRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    kinds_api_v1_admin_onboarding_kinds_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KindOut"][];
+                };
+            };
+        };
+    };
+    launch_api_v1_admin_onboarding_launch_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LaunchResponse"];
+                };
+            };
+        };
+    };
+    save_section_api_v1_admin_onboarding_sections__section__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                section: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveAnswersRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SaveAnswersResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    setup_structure_api_v1_admin_onboarding_setup_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SetupResponse"];
+                };
+            };
+        };
+    };
+    template_api_v1_admin_onboarding_templates__kind__get: {
+        parameters: {
+            query?: {
+                format?: "csv" | "xlsx";
+            };
+            header?: never;
+            path: {
+                kind: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_uploads_api_v1_admin_onboarding_uploads_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UploadOut"][];
+                };
+            };
+        };
+    };
+    send_file_api_v1_admin_onboarding_uploads_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UploadRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_upload_api_v1_admin_onboarding_uploads__upload_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                upload_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UploadOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_upload_api_v1_admin_onboarding_uploads__upload_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                upload_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    apply_upload_api_v1_admin_onboarding_uploads__upload_id__apply_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                upload_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApplyRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    errors_file_api_v1_admin_onboarding_uploads__upload_id__errors_csv_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                upload_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    stored_document_api_v1_admin_onboarding_uploads__upload_id__file_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                upload_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_upload_api_v1_admin_onboarding_uploads__upload_id__preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                upload_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_profiles_api_v1_admin_students_profiles_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileOut"][];
+                };
+            };
+        };
+    };
+    get_profile_api_v1_admin_students__student_id__profile_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_profile_api_v1_admin_students__student_id__profile_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProfileIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reset_pin_api_v1_admin_students__student_id__reset_pin_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PinOut"];
                 };
             };
             /** @description Validation Error */
@@ -17624,6 +21078,74 @@ export interface operations {
             };
         };
     };
+    request_code_api_v1_auth_phone_request_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PhoneRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    verify_code_api_v1_auth_phone_verify_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PhoneVerify"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     providers_api_v1_auth_providers_get: {
         parameters: {
             query?: never;
@@ -18318,6 +21840,108 @@ export interface operations {
                 };
                 content: {
                     "application/pdf": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    child_upi_api_v1_children__student_id__fees_upi_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChildUpiOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_api_v1_children__student_id__fees_upi_intents_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IntentRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    paid_api_v1_children__student_id__fees_upi_intents__intent_id__paid_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                student_id: string;
+                intent_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaidRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntentOut"];
                 };
             };
             /** @description Validation Error */
@@ -22965,6 +26589,37 @@ export interface operations {
             };
         };
     };
+    coverage_overview_api_v1_curriculum_syllabus_coverage_overview_get: {
+        parameters: {
+            query?: {
+                academicYearId?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoverageOverviewResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_locks_api_v1_curriculum_syllabus_locks_get: {
         parameters: {
             query?: {
@@ -23220,6 +26875,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SetProgressResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_progress_batch_api_v1_curriculum_syllabus_progress_batch_post: {
+        parameters: {
+            query?: {
+                academicYearId?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BatchSignOffRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BatchSignOffResponse"];
                 };
             };
             /** @description Validation Error */
@@ -23899,6 +27589,136 @@ export interface operations {
             };
         };
     };
+    list_documents_api_v1_documents_get: {
+        parameters: {
+            query?: {
+                student_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    issue_api_v1_documents_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IssueRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    document_pdf_api_v1_documents__document_id__pdf_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revoke_api_v1_documents__document_id__revoke_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RevokeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     evaluate_one_api_v1_evaluations_answer_post: {
         parameters: {
             query?: never;
@@ -24481,6 +28301,74 @@ export interface operations {
             };
         };
     };
+    change_head_api_v1_fees_heads__head_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                head_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeeHeadPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeHead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_master_api_v1_fees_master_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MasterRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeHead"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     fees_overview_api_v1_fees_overview_get: {
         parameters: {
             query?: never;
@@ -24600,6 +28488,72 @@ export interface operations {
             };
         };
     };
+    export_fee_report_api_v1_fees_report_export_get: {
+        parameters: {
+            query?: {
+                format?: "csv" | "xlsx";
+                sectionId?: string | null;
+                status?: ("paid" | "partial" | "pending") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    roll_over_api_v1_fees_rollover_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RolloverRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RolloverResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     section_fees_api_v1_fees_sections__section_id__get: {
         parameters: {
             query?: never;
@@ -24649,6 +28603,195 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FeeStatement"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    charge_student_api_v1_fees_students__student_id__heads_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StudentChargeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeStatement"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    office_list_api_v1_fees_upi_intents_get: {
+        parameters: {
+            query?: {
+                status?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntentOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirm_api_v1_fees_upi_intents__intent_id__confirm_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                intent_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reject_api_v1_fees_upi_intents__intent_id__reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                intent_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RejectRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_settings_api_v1_fees_upi_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettingsOut"];
+                };
+            };
+        };
+    };
+    put_settings_api_v1_fees_upi_settings_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SettingsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettingsOut"];
                 };
             };
             /** @description Validation Error */
@@ -25102,6 +29245,201 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PhotoReading"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_framework_api_v1_hpc_framework_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FrameworkResponse"];
+                };
+            };
+        };
+    };
+    put_framework_api_v1_hpc_framework__stage__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stage: "foundational" | "preparatory" | "middle" | "secondary";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FrameworkRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FrameworkResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    section_sheet_api_v1_hpc_sections__section_id__get: {
+        parameters: {
+            query?: {
+                termId?: string | null;
+            };
+            header?: never;
+            path: {
+                section_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SheetResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_entries_api_v1_hpc_sections__section_id__entries_put: {
+        parameters: {
+            query?: {
+                termId?: string | null;
+            };
+            header?: never;
+            path: {
+                section_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntriesRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SheetResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_card_api_v1_hpc_students__student_id__get: {
+        parameters: {
+            query?: {
+                termId?: string | null;
+            };
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HpcCard"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_mine_api_v1_hpc_students__student_id__mine_put: {
+        parameters: {
+            query?: {
+                termId?: string | null;
+            };
+            header?: never;
+            path: {
+                student_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MineRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HpcCard"];
                 };
             };
             /** @description Validation Error */
@@ -25909,6 +30247,26 @@ export interface operations {
             };
         };
     };
+    my_payslips_api_v1_my_payslips_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayMonth"][];
+                };
+            };
+        };
+    };
     list_practice_api_v1_my_practice_get: {
         parameters: {
             query?: never;
@@ -26015,6 +30373,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PracticeView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_doubts_api_v1_my_tutor_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExchangeView"][];
+                };
+            };
+        };
+    };
+    ask_api_v1_my_tutor_ask_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AskRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExchangeView"];
                 };
             };
             /** @description Validation Error */
@@ -26216,7 +30627,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SchoolUsage"][];
+                    "application/json": components["schemas"]["academicos__operations__usage_routes__SchoolUsage"][];
                 };
             };
             /** @description Validation Error */
@@ -26469,6 +30880,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OwnerSchool"][];
+                };
+            };
+        };
+    };
+    owner_usage_api_v1_owner_usage_get: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NetworkUsage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -26971,6 +31413,449 @@ export interface operations {
             };
         };
     };
+    list_months_api_v1_payroll_months_get: {
+        parameters: {
+            query: {
+                month: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayMonth"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    prepare_month_api_v1_payroll_months_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayMonthRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayMonth"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    copy_month_api_v1_payroll_months_copy_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CopyRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CopyResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_month_api_v1_payroll_months_export_get: {
+        parameters: {
+            query: {
+                month: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    edit_month_api_v1_payroll_months__payroll_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payroll_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayMonthPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayMonth"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_month_api_v1_payroll_months__payroll_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payroll_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayMonth"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    month_events_api_v1_payroll_months__payroll_id__events_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payroll_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayEvent"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pay_month_api_v1_payroll_months__payroll_id__pay_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payroll_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayMonth"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reopen_month_api_v1_payroll_months__payroll_id__reopen_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payroll_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayMonth"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reverse_month_api_v1_payroll_months__payroll_id__reverse_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payroll_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayMonth"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_staff_api_v1_payroll_staff_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Staff"][];
+                };
+            };
+        };
+    };
+    add_staff_api_v1_payroll_staff_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Staff"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_staff_api_v1_payroll_staff__staff_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                staff_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Staff"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    summary_api_v1_payroll_summary_get: {
+        parameters: {
+            query: {
+                month: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_pilot_agreement_api_v1_pilot_agreement_get: {
         parameters: {
             query?: never;
@@ -27077,6 +31962,233 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PracticeResultResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_breaches_api_v1_privacy_breaches_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BreachOut"][];
+                };
+            };
+        };
+    };
+    add_breach_api_v1_privacy_breaches_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewBreach"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BreachOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    close_breach_api_v1_privacy_breaches__breach_id__close_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                breach_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BreachOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    record_step_api_v1_privacy_breaches__breach_id__steps_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                breach_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BreachStepRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BreachOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    inventory_api_v1_privacy_inventory_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InventoryResponse"];
+                };
+            };
+        };
+    };
+    list_requests_api_v1_privacy_requests_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrivacyRequestsResponse"];
+                };
+            };
+        };
+    };
+    add_request_api_v1_privacy_requests_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrivacyRequestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resolve_request_api_v1_privacy_requests__request_id__resolve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResolveRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrivacyRequestOut"];
                 };
             };
             /** @description Validation Error */
@@ -27246,6 +32358,57 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["QuestionSchema"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_readiness_api_v1_readiness_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReadinessOut"];
+                };
+            };
+        };
+    };
+    export_sheet_api_v1_readiness_export_get: {
+        parameters: {
+            query?: {
+                format?: "csv" | "xlsx";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
             /** @description Validation Error */
@@ -28519,6 +33682,69 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TimetableResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_exchanges_api_v1_tutor_exchanges_get: {
+        parameters: {
+            query?: {
+                flagged?: boolean;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffExchangeView"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    verify_api_v1_verify__code__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VerifyOut"];
                 };
             };
             /** @description Validation Error */

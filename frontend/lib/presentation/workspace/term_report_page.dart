@@ -9,6 +9,7 @@ import 'ops_api.dart';
 import 'strings.dart';
 import 'teacher_homework.dart' show TeachingContext;
 import '../shared/widgets/shell.dart';
+import 'grade_label.dart';
 
 /// The term at a glance (ADM-2) for the principal or a reports admin:
 /// syllabus against plan, exams and papers, time saved (estimated),
@@ -135,7 +136,7 @@ class _TermReportPageState extends State<TermReportPage> {
         hint: Text(tr('All classes')),
         items: [
           DropdownMenuItem(value: null, child: Text(tr('All classes'))),
-          for (final g in grades) DropdownMenuItem(value: g, child: Text('${tr('Class')} $g')),
+          for (final g in grades) DropdownMenuItem(value: g, child: Text(gradeLabel(g))),
         ],
         onChanged: (g) {
           _grade = g;
@@ -222,7 +223,7 @@ class _TermReportPageState extends State<TermReportPage> {
       SectionHeader(title: tr('Behind the plan'), subtitle: tr('Lessons taught against the plan to date')),
       if (behind.isEmpty) Text(tr('Every class is on plan.')),
       for (final r in behind)
-        ListTile(dense: true, title: Text('${r['sectionName'] ?? '${tr('Class')} ${r['grade']}'} · ${r['subject']}'),
+        ListTile(dense: true, title: Text('${r['sectionName'] ?? gradeLabel(r['grade'] as int)} · ${r['subject']}'),
             subtitle: Text('${r['taughtToDate']} ${tr('of')} ${r['plannedToDate']} ${tr('lessons')} · '
                 '${-((r['variance'] as num?) ?? 0)} ${tr('behind')}')),
       if (cannotFinish.isNotEmpty) ...[
@@ -234,7 +235,7 @@ class _TermReportPageState extends State<TermReportPage> {
           ListTile(
             dense: true,
             leading: Icon(Icons.event_busy_outlined, color: theme.colorScheme.error),
-            title: Text('${r['sectionName'] ?? '${tr('Class')} ${r['grade']}'} · ${r['subject']}'),
+            title: Text('${r['sectionName'] ?? gradeLabel(r['grade'] as int)} · ${r['subject']}'),
             subtitle: Text('${r['undatedSubtopics']} ${tr('subtopics have no day')}. '
                 '${tr('Add periods for the subject in the timetable, or trim the plan.')}'),
           ),
@@ -257,7 +258,7 @@ class _TermReportPageState extends State<TermReportPage> {
           style: theme.textTheme.bodySmall),
       SectionHeader(title: tr('Homework'), subtitle: tr('Issued this term and handed in')),
       for (final h in (homework['rows'] as List).cast<Map>())
-        ListTile(dense: true, title: Text('${tr('Class')} ${h['grade']} · ${h['subject']}'),
+        ListTile(dense: true, title: Text('${gradeLabel(h['grade'] as int)} · ${h['subject']}'),
             subtitle: Text('${h['issued']} ${tr('set')} · ${h['handedIn']} / ${h['expected']} ${tr('handed in')} · ${h['marked']} ${tr('marked')}')),
       SectionHeader(title: tr('Cover'), subtitle: tr('Substitutions and lost periods')),
       Text('${cover['requested']} ${tr('requested')} · ${cover['filled']} ${tr('filled')} · ${cover['supervised']} '
@@ -266,7 +267,7 @@ class _TermReportPageState extends State<TermReportPage> {
       SectionHeader(title: tr('Question bank gaps'), subtitle: tr('Chapters of your classes with no questions yet')),
       if (gaps.isEmpty) EmptyNote(tr('No gaps for these classes.'), icon: Icons.check_circle_outline),
       for (final b in gaps)
-        ListTile(dense: true, title: Text('${tr('Class')} ${b['grade']} · ${b['subject']} · ${b['questions']} '
+        ListTile(dense: true, title: Text('${gradeLabel(b['grade'] as int)} · ${b['subject']} · ${b['questions']} '
             '${tr(b['questions'] == 1 ? 'question' : 'questions')}'),
             subtitle: Text(b['chapters'] == 0
                 ? tr('No questions for this class yet')
@@ -274,7 +275,7 @@ class _TermReportPageState extends State<TermReportPage> {
       SectionHeader(title: tr('How students are doing'), subtitle: tr('Chapters at each level, from marked work')),
       if ((d['progress'] as List).isEmpty) Text(tr('No marked work yet')),
       for (final p in (d['progress'] as List).cast<Map>())
-        ListTile(dense: true, title: Text('${tr('Class')} ${p['grade']} · ${p['subject']} · ${p['studentsWithEvidence']} ${tr('students')}'),
+        ListTile(dense: true, title: Text('${gradeLabel(p['grade'] as int)} · ${p['subject']} · ${p['studentsWithEvidence']} ${tr('students')}'),
             subtitle: Text('${p['mastered']} ${tr('mastered')} · ${p['developing']} ${tr('developing')} · '
                 '${p['needsWork']} ${tr('needs work')} · ${p['early']} ${tr('too early to say')}')),
     ];

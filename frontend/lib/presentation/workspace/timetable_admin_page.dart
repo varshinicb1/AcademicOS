@@ -8,6 +8,7 @@ import 'notice.dart';
 import 'ops_api.dart';
 import 'strings.dart';
 import '../shared/widgets/shell.dart';
+import 'grade_label.dart';
 
 const _base = '/curriculum';
 const _dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -648,7 +649,7 @@ class _GroupDialogState extends State<_GroupDialog> {
               decoration: InputDecoration(labelText: tr('Class')),
               items: [
                 for (final e in (grades.entries.toList()..sort((a, b) => a.value - b.value)))
-                  DropdownMenuItem(value: e.key, child: Text('${tr('Class')} ${e.value}')),
+                  DropdownMenuItem(value: e.key, child: Text(gradeLabel(e.value))),
               ],
               onChanged: _pickClass,
             ),

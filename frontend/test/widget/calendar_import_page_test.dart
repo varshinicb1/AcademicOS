@@ -31,12 +31,21 @@ class _Backend implements HttpClientAdapter {
   final List<(String, String, dynamic)> sent = [];
   final rejected = <String>[];
   ({int status, Object body})? applyAnswer;
+  bool twoYears = false;
+  final queries = <Map<String, dynamic>>[];
 
   static const _json = {Headers.contentTypeHeader: ['application/json']};
 
   @override
   Future<ResponseBody> fetch(RequestOptions o, Stream<List<int>>? body, Future<void>? cancel) async {
-    sent.add((o.method, o.path, o.data));
+    if (o.method != 'GET') sent.add((o.method, o.path, o.data));       // the page reads the years on opening
+    if (o.path.contains('calendar-import')) queries.add(o.queryParameters);
+    if (o.method == 'GET' && o.path == '/curriculum/academic-years') {
+      return ResponseBody.fromString(jsonEncode([
+        {'id': 'ay_1', 'schoolId': 'school_1', 'label': '2026-27', 'startDate': '2026-04-01', 'endDate': '2027-03-31', 'status': 'active'},
+        if (twoYears) {'id': 'ay_2', 'schoolId': 'school_1', 'label': '2027-28', 'startDate': '2027-03-15', 'endDate': '2028-03-14', 'status': 'draft'},
+      ]), 200, headers: _json);
+    }
     if (o.method == 'POST' && o.path == '/curriculum/macro/calendar-import/read') {
       final text = (o.data as Map)['text'] as String;
       final proposals = text.contains('nothing')
@@ -185,8 +194,29 @@ void main() {
     await pumpPage(tester, const CalendarImportPage(), _narrow);
     await tapKey(tester, 'calimp-read');
     expect(find.textContaining('Paste the calendar first'), findsOneWidget);
+    expect(find.byKey(const ValueKey('calimp-file')), findsOneWidget);     // a file can be chosen instead (PDF or Excel)
     expect(backend.sent, isEmpty);
     await readIt(tester, text: 'nothing here');
     expect(find.textContaining('No line has a date in it'), findsOneWidget);
+  });
+
+  testWidgets('a school with next year set up chooses the year; the read and the apply are for that year', (tester) async {
+    backend.twoYears = true;
+    await pumpPage(tester, const CalendarImportPage(), _narrow);
+    expect(find.byKey(const ValueKey('calimp-year')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('calimp-year')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('2027-28').last);
+    await tester.pumpAndSettle();
+    await readIt(tester);
+    await see(tester, find.byKey(const ValueKey('calimp-apply')));
+    await tapKey(tester, 'calimp-apply');
+    await tapKey(tester, 'calimp-confirm-yes');
+    expect(backend.queries.map((q) => q['academicYearId']), ['ay_2', 'ay_2'], reason: 'read and apply both name the chosen year');
+  });
+
+  testWidgets('a school with one year sees no picker', (tester) async {
+    await pumpPage(tester, const CalendarImportPage(), _narrow);
+    expect(find.byKey(const ValueKey('calimp-year')), findsNothing);
   });
 }

@@ -5,6 +5,7 @@ import '../../data/datasources/api/api_error.dart';
 import '../shared/widgets/common_widgets.dart';
 import 'calendar_day_notice.dart';
 import 'ops_api.dart';
+import '../../core/theme/motion.dart';
 import 'strings.dart';
 import '../shared/widgets/shell.dart';
 import 'period_line.dart';
@@ -129,8 +130,8 @@ class _StudentTodayPageState extends State<StudentTodayPage> {
                               '${_exam!['startTime']} (${_exam!['exam']})')),
                         ]),
                       ),
-                    for (final h in _due)
-                      AppCard(
+                    for (final (i, h) in _due.indexed)
+                      FadeSlideIn(index: i, child: AppCard(
                         margin: const EdgeInsets.only(bottom: 8),
                         onTap: () => context.push('/school/my-homework/${h['id']}'),
                         child: Row(children: [
@@ -138,7 +139,7 @@ class _StudentTodayPageState extends State<StudentTodayPage> {
                           const SizedBox(width: 12),
                           Expanded(child: Text('${h['title']} · ${h['subjectName']} · ${tr('due')} ${h['dueDate']}')),
                         ]),
-                      ),
+                      )),
                     if (_nextLine != null)
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 4),
@@ -150,8 +151,8 @@ class _StudentTodayPageState extends State<StudentTodayPage> {
                           message: _calendarDay.any((i) => i['kind'] == 'holiday')
                               ? tr('A holiday.')
                               : tr('A holiday, a weekly off, or no timetable yet.')),
-                    for (final r in _rows!)
-                      ListTile(
+                    for (final (i, r) in _rows!.indexed)
+                      FadeSlideIn(index: i, child: ListTile(
                         leading: CircleAvatar(child: Text('${r['period']}')),
                         title: Text(r['subjectName'] ?? '', style: TextStyle(
                             decoration: r['kind'] == 'lost' ? TextDecoration.lineThrough : null)),
@@ -162,7 +163,7 @@ class _StudentTodayPageState extends State<StudentTodayPage> {
                           if (r['kind'] == 'exam' && r['note'] != null) r['note'],
                         ].join(' · ')),
                         trailing: r['changed'] == true ? ChipTag(label: tr('Changed')) : null,
-                      ),
+                      )),
                   ]),
                 ),
     );

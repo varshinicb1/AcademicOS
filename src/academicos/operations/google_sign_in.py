@@ -70,8 +70,11 @@ def providers() -> dict:
     """Which ways in this deployment offers, for the sign-in page: Google
     (with the public client id the button needs) and emailed codes."""
     from ..assessment import mailer
+    from . import phone_otp
     return {"google": {"clientId": client_id()} if client_id() else None,
-            "emailCode": any(b.get("configured") for b in mailer.available_backends().values())}
+            "emailCode": any(b.get("configured") for b in mailer.available_backends().values()),
+            # A code to a parent's mobile (ONB-5): offered only when it is switched on and the gateway is set.
+            "phoneCode": phone_otp.enabled() and phone_otp.gateway_ready()}
 
 
 @router.post("/google")

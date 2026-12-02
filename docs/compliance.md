@@ -143,6 +143,22 @@ one. Tests: `tests/test_retention.py`.
 | Retention enforced by a job | **Closed**: `operations/retention.py`, `tests/test_retention.py` |
 | Data-flow record | **Closed**: `docs/data-flows.md` |
 
+## Requests, breaches and the inventory, built (COMP-1, 2026-12-02)
+
+`operations/privacy.py`, `privacy_routes.py`, `privacy_inventory.py`; tests in `tests/test_privacy.py`.
+
+- **Request register** (`/api/v1/privacy/requests`, principal only): access, correction, erasure, grievance and
+  nomination requests, each dated from the day it ARRIVED, with a due date (30 days; 90 for a grievance) and an outcome
+  when closed. The first answer stands. It holds ids and dates, no name. Erasure itself stays
+  `assessment/erasure.py`; this register is the evidence it was answered in time.
+- **Breach clock** (`/api/v1/privacy/breaches`, principal only): starts at the school's awareness time, computes the
+  CERT-In 6-hour and the Board 72-hour report times, and tracks each notice in the runbook's order. A notice's
+  recorded time cannot be rewritten. Nothing is sent from the product: a notice is a letter a person signs.
+- **Data inventory** (`/api/v1/privacy/inventory`, staff): `docs/data-flows.md` as data, with what the product never does.
+  Where no retention period is written down it says so (`retentionSet: false`) and does not invent one.
+
+The periods are constants in `privacy.py` and are **counsel to confirm**; they do not tick the boxes above.
+
 ## Certifications worth pursuing for real, once there's a paying pilot
 
 - [ ] **ISO/IEC 27001** — the SPDI-recognized path; also carries ~60-70% control

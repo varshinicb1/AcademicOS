@@ -101,6 +101,8 @@ class Paths:
     # Questions a model wrote from a chapter, collected by collect_ai_910.py; served only
     # where grounded (bank_merge.ai_not_grounded). No file serves none.
     ai: Path | None = None
+    # The classes 1-5 counterpart, collected by scripts/primary_bank.py collect; same grounding gate.
+    ai_primary: Path | None = None
     # The model- and teacher-written ids served before the review gate (QB-5).
     # Next to `served` unless named.
     before_review: Path | None = None
@@ -127,6 +129,7 @@ DEFAULT = Paths(
     transcribed=REPO / "academicos-data" / "corpus" / "cbse-board" / "questions.json",
     textbook=REPO / "academicos-data" / "corpus" / "ncert-textbook" / "questions.json",
     ai=REPO / "academicos-data" / "corpus" / "ai-cbse-9-10" / "questions.json",
+    ai_primary=REPO / "academicos-data" / "corpus" / "ai-cbse-1-5" / "questions.json",
 )
 
 
@@ -253,7 +256,7 @@ def run(paths: Paths, *, check: bool, allow_no_board: bool = False,
     result = bank_merge.compose(served["questions"], cbe["questions"], sqp["questions"],
                                 held=held, exemplar=exemplar["questions"],
                                 transcribed=_optional(paths.transcribed), textbook=_optional(paths.textbook),
-                                ai=_optional(paths.ai))
+                                ai=_optional(paths.ai) + _optional(paths.ai_primary))
     names = _chapter_names(result.questions)
     questions, chapter_ids = bank_merge.resolve_chapter_ids(
         result.questions, _chapters_by_grade(names), _taxonomy_names(paths.taxonomy))

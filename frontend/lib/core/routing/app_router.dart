@@ -40,7 +40,16 @@ import '../../presentation/workspace/app_mode.dart';
 import '../../presentation/workspace/attendance_page.dart';
 import '../../presentation/workspace/class_progress_page.dart';
 import '../../presentation/workspace/messages_page.dart';
+import '../../presentation/workspace/fee_tools_page.dart';
 import '../../presentation/workspace/fees_page.dart';
+import '../../presentation/workspace/payroll_page.dart';
+import '../../presentation/workspace/privacy_page.dart';
+import '../../presentation/workspace/hpc_page.dart';
+import '../../presentation/workspace/hpc_card_page.dart';
+import '../../presentation/workspace/verify_page.dart';
+import '../../presentation/workspace/documents_page.dart';
+import '../../presentation/workspace/upi_page.dart';
+import '../../presentation/workspace/readiness_page.dart';
 import '../../presentation/workspace/question_bank_console.dart';
 import '../../presentation/workspace/term_report_page.dart';
 import '../../presentation/workspace/cover_pages.dart';
@@ -49,6 +58,8 @@ import '../../presentation/workspace/family_page.dart';
 import '../../presentation/workspace/inbox_page.dart';
 import '../../presentation/workspace/marks_page.dart';
 import '../../presentation/workspace/practice_page.dart';
+import '../../presentation/workspace/tutor_page.dart';
+import '../../presentation/workspace/tutor_doubts_page.dart';
 import '../../presentation/workspace/student_pages.dart';
 import '../../presentation/workspace/student_today_page.dart';
 import '../../presentation/workspace/teacher_homework.dart';
@@ -61,10 +72,13 @@ import '../../presentation/workspace/school_profile_page.dart';
 import '../../presentation/workspace/planning_settings_page.dart';
 import '../../presentation/workspace/calendar_import_page.dart';
 import '../../presentation/workspace/macro_calendar_page.dart';
+import '../../presentation/workspace/coverage_page.dart';
 import '../../presentation/workspace/my_syllabus_page.dart';
 import '../../presentation/workspace/exam_syllabus_page.dart';
 import '../../presentation/workspace/class_syllabus_view.dart';
 import '../../presentation/onboarding/pages/setup_wizard_page.dart';
+import '../../presentation/workspace/onboarding_page.dart';
+import '../../presentation/workspace/student_records_page.dart';
 import '../../presentation/workspace/report_cards_page.dart';
 import '../../presentation/workspace/owner_pages.dart';
 import '../session/current_session.dart';
@@ -99,8 +113,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         name: 'login',
         builder: (context, state) => LoginPage(
             inviteCode: state.uri.queryParameters['invite'],
-            schoolId: state.uri.queryParameters['school']),
+            schoolId: state.uri.queryParameters['school'],
+            signInName: state.uri.queryParameters['u'],
+            pin: state.uri.queryParameters['p']),
       ),
+      // DOC-1: check a certificate's printed code; open to anyone, signed in or not.
+      GoRoute(path: '/verify', builder: (context, state) => const VerifyPage()),
+      GoRoute(path: '/verify/:code', builder: (context, state) => VerifyPage(code: state.pathParameters['code'])),
       ShellRoute(
         // The teacher and student app builds get a phone shell (app_mode.dart).
         // GuideWelcome greets a person the first time they sign in here. On
@@ -321,15 +340,20 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               // The macro-scheduler (MS-1 .. MS-9): the planning settings and the year plan.
               GoRoute(path: 'planning-settings', builder: (context, state) => const PlanningSettingsPage()),
               GoRoute(path: 'macro-calendar', builder: (context, state) => const MacroCalendarPage()),
+              GoRoute(path: 'coverage', builder: (context, state) => const CoveragePage()),
               GoRoute(path: 'calendar-import', builder: (context, state) => const CalendarImportPage()),
               // Syllabus sign-off and the exam syllabus (MS-9 .. MS-17).
               GoRoute(path: 'my-syllabus', builder: (context, state) => const MySyllabusPage()),
               GoRoute(path: 'exam-syllabus', builder: (context, state) => const ExamSyllabusPage()),
               GoRoute(path: 'my-syllabus-progress', builder: (context, state) => const MySyllabusProgressPage()),
               GoRoute(path: 'setup', builder: (context, state) => const SetupWizardPage()),
+              GoRoute(path: 'onboarding', builder: (context, state) => const OnboardingPage()),
+              GoRoute(path: 'students', builder: (context, state) => const StudentRecordsPage()),
               GoRoute(path: 'report-cards', builder: (context, state) => const ReportCardsPage()),
               GoRoute(path: 'my-report-card', builder: (context, state) =>
                   StudentReportCardPage(studentId: CurrentSession.userId, name: CurrentSession.name)),
+              GoRoute(path: 'my-hpc', builder: (context, state) =>
+                  HpcCardPage(studentId: CurrentSession.userId, name: CurrentSession.name)),
               GoRoute(path: 'today', builder: (context, state) => const StudentTodayPage()),
               GoRoute(path: 'week', builder: (context, state) => const WeekPage()),
               GoRoute(path: 'class-progress', builder: (context, state) => const ClassProgressPage()),
@@ -342,12 +366,28 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   builder: (context, state) => ConversationPage(conversationId: state.pathParameters['id']!)),
               // FEE-1: the school's fees, and a student's own.
               GoRoute(path: 'fees', builder: (context, state) => const FeesAdminPage()),
+              // ERP-2, ERP-3: the fee master, dues carried over and the fee report; staff pay.
+              GoRoute(path: 'fee-tools', builder: (context, state) => const FeeToolsPage()),
+              GoRoute(path: 'payroll', builder: (context, state) => const PayrollPage()),
+              // PRIV-1, UDISE-1: data requests and incidents; census and APAAR readiness.
+              GoRoute(path: 'privacy', builder: (context, state) => const PrivacyPage()),
+              // DOC-1, UPI-1: certificates with a verification code; fees paid by UPI.
+              GoRoute(path: 'documents', builder: (context, state) => const DocumentsPage()),
+              GoRoute(path: 'upi', builder: (context, state) => const UpiPage()),
+              // HPC-1: the Holistic Progress Card.
+              GoRoute(path: 'hpc', builder: (context, state) => const HpcPage()),
+              GoRoute(path: 'readiness', builder: (context, state) => const ReadinessPage()),
+              GoRoute(path: 'my-pay', builder: (context, state) => const MyPayslipsPage()),
               GoRoute(path: 'my-fees', builder: (context, state) => const MyFeesPage()),
               GoRoute(path: 'question-bank',
                   builder: (context, state) => QuestionBankConsolePage(canReview: state.uri.queryParameters['review'] == '1')),
               GoRoute(path: 'term-report', builder: (context, state) => const TermReportPage()),
               // The Guide: each role's common jobs, step by step (guide_page.dart).
               GoRoute(path: 'guide', builder: (context, state) => const GuidePage()),
+              // TUT-1: the grounded AI tutor, and the teacher's view of what students asked it.
+              GoRoute(path: 'tutor', builder: (context, state) => const TutorPage()),
+              GoRoute(path: 'tutor-doubts',
+                  builder: (context, state) => TutorDoubtsPage(flaggedOnly: state.uri.queryParameters['flagged'] == '1')),
               GoRoute(path: 'practice/:id',
                   builder: (context, state) => PracticePage(practiceId: state.pathParameters['id']!)),
               GoRoute(path: 'marks/:paperId',
@@ -497,6 +537,8 @@ String? authRedirect(String location,
     {required bool signedIn, required bool offlineBuild}) {
   if (offlineBuild) return null;
   final isPublic = location == '/login' ||
+      location == '/verify' ||
+      location.startsWith('/verify/') ||
       location == '/settings/login' ||
       location.startsWith('/settings/legal/');
   if (!signedIn) return isPublic ? null : '/login';
@@ -521,11 +563,13 @@ const _replacedPages = {
 /// for them, so opening one showed a screen of errors with no way to tell why.
 const _studentPages = [
   '/school/today', '/school/week', '/school/my-homework', '/school/my-learning', '/school/my-exams',
-  '/school/my-report-card', '/school/inbox', '/school/guide', '/school/practice', '/practice', '/settings',
+  '/school/my-report-card', '/school/my-hpc', '/school/inbox', '/school/guide', '/school/practice', '/practice', '/settings',
   // Every page of a student's menu: the guard sent Attendance and Syllabus back home.
   '/school/my-attendance', '/school/my-syllabus-progress',
   // The My fees tile (FEE-1); the guard sent it back home.
   '/school/my-fees',
+  // TUT-1: Ask the tutor opens from the student's progress page.
+  '/school/tutor',
 ];
 const _parentPages = [
   '/school/family', '/school/inbox', '/school/guide', '/school/my-exams', '/school/my-homework', '/settings',
@@ -535,7 +579,7 @@ const _parentPages = [
 
 /// What a teacher is never offered: the owner's overview, the principal's invitations and
 /// the principal's staff permissions.
-const _principalOnly = ['/owner', '/admin', '/school/grants', '/school/calendar-import'];
+const _principalOnly = ['/owner', '/admin', '/school/grants', '/school/calendar-import', '/school/onboarding', '/school/students'];
 
 bool _under(String location, String page) => location == page || location.startsWith('$page/');
 
@@ -548,6 +592,8 @@ String? pageForRole(String location, {required String role, required bool offlin
   final base = location.split('?').first;
   final replaced = _replacedPages[base];
   if (replaced != null) return replaced;
+  // DOC-1: anyone may check a certificate's code, whatever their role.
+  if (_under(base, '/verify')) return null;
   switch (role) {
     case 'student':
       if (base == '/home' || base == '/school' || base == '/login') return null;

@@ -13,6 +13,7 @@ import '../../../data/datasources/api/pillar_api.dart';
 import '../../shared/widgets/common_widgets.dart';
 import '../../shared/widgets/shell.dart';
 import 'package:academicos/core/theme/app_theme.dart';
+import '../../workspace/strings.dart';
 
 /// Real class roster -- was a dead `() {}` button before this. Lists every
 /// student with real mastery evidence (LocalStore.allStudentIdsWithMastery,
@@ -69,22 +70,22 @@ class _ClassesPageState extends State<ClassesPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(leading: shellLeading(context), title: const Text('Classes')),
+      appBar: AppBar(leading: shellLeading(context), title: Text(tr('Classes'))),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _addStudent(context),
         icon: const Icon(Icons.person_add_alt_1),
-        label: const Text('Add student'),
+        label: Text(tr('Add student')),
       ),
       body: FutureBuilder<List<(String, String, StudentMastery?, String?)>>(
         future: _future,
         builder: (context, snap) {
           if (snap.connectionState != ConnectionState.done) {
-            return const LoadingIndicator(message: 'Loading roster…');
+            return LoadingIndicator(message: tr('Loading roster…'));
           }
           if (snap.hasError) {
             // A failed roster read is not "No students yet" (Task 802).
             return ErrorDisplay(
-              message: 'Could not load the roster: ${serverErrorMessage(snap.error!)}',
+              message: trf('Could not load the roster: {error}', {'error': serverErrorMessage(snap.error!)}),
               onRetry: () => setState(() { _future = _loadRoster(); }),
             );
           }
@@ -92,20 +93,19 @@ class _ClassesPageState extends State<ClassesPage> {
           if (roster.isEmpty) {
             return EmptyState(
               icon: Icons.groups_outlined,
-              title: 'No students yet',
-              message: 'Add your class roster, or students appear here automatically once '
-                  'you evaluate their first answer sheet.',
-              actionLabel: 'Add student',
+              title: tr('No students yet'),
+              message: tr('Add your class roster, or students appear here automatically once you evaluate their first answer sheet.'),
+              actionLabel: tr('Add student'),
               onAction: () => _addStudent(context),
             );
           }
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              Text('Class X — ${roster.length} student${roster.length == 1 ? '' : 's'}',
+              Text(trf('Class X — {n} student{n2}', {'n': roster.length, 'n2': roster.length == 1 ? '' : 's'}),
                   style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
               const SizedBox(height: 4),
-              Text('Real mastery from every evaluated answer sheet, not a placeholder.',
+              Text(tr('Real mastery from every evaluated answer sheet, not a placeholder.'),
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
               const SizedBox(height: 16),
               for (final (id, name, mastery, fetchError) in roster)
@@ -133,10 +133,10 @@ class _ClassesPageState extends State<ClassesPage> {
                         // all) means genuinely never evaluated, not "failing"
                         // -- a red "0% mastery" badge for a freshly-added
                         // student reads as broken/alarming for no reason.
-                        const ChipTag(label: 'not yet evaluated', color: AppColors.neutral)
+                        ChipTag(label: tr('not yet evaluated'), color: AppColors.neutral)
                       else if (mastery != null)
                         ChipTag(
-                          label: '${(mastery.overallMastery * 100).round()}% mastery',
+                          label: trf('{round}% mastery', {'round': (mastery.overallMastery * 100).round()}),
                           color: mastery.overallMastery < 0.4
                               ? AppColors.danger
                               : (mastery.overallMastery < 0.7 ? AppColors.warning : AppColors.success),
@@ -144,16 +144,16 @@ class _ClassesPageState extends State<ClassesPage> {
                       else if (fetchError != null)
                         Tooltip(
                           message: fetchError,
-                          child: const ChipTag(label: 'couldn\'t load', color: AppColors.warning),
+                          child: ChipTag(label: tr("couldn't load"), color: AppColors.warning),
                         )
                       else
-                        const ChipTag(label: 'no data'),
+                        ChipTag(label: tr('no data')),
                       const SizedBox(width: 4),
                       if (!LocalStore.instance.isDemoStudent(id))
                         IconButton(
                           tooltip: LocalStore.instance.hasConsent(id)
-                              ? 'Parental consent on file'
-                              : 'Parental consent required — tap to record',
+                              ? tr('Parental consent on file')
+                              : tr('Parental consent required — tap to record'),
                           icon: Icon(
                             LocalStore.instance.hasConsent(id) ? Icons.verified_user : Icons.privacy_tip_outlined,
                             color: LocalStore.instance.hasConsent(id) ? AppColors.success : AppColors.warning,
@@ -161,7 +161,7 @@ class _ClassesPageState extends State<ClassesPage> {
                           onPressed: () => _recordConsent(context, id, name),
                         ),
                       IconButton(
-                        tooltip: 'Report card',
+                        tooltip: tr('Report card'),
                         icon: const Icon(Icons.description_outlined),
                         onPressed: () => _showReportCard(context, id, name),
                       ),
@@ -189,7 +189,7 @@ class _ClassesPageState extends State<ClassesPage> {
     final added = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Add student'),
+        title: Text(tr('Add student')),
         content: Form(
           key: formKey,
           child: Column(
@@ -198,27 +198,27 @@ class _ClassesPageState extends State<ClassesPage> {
               TextFormField(
                 controller: nameController,
                 autofocus: true,
-                decoration: const InputDecoration(labelText: 'Student name *'),
-                validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
+                decoration: InputDecoration(labelText: tr('Student name *')),
+                validator: (v) => (v == null || v.trim().isEmpty) ? tr('Required') : null,
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: rollController,
-                decoration: const InputDecoration(
-                  labelText: 'Roll no. / ID (optional)',
-                  helperText: 'Leave blank to generate one automatically',
+                decoration: InputDecoration(
+                  labelText: tr('Roll no. / ID (optional)'),
+                  helperText: tr('Leave blank to generate one automatically'),
                 ),
               ),
             ],
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(tr('Cancel'))),
           FilledButton(
             onPressed: () {
               if (formKey.currentState!.validate()) Navigator.pop(dialogContext, true);
             },
-            child: const Text('Add'),
+            child: Text(tr('Add')),
           ),
         ],
       ),
@@ -234,7 +234,7 @@ class _ClassesPageState extends State<ClassesPage> {
       _future = _loadRoster();
     });
     ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text('${nameController.text.trim()} added to the roster')));
+        .showSnackBar(SnackBar(content: Text(trf('{trim} added to the roster', {'trim': nameController.text.trim()}))));
   }
 
   // DPDP Act 2023: every CBSE student is a minor, and this is the point real
@@ -253,45 +253,42 @@ class _ClassesPageState extends State<ClassesPage> {
     final recorded = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text('Parental consent — $studentName'),
+        title: Text(trf('Parental consent — {studentName}', {'studentName': studentName})),
         content: Form(
           key: formKey,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Record that a real, verifiable consent step already happened outside this '
-                'app (a signed admission-form clause naming this specific use, or a confirmed '
-                'call/message to the parent/guardian) — this screen logs the record, it does '
-                'not itself verify consent.',
-                style: TextStyle(fontSize: 12.5),
+              Text(
+                tr('Record that a real, verifiable consent step already happened outside this app (a signed admission-form clause naming this specific use, or a confirmed call/message to the parent/guardian) — this screen logs the record, it does not itself verify consent.'),
+                style: const TextStyle(fontSize: 12.5),
               ),
               const SizedBox(height: 14),
               TextFormField(
                 controller: guardianController,
-                decoration: const InputDecoration(labelText: 'Parent/guardian name *'),
-                validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
+                decoration: InputDecoration(labelText: tr('Parent/guardian name *')),
+                validator: (v) => (v == null || v.trim().isEmpty) ? tr('Required') : null,
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: methodController,
-                decoration: const InputDecoration(
-                  labelText: 'How consent was obtained *',
-                  helperText: 'e.g. "Signed admission form, clause 4" or "Phone call, 12 Aug"',
+                decoration: InputDecoration(
+                  labelText: tr('How consent was obtained *'),
+                  helperText: tr('e.g. "Signed admission form, clause 4" or "Phone call, 12 Aug"'),
                 ),
-                validator: (v) => (v == null || v.trim().isEmpty) ? 'Required' : null,
+                validator: (v) => (v == null || v.trim().isEmpty) ? tr('Required') : null,
               ),
             ],
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(tr('Cancel'))),
           FilledButton(
             onPressed: () {
               if (formKey.currentState!.validate()) Navigator.pop(dialogContext, true);
             },
-            child: const Text('Record consent'),
+            child: Text(tr('Record consent')),
           ),
         ],
       ),
@@ -319,8 +316,7 @@ class _ClassesPageState extends State<ClassesPage> {
       } catch (e) {
         if (!context.mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text('Consent for $studentName was not saved: ${serverErrorMessage(e)}. '
-                'Grading stays blocked until it is -- try again.')));
+            content: Text(trf('Consent for {studentName} was not saved: {e}. Grading stays blocked until it is -- try again.', {'studentName': studentName, 'e': serverErrorMessage(e)}))));
         return;
       }
     }
@@ -333,7 +329,7 @@ class _ClassesPageState extends State<ClassesPage> {
     if (!context.mounted) return;
     setState(() {});
     ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text('Consent recorded for $studentName')));
+        .showSnackBar(SnackBar(content: Text(trf('Consent recorded for {studentName}', {'studentName': studentName}))));
   }
 
   // Real report-card generation -- was a requested feature never built.
@@ -345,17 +341,15 @@ class _ClassesPageState extends State<ClassesPage> {
       final proceed = await showDialog<bool>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: const Text('Parental consent required'),
+          title: Text(tr('Parental consent required')),
           content: Text(
-            'No recorded parental consent for $studentName. This report contains real, '
-            'identifiable student data — record consent first (the shield icon on their row) '
-            'before exporting it.',
+            trf('No recorded parental consent for {studentName}. This report contains real, identifiable student data — record consent first (the shield icon on their row) before exporting it.', {'studentName': studentName}),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(tr('Cancel'))),
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, true),
-              child: const Text('Record consent now'),
+              child: Text(tr('Record consent now')),
             ),
           ],
         ),
@@ -378,7 +372,7 @@ class _ClassesPageState extends State<ClassesPage> {
       Navigator.of(context, rootNavigator: true).pop(); // close loading dialog
       await Navigator.of(context).push(MaterialPageRoute(
         builder: (_) => Scaffold(
-          appBar: AppBar(title: Text('Report Card — ${data.studentName}')),
+          appBar: AppBar(title: Text(trf('Report Card — {studentName}', {'studentName': data.studentName}))),
           body: PdfPreview(build: (format) => File(path).readAsBytes()),
         ),
       ));
@@ -386,7 +380,7 @@ class _ClassesPageState extends State<ClassesPage> {
       if (!context.mounted) return;
       Navigator.of(context, rootNavigator: true).pop();
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Could not generate report card: ${serverErrorMessage(e)}')));
+          .showSnackBar(SnackBar(content: Text(trf('Could not generate report card: {e}', {'e': serverErrorMessage(e)}))));
     }
   }
 }

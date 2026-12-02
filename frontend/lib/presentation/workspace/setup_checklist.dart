@@ -94,7 +94,7 @@ class _SetupChecklistCardState extends State<SetupChecklistCard> {
             FilledButton.icon(
               key: const ValueKey('setup-wizard-start'),
               style: phoneTapTarget(context),
-              onPressed: () => context.push('/school/setup').then((_) => _reload()),
+              onPressed: () => context.push('/school/onboarding').then((_) => _reload()),
               icon: const Icon(Icons.auto_fix_high_outlined),
               label: Text(done == 0 ? tr('Start guided setup') : tr('Continue guided setup')),
             ),

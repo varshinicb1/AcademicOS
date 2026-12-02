@@ -1,6 +1,10 @@
+import 'dart:convert';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 
+import '../../core/session/current_session.dart';
 import '../../data/datasources/api/api_error.dart';
 import '../shared/readable.dart';
 import '../shared/widgets/common_widgets.dart';
@@ -71,6 +75,34 @@ class _CalendarImportPageState extends State<CalendarImportPage> {
   List<_Entry>? _entries;
   bool _busy = false;
   String? _error;
+  // The calendar is read for one academic year. A school sent next year's calendar months before it
+  // starts, so the principal chooses the year; the one running now is the default.
+  List<Map<String, dynamic>> _years = const [];
+  String? _yearId;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadYears();
+  }
+
+  Future<void> _loadYears() async {
+    try {
+      final years = await Ops.list('/curriculum/academic-years', query: {'school_id': CurrentSession.schoolId});
+      years.sort((a, b) => (a['startDate'] as String).compareTo(b['startDate'] as String));
+      final today = DateTime.now().toIso8601String().substring(0, 10);
+      final running = years.where((y) => (y['startDate'] as String).compareTo(today) <= 0 && (y['endDate'] as String).compareTo(today) >= 0);
+      if (!mounted) return;
+      setState(() {
+        _years = years;
+        _yearId = years.isEmpty ? null : (running.isNotEmpty ? running.first : years.last)['id'] as String;
+      });
+    } catch (e) {
+      if (mounted) setState(() => _error = serverErrorMessage(e));
+    }
+  }
+
+  Map<String, dynamic>? get _yearQuery => _yearId == null ? null : {'academicYearId': _yearId};
 
   @override
   void dispose() {
@@ -78,9 +110,27 @@ class _CalendarImportPageState extends State<CalendarImportPage> {
     super.dispose();
   }
 
-  Future<void> _read() async {
-    if (_text.text.trim().isEmpty) {
-      setState(() => _error = tr('Paste the calendar first: one date or range of dates on each line.'));
+  /// The calendar as a file: a PDF (a month-grid calendar is read with its months) or an Excel sheet.
+  Future<void> _chooseFile() async {
+    try {
+      final picked = await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: ['pdf', 'xlsx']);
+      if (picked == null || picked.files.isEmpty) return;
+      final f = picked.files.single;
+      final bytes = await f.readAsBytes();
+      final isPdf = f.name.toLowerCase().endsWith('.pdf');
+      if (bytes.length > (isPdf ? 6000000 : 2200000)) {
+        setState(() => _error = tr('That file is too large. Send only the calendar pages, at most 6 MB for a PDF or 2 MB for an Excel file.'));
+        return;
+      }
+      await _read(body: {isPdf ? 'pdf' : 'xlsx': base64Encode(bytes)});
+    } catch (e) {
+      if (mounted) setState(() => _error = serverErrorMessage(e));
+    }
+  }
+
+  Future<void> _read({Map<String, dynamic>? body}) async {
+    if (body == null && _text.text.trim().isEmpty) {
+      setState(() => _error = tr('Paste the calendar first, or choose a PDF or Excel file: one date or range of dates on each line.'));
       return;
     }
     setState(() {
@@ -89,7 +139,7 @@ class _CalendarImportPageState extends State<CalendarImportPage> {
     });
     try {
       final r = Map<String, dynamic>.from(
-          await Ops.post('$macroBase/calendar-import/read', body: {'text': _text.text}) as Map);
+          await Ops.post('$macroBase/calendar-import/read', body: body ?? {'text': _text.text}, query: _yearQuery) as Map);
       if (!mounted) return;
       final list = [for (final p in (r['proposals'] as List)) _Entry(Map<String, dynamic>.from(p as Map))];
       setState(() => _entries = list);
@@ -126,7 +176,7 @@ class _CalendarImportPageState extends State<CalendarImportPage> {
     });
     try {
       final r = Map<String, dynamic>.from(await Ops.post('$macroBase/calendar-import/apply',
-          body: {'entries': [for (final e in chosen) e.toBody()]}) as Map);
+          body: {'entries': [for (final e in chosen) e.toBody()]}, query: _yearQuery) as Map);
       if (!mounted) return;
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
           content: Text(tr('{n} days are on the calendar.').replaceAll('{n}', '${r['added']}'))));
@@ -147,6 +197,20 @@ class _CalendarImportPageState extends State<CalendarImportPage> {
       body: ListView(padding: const EdgeInsets.all(16), children: [
         Text(tr('Paste the school\'s calendar, one date or range of dates on each line. You check every entry before anything is added.'),
             style: theme.textTheme.bodySmall),
+        if (_years.length > 1) ...[
+          const Gap(12),
+          DropdownButtonFormField<String>(
+            key: const ValueKey('calimp-year'),
+            initialValue: _yearId,
+            isExpanded: true,
+            decoration: InputDecoration(labelText: tr('Academic year')),
+            items: [for (final y in _years) DropdownMenuItem(value: y['id'] as String, child: Text(y['label'] as String))],
+            onChanged: (v) => setState(() {
+              _yearId = v;
+              _entries = null;          // entries read for another year are not shown against this one
+            }),
+          ),
+        ],
         const Gap(12),
         TextField(
           key: const ValueKey('calimp-text'),
@@ -165,6 +229,17 @@ class _CalendarImportPageState extends State<CalendarImportPage> {
             onPressed: _busy ? null : _read,
             icon: const Icon(Icons.fact_check_outlined),
             label: Text(tr('Read the calendar')),
+          ),
+        ),
+        const Gap(8),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: OutlinedButton.icon(
+            key: const ValueKey('calimp-file'),
+            style: phoneTapTarget(context),
+            onPressed: _busy ? null : _chooseFile,
+            icon: const Icon(Icons.attach_file),
+            label: Text(tr('Choose a PDF or Excel file')),
           ),
         ),
         if (_busy) const Padding(padding: EdgeInsets.only(top: 12), child: LinearProgressIndicator()),

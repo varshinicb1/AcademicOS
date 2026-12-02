@@ -13,7 +13,7 @@ from ..storage.snapshot_sync import SnapshotSync
 from .attendance import ATTENDANCE_SCHEMA, AttendanceMixin
 from .automations import AUTOMATIONS_SCHEMA, AutomationsMixin
 from .exams import EXAMS_SCHEMA, ExamsMixin
-from .fees import FEES_SCHEMA, FeesMixin
+from .fees import FEES_ADDED_COLUMNS, FEES_SCHEMA, FeesMixin
 from .forget import ForgetMixin
 from .grants import GRANTS_SCHEMA, GrantsMixin
 from .calendar_feed import FEEDS_SCHEMA, FeedsMixin
@@ -21,13 +21,22 @@ from .guardians import GUARDIANS_SCHEMA, GuardiansMixin
 from .homework_photos import PHOTOS_SCHEMA, PhotosMixin
 from .homework_ai import AI_SCHEMA, HomeworkAIMixin
 from .pilot_agreement import PILOT_SCHEMA, PilotMixin
+from .documents import DOCUMENTS_SCHEMA, DocumentsMixin
+from .upi import UPI_SCHEMA, UpiMixin
+from .hpc import HPC_SCHEMA, HpcMixin
+from .privacy import PRIVACY_SCHEMA, PrivacyMixin
 from .practice import PRACTICE_SCHEMA, PracticeMixin
+from .tutor import TUTOR_SCHEMA, TutorMixin
 from .progress import PROGRESS_SCHEMA, ProgressMixin
 from .sign_in_codes import CODES_SCHEMA, CodesMixin
 from .homework import HOMEWORK_SCHEMA, HomeworkMixin
 from .learning import LEARNING_SCHEMA, LearningMixin
 from .messages import MESSAGES_SCHEMA, MessagesMixin
 from .notifications import NOTIFICATIONS_SCHEMA, NotificationsMixin
+from .onboarding import ONBOARDING_SCHEMA, OnboardingMixin
+from .payroll import PAYROLL_SCHEMA, PayrollMixin
+from .phone_otp import PHONE_OTP_SCHEMA, PhoneOtpMixin
+from .student_profile import STUDENT_PROFILE_SCHEMA, StudentProfileMixin
 from .owners import OWNERS_SCHEMA, OwnersMixin
 from .paper_marks import MARKS_SCHEMA, MarksMixin
 from .paper_reviews import REVIEWS_SCHEMA, ReviewsMixin
@@ -38,7 +47,7 @@ from .report_remarks import REMARKS_SCHEMA, RemarksMixin
 class OperationsStore(NotificationsMixin, HomeworkMixin, LearningMixin, GuardiansMixin, AutomationsMixin,
                       ReviewsMixin, MarksMixin, ExamsMixin, GrantsMixin,
                       FeedsMixin, PhotosMixin, PracticeMixin, CodesMixin, QuestionReviewsMixin, OwnersMixin,
-                      ProgressMixin, PilotMixin, AttendanceMixin, MessagesMixin, FeesMixin, RemarksMixin, HomeworkAIMixin, ForgetMixin):
+                      ProgressMixin, PilotMixin, PrivacyMixin, HpcMixin, DocumentsMixin, UpiMixin, AttendanceMixin, MessagesMixin, FeesMixin, PayrollMixin, RemarksMixin, HomeworkAIMixin, TutorMixin, ForgetMixin, OnboardingMixin, StudentProfileMixin, PhoneOtpMixin):
     _SNAPSHOT_KEY = "operations.sqlite"
     _SNAPSHOT_DEBOUNCE_SECONDS = 20.0
 
@@ -62,9 +71,27 @@ class OperationsStore(NotificationsMixin, HomeworkMixin, LearningMixin, Guardian
         self._bring_up_to_date()
         self._snapshots.commit_derived(self.conn)
 
+    # Columns added after a table first shipped. CREATE TABLE IF NOT EXISTS leaves an old file as it was,
+    # so each is added once, and a file that has it already says "duplicate column" and is left alone.
+    ADDED_COLUMNS = (
+        ("pending_enrollments", "profile_json", "TEXT NOT NULL DEFAULT ''"),
+        *FEES_ADDED_COLUMNS,
+        ("student_profiles", "apaar_id", "TEXT NOT NULL DEFAULT ''"),
+        ("student_profiles", "apaar_status", "TEXT NOT NULL DEFAULT 'not_started'"),
+    )
+
     def _bring_up_to_date(self) -> None:
         with self._conn_lock:
             self.conn.executescript(self.schema())
+            for table, column, ddl in self.ADDED_COLUMNS:
+                try:
+                    self.conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {ddl}")
+                except sqlite3.OperationalError as e:
+                    # SQLite says "duplicate column name"; Postgres (through pg_sqlite) says
+                    # 'column "x" of relation "y" already exists'. Both mean the column is there.
+                    msg = str(e).lower()
+                    if "duplicate column" not in msg and "already exists" not in msg:
+                        raise
 
     @classmethod
     def schema(cls) -> str:
@@ -72,7 +99,8 @@ class OperationsStore(NotificationsMixin, HomeworkMixin, LearningMixin, Guardian
                 + REVIEWS_SCHEMA + MARKS_SCHEMA + EXAMS_SCHEMA + GRANTS_SCHEMA
                 + FEEDS_SCHEMA + PHOTOS_SCHEMA + PRACTICE_SCHEMA
                 + CODES_SCHEMA + QUESTION_REVIEWS_SCHEMA + OWNERS_SCHEMA + PROGRESS_SCHEMA + PILOT_SCHEMA
-                + ATTENDANCE_SCHEMA + MESSAGES_SCHEMA + FEES_SCHEMA + REMARKS_SCHEMA + AI_SCHEMA)
+                + ATTENDANCE_SCHEMA + MESSAGES_SCHEMA + FEES_SCHEMA + REMARKS_SCHEMA + AI_SCHEMA
+                + ONBOARDING_SCHEMA + STUDENT_PROFILE_SCHEMA + PHONE_OTP_SCHEMA + PAYROLL_SCHEMA + PRIVACY_SCHEMA + HPC_SCHEMA + DOCUMENTS_SCHEMA + UPI_SCHEMA + TUTOR_SCHEMA)
 
     def _exec(self, sql: str, params: tuple = ()) -> None:
         with self._conn_lock:

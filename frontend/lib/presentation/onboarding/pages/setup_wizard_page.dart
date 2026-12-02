@@ -14,6 +14,7 @@ import '../../workspace/notice.dart';
 import '../../workspace/ops_api.dart';
 import '../../workspace/strings.dart';
 import '../setup_wizard_logic.dart';
+import '../../workspace/grade_label.dart';
 
 /// "Set up your school": one guided flow that captures what a school needs
 /// before its first paper and configures it as it goes, instead of five
@@ -268,7 +269,7 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
 
   Future<void> _saveSchool() => _run(() async {
         final name = _name.text.trim();
-        if (name.isEmpty) throw StateError('Your school needs a name: it is printed on every paper.');
+        if (name.isEmpty) throw StateError(tr('Your school needs a name: it is printed on every paper.'));
         await Ops.put('/curriculum/school-profile', body: {
           'name': name,
           'address': _address.text.trim().isEmpty ? null : _address.text.trim(),
@@ -289,7 +290,7 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
             'affiliation': _affiliation.text.trim().isEmpty ? null : _affiliation.text.trim(),
           });
         } else {
-          throw StateError('Type the school name first; the logo is saved with it.');
+          throw StateError(tr('Type the school name first; the logo is saved with it.'));
         }
         await Ops.post('/curriculum/school-profile/logo', body: FormData.fromMap({
           'file': MultipartFile.fromBytes(bytes, filename: name,
@@ -341,7 +342,7 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
         final rows = _teacherInput;
         final problems = teacherRowProblems(rows);
         if (problems.isNotEmpty) {
-          throw StateError(problems.entries.map((e) => 'Row ${e.key} ${e.value}.').join(' '));
+          throw StateError(problems.entries.map((e) => trf('Row {key} {value}.', {'key': e.key, 'value': e.value})).join(' '));
         }
         final csv = teachersCsv(rows);
         if (csv.split('\n').length > 1) {
@@ -350,7 +351,9 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
           _inviteLines = [
             for (final row in (plan['rows'] as List))
               if ((row as Map)['status'] == 'ok')
-                '${row['message']}${row['inviteCode'] != null ? ' - code ${row['inviteCode']}' : ''}'
+                row['inviteCode'] != null
+                    ? trf('{message} - code {code}', {'message': row['message'], 'code': row['inviteCode']})
+                    : '${row['message']}'
               else
                 '${row['message']}',
           ];
@@ -398,7 +401,7 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
         setState(() {
           _paperAssessmentId = r['assessmentId'] as String?;
           _paperWarnings = warnings;
-          _paperSummary = '${r['totalMarks'] ?? 80} marks';
+          _paperSummary = trf('{r} marks', {'r': r['totalMarks'] ?? 80});
         });
       });
 
@@ -464,8 +467,8 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
     final first = _step == _Step.welcome;
     final last = _step == _Step.done;
     final skip = switch (_step) {
-      _Step.teachers => (label: 'Add teachers later', go: _Step.subjects),
-      _Step.paper => (label: 'Skip the paper', go: _Step.done),
+      _Step.teachers => (label: tr('Add teachers later'), go: _Step.subjects),
+      _Step.paper => (label: tr('Skip the paper'), go: _Step.done),
       _ => null,
     };
     // The main action is a full-width button, with Back and the skip link on a
@@ -509,14 +512,14 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
   }
 
   String get _nextLabel => switch (_step) {
-        _Step.welcome => "Let's begin",
-        _Step.school => 'Save and continue',
-        _Step.classes => 'Continue',
-        _Step.calendar => 'Set up my school',
-        _Step.teachers => 'Send invites and continue',
-        _Step.subjects => 'Save and continue',
-        _Step.paper => _paperAssessmentId == null ? 'Make my first paper' : 'Finish',
-        _Step.done => 'Go to my school',
+        _Step.welcome => tr("Let's begin"),
+        _Step.school => tr('Save and continue'),
+        _Step.classes => tr('Continue'),
+        _Step.calendar => tr('Set up my school'),
+        _Step.teachers => tr('Send invites and continue'),
+        _Step.subjects => tr('Save and continue'),
+        _Step.paper => _paperAssessmentId == null ? tr('Make my first paper') : tr('Finish'),
+        _Step.done => tr('Go to my school'),
       };
 
   void _onNext() {
@@ -527,7 +530,7 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
         _saveSchool();
       case _Step.classes:
         if (_sections.isEmpty) {
-          _fail('Choose at least one class.');
+          _fail(tr('Choose at least one class.'));
         } else {
           _go(_Step.calendar);
         }
@@ -563,13 +566,13 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
         Text(tr('About ten minutes, and your school will be ready to make question papers for the classes you teach, from 1 to 10.'),
             style: theme.textTheme.bodyLarge),
         const Gap(12),
-        for (final line in const [
-          'Your school name and logo, as they print on papers',
-          'The classes and sections you teach',
-          'The year, terms, weekly off days and the bell',
-          'Your teachers, invited by email',
-          'The periods each subject gets each week',
-          'A first real paper, made from the question bank',
+        for (final line in [
+          tr('Your school name and logo, as they print on papers'),
+          tr('The classes and sections you teach'),
+          tr('The year, terms, weekly off days and the bell'),
+          tr('Your teachers, invited by email'),
+          tr('The periods each subject gets each week'),
+          tr('A first real paper, made from the question bank'),
         ])
           ListTile(dense: true, contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.check_circle_outline), title: Text(tr(line))),
@@ -582,14 +585,14 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
         Text(tr('Printed at the top of every paper, answer key and report.'), style: theme.textTheme.bodySmall),
         const Gap(12),
         TextField(key: const ValueKey('wizard-name'), controller: _name, maxLength: 120,
-            decoration: InputDecoration(labelText: tr('School name'), hintText: 'Sunrise Public School')),
+            decoration: InputDecoration(labelText: tr('School name'), hintText: tr('Sunrise Public School'))),
         const Gap(8),
         TextField(key: const ValueKey('wizard-address'), controller: _address, maxLength: 200,
             decoration: InputDecoration(labelText: tr('Address (optional)'))),
         const Gap(8),
         TextField(key: const ValueKey('wizard-affiliation'), controller: _affiliation, maxLength: 120,
             decoration: InputDecoration(
-                labelText: tr('Affiliation line (optional)'), hintText: 'CBSE Affiliation No. 1234567')),
+                labelText: tr('Affiliation line (optional)'), hintText: tr('CBSE Affiliation No. 1234567'))),
         const Gap(12),
         Row(children: [
           if (_logoPreview != null)
@@ -625,7 +628,7 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
                   key: ValueKey('wizard-class-$g'),
                   contentPadding: EdgeInsets.zero,
                   value: _sections.containsKey(g),
-                  title: Text('${tr('Class')} $g'),
+                  title: Text(gradeLabel(g)),
                   onChanged: (on) => setState(() {
                     if (on == true) {
                       _sections[g] = 1;
@@ -660,16 +663,16 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
           ),
       ];
 
-  static const _days = [
-    ('monday', 'Mon'), ('tuesday', 'Tue'), ('wednesday', 'Wed'), ('thursday', 'Thu'),
-    ('friday', 'Fri'), ('saturday', 'Sat'), ('sunday', 'Sun'),
+  static final _days = [
+    ('monday', tr('Mon')), ('tuesday', tr('Tue')), ('wednesday', tr('Wed')), ('thursday', tr('Thu')),
+    ('friday', tr('Fri')), ('saturday', tr('Sat')), ('sunday', tr('Sun')),
   ];
 
   Widget _dateField(String key, TextEditingController c, String label) => TextField(
         key: ValueKey(key),
         controller: c,
         keyboardType: TextInputType.datetime,
-        decoration: InputDecoration(labelText: tr(label), hintText: 'YYYY-MM-DD'),
+        decoration: InputDecoration(labelText: tr(label), hintText: tr('YYYY-MM-DD')),
       );
 
   List<Widget> _calendarStep(ThemeData theme) => [
@@ -679,9 +682,9 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
         Text(tr('School year'), style: theme.textTheme.titleSmall),
         const Gap(4),
         Row(children: [
-          Expanded(child: _dateField('wizard-year-start', _yearStart, 'First day')),
+          Expanded(child: _dateField('wizard-year-start', _yearStart, tr('First day'))),
           const Gap(8),
-          Expanded(child: _dateField('wizard-year-end', _yearEnd, 'Last day')),
+          Expanded(child: _dateField('wizard-year-end', _yearEnd, tr('Last day'))),
         ]),
         const Gap(16),
         Text(tr('Weekly off days'), style: theme.textTheme.titleSmall),
@@ -709,22 +712,22 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
             Expanded(flex: 3, child: TextField(key: ValueKey('wizard-term-name-$i'), controller: _termName[i],
                 decoration: InputDecoration(labelText: tr('Name')))),
             const Gap(8),
-            Expanded(flex: 4, child: _dateField('wizard-term-start-$i', _termStart[i], 'Starts')),
+            Expanded(flex: 4, child: _dateField('wizard-term-start-$i', _termStart[i], tr('Starts'))),
             const Gap(8),
-            Expanded(flex: 4, child: _dateField('wizard-term-end-$i', _termEnd[i], 'Ends')),
+            Expanded(flex: 4, child: _dateField('wizard-term-end-$i', _termEnd[i], tr('Ends'))),
           ]),
         ],
         const Gap(16),
         Text(tr('Bell'), style: theme.textTheme.titleSmall),
         const Gap(4),
         Wrap(spacing: 12, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
-          _stepper('wizard-periods', 'Periods a day', _calendar.bell.periods, 1, 12,
+          _stepper('wizard-periods', tr('Periods a day'), _calendar.bell.periods, 1, 12,
               (v) => _calendar.bell.periods = v),
-          _stepper('wizard-minutes', 'Minutes each', _calendar.bell.periodMinutes, 20, 90,
+          _stepper('wizard-minutes', tr('Minutes each'), _calendar.bell.periodMinutes, 20, 90,
               (v) => _calendar.bell.periodMinutes = v, step: 5),
           SizedBox(width: 130, child: TextField(key: const ValueKey('wizard-bell-start'), controller: _bellStart,
               decoration: InputDecoration(labelText: tr('First bell'), hintText: '08:00'))),
-          _stepper('wizard-break-after', 'Break after period', _calendar.bell.breakAfterPeriod, 0, 12,
+          _stepper('wizard-break-after', tr('Break after period'), _calendar.bell.breakAfterPeriod, 0, 12,
               (v) => _calendar.bell.breakAfterPeriod = v),
         ]),
       ];
@@ -748,7 +751,7 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
               title: tr('Your school is set up'),
               lines: [
                 for (final c in _classes)
-                  '${tr('Class')} ${c.grade}: ${c.sections.length} ${tr(c.sections.length == 1 ? 'section' : 'sections')}, '
+                  '${gradeLabel(c.grade)}: ${c.sections.length} ${tr(c.sections.length == 1 ? 'section' : 'sections')}, '
                   '${c.subjects.length} ${tr(c.subjects.length == 1 ? 'subject' : 'subjects')}',
               ]),
         const Gap(12),
@@ -794,7 +797,7 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
           key: const ValueKey('wizard-subjects-note'), style: theme.textTheme.bodySmall),
       const Gap(8),
       for (final c in _classes) ...[
-        Text('${tr('Class')} ${c.grade}', style: theme.textTheme.titleSmall),
+        Text(gradeLabel(c.grade), style: theme.textTheme.titleSmall),
         for (final load in _loads.where((l) => l.grade == c.grade))
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 2),
@@ -848,7 +851,7 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
             isExpanded: true,
             initialValue: offered.contains(_paperGrade) ? _paperGrade : offered.last,
             decoration: InputDecoration(labelText: tr('Class')),
-            items: [for (final g in offered) DropdownMenuItem(value: g, child: Text('${tr('Class')} $g'))],
+            items: [for (final g in offered) DropdownMenuItem(value: g, child: Text(gradeLabel(g)))],
             onChanged: _paperAssessmentId != null ? null : (v) => setState(() => _paperGrade = v ?? _paperGrade),
           ),
         ),
@@ -888,7 +891,7 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
   List<Widget> _doneStep(ThemeData theme) => [
         Notice(kind: NoticeKind.success, title: tr('Your school is ready'), lines: [
           if (_name.text.trim().isNotEmpty) _name.text.trim(),
-          for (final c in _classes) '${tr('Class')} ${c.grade}: ${c.sections.join(', ')}',
+          for (final c in _classes) '${gradeLabel(c.grade)}: ${c.sections.join(', ')}',
         ]),
         const Gap(12),
         Text(tr('Next, from the School page: give each subject its teacher on the Timetable page once teachers join, add students, and make papers from the Papers menu. The Guide in the menu walks through each.'),

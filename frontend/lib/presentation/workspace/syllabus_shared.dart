@@ -6,6 +6,7 @@ import 'package:gap/gap.dart';
 import '../../core/theme/app_theme.dart';
 import '../shared/readable.dart';
 import '../shared/widgets/common_widgets.dart';
+import '../../core/theme/motion.dart';
 import 'strings.dart';
 
 /// Where the sign-off, recalculation, class tracker and exam syllabus routes
@@ -61,7 +62,7 @@ class ExamScopeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final chapters = scopeChapterNames(scope['chapterIds'] as List? ?? const [], chapterNames);
-    return AppCard(
+    return FadeSlideIn(child: AppCard(
       key: ValueKey('syl-scope-${scope['id']}'),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
@@ -78,6 +79,6 @@ class ExamScopeCard extends StatelessWidget {
         else
           for (final c in chapters) Text('• $c', style: theme.textTheme.bodyMedium),
       ]),
-    );
+    ));
   }
 }

@@ -479,9 +479,11 @@ def summative_blocks(req: SummativeRequest, academic_year_id: Optional[str] = Qu
 # ----------------------------------------------------------- calendar import (MS-1)
 
 class CalendarReadRequest(CamelRequest):
-    """The calendar as text (pasted, or a CSV), or an Excel workbook (.xlsx, base64): its first sheet, a row a line."""
+    """The calendar as text (pasted, or a CSV), an Excel workbook (.xlsx, base64: its first sheet, a row a line),
+    or a PDF (base64: a month-grid calendar's lists are read with their months, any other PDF as plain text)."""
     text: Optional[str] = Field(default=None, max_length=200_000)
     xlsx: Optional[str] = Field(default=None, max_length=3_000_000)
+    pdf: Optional[str] = Field(default=None, max_length=8_000_000)
 
 
 class CalendarProposalOut(Camel):
@@ -530,13 +532,22 @@ class CalendarApplyResponse(Camel):
     labels: list[str]
 
 
-def _calendar_lines(req: CalendarReadRequest) -> str:
-    if (req.text is None) == (req.xlsx is None):
-        raise HTTPException(422, "send the calendar as text or as an Excel file, one of the two")
+def _calendar_lines(req: CalendarReadRequest) -> tuple[str, bool]:
+    """The calendar as lines, and whether it was read from a scan."""
+    if sum(x is not None for x in (req.text, req.xlsx, req.pdf)) != 1:
+        raise HTTPException(422, "send the calendar as text, an Excel file or a PDF, one of the three")
     if req.text is not None:
-        return req.text
+        return req.text, False
     import base64
     import binascii
+    if req.pdf is not None:
+        from .calendar_pdf import PdfReadError, read_pdf
+        try:
+            return read_pdf(base64.b64decode(req.pdf, validate=True))
+        except binascii.Error:
+            raise HTTPException(422, "the PDF did not arrive whole; choose it again")
+        except PdfReadError as e:
+            raise HTTPException(422, str(e))
     from ..operations.xlsx import XlsxError, read_rows
     try:
         data = base64.b64decode(req.xlsx, validate=True)
@@ -545,7 +556,7 @@ def _calendar_lines(req: CalendarReadRequest) -> str:
         raise HTTPException(422, "the Excel file did not arrive whole; choose it again")
     except XlsxError as e:
         raise HTTPException(422, str(e))
-    return "\n".join("  ".join(c.strip() for c in row if c and c.strip()) for row in rows)
+    return "\n".join("  ".join(c.strip() for c in row if c and c.strip()) for row in rows), False
 
 
 @router.post("/calendar-import/read", response_model=CalendarReadResponse)
@@ -560,7 +571,11 @@ def read_calendar(req: CalendarReadRequest,
     cal = store.get_calendar_for_year(year.id)
     if cal is None:
         raise HTTPException(409, "this academic year has no calendar yet; set up its weekly offs first")
-    proposals = ci.read_calendar(_calendar_lines(req), year_start=year.start_date, year_end=year.end_date)
+    lines, scanned = _calendar_lines(req)
+    proposals = ci.read_calendar(lines, year_start=year.start_date, year_end=year.end_date)
+    if scanned:
+        for p in proposals:
+            p.notes.append("Read from a scan, which can misread a digit or a letter. Check the date and the name.")
     existing = store.holidays_for_calendar(cal.id)
     year_grades = {g.number for g in store.grades_for_year(year.id)}
     for p in proposals:

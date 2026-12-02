@@ -163,6 +163,57 @@ class TrackerResponse(Camel):
     locked_scopes: list[LockResponse]
 
 
+class BatchSignOffRequest(CamelRequest):
+    """Sign-offs a teacher made without a connection, sent together when it returns (MS-13).
+    Each item is its own operation: it keeps the `opId` it was made with, so a batch sent twice, or
+    half-sent and sent again, changes each record once."""
+    items: list[SetProgressRequest] = Field(min_length=1, max_length=100)
+
+
+class BatchItemResult(Camel):
+    op_id: str
+    # applied | already_applied | conflict (someone saved a newer version: re-read and decide)
+    # | rejected (the sign-off itself is not allowed: `detail` says why)
+    outcome: Literal["applied", "already_applied", "conflict", "rejected"]
+    http_status: int = 200
+    detail: Optional[str] = None
+    progress: Optional[ProgressResponse] = None
+
+
+class BatchSignOffResponse(Camel):
+    results: list[BatchItemResult]
+    applied: int
+    already_applied: int
+    conflicts: int
+    rejected: int
+
+
+class CoverageRow(Camel):
+    section_id: str
+    section: str
+    grade: Optional[int]
+    book_id: str
+    subject: str
+    teacher_id: Optional[str] = None
+    percent: int
+    completed_subtopics: int
+    total_subtopics: int
+    pace: Optional[str] = None            # on_track | using_buffer | behind (none: no plan could be made)
+    lag_periods: int = 0
+    buffer_remaining: int = 0
+    capacity_short_periods: int = 0       # periods the year cannot hold for this book (0: it fits)
+    alerts: list[str] = []
+
+
+class CoverageOverviewResponse(Camel):
+    academic_year_id: str
+    measure: str = "class completion against the plan: what was taught, not what a student has mastered"
+    rows: list[CoverageRow]
+    behind: int
+    using_buffer: int
+    capacity_alerts: int
+
+
 # ----------------------------------------------------------- helpers
 
 def _section(store, user: User, section_id: str):
@@ -374,6 +425,82 @@ def set_progress(req: SetProgressRequest, academic_year_id: Optional[str] = Quer
                                   reason=now.reason, version=now.version, updated_by=now.updated_by,
                                   updated_at=now.updated_at),
         applied=applied, chapter_completed=finished)
+
+
+@router.post("/progress/batch", response_model=BatchSignOffResponse)
+def set_progress_batch(req: BatchSignOffRequest,
+                       academic_year_id: Optional[str] = Query(default=None, alias="academicYearId"),
+                       current: User = Depends(require_staff)) -> BatchSignOffResponse:
+    """Replay sign-offs made offline, in the order they were made (MS-13). Each item goes through the
+    same checks as `PUT /progress` (class teacher, school, book, version, audit, the chapter notice),
+    so a batch can do nothing a single save could not. One bad item never stops the rest: its result
+    says `conflict` (a newer version exists) or `rejected` (and why), and the app keeps it to show the
+    teacher. Replaying the same batch changes nothing the second time."""
+    results: list[BatchItemResult] = []
+    for item in req.items:
+        try:
+            out = set_progress(item, academic_year_id, current)
+        except HTTPException as e:
+            results.append(BatchItemResult(op_id=item.op_id, outcome="conflict" if e.status_code == 409 else "rejected",
+                                           http_status=e.status_code, detail=str(e.detail)))
+            continue
+        results.append(BatchItemResult(op_id=item.op_id, outcome="applied" if out.applied else "already_applied",
+                                       progress=out.progress))
+    count = lambda k: sum(1 for r in results if r.outcome == k)  # noqa: E731
+    return BatchSignOffResponse(results=results, applied=count("applied"), already_applied=count("already_applied"),
+                                conflicts=count("conflict"), rejected=count("rejected"))
+
+
+@router.get("/coverage-overview", response_model=CoverageOverviewResponse)
+def coverage_overview(academic_year_id: Optional[str] = Query(default=None, alias="academicYearId"),
+                      current: User = Depends(require_admin("reports"))) -> CoverageOverviewResponse:
+    """The principal's one page: for every class and subject, how much is taught, whether the pace is on
+    track, how many buffer periods are left, and whether the year can still hold what remains (MS-12,
+    demo step 18). Built from the same plan and sign-offs the teachers and the class tracker use, so the
+    three never disagree. Worst first."""
+    store, year = mr._year(current, academic_year_id)
+    rows: list[CoverageRow] = []
+    for grade in store.grades_for_year(year.id):
+        for section in store.sections_for_grade(grade.id):
+            if section.school_id != current.school_id:
+                continue
+            for book_id in store.selected_book_ids_for_grade(grade.id):
+                book = store.get_book(book_id)
+                if book is None:
+                    continue
+                subject = store.get_subject(book.subject_id)
+                states = store.chapter_states(book_id, [section.id])
+                total = sum(c.subtopics for c in states)
+                done = sum(c.completed for c in states)
+                alloc = store.allocation_for(section.id, book.subject_id)
+                row = CoverageRow(
+                    section_id=section.id, section=section.name, grade=grade.number, book_id=book_id,
+                    subject=subject.name if subject else "", teacher_id=alloc.teacher_id if alloc else None,
+                    percent=round(100 * done / total) if total else 0, completed_subtopics=done, total_subtopics=total)
+                try:
+                    plan = mr.plan_response(store, current, year, book_id, section.id)
+                except HTTPException as e:
+                    row.alerts.append(f"No plan could be made: {e.detail}")
+                else:
+                    row.pace, row.lag_periods = plan.pace.status, plan.pace.lag
+                    row.buffer_remaining = plan.pace.buffer_remaining
+                    row.capacity_short_periods = sum(x.periods for x in plan.shortfall)
+                    if plan.pace.status == "behind":
+                        row.alerts.append(f"Behind by {plan.pace.lag} period(s). {plan.pace.explanation}")
+                    elif plan.pace.status == "using_buffer":
+                        row.alerts.append(f"Using its buffer; {plan.pace.buffer_remaining} period(s) left.")
+                    if row.capacity_short_periods:
+                        row.alerts.append(f"The year cannot hold {row.capacity_short_periods} period(s) of this book.")
+                if alloc is None:
+                    row.alerts.append("No teacher is assigned to this subject for this class.")
+                rows.append(row)
+    rank = {"behind": 0, "using_buffer": 1, "on_track": 2}
+    rows.sort(key=lambda r: (not r.capacity_short_periods, rank.get(r.pace or "", 3), -r.lag_periods,
+                             r.grade or 0, r.section, r.subject))
+    return CoverageOverviewResponse(
+        academic_year_id=year.id, rows=rows, behind=sum(r.pace == "behind" for r in rows),
+        using_buffer=sum(r.pace == "using_buffer" for r in rows),
+        capacity_alerts=sum(bool(r.capacity_short_periods) for r in rows))
 
 
 @router.post("/recalculate", response_model=RecalculateResponse)

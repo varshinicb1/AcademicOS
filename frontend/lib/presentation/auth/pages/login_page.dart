@@ -32,10 +32,15 @@ import '../widgets/google_button.dart';
 class LoginPage extends StatefulWidget {
   /// Opened from an invite link (`/login?invite=<code>`) or a school-setup
   /// link (`/login?school=<id>`): the form starts on that path, pre-filled.
-  const LoginPage({super.key, this.inviteCode, this.schoolId});
+  const LoginPage({super.key, this.inviteCode, this.schoolId, this.signInName, this.pin});
 
   final String? inviteCode;
   final String? schoolId;
+
+  /// From a student's PIN slip QR (`/login?u=<name>&p=<pin>`): the form is filled in. The page then
+  /// replaces its address with a plain `/login`, so the PIN does not stay in the history.
+  final String? signInName;
+  final String? pin;
 
   @override
   State<LoginPage> createState() => _LoginPageState();
@@ -60,6 +65,8 @@ class _LoginPageState extends State<LoginPage> {
   // Whether this deployment can email a sign-in code. Offered only once the
   // server says so: with no school email set up, a tap answered 503 (N-8-9).
   bool _emailCode = false;
+  // Whether a parent's mobile can be sent a sign-in code (ONB-5); the server says so.
+  bool _phoneCode = false;
 
   @override
   void initState() {
@@ -73,6 +80,7 @@ class _LoginPageState extends State<LoginPage> {
       setState(() {
         if (g is Map) _googleClientId = g['clientId'] as String?;
         _emailCode = data['emailCode'] == true;
+        _phoneCode = data['phoneCode'] == true;
       });
     }, onError: (Object e) {
       // Without the answer the page offers the password, which works
@@ -85,6 +93,15 @@ class _LoginPageState extends State<LoginPage> {
   /// An invite link (`?invite=`) or a school-setup link (`?school=`) opens
   /// its path with the code or school filled in.
   void _applyLink() {
+    final name = widget.signInName?.trim() ?? '';
+    if (name.isNotEmpty && (widget.pin ?? '').isNotEmpty) {
+      _email.text = name;
+      _password.text = widget.pin!;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) context.go('/login');
+      });
+      return;
+    }
     final invite = widget.inviteCode?.trim() ?? '';
     final school = widget.schoolId?.trim() ?? '';
     if (invite.isNotEmpty) {
@@ -189,8 +206,8 @@ class _LoginPageState extends State<LoginPage> {
   /// parents): ask for a code, type it, signed in. The code field takes the
   /// focus once it is sent, Enter moves on at each step, and a code that did
   /// not arrive can be sent again or sent to another address.
-  Future<void> _signInWithCode() async {
-    final email = TextEditingController(text: _email.text.trim());
+  Future<void> _signInWithCode({bool phone = false}) async {
+    final email = TextEditingController(text: phone ? '' : _email.text.trim());
     final code = TextEditingController();
     var sent = false;
     var busy = false;
@@ -207,16 +224,19 @@ class _LoginPageState extends State<LoginPage> {
         Future<void> send() async {
           if (busy) return;
           final address = email.text.trim();
-          if (!address.contains('@')) {
+          if (phone ? !RegExp(r'^[0-9+\- ]{10,16}$').hasMatch(address) : !address.contains('@')) {
             update(() {
-              message = 'Type the email address of your AcademicOS account.';
+              message = phone
+                  ? 'Type the 10-digit mobile number your school has for you.'
+                  : 'Type the email address of your AcademicOS account.';
               isError = true;
             });
             return;
           }
           update(() => busy = true);
           try {
-            final r = await GetIt.I<Dio>().post('/auth/code/request', data: {'email': address});
+            final r = await GetIt.I<Dio>().post(phone ? '/auth/phone/request' : '/auth/code/request',
+                data: {phone ? 'phone' : 'email': address});
             update(() {
               sent = true;
               code.clear();
@@ -237,7 +257,7 @@ class _LoginPageState extends State<LoginPage> {
           if (busy) return;
           if (!RegExp(r'^\d{6}$').hasMatch(code.text.trim())) {
             update(() {
-              message = 'The code is the 6 digits in the email.';
+              message = phone ? 'The code is the 6 digits in the SMS.' : 'The code is the 6 digits in the email.';
               isError = true;
             });
             return;
@@ -245,7 +265,8 @@ class _LoginPageState extends State<LoginPage> {
           update(() => busy = true);
           try {
             final r = await GetIt.I<Dio>()
-                .post('/auth/code/verify', data: {'email': email.text.trim(), 'code': code.text.trim()});
+                .post(phone ? '/auth/phone/verify' : '/auth/code/verify',
+                    data: {phone ? 'phone' : 'email': email.text.trim(), 'code': code.text.trim()});
             if (ctx.mounted) Navigator.pop(ctx, Map<String, dynamic>.from(r.data as Map));
           } on DioException catch (e) {
             update(() {
@@ -257,15 +278,20 @@ class _LoginPageState extends State<LoginPage> {
         }
 
         return AlertDialog(
-          title: const Text('Sign in with a code'),
+          title: Text(phone ? 'Sign in with a mobile code' : 'Sign in with a code'),
           content: SizedBox(
             width: 400,
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Text(
                 sent
-                    ? 'Check the inbox of ${email.text.trim()} (and its spam folder) for an email from AcademicOS.'
-                    : 'We email you a 6-digit code. It works once, for 10 minutes. For principals, students '
-                        'and parents.',
+                    ? (phone
+                        ? 'We sent an SMS with a 6-digit code to ${email.text.trim()}.'
+                        : 'Check the inbox of ${email.text.trim()} (and its spam folder) for an email from AcademicOS.')
+                    : (phone
+                        ? 'For parents. We send a 6-digit code to the mobile number your school has for you. '
+                            'It works once, for 10 minutes.'
+                        : 'We email you a 6-digit code. It works once, for 10 minutes. For principals, students '
+                            'and parents.'),
                 style: theme.textTheme.bodyMedium,
               ),
               const SizedBox(height: 12),
@@ -274,11 +300,11 @@ class _LoginPageState extends State<LoginPage> {
                 controller: email,
                 enabled: !sent && !busy,
                 autofocus: !sent,
-                keyboardType: TextInputType.emailAddress,
-                autofillHints: const [AutofillHints.email],
+                keyboardType: phone ? TextInputType.phone : TextInputType.emailAddress,
+                autofillHints: [phone ? AutofillHints.telephoneNumber : AutofillHints.email],
                 textInputAction: TextInputAction.send,
                 onSubmitted: (_) => send(),
-                decoration: const InputDecoration(labelText: 'Email'),
+                decoration: InputDecoration(labelText: phone ? 'Mobile number' : 'Email'),
               ),
               if (sent) ...[
                 const SizedBox(height: 8),
@@ -292,7 +318,8 @@ class _LoginPageState extends State<LoginPage> {
                   maxLength: 6,
                   textInputAction: TextInputAction.done,
                   onSubmitted: (_) => verify(),
-                  decoration: const InputDecoration(labelText: '6-digit code from the email', counterText: ''),
+                  decoration: InputDecoration(
+                      labelText: phone ? '6-digit code from the SMS' : '6-digit code from the email', counterText: ''),
                 ),
                 Wrap(spacing: 4, children: [
                   TextButton(onPressed: busy ? null : send, child: const Text('Send a new code')),
@@ -303,7 +330,7 @@ class _LoginPageState extends State<LoginPage> {
                               sent = false;
                               message = null;
                             }),
-                    child: const Text('Use another email'),
+                    child: Text(phone ? 'Use another number' : 'Use another email'),
                   ),
                 ]),
               ],
@@ -693,6 +720,12 @@ class _LoginPageState extends State<LoginPage> {
                         onPressed: _submitting ? null : _signInWithCode,
                         child: const Text('Email me a sign-in code'),
                       ),
+                    if (_phoneCode)
+                      TextButton(
+                        key: const Key('phone-code'),
+                        onPressed: _submitting ? null : () => _signInWithCode(phone: true),
+                        child: const Text('Parents: sign in with a code to your mobile'),
+                      ),
                   ]),
                 ],
               ],
@@ -718,6 +751,14 @@ class _LoginPageState extends State<LoginPage> {
             onPressed: () => showDialog<void>(context: context, builder: (_) => const _HowJoiningWorks()),
             icon: const Icon(Icons.help_outline, size: 18),
             label: const Text('New to AcademicOS? How your school joins'),
+          ),
+        ),
+        Center(
+          child: TextButton.icon(
+            key: const Key('check-certificate'),
+            onPressed: () => context.go('/verify'),
+            icon: const Icon(Icons.verified_outlined, size: 18),
+            label: const Text('Check a certificate from a school'),
           ),
         ),
       ],

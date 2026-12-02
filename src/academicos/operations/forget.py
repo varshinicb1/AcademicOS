@@ -30,12 +30,14 @@ ERASED = {
     "contact_numbers": "the person's mobile number and messaging consent",
     "calendar_feeds": "the person's calendar link",
     "sign_in_codes": "an emailed sign-in code waiting for the person",
+    "phone_otps": "a sign-in code waiting for the person's mobile number (ONB-5)",
     "homework_submissions": "the student's answers, marks and the teacher's feedback",
     "homework_photos": "the student's photos of written work (the files are deleted by the caller)",
     "homework_photo_reads": "whether the student's homework photos were read by AI, and when",
     "homework_photo_readings": "what AI read from the student's homework photos, and the marks it suggested",
     "learning_evidence": "the student's learning progress",
     "practice_sets": "the student's self-practice",
+    "tutor_exchanges": "the student's doubts to the AI tutor and its answers (TUT-1)",
     "paper_marks": "the student's marks per question",
     "paper_absent": "the student marked absent for a paper",
     "report_card_remarks": "the class teacher's remark on the student's report card",
@@ -49,10 +51,31 @@ ERASED = {
     "conversation_messages": "the messages in those conversations",
     "fee_payments": "the student's fee payments and receipts (FEE-1)",
     "fee_concessions": "the student's fee concessions",
+    "fee_rollovers": "the dues carried for the student into a new year (ERP-2)",
     "fee_reversals": "which of the student's fee payments were reversed, and why",
+    "upi_intents": "the student's UPI payment references and claims (FEE-UPI-1); the payment itself is in fee_payments",
+    "issued_documents": "documents the school issued for the student (DOC-1): the facts each stated and its "
+                        "verification code; erasing the student deletes the record, so the code then answers "
+                        "'unknown'",
+    "hpc_entries": "what the teacher, the student, a peer view and the family recorded about the student's progress "
+                   "on each competency (HPC-1)",
+    "hpc_reflection_notes": "the student's, the family's and the teacher's own words on the student's Holistic Progress "
+                       "Card (HPC-1)",
+    "student_profiles": "the student's office record: admission number, birth date, parents' names and mobile (ONB-4)",
 }
 
 KEPT = {
+    "staff_members": "the school's staff list (PAY-1): staff, never a student or parent. A staff member's own erasure "
+                     "is the school's request to the owner, because pay records may have to be kept (compliance "
+                     "review pending)",
+    "payroll_months": "what the school paid each staff member (PAY-1): staff only, kept as a financial record",
+    "payroll_events": "who prepared, approved, paid or reversed each pay month (PAY-1): staff and the school's "
+                      "administrators only",
+    "onboarding_answers": "the school's own answers to the setup questions; names a grievance officer (staff), "
+                          "no student or parent",
+    "onboarding_uploads": "a school's uploaded file: its name, size, hash and counts of rows; a roster file's "
+                          "contents are deleted when it is applied, removed or after 14 days, and documents hold "
+                          "the school's certificates, not a person's data",
     "homework": "set by a teacher; holds no student's data",
     "homework_sections": "which sections a homework is for",
     "exams": "the school's exams",
@@ -67,10 +90,19 @@ KEPT = {
     "owner_sessions": "which linked school an owner has chosen (ROLE-4); no student or parent",
     "question_facility": "a question's measured difficulty, summed over papers; aggregates, no student named (EX-3)",
     "question_facility_parts": "the same, one row per question and paper; aggregates, no student named (EX-3)",
-    "fee_heads": "the school's fees per class; no student or parent",
+    "fee_heads": "the school's fees per class; a charge made for one student alone (previous dues) is deleted "
+                 "with that student, the rest name no student or parent",
     "fee_receipt_counters": "the school's last receipt number; no student or parent",
+    "upi_settings": "the school's own UPI address and account name (FEE-UPI-1); no student or parent",
+    "hpc_competencies": "the school's list of competencies for a stage, from the official framework (HPC-1); "
+                        "no student or parent",
     "pilot_agreements": "the school's acceptance of the pilot agreement, a legal record; names the staff member "
                         "who accepted it, no student or parent",
+    "privacy_requests": "the school's register of data-principal requests (COMP-1): ids, dates and an outcome, "
+                        "no name, phone or email; the school's evidence that it answered on time, so it stays",
+    "breach_incidents": "the school's register of breaches (COMP-1): kind, times and a count of students, "
+                        "no student named",
+    "breach_steps": "which breach notices went out and when (COMP-1); no student or parent",
 }
 
 
@@ -103,6 +135,7 @@ class ForgetMixin:
             ("homework_photo_readings", "student_id=?", (student_id,)),
             ("learning_evidence", "student_id=?", (student_id,)),
             ("practice_sets", "student_id=?", (student_id,)),
+            ("tutor_exchanges", "student_id=?", (student_id,)),
             ("paper_marks", "student_id=?", (student_id,)),
             ("paper_absent", "student_id=?", (student_id,)),
             ("student_attendance", "student_id=?", (student_id,)),
@@ -112,8 +145,15 @@ class ForgetMixin:
             ("fee_reversals", "student_id=?", (student_id,)),
             ("fee_payments", "student_id=?", (student_id,)),
             ("fee_concessions", "student_id=?", (student_id,)),
+            ("fee_rollovers", "student_id=?", (student_id,)),
+            ("fee_heads", "student_id=?", (student_id,)),
             ("report_card_remarks", "student_id=?", (student_id,)),
+            ("upi_intents", "student_id=?", (student_id,)),
+            ("issued_documents", "student_id=?", (student_id,)),
+            ("hpc_entries", "student_id=?", (student_id,)),
+            ("hpc_reflection_notes", "student_id=?", (student_id,)),
             ("guardianships", "student_id=?", (student_id,)),
+            ("student_profiles", "student_id=?", (student_id,)),
             ("guardian_invites", f"school_id=? AND (student_id=? OR {by_email})",
              (school_id, student_id, *((email,) if email else ()))),
             ("pending_guardian_links", f"school_id=? AND {by_email}", (school_id, *((email,) if email else ()))),
@@ -153,6 +193,7 @@ class ForgetMixin:
             ("notification_digests", "user_id=?", (user_id,)),
             ("device_token_failures", "token IN (SELECT token FROM device_tokens WHERE user_id=?)", (user_id,)),
             ("device_tokens", "user_id=?", (user_id,)),
+            ("phone_otps", "phone IN (SELECT substr(phone, 4) FROM contact_numbers WHERE user_id=?)", (user_id,)),
             ("contact_numbers", "user_id=?", (user_id,)),
             ("calendar_feeds", "user_id=?", (user_id,)),
             ("sign_in_codes", "lower(email)=?" if email else "0", (email,) if email else ()),

@@ -155,6 +155,10 @@ CATALOGUE: dict[str, Kind] = {k.key: k for k in (
     Kind("exam_syllabus_published", "The syllabus for an exam", True, False,
          ("Syllabus: {label}", "{subject}: {chapters}."),
          ("पाठ्यक्रम: {label}", "{subject}: {chapters}।")),
+    # MS-18: a day the school lost at short notice (rain, an event) reaches the class, not only the calendar.
+    Kind("school_day_closed", "A school day cancelled", True, False,
+         ("No school on {date}", "{section}: {reason}. Periods that day are not held; the plan has moved on."),
+         ("{date} को विद्यालय बंद", "{section}: {reason}। उस दिन के पीरियड नहीं होंगे; योजना आगे बढ़ा दी गई है।")),
     Kind("homework_due", "Homework due soon", True, False,
          ("Homework due {due}", "{title} is due {due} and is not submitted yet."),
          ("गृहकार्य {due} तक", "{title} {due} तक जमा करना है।")),
@@ -167,6 +171,14 @@ CATALOGUE: dict[str, Kind] = {k.key: k for k in (
     Kind("child_exam_tomorrow", "Your child's exam tomorrow", True, False,
          ("{student}: exam tomorrow, {subject}", "{exam}: {subject}, {start}-{end}."),
          ("{student}: कल परीक्षा, {subject}", "{exam}: {subject}, {start}-{end}।")),
+    # PAR-1: a parent's monthly progress message for their child (off unless ACOS_PARENT_MONTHLY_SUMMARY=1).
+    Kind("child_monthly_summary", "Your child's monthly progress", True, False,
+         ("{student}: progress for {month}", "{detail}"),
+         ("{student}: {month} की प्रगति", "{detail}")),
+    # TUT-1: a student's message to the AI tutor suggested they may be in danger; the principal hears at once.
+    Kind("tutor_safety_flag", "A student may need support", True, False,
+         ("{student} may need support", "A message to the AI tutor suggests {student} may need support. Please see them today."),
+         ("{student} को सहारे की ज़रूरत हो सकती है", "AI ट्यूटर को भेजे गए संदेश से लगता है कि {student} को सहारे की ज़रूरत हो सकती है। कृपया आज उनसे मिलें।")),
     Kind("homework_graded", "Homework marked", True, False,
          ("Homework marked: {subject}", "{title}: {marks}."),
          ("गृहकार्य जाँचा गया: {subject}", "{title}: {marks}।")),

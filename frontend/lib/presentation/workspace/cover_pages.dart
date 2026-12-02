@@ -16,6 +16,7 @@ import '../shared/widgets/common_widgets.dart';
 import 'calendar_day_notice.dart';
 import 'ops_api.dart';
 import 'teacher_homework.dart' show TeachingContext, showSetHomework;
+import '../../core/theme/motion.dart';
 import 'strings.dart';
 import 'package:academicos/core/theme/app_theme.dart';
 import '../shared/widgets/shell.dart';
@@ -1011,11 +1012,11 @@ class _MyDayPageState extends State<MyDayPage> {
                               onPressed: _markAllTaught, child: Text(tr('Mark all taught')))
                           : null,
                     ),
-                    for (final l in _earlier) _lessonTile(l, withDate: true),
+                    for (final (i, l) in _earlier.indexed) FadeSlideIn(index: i, child: _lessonTile(l, withDate: true)),
                   ],
                   if (_lessons.isNotEmpty) ...[
                     SectionHeader(title: tr("Today's lessons")),
-                    for (final l in _lessons) _lessonTile(l),
+                    for (final (i, l) in _lessons.indexed) FadeSlideIn(index: i, child: _lessonTile(l)),
                   ],
                   SectionHeader(
                     title: tr('My leave'),

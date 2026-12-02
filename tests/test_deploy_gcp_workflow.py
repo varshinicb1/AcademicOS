@@ -127,3 +127,85 @@ def test_the_gate_runs_before_anything_is_built_or_deployed() -> None:
             or ("ALLOW_UNVERIFIED_GCS" in s.get("run", "") and _fails(s))]
     assert len(gate) == 2
     assert max(gate) < build < deploy
+
+
+# ---- ClamAV sidecar (ONB-3, docs/clamav-sidecar.md) ----------------------------------------------
+
+import importlib.util
+import json
+import sys
+
+_RENDER = Path(__file__).resolve().parents[1] / "deploy" / "gcp" / "render_service.py"
+
+
+def _render_module():
+    spec = importlib.util.spec_from_file_location("render_service", _RENDER)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["render_service"] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _deploy_script() -> str:
+    for step in _backend_steps():
+        if step.get("id") == "deploy":
+            return step["run"]
+    raise AssertionError("no deploy step")
+
+
+def _sample(**over):
+    kw = dict(service="svc", sql_connection="p:r:db", runtime_sa="sa@p.iam.gserviceaccount.com",
+              app_image="r/app:1", clam_image="r/clamav:1",
+              secrets="ACOS_KEY=key-secret:latest,B=other:3", env_vars="ACOS_ENV=production@X=a=b,c@Y=")
+    kw.update(over)
+    return _render_module().render(**kw)
+
+
+def test_the_service_manifest_has_exactly_one_container_with_a_port():
+    """Cloud Run refused the flag-built revision: 'exactly one container with an exposed port'."""
+    cs = _sample()["spec"]["template"]["spec"]["containers"]
+    assert [c["name"] for c in cs] == ["backend", "clamav"]
+    assert [bool(c.get("ports")) for c in cs] == [True, False]
+    assert cs[0]["ports"] == [{"containerPort": 8080}]
+
+
+def test_the_manifest_keeps_the_settings_the_flag_deploy_had():
+    d = _sample()
+    t = d["spec"]["template"]
+    a = t["metadata"]["annotations"]
+    assert (a["autoscaling.knative.dev/minScale"], a["autoscaling.knative.dev/maxScale"]) == ("1", "1")
+    assert a["run.googleapis.com/cloudsql-instances"] == "p:r:db"
+    assert a["run.googleapis.com/startup-cpu-boost"] == "true" and a["run.googleapis.com/cpu-throttling"] == "false"
+    assert t["spec"]["serviceAccountName"] == "sa@p.iam.gserviceaccount.com"
+    assert (t["spec"]["containerConcurrency"], t["spec"]["timeoutSeconds"]) == (40, 300)
+    env = {e["name"]: e for e in t["spec"]["containers"][0]["env"]}
+    assert env["ACOS_ENV"]["value"] == "production"
+    assert env["X"]["value"] == "a=b,c", "values may hold '=' and ','"
+    assert env["Y"]["value"] == ""
+    assert env["ACOS_KEY"]["valueFrom"]["secretKeyRef"] == {"name": "key-secret", "key": "latest"}
+    assert env["B"]["valueFrom"]["secretKeyRef"] == {"name": "other", "key": "3"}
+    assert t["spec"]["containers"][1]["resources"]["limits"]["memory"] == "3Gi"
+
+
+def test_the_manifest_refuses_bad_input_loudly():
+    mod = _render_module()
+    with pytest.raises(ValueError):
+        mod.render(**{**dict(service="s", sql_connection="c", runtime_sa="a", app_image="i", clam_image="c"),
+                      "secrets": "NOEQUALS", "env_vars": ""})
+    with pytest.raises(ValueError):
+        _sample(secrets="ACOS_ENV=s:latest")      # the same name as a plain env var
+
+
+def test_the_deploy_applies_the_manifest_and_keeps_uploads_scan_required():
+    run = _deploy_script()
+    assert "render_service.py" in run and "gcloud run services replace service.yaml" in run
+    assert "--container=" not in run, "flag-built containers kept the unnamed original container"
+    assert "roles/run.invoker" in run, "the site is public; the invoker binding is not in the manifest"
+    assert "ACOS_CLAMD_HOST=127.0.0.1" in run and "ACOS_CLAMD_PORT=3310" in run
+    assert "ACOS_UPLOAD_SCAN" not in run, "the deploy must not opt out of scanning; production defaults to required"
+    wf = WORKFLOW.read_text(encoding="utf-8")
+    assert '_CLAM_IMAGE="${AR_IMAGE%/*}/clamav"' in wf
+    build = (WORKFLOW.parents[2] / "deploy" / "gcp" / "cloudbuild.yaml").read_text(encoding="utf-8")
+    assert "_CLAM_IMAGE" in build and "deploy/gcp/clamav" in build
+    dockerfile = (WORKFLOW.parents[2] / "deploy" / "gcp" / "clamav" / "Dockerfile").read_text(encoding="utf-8")
+    assert re.search(r"^FROM clamav/clamav:\d+\.\d+\.\d+$", dockerfile, re.M), "pin the ClamAV image tag"

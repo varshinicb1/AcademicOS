@@ -3,6 +3,8 @@ import 'package:gap/gap.dart';
 
 import '../../../data/datasources/api/curriculum_api.dart';
 import '../../shared/widgets/common_widgets.dart';
+import '../../workspace/grade_label.dart';
+import '../../workspace/strings.dart';
 
 /// The days that run differently, on the principal's Calendar & Setup tab
 /// (v3 audit N-3-19): a half day, an exam window, or a weekly off made a
@@ -65,10 +67,10 @@ class _CalendarDaysCardState extends State<CalendarDaysCard> {
 
   /// The sentence to show before sending, or null when the form is fit to send.
   String? _check(String label, String date, String end) {
-    if (label.isEmpty) return 'Give the day a name, such as "PTM" or "Half-yearly exams".';
-    if (!_isDate(date)) return 'Enter the date as YYYY-MM-DD.';
-    if (end.isNotEmpty && !_isDate(end)) return 'Enter the last day as YYYY-MM-DD, or leave it empty.';
-    if (end.isNotEmpty && end.compareTo(date) < 0) return 'The last day is before the first.';
+    if (label.isEmpty) return tr('Give the day a name, such as "PTM" or "Half-yearly exams".');
+    if (!_isDate(date)) return tr('Enter the date as YYYY-MM-DD.');
+    if (end.isNotEmpty && !_isDate(end)) return tr('Enter the last day as YYYY-MM-DD, or leave it empty.');
+    if (end.isNotEmpty && end.compareTo(date) < 0) return tr('The last day is before the first.');
     return null;
   }
 
@@ -96,7 +98,7 @@ class _CalendarDaysCardState extends State<CalendarDaysCard> {
         timetableWeekday: _kind == 'working_day' ? _weekday : null,
       );
       final change = h.planChange;
-      widget.onMessage('"$label" added (${h.describe}).${change.isEmpty ? '' : ' $change'}');
+      widget.onMessage(trf('"{label}" added ({describe}).{n}', {'label': label, 'describe': h.describe, 'n': change.isEmpty ? '' : ' $change'}));
       _label.clear();
       _end.clear();
       widget.onChanged?.call();
@@ -127,9 +129,9 @@ class _CalendarDaysCardState extends State<CalendarDaysCard> {
         keyboardType: TextInputType.datetime,
         decoration: InputDecoration(
           labelText: label,
-          hintText: 'YYYY-MM-DD',
+          hintText: tr('YYYY-MM-DD'),
           suffixIcon: IconButton(
-            tooltip: 'Choose $label',
+            tooltip: trf('Choose {label}', {'label': label}),
             icon: const Icon(Icons.event),
             onPressed: _busy ? null : () => _pick(c),
           ),
@@ -137,12 +139,9 @@ class _CalendarDaysCardState extends State<CalendarDaysCard> {
       );
 
   String get _help => switch (_kind) {
-        'half_day' => 'Only the periods up to the last one are held. The later periods need no cover, and '
-            'lessons planned in them move to the next period.',
-        'exam_window' => 'Teaching stops for the classes chosen (every class when none is). The school stays '
-            'open; lessons planned in the window move after it.',
-        _ => 'A weekly off or an off Saturday becomes a working day that runs one weekday\'s timetable. '
-            'Lessons come forward into it.',
+        'half_day' => tr('Only the periods up to the last one are held. The later periods need no cover, and lessons planned in them move to the next period.'),
+        'exam_window' => tr('Teaching stops for the classes chosen (every class when none is). The school stays open; lessons planned in the window move after it.'),
+        _ => tr("A weekly off or an off Saturday becomes a working day that runs one weekday's timetable. Lessons come forward into it."),
       };
 
   @override
@@ -154,14 +153,14 @@ class _CalendarDaysCardState extends State<CalendarDaysCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Half days, exam windows and working days',
+          Text(tr('Half days, exam windows and working days'),
               style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
           const Gap(8),
           Wrap(spacing: 8, runSpacing: 8, children: [
             for (final e in _kinds.entries)
               ChoiceChip(
                 key: ValueKey('day-kind-${e.key}'),
-                label: Text(e.value),
+                label: Text(tr(e.value)),
                 selected: _kind == e.key,
                 onSelected: _busy ? null : (_) => setState(() => _kind = e.key),
               ),
@@ -173,13 +172,13 @@ class _CalendarDaysCardState extends State<CalendarDaysCard> {
             key: const ValueKey('day-label'),
             controller: _label,
             decoration: InputDecoration(
-                labelText: _kind == 'exam_window' ? 'Name (e.g. Half-yearly exams)' : 'Name (e.g. PTM)'),
+                labelText: _kind == 'exam_window' ? tr('Name (e.g. Half-yearly exams)') : tr('Name (e.g. PTM)')),
           ),
           const Gap(8),
-          _dateField(_kind == 'working_day' ? 'Date' : 'First day', _date, const ValueKey('day-date')),
+          _dateField(_kind == 'working_day' ? tr('Date') : tr('First day'), _date, const ValueKey('day-date')),
           if (_kind != 'working_day') ...[
             const Gap(8),
-            _dateField('Last day (optional)', _end, const ValueKey('day-end')),
+            _dateField(tr('Last day (optional)'), _end, const ValueKey('day-end')),
           ],
           const Gap(8),
           if (_kind == 'half_day')
@@ -187,34 +186,34 @@ class _CalendarDaysCardState extends State<CalendarDaysCard> {
               key: const ValueKey('day-last-period'),
               initialValue: _lastPeriod,
               isExpanded: true,
-              decoration: const InputDecoration(labelText: 'Last period held'),
-              items: [for (var p = 1; p <= 10; p++) DropdownMenuItem(value: p, child: Text('Period $p'))],
+              decoration: InputDecoration(labelText: tr('Last period held')),
+              items: [for (var p = 1; p <= 10; p++) DropdownMenuItem(value: p, child: Text(trf('Period {p}', {'p': p})))],
               onChanged: _busy ? null : (v) => setState(() => _lastPeriod = v ?? _lastPeriod),
             ),
           if (_kind == 'exam_window') ...[
-            Text('Classes', style: theme.textTheme.bodyMedium),
+            Text(tr('Classes'), style: theme.textTheme.bodyMedium),
             const Gap(4),
             if (widget.grades.isEmpty)
-              Text('No classes this year yet: the window will stop every class.', style: muted)
+              Text(tr('No classes this year yet: the window will stop every class.'), style: muted)
             else
               Wrap(spacing: 8, runSpacing: 8, children: [
                 for (final g in widget.grades)
                   FilterChip(
                     key: ValueKey('day-grade-$g'),
-                    label: Text('Class $g'),
+                    label: Text(gradeLabel(g)),
                     selected: _grades.contains(g),
                     onSelected: _busy ? null : (on) => setState(() => on ? _grades.add(g) : _grades.remove(g)),
                   ),
               ]),
             const Gap(4),
-            Text(_grades.isEmpty ? 'None chosen: every class.' : '', style: muted),
+            Text(_grades.isEmpty ? tr('None chosen: every class.') : '', style: muted),
           ],
           if (_kind == 'working_day')
             DropdownButtonFormField<int>(
               key: const ValueKey('day-weekday'),
               initialValue: _weekday,
               isExpanded: true,
-              decoration: const InputDecoration(labelText: 'Runs the timetable of'),
+              decoration: InputDecoration(labelText: tr('Runs the timetable of')),
               items: [
                 for (var d = 0; d < 6; d++) DropdownMenuItem(value: d, child: Text(HolidayInfo.weekdayNames[d])),
               ],
@@ -232,7 +231,7 @@ class _CalendarDaysCardState extends State<CalendarDaysCard> {
             icon: _busy
                 ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                 : const Icon(Icons.add_circle_outline),
-            label: Text('Add ${_kinds[_kind]!.toLowerCase()}'),
+            label: Text(trf('Add {toLowerCase}', {'toLowerCase': tr(_kinds[_kind]!).toLowerCase()})),
           ),
         ],
       ),

@@ -228,6 +228,8 @@ API_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("POST", "/api/v1/curriculum/macro/calendar-import/apply"),
     ("GET", "/api/v1/curriculum/syllabus/progress"),
     ("PUT", "/api/v1/curriculum/syllabus/progress"),
+    ("POST", "/api/v1/curriculum/syllabus/progress/batch"),
+    ("GET", "/api/v1/curriculum/syllabus/coverage-overview"),
     ("POST", "/api/v1/curriculum/syllabus/recalculate"),
     ("GET", "/api/v1/curriculum/syllabus/class-tracker"),
     ("GET", "/api/v1/curriculum/syllabus/locks"),
@@ -272,11 +274,43 @@ API_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("GET", "/api/v1/my-practice"),
     ("GET", "/api/v1/my-practice/{practice_id}"),
     ("POST", "/api/v1/my-practice/{practice_id}/submit"),
+    ("POST", "/api/v1/my-tutor/ask"),
+    ("GET", "/api/v1/my-tutor"),
+    ("GET", "/api/v1/tutor/exchanges"),
     ("GET", "/api/v1/sections/{section_id}/progress"),
     ("POST", "/api/v1/auth/code/request"),
     ("POST", "/api/v1/auth/code/verify"),
     ("GET", "/api/v1/pilot-agreement"),
     ("POST", "/api/v1/pilot-agreement/accept"),
+    ("GET", "/api/v1/fees/upi-settings"),
+    ("PUT", "/api/v1/fees/upi-settings"),
+    ("GET", "/api/v1/children/{student_id}/fees/upi"),
+    ("POST", "/api/v1/children/{student_id}/fees/upi-intents"),
+    ("POST", "/api/v1/children/{student_id}/fees/upi-intents/{intent_id}/paid"),
+    ("GET", "/api/v1/fees/upi-intents"),
+    ("POST", "/api/v1/fees/upi-intents/{intent_id}/confirm"),
+    ("POST", "/api/v1/fees/upi-intents/{intent_id}/reject"),
+    ("POST", "/api/v1/documents"),
+    ("GET", "/api/v1/documents"),
+    ("GET", "/api/v1/documents/{document_id}/pdf"),
+    ("POST", "/api/v1/documents/{document_id}/revoke"),
+    ("GET", "/api/v1/verify/{code}"),
+    ("GET", "/api/v1/hpc/framework"),
+    ("PUT", "/api/v1/hpc/framework/{stage}"),
+    ("GET", "/api/v1/hpc/sections/{section_id}"),
+    ("PUT", "/api/v1/hpc/sections/{section_id}/entries"),
+    ("PUT", "/api/v1/hpc/students/{student_id}/mine"),
+    ("GET", "/api/v1/hpc/students/{student_id}"),
+    ("GET", "/api/v1/privacy/inventory"),
+    ("GET", "/api/v1/privacy/requests"),
+    ("POST", "/api/v1/privacy/requests"),
+    ("POST", "/api/v1/privacy/requests/{request_id}/resolve"),
+    ("GET", "/api/v1/privacy/breaches"),
+    ("POST", "/api/v1/privacy/breaches"),
+    ("POST", "/api/v1/privacy/breaches/{breach_id}/steps"),
+    ("POST", "/api/v1/privacy/breaches/{breach_id}/close"),
+    ("GET", "/api/v1/readiness"),
+    ("GET", "/api/v1/readiness/export"),
     ("GET", "/api/v1/auth/providers"),
     ("GET", "/api/v1/qbank/coverage-map"),
     ("GET", "/api/v1/qbank/review-queue"),
@@ -340,9 +374,52 @@ API_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("GET", "/api/v1/fees/payments/{payment_id}/receipt"),
     ("GET", "/api/v1/children/{student_id}/fees/receipts/{payment_id}"),
     ("GET", "/api/v1/my-fees/receipts/{payment_id}"),
+    ("GET", "/api/v1/fees/report/export"),
+    ("PATCH", "/api/v1/fees/heads/{head_id}"),
+    ("PUT", "/api/v1/fees/master"),
+    ("POST", "/api/v1/fees/students/{student_id}/heads"),
+    ("POST", "/api/v1/fees/rollover"),
+    ("GET", "/api/v1/payroll/staff"),
+    ("POST", "/api/v1/payroll/staff"),
+    ("PATCH", "/api/v1/payroll/staff/{staff_id}"),
+    ("GET", "/api/v1/payroll/months"),
+    ("GET", "/api/v1/payroll/months/export"),
+    ("POST", "/api/v1/payroll/months"),
+    ("POST", "/api/v1/payroll/months/copy"),
+    ("PATCH", "/api/v1/payroll/months/{payroll_id}"),
+    ("POST", "/api/v1/payroll/months/{payroll_id}/approve"),
+    ("POST", "/api/v1/payroll/months/{payroll_id}/reopen"),
+    ("POST", "/api/v1/payroll/months/{payroll_id}/pay"),
+    ("POST", "/api/v1/payroll/months/{payroll_id}/reverse"),
+    ("GET", "/api/v1/payroll/months/{payroll_id}/events"),
+    ("GET", "/api/v1/payroll/summary"),
+    ("GET", "/api/v1/my-payslips"),
     ("POST", "/api/v1/admin/import/{kind}"),
     ("GET", "/api/v1/admin/import/{kind}/template"),
     ("GET", "/api/v1/admin/export/{kind}"),
+    # ONB-1/ONB-2 onboarding wizard and upload harness (operations/onboarding_routes.py).
+    ("POST", "/api/v1/admin/holidays/national"),
+    ("POST", "/api/v1/auth/phone/request"),
+    ("POST", "/api/v1/auth/phone/verify"),
+    ("POST", "/api/v1/admin/students/{student_id}/reset-pin"),
+    ("GET", "/api/v1/admin/students/profiles"),
+    ("GET", "/api/v1/admin/students/{student_id}/profile"),
+    ("PUT", "/api/v1/admin/students/{student_id}/profile"),
+    ("GET", "/api/v1/admin/onboarding"),
+    ("PUT", "/api/v1/admin/onboarding/sections/{section}"),
+    ("POST", "/api/v1/admin/onboarding/setup"),
+    ("POST", "/api/v1/admin/onboarding/items/{key}/skip"),
+    ("POST", "/api/v1/admin/onboarding/launch"),
+    ("GET", "/api/v1/admin/onboarding/kinds"),
+    ("GET", "/api/v1/admin/onboarding/templates/{kind}"),
+    ("POST", "/api/v1/admin/onboarding/uploads"),
+    ("GET", "/api/v1/admin/onboarding/uploads"),
+    ("GET", "/api/v1/admin/onboarding/uploads/{upload_id}"),
+    ("POST", "/api/v1/admin/onboarding/uploads/{upload_id}/preview"),
+    ("POST", "/api/v1/admin/onboarding/uploads/{upload_id}/apply"),
+    ("GET", "/api/v1/admin/onboarding/uploads/{upload_id}/errors.csv"),
+    ("GET", "/api/v1/admin/onboarding/uploads/{upload_id}/file"),
+    ("DELETE", "/api/v1/admin/onboarding/uploads/{upload_id}"),
     ("POST", "/api/v1/api-keys"),
     ("GET", "/api/v1/api-keys"),
     ("DELETE", "/api/v1/api-keys/{key_id}"),
@@ -361,6 +438,7 @@ API_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("POST", "/api/v1/owner/active-school"),
     ("DELETE", "/api/v1/owner/active-school"),
     ("GET", "/api/v1/owner/overview"),
+    ("GET", "/api/v1/owner/usage"),
     ("POST", "/api/v1/owner/register"),
     ("POST", "/api/v1/assessments/{assessment_id}/review-request"),
     ("POST", "/api/v1/assessments/{assessment_id}/review-decision"),
@@ -651,6 +729,8 @@ AUTH_FIRST_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("POST", "/api/v1/curriculum/macro/calendar-import/apply"),
     ("GET", "/api/v1/curriculum/syllabus/progress"),
     ("PUT", "/api/v1/curriculum/syllabus/progress"),
+    ("POST", "/api/v1/curriculum/syllabus/progress/batch"),
+    ("GET", "/api/v1/curriculum/syllabus/coverage-overview"),
     ("POST", "/api/v1/curriculum/syllabus/recalculate"),
     ("GET", "/api/v1/curriculum/syllabus/class-tracker"),
     ("GET", "/api/v1/curriculum/syllabus/locks"),
@@ -677,6 +757,35 @@ AUTH_FIRST_ROUTES: frozenset[tuple[str, str]] = frozenset({
     # The Phase 1 pilot agreement (authenticates first).
     ("GET", "/api/v1/pilot-agreement"),
     ("POST", "/api/v1/pilot-agreement/accept"),
+    ("GET", "/api/v1/fees/upi-settings"),
+    ("PUT", "/api/v1/fees/upi-settings"),
+    ("GET", "/api/v1/children/{student_id}/fees/upi"),
+    ("POST", "/api/v1/children/{student_id}/fees/upi-intents"),
+    ("POST", "/api/v1/children/{student_id}/fees/upi-intents/{intent_id}/paid"),
+    ("GET", "/api/v1/fees/upi-intents"),
+    ("POST", "/api/v1/fees/upi-intents/{intent_id}/confirm"),
+    ("POST", "/api/v1/fees/upi-intents/{intent_id}/reject"),
+    ("POST", "/api/v1/documents"),
+    ("GET", "/api/v1/documents"),
+    ("GET", "/api/v1/documents/{document_id}/pdf"),
+    ("POST", "/api/v1/documents/{document_id}/revoke"),
+    ("GET", "/api/v1/verify/{code}"),
+    ("GET", "/api/v1/hpc/framework"),
+    ("PUT", "/api/v1/hpc/framework/{stage}"),
+    ("GET", "/api/v1/hpc/sections/{section_id}"),
+    ("PUT", "/api/v1/hpc/sections/{section_id}/entries"),
+    ("PUT", "/api/v1/hpc/students/{student_id}/mine"),
+    ("GET", "/api/v1/hpc/students/{student_id}"),
+    ("GET", "/api/v1/privacy/inventory"),
+    ("GET", "/api/v1/privacy/requests"),
+    ("POST", "/api/v1/privacy/requests"),
+    ("POST", "/api/v1/privacy/requests/{request_id}/resolve"),
+    ("GET", "/api/v1/privacy/breaches"),
+    ("POST", "/api/v1/privacy/breaches"),
+    ("POST", "/api/v1/privacy/breaches/{breach_id}/steps"),
+    ("POST", "/api/v1/privacy/breaches/{breach_id}/close"),
+    ("GET", "/api/v1/readiness"),
+    ("GET", "/api/v1/readiness/export"),
     ("GET", "/api/v1/staff"),
     ("GET", "/api/v1/dashboard/summary"),
     ("GET", "/api/v1/dashboard/term"),
@@ -698,6 +807,9 @@ AUTH_FIRST_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("GET", "/api/v1/my-practice"),
     ("GET", "/api/v1/my-practice/{practice_id}"),
     ("POST", "/api/v1/my-practice/{practice_id}/submit"),
+    ("POST", "/api/v1/my-tutor/ask"),
+    ("GET", "/api/v1/my-tutor"),
+    ("GET", "/api/v1/tutor/exchanges"),
     ("GET", "/api/v1/sections/{section_id}/progress"),
     ("GET", "/api/v1/homework/suggestion"),
     ("POST", "/api/v1/homework"),
@@ -757,9 +869,52 @@ AUTH_FIRST_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("GET", "/api/v1/fees/payments/{payment_id}/receipt"),
     ("GET", "/api/v1/children/{student_id}/fees/receipts/{payment_id}"),
     ("GET", "/api/v1/my-fees/receipts/{payment_id}"),
+    ("GET", "/api/v1/fees/report/export"),
+    ("PATCH", "/api/v1/fees/heads/{head_id}"),
+    ("PUT", "/api/v1/fees/master"),
+    ("POST", "/api/v1/fees/students/{student_id}/heads"),
+    ("POST", "/api/v1/fees/rollover"),
+    ("GET", "/api/v1/payroll/staff"),
+    ("POST", "/api/v1/payroll/staff"),
+    ("PATCH", "/api/v1/payroll/staff/{staff_id}"),
+    ("GET", "/api/v1/payroll/months"),
+    ("GET", "/api/v1/payroll/months/export"),
+    ("POST", "/api/v1/payroll/months"),
+    ("POST", "/api/v1/payroll/months/copy"),
+    ("PATCH", "/api/v1/payroll/months/{payroll_id}"),
+    ("POST", "/api/v1/payroll/months/{payroll_id}/approve"),
+    ("POST", "/api/v1/payroll/months/{payroll_id}/reopen"),
+    ("POST", "/api/v1/payroll/months/{payroll_id}/pay"),
+    ("POST", "/api/v1/payroll/months/{payroll_id}/reverse"),
+    ("GET", "/api/v1/payroll/months/{payroll_id}/events"),
+    ("GET", "/api/v1/payroll/summary"),
+    ("GET", "/api/v1/my-payslips"),
     ("POST", "/api/v1/admin/import/{kind}"),
     ("GET", "/api/v1/admin/import/{kind}/template"),
     ("GET", "/api/v1/admin/export/{kind}"),
+    # ONB-1/ONB-2 onboarding wizard and upload harness (operations/onboarding_routes.py).
+    ("POST", "/api/v1/admin/holidays/national"),
+    ("POST", "/api/v1/auth/phone/request"),
+    ("POST", "/api/v1/auth/phone/verify"),
+    ("POST", "/api/v1/admin/students/{student_id}/reset-pin"),
+    ("GET", "/api/v1/admin/students/profiles"),
+    ("GET", "/api/v1/admin/students/{student_id}/profile"),
+    ("PUT", "/api/v1/admin/students/{student_id}/profile"),
+    ("GET", "/api/v1/admin/onboarding"),
+    ("PUT", "/api/v1/admin/onboarding/sections/{section}"),
+    ("POST", "/api/v1/admin/onboarding/setup"),
+    ("POST", "/api/v1/admin/onboarding/items/{key}/skip"),
+    ("POST", "/api/v1/admin/onboarding/launch"),
+    ("GET", "/api/v1/admin/onboarding/kinds"),
+    ("GET", "/api/v1/admin/onboarding/templates/{kind}"),
+    ("POST", "/api/v1/admin/onboarding/uploads"),
+    ("GET", "/api/v1/admin/onboarding/uploads"),
+    ("GET", "/api/v1/admin/onboarding/uploads/{upload_id}"),
+    ("POST", "/api/v1/admin/onboarding/uploads/{upload_id}/preview"),
+    ("POST", "/api/v1/admin/onboarding/uploads/{upload_id}/apply"),
+    ("GET", "/api/v1/admin/onboarding/uploads/{upload_id}/errors.csv"),
+    ("GET", "/api/v1/admin/onboarding/uploads/{upload_id}/file"),
+    ("DELETE", "/api/v1/admin/onboarding/uploads/{upload_id}"),
     ("POST", "/api/v1/api-keys"),
     ("GET", "/api/v1/api-keys"),
     ("DELETE", "/api/v1/api-keys/{key_id}"),
@@ -778,6 +933,7 @@ AUTH_FIRST_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("POST", "/api/v1/owner/active-school"),
     ("DELETE", "/api/v1/owner/active-school"),
     ("GET", "/api/v1/owner/overview"),
+    ("GET", "/api/v1/owner/usage"),
     ("POST", "/api/v1/assessments/{assessment_id}/review-request"),
     ("POST", "/api/v1/assessments/{assessment_id}/review-decision"),
     ("GET", "/api/v1/assessments/{assessment_id}/reviews"),
@@ -1029,6 +1185,18 @@ def _valid_body_for(method: str, path: str) -> dict:
     if path in ("/api/v1/curriculum/academic-years/{academic_year_id}/terms",
                 "/api/v1/curriculum/terms/{term_id}"):  # POST / PUT
         return {"name": "Term 1", "startDate": "2026-04-01", "endDate": "2026-09-30"}
+    if path == "/api/v1/privacy/requests":
+        return {"kind": "access", "requesterRole": "parent"}
+    if path == "/api/v1/privacy/requests/{request_id}/resolve":
+        return {"outcome": "done", "outcomeNote": "sent the summary"}
+    if path == "/api/v1/privacy/breaches":
+        return {"kind": "data_leak"}
+    if path == "/api/v1/privacy/breaches/{breach_id}/steps":
+        return {"step": "cert_in_reported"}
+    if path == "/api/v1/auth/phone/request":
+        return {"phone": "9876543210"}
+    if path == "/api/v1/auth/phone/verify":
+        return {"phone": "9876543210", "code": "123456"}
     if path == "/api/v1/auth/code/request":
         return {"email": "a@example.com"}
     if path == "/api/v1/auth/code/verify":
@@ -1203,7 +1371,27 @@ def test_canonical_route_inventory_matches_live_app():
     # the reviewed entries).
     # MS-9..MS-17 subtopic sign-off (read, write), one-click recalculation, the class
     # syllabus tracker, and exam syllabus scopes (list, read, draft, edit, lock, unlock).
-    assert len(API_ROUTES) == 405
+    # ONB-1/ONB-2: the onboarding wizard (overview, save a step, set up, skip, launch) and the
+    # upload harness (kinds, template, send, list, read, preview, apply, rows to fix, a stored
+    # document, remove): 15.
+    # ONB-4: a student's office record (list, read, save): 3.
+    # ONB-5: parent sign-in by phone (request, verify) and a student PIN reset: 3.
+    # ONB-6: fixed-date national holidays in one press: 1.
+    # PAY-1 staff records and payroll: staff (list, add, change), a month (list, export, prepare, copy, edit,
+    # approve, reopen, pay, reverse, history), the summary tile and a staff member's own payslips: 15.
+    # ERP-2 fees: correct a fee, the class fee master, a charge for one student, carrying dues into a new year, the detailed fee report: 5.
+    # MS-13/MS-12: offline sign-offs replayed in one batch, and the principal's coverage overview: 2.
+    # COMP-1: the data inventory, the DPDP request register (list, record, resolve) and the breach clock
+    # (list, record, a notice step, close): 8.
+    # UDISE-1: the readiness review and its prep sheet: 2.
+    # HPC-1: the Holistic Progress Card (framework read and replace, a class's sheet and its entries, the
+    # student's and family's own view, the card): 6.
+    # DOC-1: verifiable documents (issue, list, pdf, revoke) and the public verify: 5.
+    # FEE-UPI-1: the school's UPI address (read, set), a parent's payment and claim, the office's list, confirm and
+    # reject: 7. FAM-1: a parent's view of whether UPI is on and their child's payments: 1.
+    # TUT-1: the grounded AI tutor (a student asks, a student reads their own, staff read the doubts): 3.
+    # NET-1: the network usage report for an owner account (1).
+    assert len(API_ROUTES) == 482
 
 
 def test_docs_routes_present():

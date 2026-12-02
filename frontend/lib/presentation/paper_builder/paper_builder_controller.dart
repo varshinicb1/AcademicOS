@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../../core/constants/release_scope.dart';
 import '../../data/datasources/api/api_error.dart';
 import '../../data/datasources/api/paper_builder_api.dart';
+import '../workspace/strings.dart';
 import '../../data/datasources/api/pillar_api.dart' show ChapterEntry;
 import '../../domain/repositories/requests.dart' show GeneratedPaper, GeneratedQuestion;
 import 'builder_memory.dart';
@@ -509,7 +510,7 @@ class PaperBuilderController extends ChangeNotifier {
   List<(String, List<ChapterEntry>)> get chaptersByUnit {
     final out = <(String, List<ChapterEntry>)>[];
     for (final c in chapters) {
-      final unit = c.unitName ?? 'Chapters';
+      final unit = c.unitName ?? tr('Chapters');
       if (out.isEmpty || out.last.$1 != unit) out.add((unit, []));
       out.last.$2.add(c);
     }

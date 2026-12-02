@@ -1,4 +1,5 @@
 import '../../core/local_engine/local_store.dart';
+import 'strings_hi_review.dart';
 
 /// English and Hindi for the School pages and the phone apps (TA-9, SA).
 ///
@@ -7,14 +8,53 @@ import '../../core/local_engine/local_store.dart';
 /// own), set from the School page's language button.
 const _key = 'ui_language';
 
-bool get uiHindi {
+/// The code of the language the screens are shown in: `en`, `hi`, or one registered with [registerUiLanguage].
+String get uiLanguageCode {
   try {
-    return LocalStore.instance.box.get(_key) == 'hi';
+    final c = LocalStore.instance.box.get(_key);
+    return c is String && c.isNotEmpty ? c : 'en';
   } catch (_) {
     // not-a-failure: before the local store opens (tests, first frame) the language is English
-    return false;
+    return 'en';
   }
 }
+
+bool get uiHindi => uiLanguageCode == 'hi';
+
+/// A language beyond English and Hindi (LANG-1). The app ships none yet: a language is added by a native reader's
+/// reviewed table, never by machine alone, and until then English shows. [reviewed] false means the table is
+/// machine-translated and the language picker says so.
+class UiLanguage {
+  final String code;
+  final String englishName;
+  final String nativeName;
+  final bool reviewed;
+  final Map<String, String> table;
+  const UiLanguage({required this.code, required this.englishName, required this.nativeName, required this.table,
+      this.reviewed = false});
+}
+
+final Map<String, UiLanguage> _registered = {};
+
+/// Make [lang] pickable and used by [tr]. `en` and `hi` are built in and cannot be replaced.
+void registerUiLanguage(UiLanguage lang) {
+  if (lang.code == 'en' || lang.code == 'hi') {
+    throw ArgumentError('en and hi are built in');
+  }
+  _registered[lang.code] = lang;
+}
+
+/// For tests: forget every registered language.
+void clearRegisteredUiLanguages() => _registered.clear();
+
+/// The choices the language picker lists, code to label: English, Hindi, then each registered language with a note
+/// when its words have not been reviewed by a native reader.
+Map<String, String> uiLanguageChoices() => {
+      'en': 'English',
+      'hi': 'हिन्दी (Hindi)',
+      for (final l in _registered.values)
+        l.code: l.reviewed ? '${l.nativeName} (${l.englishName})' : '${l.nativeName} (${l.englishName}, not yet reviewed)',
+    };
 
 void setUiLanguage(String code) => LocalStore.instance.box.put(_key, code);
 
@@ -24,10 +64,17 @@ void setUiLanguage(String code) => LocalStore.instance.box.put(_key, code);
 /// (QA S-16). Both now change the one setting above and say the same.
 const hindiCoverage = 'Hindi covers the phone apps\' screens: the School page and its tiles, Today, My day, '
     'My week, homework, practice, progress, leave and cover, the inbox, the family pages, the Papers list, marks, '
-    'paper reviews, exams, report cards, import and staff permissions. The side menu, the paper builder, the '
-    'timetable, lesson plans, periods owed, the term report and Settings stay in English for now.';
+    'paper reviews, exams, report cards, import and staff permissions, and the school admin console, Settings, '
+    'the paper builder, the Guide and the setup wizard. The side menu, the timetable, lesson plans, periods owed '
+    'and the term report stay in English for now.';
 
-String tr(String en) => uiHindi ? (_hi[en] ?? en) : en;
+String tr(String en) {
+  final code = uiLanguageCode;
+  if (code == 'en') return en;
+  if (code == 'hi') return _hi[en] ?? hiMachineTranslated[en] ?? en;
+  // A registered language, or a code nothing registered (a stale setting): the English text, never a blank.
+  return _registered[code]?.table[en] ?? en;
+}
 
 /// [tr] for a sentence that carries values: the English is a template with
 /// `{name}` placeholders, translated whole and then filled. Joining fragments
@@ -40,9 +87,109 @@ String trf(String en, Map<String, Object?> args) {
 }
 
 /// Whether [en] has a Hindi entry: the coverage test reads it (R-B5).
-bool hasHindi(String en) => _hi.containsKey(en);
+bool hasHindi(String en) => _hi.containsKey(en) || hiMachineTranslated.containsKey(en);
 
 const _hi = <String, String>{
+  // ONB-1 / ONB-2 the school onboarding wizard and its upload panels. The questions' own labels come from
+  // the server in English; the screen around them is translated here.
+  'Add the {n} rows that are fine': 'ठीक वाली {n} पंक्तियाँ जोड़ें',
+  'Add {n} rows': '{n} पंक्तियाँ जोड़ें',
+  'Added: {n} rows in all.': 'जोड़ी गईं: कुल {n} पंक्तियाँ।',
+  'Adding to your school': 'आपके स्कूल में जोड़ा जा रहा है',
+  'Adds the year, terms, classes, sections, calendar and bell. Safe to press again: it adds only what is missing and changes nothing you already have.': 'सत्र, टर्म, कक्षाएँ, सेक्शन, कैलेंडर और घंटी जोड़ता है। दोबारा दबाना सुरक्षित है: केवल जो कमी है वही जुड़ता है, जो पहले से है वह नहीं बदलता।',
+  'Back': 'पीछे',
+  'Bring back': 'वापस लाएँ',
+  'CSV template': 'CSV टेम्पलेट',
+  'Checked for unsafe content': 'असुरक्षित सामग्री के लिए जाँची गई',
+  'Checking your file': 'आपकी फ़ाइल जाँची जा रही है',
+  'Choose a file to keep': 'रखने के लिए फ़ाइल चुनें',
+  'Choose a file': 'फ़ाइल चुनें',
+  'Add national holidays': 'राष्ट्रीय छुट्टियाँ जोड़ें',
+  'Adding': 'जोड़ रहे हैं',
+  'Adds Republic Day, Independence Day, Gandhi Jayanti and Christmas for your year. Safe to press again.': 'आपके वर्ष में गणतंत्र दिवस, स्वतंत्रता दिवस, गांधी जयंती और क्रिसमस जोड़ता है। दोबारा दबाना सुरक्षित है।',
+  'Adm': 'प्रवेश',
+  'Admission number': 'प्रवेश संख्या',
+  'Bus': 'बस',
+  'Copied': 'कॉपी हो गया',
+  'Copy': 'कॉपी करें',
+  'Date of birth': 'जन्म तिथि',
+  "Father's name": 'पिता का नाम',
+  'Female': 'महिला',
+  'Gender': 'लिंग',
+  'Give each student their slip. The PIN is shown only now; if it is lost, issue a new one from Student records.': 'हर छात्र को उसकी पर्ची दें। PIN केवल अभी दिखता है; खो जाए तो छात्र रिकॉर्ड से नया जारी करें।',
+  'Go to setup': 'सेटअप पर जाएँ',
+  'Issue a new PIN': 'नया PIN जारी करें',
+  'Issue a new PIN?': 'नया PIN जारी करें?',
+  'Male': 'पुरुष',
+  "Mother's name": 'माता का नाम',
+  'National holidays': 'राष्ट्रीय छुट्टियाँ',
+  'No student records yet.': 'अभी कोई छात्र रिकॉर्ड नहीं है।',
+  'Not given': 'नहीं दिया',
+  'Parent mobile': 'अभिभावक का मोबाइल',
+  'Parents sign in with a code sent to this number.': 'अभिभावक इस नंबर पर भेजे कोड से साइन इन करते हैं।',
+  'QR code for signing in': 'साइन इन के लिए QR कोड',
+  'Search by name, admission number or mobile': 'नाम, प्रवेश संख्या या मोबाइल से खोजें',
+  'Sign-in name': 'साइन-इन नाम',
+  'Sign-in slips': 'साइन-इन पर्चियाँ',
+  'Student records': 'छात्र रिकॉर्ड',
+  'The old PIN stops working and the student is signed out everywhere. The new PIN is shown once.': 'पुराना PIN काम करना बंद कर देता है और छात्र हर जगह से साइन आउट हो जाता है। नया PIN एक बार दिखता है।',
+  'This student signs in with a PIN, not an email.': 'यह छात्र ईमेल से नहीं, PIN से साइन इन करता है।',
+  'Upload your students on the setup page; their admission numbers, parents and mobiles are read from the same file.': 'सेटअप पेज पर अपने छात्र अपलोड करें; उनकी प्रवेश संख्या, अभिभावक और मोबाइल उसी फ़ाइल से पढ़े जाते हैं।',
+  'Uses the school bus': 'स्कूल बस का उपयोग करता है',
+  'Studying': 'पढ़ रहा है',
+  'Left': 'छोड़ा',
+  'Transferred': 'स्थानांतरित',
+  'Passed out': 'उत्तीर्ण होकर गया',
+  'Copy the invite list': 'निमंत्रण सूची कॉपी करें',
+  '{n} logins and invites were made. A PIN login works at once; an invite waits until the person accepts.': '{n} लॉगिन और निमंत्रण बने। PIN लॉगिन तुरंत काम करता है; निमंत्रण तब तक रुका रहता है जब तक व्यक्ति स्वीकार न करे।',
+  'Do these first': 'पहले ये करें',
+  'Done: {n} rows added.': 'हो गया: {n} पंक्तियाँ जोड़ी गईं।',
+  'Download the rows to fix': 'सुधारने वाली पंक्तियाँ डाउनलोड करें',
+  'Download': 'डाउनलोड',
+  'Everything in this file is already in your school.': 'इस फ़ाइल की हर चीज़ पहले से आपके स्कूल में है।',
+  'Finish the items marked * to go live.': 'शुरू करने के लिए * वाली बातें पूरी करें।',
+  'Fix the rows in the file you download, then choose it again. Rows already added are not added twice.': 'डाउनलोड की फ़ाइल में पंक्तियाँ सुधारें, फिर उसे दोबारा चुनें। जो पंक्तियाँ जुड़ चुकी हैं वे दोबारा नहीं जुड़तीं।',
+  'Go live': 'स्कूल शुरू करें',
+  'How we read your file': 'हमने आपकी फ़ाइल कैसे पढ़ी',
+  'Invite list copied': 'निमंत्रण सूची कॉपी हो गई',
+  'Kept': 'रखी गई',
+  'Make my school from these answers': 'इन उत्तरों से मेरा स्कूल बनाएँ',
+  'Must be done': 'ज़रूरी',
+  'Not done yet': 'अभी नहीं हुआ',
+  'Only the first rows are shown. The whole file is checked.': 'केवल पहली कुछ पंक्तियाँ दिखाई गई हैं। पूरी फ़ाइल जाँची गई है।',
+  'Open this screen': 'यह स्क्रीन खोलें',
+  'Optional': 'वैकल्पिक',
+  'Our team does these': 'ये हमारी टीम करती है',
+  'Reading your file': 'आपकी फ़ाइल पढ़ी जा रही है',
+  'Recommended': 'सुझाया गया',
+  'Remove this file': 'यह फ़ाइल हटाएँ',
+  'Removing the file': 'फ़ाइल हटाई जा रही है',
+  'Row {n}: {cells}': 'पंक्ति {n}: {cells}',
+  'Saving': 'सहेजा जा रहा है',
+  'Send each person their code yourself, by phone or in person. The codes are shown only now.': 'हर व्यक्ति को उसका कोड फ़ोन पर या सामने जाकर खुद दें। कोड केवल अभी दिखाए गए हैं।',
+  'Set aside': 'अलग रखा',
+  'Set aside for now': 'अभी के लिए छोड़ें',
+  'Set up my school': 'मेरा स्कूल तैयार करें',
+  'Set up your school': 'अपना स्कूल तैयार करें',
+  'Setting up': 'तैयार किया जा रहा है',
+  'Some answers need another look.': 'कुछ उत्तर दोबारा देखने होंगे।',
+  'Step {n} of {total}: {title}': 'चरण {n} / {total}: {title}',
+  'This file waited too long and was deleted. Choose it again.': 'यह फ़ाइल बहुत देर पड़ी रही और हटा दी गई। इसे दोबारा चुनें।',
+  'Virus scanned': 'वायरस के लिए स्कैन की गई',
+  'Waiting on our team': 'हमारी टीम का इंतज़ार',
+  'What this step needs': 'इस चरण को क्या चाहिए',
+  'You sent this exact file before; this is where it stands now.': 'आपने यही फ़ाइल पहले भेजी थी; अभी उसकी यह स्थिति है।',
+  'Your school went live on {date}. You can keep finishing the items below.': 'आपका स्कूल {date} को शुरू हुआ। नीचे की बातें आप पूरी करते रह सकते हैं।',
+  '{e} rows need fixing before they can be added.': 'जोड़ने से पहले {e} पंक्तियाँ सुधारनी हैं।',
+  '{n} added, {e} still to fix.': '{n} जुड़ीं, {e} अभी सुधारनी हैं।',
+  '{n} already there': '{n} पहले से हैं',
+  '{n} invites were made. Nobody has an account until they accept.': '{n} निमंत्रण बने। स्वीकार करने तक किसी का खाता नहीं बनता।',
+  '{n} rows added. Some still need you.': '{n} पंक्तियाँ जुड़ीं। कुछ पर अभी आपकी ज़रूरत है।',
+  '{n} rows have a problem. Choose the file again to see them and download the rows to fix.': '{n} पंक्तियों में समस्या है। उन्हें देखने और सुधारने के लिए फ़ाइल दोबारा चुनें।',
+  '{n} rows ready to add.': '{n} पंक्तियाँ जोड़ने के लिए तैयार हैं।',
+  '{n} to add': '{n} जोड़नी हैं',
+  '{n} to fix': '{n} सुधारनी हैं',
+  '{n}% ready': '{n}% तैयार',
   // ATT-1 student attendance.
   'Absent': 'अनुपस्थित',
   'Attendance': 'उपस्थिति',
@@ -1022,6 +1169,23 @@ const _hi = <String, String>{
       'प्रधानाचार्य से इसका संस्करण चुनने को कहें; फिर इसका पाठ्यक्रम यहाँ दिखेगा।',
   'Try again': 'फिर से कोशिश करें',
   'Reload': 'फिर से लोड करें',
+  'Syllabus coverage': 'पाठ्यक्रम की प्रगति',
+  'What every class has been taught, against the plan': 'हर कक्षा में अब तक क्या पढ़ाया गया, योजना के मुकाबले',
+  'Every class and subject: what has been taught, the pace against the plan, and whether the year can hold the rest.': 'हर कक्षा और विषय: क्या पढ़ाया गया, योजना के मुकाबले गति, और क्या साल में बाकी समा पाएगा।',
+  '{n} behind': '{n} पीछे',
+  '{n} using their buffer': '{n} अपना अतिरिक्त समय उपयोग कर रहे हैं',
+  '{n} the year cannot hold': '{n} साल में नहीं समा पाएँगे',
+  'Only classes that need attention': 'केवल वे कक्षाएँ जिन पर ध्यान चाहिए',
+  'No classes have a syllabus yet.': 'अभी किसी कक्षा का पाठ्यक्रम नहीं है।',
+  'Set up the year, choose a book for each subject, then sign-offs appear here.': 'वर्ष तैयार करें, हर विषय की पुस्तक चुनें; फिर पूर्णता की प्रविष्टियाँ यहाँ दिखेंगी।',
+  'Every class is on track.': 'हर कक्षा योजना के अनुसार है।',
+  'Class completion against the plan: what was taught, not what a student has mastered.': 'योजना के मुकाबले कक्षा की प्रगति: क्या पढ़ाया गया, विद्यार्थी ने क्या सीखा नहीं।',
+  'Behind': 'पीछे',
+  'Using buffer': 'अतिरिक्त समय में',
+  'No plan yet': 'अभी योजना नहीं',
+  '{done} of {total} subtopics taught ({percent}%)': '{total} में से {done} उपविषय पढ़ाए गए ({percent}%)',
+  'Sign-off': 'पूर्ण होने की प्रविष्टि',
+  'Waiting to send: saved on this phone': 'भेजने की प्रतीक्षा में: इस फ़ोन पर सहेजा गया',
   'Recalculate my plan': 'मेरी योजना फिर से बनाएँ',
   'Recalculate my plan?': 'मेरी योजना फिर से बनाएँ?',
   'Recalculate': 'फिर से बनाएँ',
@@ -1335,7 +1499,10 @@ const _hi = <String, String>{
   'Name': 'नाम',
   'No line has a date in it. Put each date or range on its own line, such as "15 Aug 2026 Independence Day".': 'किसी पंक्ति में तारीख नहीं मिली। हर तारीख या तारीखों की अवधि अलग पंक्ति में लिखें, जैसे "15 Aug 2026 Independence Day"।',
   'Not sure what kind of day this is: check it.': 'पक्का नहीं कि यह किस प्रकार का दिन है: इसे जाँचें।',
-  'Paste the calendar first: one date or range of dates on each line.': 'पहले कैलेंडर चिपकाएँ: हर पंक्ति में एक तारीख या तारीखों की अवधि।',
+  'Paste the calendar first, or choose a PDF or Excel file: one date or range of dates on each line.': 'पहले कैलेंडर चिपकाएँ, या कोई PDF या Excel फ़ाइल चुनें: हर पंक्ति में एक तारीख या तारीखों की अवधि।',
+  'Academic year': 'शैक्षणिक वर्ष',
+  'Choose a PDF or Excel file': 'PDF या Excel फ़ाइल चुनें',
+  'That file is too large. Send only the calendar pages, at most 6 MB for a PDF or 2 MB for an Excel file.': 'यह फ़ाइल बहुत बड़ी है। केवल कैलेंडर के पन्ने भेजें: PDF अधिकतम 6 MB, Excel अधिकतम 2 MB।',
   'Paste the school\'s calendar, one date or range of dates on each line. You check every entry before anything is added.': 'स्कूल का कैलेंडर चिपकाएँ, हर पंक्ति में एक तारीख या तारीखों की अवधि। कुछ भी जोड़ने से पहले आप हर प्रविष्टि जाँचते हैं।',
   'Public holiday': 'सार्वजनिक छुट्टी',
   'Read a calendar': 'कैलेंडर पढ़ें',
@@ -1347,4 +1514,102 @@ const _hi = <String, String>{
   'Tick the entries to add. Change a name or kind that is wrong. To change a date, fix the line and read it again.': 'जोड़ने वाली प्रविष्टियों पर निशान लगाएँ। गलत नाम या प्रकार बदलें। तारीख बदलनी हो तो पंक्ति ठीक करके फिर से पढ़ें।',
   '{n} days are on the calendar.': '{n} दिन कैलेंडर पर हैं।',
   '{n} entries are added. Lessons on a closed day move, and the people affected are told.': '{n} प्रविष्टियाँ जोड़ी जाती हैं। बंद दिन के पाठ आगे खिसकते हैं, और प्रभावित लोगों को बताया जाता है।',
+  'Actions': 'कार्रवाई',
+  'Add a staff member': 'कर्मचारी जोड़ें',
+  'Add the classes and sections first, then set their fees here.': 'पहले कक्षाएँ और सेक्शन जोड़ें, फिर यहाँ उनका शुल्क तय करें।',
+  'Add the first member of staff.': 'पहला कर्मचारी जोड़ें।',
+  'Add the new academic year first. Dues are carried from the old year into it.': 'पहले नया शैक्षणिक वर्ष जोड़ें। बकाया पुराने वर्ष से इसमें आगे ले जाया जाता है।',
+  'Add your staff on the Staff tab, then prepare their pay here.': 'कर्मचारी टैब में अपना स्टाफ जोड़ें, फिर यहाँ उनका वेतन तैयार करें।',
+  'Allowances': 'भत्ते',
+  'Basic pay': 'मूल वेतन',
+  'Cancel this payment': 'यह भुगतान रद्द करें',
+  'Card': 'कार्ड',
+  'Carried {amount} for {n} students.': '{n} विद्यार्थियों का {amount} आगे ले जाया गया।',
+  'Carry dues from': 'बकाया कहाँ से लाएँ',
+  'Carry dues over': 'बकाया आगे ले जाएँ',
+  'Carry these dues over': 'यह बकाया आगे ले जाएँ',
+  'Charge this student': 'इस विद्यार्थी पर शुल्क लगाएँ',
+  'Choose last year and the date the carried dues fall due.': 'पिछला वर्ष और आगे लाए बकाये की देय तारीख चुनें।',
+  'Choose the due date these fees fall due on.': 'इन शुल्कों की देय तारीख चुनें।',
+  'Copy last month': 'पिछले महीने की नकल',
+  'Deductions': 'कटौतियाँ',
+  'Department': 'विभाग',
+  'Designation': 'पद',
+  'Each fee is charged to every student of the class. Transport is charged only to students who use it.': 'हर शुल्क कक्षा के हर विद्यार्थी पर लगता है। परिवहन केवल उन पर लगता है जो उसका उपयोग करते हैं।',
+  'Earlier month': 'पिछला महीना',
+  'Edit the draft': 'मसौदा बदलें',
+  'Edited': 'बदला गया',
+  'Enter at least one fee for one class.': 'कम से कम एक कक्षा का एक शुल्क भरें।',
+  'Enter the basic pay, and rupees as numbers.': 'मूल वेतन भरें, और रुपये अंकों में लिखें।',
+  'Everyone': 'सब',
+  'Fee master': 'शुल्क तालिका',
+  'Fee master, dues carried over, fee report': 'शुल्क तालिका, आगे लाया बकाया, शुल्क रिपोर्ट',
+  'Fee report': 'शुल्क रिपोर्ट',
+  'Fee set-up': 'शुल्क व्यवस्था',
+  'Fee set-up and reports': 'शुल्क व्यवस्था और रिपोर्ट',
+  'Give the charge a name, an amount in rupees and a due date.': 'शुल्क का नाम, रुपयों में राशि और देय तारीख दें।',
+  'Give the staff id and the name.': 'कर्मचारी आईडी और नाम दें।',
+  'How it was paid': 'भुगतान कैसे हुआ',
+  'Into': 'किसमें',
+  'Later month': 'अगला महीना',
+  'Mark as left': 'छोड़ चुके के रूप में दर्ज करें',
+  'Mark as paid': 'भुगतान दर्ज करें',
+  'Monthly pay': 'मासिक वेतन',
+  'No classes yet': 'अभी कोई कक्षा नहीं',
+  'No pay prepared yet': 'अभी वेतन तैयार नहीं',
+  'No staff yet': 'अभी कोई कर्मचारी नहीं',
+  'Note (optional)': 'टिप्पणी (वैकल्पिक)',
+  'Nothing paid yet': 'अभी कुछ जमा नहीं',
+  'Nursery': 'नर्सरी',
+  'One row for each student: last year\'s due, this year\'s fees, concession, paid, still due and the last payment.': 'हर विद्यार्थी की एक पंक्ति: पिछले वर्ष का बकाया, इस वर्ष का शुल्क, रियायत, जमा, बाकी और आख़िरी भुगतान।',
+  'Only one year so far': 'अभी केवल एक वर्ष',
+  'Paid in full': 'पूरा जमा',
+  'Payroll': 'वेतन',
+  'Phone': 'फ़ोन',
+  'Prepare pay': 'वेतन तैयार करें',
+  'Prepared': 'तैयार किया',
+  'Reference (bank transaction, cheque number)': 'संदर्भ (बैंक लेनदेन, चेक नंबर)',
+  'Rejoined': 'फिर से जुड़े',
+  'Remarks (optional)': 'टिप्पणी (वैकल्पिक)',
+  'Run this before you promote students. Promotion moves each student into the new class, and their old class is then no longer known.': 'विद्यार्थियों को अगली कक्षा में भेजने से पहले इसे चलाएँ। पदोन्नति हर विद्यार्थी को नई कक्षा में ले जाती है, और उसके बाद पुरानी कक्षा पता नहीं रहती।',
+  'Save fees': 'शुल्क सहेजें',
+  'Saved the fees of {n} classes.': '{n} कक्षाओं का शुल्क सहेजा गया।',
+  'Say why this payment is cancelled.': 'बताएँ यह भुगतान क्यों रद्द है।',
+  'Send back to draft': 'मसौदे में लौटाएँ',
+  'Sent back to draft': 'मसौदे में लौटाया',
+  'Show': 'दिखाएँ',
+  'Staff': 'कर्मचारी',
+  'Staff id': 'कर्मचारी आईडी',
+  'Staff pay: prepare, approve, pay': 'कर्मचारियों का वेतन: तैयार करें, मंज़ूर करें, चुकाएँ',
+  'Still to pay': 'अभी देना बाकी',
+  'The deductions are more than the pay.': 'कटौतियाँ वेतन से अधिक हैं।',
+  'The month stays on the record, marked cancelled. A new row can be prepared for it afterwards.': 'महीना रिकॉर्ड में रद्द के निशान के साथ रहता है। बाद में उसकी नई पंक्ति तैयार की जा सकती है।',
+  'The report is downloaded.': 'रिपोर्ट डाउनलोड हो गई।',
+  'This month costs': 'इस महीने का ख़र्च',
+  'To add many at once, upload the staff list in Set up your school.': 'एक साथ कई जोड़ने के लिए "अपना स्कूल सेट करें" में स्टाफ सूची अपलोड करें।',
+  'Transport': 'परिवहन',
+  'Tuition': 'ट्यूशन',
+  'What for, e.g. Lost library book': 'किसलिए, जैसे खोई हुई पुस्तकालय की किताब',
+  'You prepare and pay staff': 'आप स्टाफ का वेतन तैयार करते और चुकाते हैं',
+  'enter rupees as a number, or leave it empty.': 'रुपये अंकों में लिखें, या खाली छोड़ें।',
+  '{n} drafted from last month, {k} left as they were.': 'पिछले महीने से {n} का मसौदा बना, {k} जैसे थे वैसे रहे।',
+  '{n} of {m} staff have pay prepared.': '{m} में से {n} कर्मचारियों का वेतन तैयार है।',
+  '{n} students owe {amount} from last year, to be carried now.': '{n} विद्यार्थियों पर पिछले वर्ष का {amount} बाकी है, जो अभी आगे ले जाया जाएगा।',
+  '{n} were carried before and are left as they are.': '{n} पहले आगे ले जाए जा चुके हैं और वैसे ही रहते हैं।',
+  'January': 'जनवरी',
+  'February': 'फ़रवरी',
+  'March': 'मार्च',
+  'April': 'अप्रैल',
+  'June': 'जून',
+  'July': 'जुलाई',
+  'August': 'अगस्त',
+  'September': 'सितंबर',
+  'October': 'अक्टूबर',
+  'November': 'नवंबर',
+  'December': 'दिसंबर',
+  'My payslips': 'मेरी वेतन पर्चियाँ',
+  'Your pay, month by month': 'आपका वेतन, महीने के हिसाब से',
+  'No payslips yet': 'अभी कोई वेतन पर्ची नहीं',
+  'Your pay appears here once the school has paid a month.': 'स्कूल द्वारा किसी महीने का वेतन चुकाने पर वह यहाँ दिखेगा।',
+  'Net pay': 'शुद्ध वेतन',
 };

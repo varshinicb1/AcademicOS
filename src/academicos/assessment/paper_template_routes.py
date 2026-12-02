@@ -109,6 +109,9 @@ class AvailabilityRequest(Camel):
     # The same switch generation takes, so the check can show what borrowing
     # would fill -- availability is generation run dry, not an estimate.
     fill_from_outside_scope: bool = False
+    # MS-9: check the paper for an exam whose syllabus the school locked, exactly as generation will
+    # build it (the lock's chapters, nothing borrowed from outside), before any paper is made.
+    syllabus_lock_id: Optional[str] = Field(None, max_length=80)
 
 
 class GenerateFromTemplateRequest(Camel):
@@ -398,6 +401,15 @@ def template_availability(
     if req.scope is not None:
         _checked_scope(req.scope)
     template = _load(template_id, current)
+    if req.syllabus_lock_id is not None:
+        from ..curriculum.syllabus_routes import locked_paper_scope
+        if req.scope is not None:
+            raise HTTPException(422, "a check from a locked syllabus takes its chapters from the lock; leave scope out")
+        if req.fill_from_outside_scope:
+            raise HTTPException(422, "a paper from a locked syllabus cannot borrow questions from outside it")
+        chapters, _label = locked_paper_scope(current.school_id, req.syllabus_lock_id,
+                                              grade=template.grade, subject=template.subject)
+        req = req.model_copy(update={"scope": TemplateScope(chapter_ids=chapters)})
     # The repeats generation will avoid, so the check says the same as the
     # paper it previews ("1 question repeats your recent papers").
     report, _ = _plan(template, req.scope,

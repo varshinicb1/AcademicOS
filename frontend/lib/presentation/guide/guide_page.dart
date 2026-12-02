@@ -5,6 +5,7 @@ import '../shared/user_progress.dart';
 import '../shared/widgets/common_widgets.dart';
 import '../shared/widgets/shell.dart';
 import 'guide_content.dart';
+import '../workspace/strings.dart';
 
 /// Where the Guide lives. Under /school with the other workspace pages; the
 /// side navigation lists it on its own row, above Settings.
@@ -27,7 +28,7 @@ class GuideButton extends StatelessWidget {
     if (!guideAvailableFor(signedInRole()) || GoRouter.maybeOf(context) == null) return const SizedBox.shrink();
     return IconButton(
       key: const ValueKey('guide-button'),
-      tooltip: 'Guide',
+      tooltip: tr('Guide'),
       icon: const Icon(Icons.help_outline),
       onPressed: () => context.go(guidePath),
     );
@@ -65,7 +66,7 @@ class _GuidePageState extends State<GuidePage> {
     final who = widget.role ?? signedInRole();
     final jobs = guideJobsFor(who);
     return Scaffold(
-      appBar: destinationAppBar(context, title: const Text('Guide'), guide: false),
+      appBar: destinationAppBar(context, title: Text(tr('Guide')), guide: false),
       body: ValueListenableBuilder<Map<String, Object?>>(
         valueListenable: UserProgress.items,
         builder: (context, _, __) {
@@ -78,25 +79,24 @@ class _GuidePageState extends State<GuidePage> {
                   constraints: const BoxConstraints(maxWidth: 760),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     if (jobs.isEmpty)
-                      Text('Sign in to see the guide for your role.', style: theme.textTheme.bodyLarge)
+                      Text(tr('Sign in to see the guide for your role.'), style: theme.textTheme.bodyLarge)
                     else ...[
-                      Text('What a ${guideRoleName(who)} does most', style: theme.textTheme.titleLarge),
+                      Text(trf('What a {who} does most', {'who': tr(guideRoleName(who))}), style: theme.textTheme.titleLarge),
                       const SizedBox(height: 6),
                       Text(
-                        'Open a job to see its steps. Take me there opens the page where you do it. '
-                        'Tick a job when you have done it; your ticks are saved.',
+                        tr('Open a job to see its steps. Take me there opens the page where you do it. Tick a job when you have done it; your ticks are saved.'),
                         style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                       ),
                       if (who == 'principal' || who == 'teacher') ...[
                         const SizedBox(height: 4),
                         Text(
-                          'Pages you use less often are in the menu under More${who == 'principal' ? ' and Setup' : ''}.',
+                          who == 'principal' ? tr('Pages you use less often are in the menu under More and Setup.') : tr('Pages you use less often are in the menu under More.'),
                           style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                         ),
                       ],
                       const SizedBox(height: 12),
                       Semantics(
-                        label: '$done of ${jobs.length} jobs done',
+                        label: trf('{done} of {n} jobs done', {'done': done, 'n': jobs.length}),
                         child: LinearProgressIndicator(
                             key: const ValueKey('guide-progress'), value: done / jobs.length, minHeight: 6,
                             borderRadius: BorderRadius.circular(3)),
@@ -105,8 +105,8 @@ class _GuidePageState extends State<GuidePage> {
                       Text(
                         key: const ValueKey('guide-progress-text'),
                         done == jobs.length
-                            ? 'All ${jobs.length} jobs done'
-                            : '$done of ${jobs.length} jobs done',
+                            ? trf('All {n} jobs done', {'n': jobs.length})
+                            : trf('{done} of {n} jobs done', {'done': done, 'n': jobs.length}),
                         style: theme.textTheme.bodySmall,
                       ),
                       const SizedBox(height: 16),
@@ -139,9 +139,9 @@ class _JobCard extends StatelessWidget {
       child: ExpansionTile(
         key: PageStorageKey('guide-job-${job.id}'),
         leading: Icon(done ? Icons.check_circle : job.icon, color: done ? colors.primary : colors.primary,
-            semanticLabel: done ? 'Done' : null),
-        title: Text(job.title, style: theme.textTheme.titleMedium),
-        subtitle: Text(job.summary, style: theme.textTheme.bodySmall),
+            semanticLabel: done ? tr('Done') : null),
+        title: Text(tr(job.title), style: theme.textTheme.titleMedium),
+        subtitle: Text(tr(job.summary), style: theme.textTheme.bodySmall),
         childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         expandedCrossAxisAlignment: CrossAxisAlignment.start,
         onExpansionChanged: (open) {
@@ -151,21 +151,21 @@ class _JobCard extends StatelessWidget {
           }
         },
         children: [
-          for (var i = 0; i < job.steps.length; i++) _Step(number: i + 1, text: job.steps[i]),
+          for (var i = 0; i < job.steps.length; i++) _Step(number: i + 1, text: tr(job.steps[i])),
           const SizedBox(height: 8),
           FilledButton.icon(
             key: ValueKey('guide-go-${job.id}'),
             onPressed: () => context.go(job.route),
             style: phoneTapTarget(context),
             icon: const Icon(Icons.arrow_forward),
-            label: const Text('Take me there'),
+            label: Text(tr('Take me there')),
           ),
           CheckboxListTile(
             key: ValueKey('guide-done-${job.id}'),
             contentPadding: EdgeInsets.zero,
             controlAffinity: ListTileControlAffinity.leading,
             value: done,
-            title: const Text('I have done this'),
+            title: Text(tr('I have done this')),
             onChanged: (v) => UserProgress.save(guideDoneKey(job.id), v == true),
           ),
         ],

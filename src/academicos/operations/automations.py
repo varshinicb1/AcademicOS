@@ -487,12 +487,13 @@ def fee_reminders(ops, cs, users, notify, now: datetime) -> int:
         if year is None:
             continue
         grades = {g.id: g.number for g in cs.grades_for_year(year.id)}
+        book = ops.head_book(school, year.id)
         for s in cs.sections_for_year(year.id):
-            heads = [h for h in ops.heads_for_grade(school, year.id, grades.get(s.grade_id))
-                     if h["due_date"] in (soon, yesterday)]
-            if not heads:
-                continue
             for e in cs.enrollments_for_section(s.id):
+                heads = [h for h in book.for_student(grades.get(s.grade_id), e.student_id)
+                         if h["due_date"] in (soon, yesterday)]
+                if not heads:
+                    continue
                 st = statement(heads, ops.payments_of(school, e.student_id),
                                ops.concessions_of(school, e.student_id), today.isoformat())
                 owing = [r for r in st["rows"] if r["balance_paise"] > 0]
@@ -884,6 +885,11 @@ def _homework_photo_reading(ops, cs, users, notify, now: datetime) -> int:
     return homework_photo_reading(ops, cs, users, notify, now)
 
 
+def _parent_monthly_summary(ops, cs, users, notify, now: datetime) -> int:
+    from .parent_summary import parent_monthly_summary
+    return parent_monthly_summary(ops, cs, users, notify, now)
+
+
 # (job, opens at IST hour, period: "day" | "week" | "run", weekday or None, function)
 JOBS: list[tuple[str, int, str, Optional[int], Callable[..., int]]] = [
     ("homework_due_tomorrow", 16, "day", None, homework_due_tomorrow),
@@ -901,6 +907,7 @@ JOBS: list[tuple[str, int, str, Optional[int], Callable[..., int]]] = [
     ("lessons_unmarked", 16, "day", None, lessons_unmarked),
     ("exam_reminders", 17, "day", None, exam_reminders),
     ("term_report", 15, "day", None, term_report),
+    ("parent_monthly_summary", 10, "day", None, _parent_monthly_summary),  # PAR-1: before "deliveries"
     ("period_starting", 7, "run", None, period_starting),
     ("user_digests", 0, "run", None, user_digests),
     ("deliveries", 0, "run", None, deliveries),
@@ -915,7 +922,7 @@ PER_SCHOOL_JOBS = frozenset({
     "homework_due_tomorrow", "homework_overdue", "substitution_escalation", "teacher_daily_digest",
     "principal_weekly_digest", "principal_alerts", "staff_check_in", "marking_due", "exam_reminders",
     "term_report", "period_starting", "lessons_unmarked", "attendance_not_taken", "fee_reminders",
-    "substitution_timeout", "auto_compensate",
+    "substitution_timeout", "auto_compensate", "parent_monthly_summary",
 })
 
 

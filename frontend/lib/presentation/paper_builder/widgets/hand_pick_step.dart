@@ -4,6 +4,7 @@ import '../../../data/datasources/api/api_error.dart';
 import '../../../data/datasources/api/paper_builder_api.dart';
 import '../paper_builder_controller.dart';
 import 'class_subject_step.dart';
+import '../../workspace/strings.dart';
 
 /// Step 3, hand-picked: the class's question bank, filtered by chapter, marks
 /// and words, and the questions picked so far. The paper prints exactly
@@ -82,33 +83,33 @@ class _HandPickStepState extends State<HandPickStep> {
         Row(children: [
           Icon(Icons.checklist, size: 20, color: theme.colorScheme.primary),
           const SizedBox(width: 8),
-          Expanded(child: Text('Pick the questions yourself', style: theme.textTheme.titleSmall)),
+          Expanded(child: Text(tr('Pick the questions yourself'), style: theme.textTheme.titleSmall)),
           TextButton(
             onPressed: () => c.goTo(BuilderStep.template),
             style: TextButton.styleFrom(minimumSize: const Size(64, 44)),
-            child: const Text('Change'),
+            child: Text(tr('Change')),
           ),
         ]),
-        Text('The paper prints exactly the questions you pick, grouped into sections by marks.',
+        Text(tr('The paper prints exactly the questions you pick, grouped into sections by marks.'),
             style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
         const SizedBox(height: 12),
         _Picked(c: c),
         if (c.generateError != null)
           Padding(
             padding: const EdgeInsets.only(top: 8),
-            child: Text('Could not generate: ${c.generateError}',
+            child: Text(trf('Could not generate: {generateError}', {'generateError': c.generateError}),
                 key: const ValueKey('hand-pick-error'), style: TextStyle(color: theme.colorScheme.error)),
           ),
         const SizedBox(height: 16),
-        Text('The question bank', style: theme.textTheme.titleMedium),
+        Text(tr('The question bank'), style: theme.textTheme.titleMedium),
         const SizedBox(height: 4),
         TextField(
           controller: _search,
           textInputAction: TextInputAction.search,
           decoration: InputDecoration(
-            labelText: 'Search the question text',
+            labelText: tr('Search the question text'),
             prefixIcon: const Icon(Icons.search),
-            suffixIcon: IconButton(tooltip: 'Search', icon: const Icon(Icons.arrow_forward), onPressed: _load),
+            suffixIcon: IconButton(tooltip: tr('Search'), icon: const Icon(Icons.arrow_forward), onPressed: _load),
           ),
           onSubmitted: (_) => _load(),
         ),
@@ -117,7 +118,7 @@ class _HandPickStepState extends State<HandPickStep> {
             value: _chapter,
             isExpanded: true,
             items: [
-              const DropdownMenuItem<String?>(value: null, child: Text('All chapters')),
+              DropdownMenuItem<String?>(value: null, child: Text(tr('All chapters'))),
               for (final ch in c.chapters)
                 DropdownMenuItem<String?>(
                   value: ch.chapterId,
@@ -131,7 +132,7 @@ class _HandPickStepState extends State<HandPickStep> {
           ),
         Wrap(spacing: 6, children: [
           ChoiceChip(
-            label: const Text('Any marks'),
+            label: Text(tr('Any marks')),
             selected: _marks == null,
             onSelected: (_) {
               setState(() => _marks = null);
@@ -140,7 +141,7 @@ class _HandPickStepState extends State<HandPickStep> {
           ),
           for (final m in _marksChoices)
             ChoiceChip(
-              label: Text('$m mark${m == 1 ? '' : 's'}'),
+              label: Text(trf('{m} mark{m2}', {'m': m, 'm2': m == 1 ? '' : 's'})),
               selected: _marks == m,
               onSelected: (_) {
                 setState(() => _marks = m);
@@ -153,15 +154,15 @@ class _HandPickStepState extends State<HandPickStep> {
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 16),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Could not search the bank: $_error', style: TextStyle(color: theme.colorScheme.error)),
+              Text(trf('Could not search the bank: {error}', {'error': _error}), style: TextStyle(color: theme.colorScheme.error)),
               if (_errorRetryable)
-                TextButton.icon(onPressed: _load, icon: const Icon(Icons.refresh), label: const Text('Try again')),
+                TextButton.icon(onPressed: _load, icon: const Icon(Icons.refresh), label: Text(tr('Try again'))),
             ]),
           )
         else if (_items != null && items.isEmpty)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 16),
-            child: Text('No question matches. Clear the search, or choose another chapter or marks.'),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            child: Text(tr('No question matches. Clear the search, or choose another chapter or marks.')),
           )
         else
           for (final q in items) _BankTile(c: c, q: q),
@@ -187,9 +188,8 @@ class _Picked extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text(
           c.picked.isEmpty
-              ? 'No question picked yet. Add them from the bank below.'
-              : 'Your paper: ${c.picked.length} question${c.picked.length == 1 ? '' : 's'}, '
-                  '${c.pickedMarks} mark${c.pickedMarks == 1 ? '' : 's'}',
+              ? tr('No question picked yet. Add them from the bank below.')
+              : trf('Your paper: {n} question{n2}, {pickedMarks} mark{pickedMarks2}', {'n': c.picked.length, 'n2': c.picked.length == 1 ? '' : 's', 'pickedMarks': c.pickedMarks, 'pickedMarks2': c.pickedMarks == 1 ? '' : 's'}),
           key: const ValueKey('hand-pick-total'),
           style: theme.textTheme.titleSmall,
         ),
@@ -205,7 +205,7 @@ class _Picked extends StatelessWidget {
             ),
             Padding(padding: const EdgeInsets.only(top: 12), child: Text('[${q.marks}]')),
             IconButton(
-              tooltip: 'Take off the paper',
+              tooltip: tr('Take off the paper'),
               icon: const Icon(Icons.remove_circle_outline),
               onPressed: () => c.removePick(q.id),
             ),
@@ -225,28 +225,28 @@ class _BankTile extends StatelessWidget {
     final theme = Theme.of(context);
     final picked = c.isPicked(q.id);
     final status = picked
-        ? 'On your paper'
+        ? tr('On your paper')
         : q.hasAnswerKey
-            ? 'Has answer key'
-            : "No answer key -- can't be used";
+            ? tr('Has answer key')
+            : tr("No answer key -- can't be used");
     return ListTile(
       key: ValueKey('bank-${q.id}'),
       contentPadding: EdgeInsets.zero,
       minVerticalPadding: 10,
       enabled: q.hasAnswerKey,
       title: Text(q.stem, maxLines: 4, overflow: TextOverflow.ellipsis),
-      subtitle: Text('${q.marks} mark${q.marks == 1 ? '' : 's'} · $status',
+      subtitle: Text(trf('{marks} mark{marks2} · {status}', {'marks': q.marks, 'marks2': q.marks == 1 ? '' : 's', 'status': status}),
           style: TextStyle(color: q.hasAnswerKey ? null : theme.colorScheme.error)),
       trailing: !q.hasAnswerKey
           ? null
           : picked
               ? IconButton(
-                  tooltip: 'Take off the paper',
+                  tooltip: tr('Take off the paper'),
                   icon: Icon(Icons.check_circle, color: theme.colorScheme.primary),
                   onPressed: () => c.removePick(q.id),
                 )
               : IconButton(
-                  tooltip: 'Add to the paper',
+                  tooltip: tr('Add to the paper'),
                   icon: const Icon(Icons.add_circle_outline),
                   onPressed: () => c.addPick(q),
                 ),

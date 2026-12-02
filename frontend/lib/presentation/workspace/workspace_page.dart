@@ -10,6 +10,7 @@ import 'setup_checklist.dart';
 import 'young_home.dart';
 import 'ops_api.dart';
 import 'profiles.dart';
+import '../../core/theme/motion.dart';
 import 'strings.dart';
 import '../shared/widgets/shell.dart';
 
@@ -43,6 +44,7 @@ List<_Tile> _tilesFor(String role, Set<String> caps) {
         (icon: Icons.insights_outlined, title: tr('My progress'), subtitle: tr('Subjects, chapters and what to revise'), path: '/school/my-learning'),
         (icon: Icons.event_note_outlined, title: tr('My exams'), subtitle: tr('Your datesheet'), path: '/school/my-exams'),
         (icon: Icons.grading_outlined, title: tr('My report card'), subtitle: tr('This term\'s marks by subject'), path: '/school/my-report-card'),
+        (icon: Icons.emoji_objects_outlined, title: tr('Progress card'), subtitle: tr('Skills this term, and your own view'), path: '/school/my-hpc'),
         (icon: Icons.how_to_reg_outlined, title: tr('My attendance'), subtitle: tr('Days attended, and days away or late'), path: '/school/my-attendance'),
         (icon: Icons.menu_book_outlined, title: tr('Class syllabus'), subtitle: tr('What your class has been taught, and the exam syllabus'), path: '/school/my-syllabus-progress'),
         (icon: Icons.receipt_long_outlined, title: tr('My fees'), subtitle: tr('What is paid and still to pay'), path: '/school/my-fees'),
@@ -67,11 +69,19 @@ List<_Tile> _tilesFor(String role, Set<String> caps) {
         (icon: Icons.table_chart_outlined, title: tr('Timetable'), subtitle: tr('Allocations, rooms, the bell; generate and publish'), path: '/school/timetable'),
         (icon: Icons.menu_book_outlined, title: tr('Lesson plans'), subtitle: tr("Date each section's lessons from its book and timetable"), path: '/school/lesson-plans'),
         (icon: Icons.date_range_outlined, title: tr('Macro calendar'), subtitle: tr("The year month by month, and each section's plan on it"), path: '/school/macro-calendar'),
+        (icon: Icons.donut_small_outlined, title: tr('Syllabus coverage'), subtitle: tr('What every class has been taught, against the plan'), path: '/school/coverage'),
         (icon: Icons.rule_folder_outlined, title: tr('Exam syllabus'), subtitle: tr('Which chapters each exam covers; lock and publish'), path: '/school/exam-syllabus'),
         (icon: Icons.tune_outlined, title: tr('Planning settings'), subtitle: tr('The week and each subject\'s periods the year plan uses'), path: '/school/planning-settings'),
         (icon: Icons.badge_outlined, title: tr('School profile'), subtitle: tr('The name and logo printed on papers'), path: '/school/school-profile'),
         (icon: Icons.grading_outlined, title: tr('Report cards'), subtitle: tr('A term\'s marks for a section, as a PDF'), path: '/school/report-cards'),
         (icon: Icons.receipt_long_outlined, title: tr('Fees'), subtitle: tr('Fees per class, payments and dues'), path: '/school/fees'),
+        (icon: Icons.table_rows_outlined, title: tr('Fee set-up'), subtitle: tr('Fee master, dues carried over, fee report'), path: '/school/fee-tools'),
+        (icon: Icons.payments_outlined, title: tr('Payroll'), subtitle: tr('Staff pay: prepare, approve, pay'), path: '/school/payroll'),
+        (icon: Icons.privacy_tip_outlined, title: tr('Privacy'), subtitle: tr('Data requests and incidents, with deadlines'), path: '/school/privacy'),
+        (icon: Icons.fact_check_outlined, title: tr('Census and APAAR readiness'), subtitle: tr('What is missing before the forms are filled'), path: '/school/readiness'),
+        (icon: Icons.emoji_objects_outlined, title: tr('Holistic Progress Card'), subtitle: tr('Competencies by student, for the term'), path: '/school/hpc'),
+        (icon: Icons.workspace_premium_outlined, title: tr('Certificates'), subtitle: tr('Bonafide and report cards with a verification code'), path: '/school/documents'),
+        (icon: Icons.qr_code_2_outlined, title: tr('UPI fees'), subtitle: tr('Check payments parents made by UPI'), path: '/school/upi'),
         (icon: Icons.event_note_outlined, title: tr('Exams'), subtitle: tr('Datesheets and invigilation'), path: '/school/exams'),
         (icon: Icons.rate_review_outlined, title: tr('Paper reviews'), subtitle: tr('Papers waiting for review or approval'), path: '/school/reviews'),
         (icon: Icons.upload_file_outlined, title: tr('Import & export'), subtitle: tr('Sections, people, allocations, holidays'), path: '/school/import'),
@@ -101,8 +111,13 @@ List<_Tile> _tilesFor(String role, Set<String> caps) {
           (icon: Icons.library_books_outlined, title: tr('Question bank'), subtitle: tr('Coverage by chapter and topic'), path: '/school/question-bank'),
         if (caps.contains('fees'))
           (icon: Icons.receipt_long_outlined, title: tr('Fees'), subtitle: tr('You record fee payments'), path: '/school/fees'),
+        if (caps.contains('fees'))
+          (icon: Icons.table_rows_outlined, title: tr('Fee set-up'), subtitle: tr('Fee master, dues carried over, fee report'), path: '/school/fee-tools'),
+        if (caps.contains('payroll'))
+          (icon: Icons.payments_outlined, title: tr('Payroll'), subtitle: tr('You prepare and pay staff'), path: '/school/payroll'),
         if (caps.contains('reports'))
           (icon: Icons.assessment_outlined, title: tr('Term report'), subtitle: tr('You manage reports'), path: '/school/term-report'),
+        (icon: Icons.payments_outlined, title: tr('My payslips'), subtitle: tr('Your pay, month by month'), path: '/school/my-pay'),
         (icon: Icons.today_outlined, title: tr('My day'), subtitle: tr('Periods, duties and check-in'), path: '/school/my-day'),
         (icon: Icons.fact_check_outlined, title: tr('Class register'), subtitle: tr("Take today's attendance for your classes"), path: '/school/attendance'),
         (icon: Icons.calendar_view_week_outlined, title: tr('My week'), subtitle: tr('The timetable, with times'), path: '/school/week'),
@@ -194,7 +209,7 @@ class _WorkspacePageState extends State<WorkspacePage> {
             if (uiHindi) {
               ScaffoldMessenger.of(context)
                 ..hideCurrentSnackBar()
-                ..showSnackBar(const SnackBar(content: Text(hindiCoverage)));
+                ..showSnackBar(SnackBar(content: Text(tr(hindiCoverage))));
             }
           },
         ),
@@ -231,7 +246,7 @@ class _WorkspacePageState extends State<WorkspacePage> {
                     // One column is a list, each tile as tall as its words: a
                     // fixed 4.2:1 tile cut a phone's two-line subtitles short.
                     sliver: cols == 1
-                        ? SliverList.list(children: [for (final t in tiles) _tile(context, theme, t)])
+                        ? SliverList.list(children: [for (final (i, t) in tiles.indexed) FadeSlideIn(index: i, child: _tile(context, theme, t))])
                         // A fixed height, not an aspect ratio: at 3:1 a desktop tile was
                         // 160 px tall for two lines of text (2026-10-04).
                         : SliverGrid(
@@ -241,7 +256,7 @@ class _WorkspacePageState extends State<WorkspacePage> {
                               crossAxisSpacing: 12,
                               mainAxisExtent: 116,
                             ),
-                            delegate: SliverChildListDelegate([for (final t in tiles) _tile(context, theme, t)]),
+                            delegate: SliverChildListDelegate([for (final (i, t) in tiles.indexed) FadeSlideIn(index: i, child: _tile(context, theme, t))]),
                           ),
                   ),
                 ]);

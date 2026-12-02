@@ -29,8 +29,20 @@ steps:
     id: push
     args: ['push', '--all-tags', '${_IMAGE}']
 
+  # The ClamAV sidecar (deploy/gcp/clamav, docs/clamav-sidecar.md). Rebuilt every deploy so its
+  # signature database starts current; freshclam keeps it current while an instance lives.
+  - name: gcr.io/cloud-builders/docker
+    id: clamav
+    args: ['build', '--pull', '--tag=${_CLAM_IMAGE}:${_COMMIT_SHA}', '--tag=${_CLAM_IMAGE}:latest', 'deploy/gcp/clamav']
+    waitFor: ['-']
+
+  - name: gcr.io/cloud-builders/docker
+    id: push-clamav
+    args: ['push', '--all-tags', '${_CLAM_IMAGE}']
+
 substitutions:
   _IMAGE: 'REPLACE_WITH_AR_IMAGE'
+  _CLAM_IMAGE: 'REPLACE_WITH_AR_CLAMAV_IMAGE'
   _COMMIT_SHA: 'unknown'
   _BUILT_AT: 'unknown'
 
