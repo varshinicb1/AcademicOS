@@ -155,6 +155,10 @@ CATALOGUE: dict[str, Kind] = {k.key: k for k in (
     Kind("exam_syllabus_published", "The syllabus for an exam", True, False,
          ("Syllabus: {label}", "{subject}: {chapters}."),
          ("पाठ्यक्रम: {label}", "{subject}: {chapters}।")),
+    # MS-18: a day the school lost at short notice (rain, an event) reaches the class, not only the calendar.
+    Kind("school_day_closed", "A school day cancelled", True, False,
+         ("No school on {date}", "{section}: {reason}. Periods that day are not held; the plan has moved on."),
+         ("{date} को विद्यालय बंद", "{section}: {reason}। उस दिन के पीरियड नहीं होंगे; योजना आगे बढ़ा दी गई है।")),
     Kind("homework_due", "Homework due soon", True, False,
          ("Homework due {due}", "{title} is due {due} and is not submitted yet."),
          ("गृहकार्य {due} तक", "{title} {due} तक जमा करना है।")),
