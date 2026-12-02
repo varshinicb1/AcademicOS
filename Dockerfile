@@ -25,8 +25,9 @@ FROM python:3.12-slim
 # fonts-lohit-deva: the Devanagari face pdf.py sets Hindi in (DejaVu has none,
 # so every Hindi paper and key printed as boxes; review 2026-10-04); uharfbuzz
 # (the api extra) shapes it. Startup logs both ("PDF body font: ...").
+# tesseract-ocr + the ocr extra: MS-1 reads a scanned calendar PDF (curriculum/calendar_pdf.py).
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    libgl1 libglib2.0-0 fonts-dejavu-core fonts-lohit-deva \
+    libgl1 libglib2.0-0 fonts-dejavu-core fonts-lohit-deva tesseract-ocr \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
@@ -40,7 +41,7 @@ COPY src/ ./src/
 #   bank is sold as one product with two surfaces (PRD Q5), and an image that
 #   cannot run `python -m academicos.mcp.qbank_server` ships half of it. The
 #   sse/streamable-http transports also need [api]'s uvicorn, which is here.
-RUN pip install --no-cache-dir -e ".[api,mcp,mobile-scan,postgres,gcs]"
+RUN pip install --no-cache-dir -e ".[api,mcp,mobile-scan,postgres,gcs,ocr]"
 
 COPY config/ ./config/
 
