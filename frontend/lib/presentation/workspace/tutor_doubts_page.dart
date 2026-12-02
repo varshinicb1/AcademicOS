@@ -70,9 +70,10 @@ class _TutorDoubtsPageState extends State<TutorDoubtsPage> {
                   ]),
                   const SizedBox(height: 16),
                   if (rows.isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 24),
-                      child: Text(tr('No doubts yet.'), textAlign: TextAlign.center),
+                    EmptyState(
+                      icon: Icons.forum_outlined,
+                      title: tr('No doubts yet.'),
+                      message: tr('When a student asks the tutor something, it shows here.'),
                     ),
                   for (final r in rows) ...[
                     if (r['outcome'] == 'declined_safety')

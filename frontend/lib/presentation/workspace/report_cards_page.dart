@@ -71,7 +71,7 @@ class _StudentReportCardPageState extends State<StudentReportCardPage> {
                 ' · ${tr('Class')} ${c['section']}', style: theme.textTheme.titleSmall),
             if (_error != null) ...[const Gap(8), Text(_error!, style: TextStyle(color: theme.colorScheme.error))],
             const Gap(12),
-            if (subjects.isEmpty) Text(tr('No marks have been entered for this term yet.')),
+            if (subjects.isEmpty) EmptyNote(tr('No marks have been entered for this term yet.'), icon: Icons.grading_outlined),
             for (final s in subjects)
               AppCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [

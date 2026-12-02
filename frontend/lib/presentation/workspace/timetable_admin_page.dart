@@ -185,6 +185,8 @@ class _AllocationsTabState extends State<_AllocationsTab> {
         onChanged: _pick,
       ),
       const Gap(12),
+      if (_future == null)
+        EmptyNote(tr('Choose a section to see who teaches each of its subjects.'), icon: Icons.table_chart_outlined),
       if (_future != null)
         FutureBuilder(
           future: _future,
@@ -194,7 +196,7 @@ class _AllocationsTabState extends State<_AllocationsTab> {
               return ErrorDisplay(message: serverErrorMessage(snap.error!), onRetry: () => _pick(_sectionId));
             }
             final (subjects, allocs) = snap.data!;
-            if (subjects.isEmpty) return Text(tr('This class has no subjects yet.'));
+            if (subjects.isEmpty) return EmptyNote(tr('This class has no subjects yet.'), icon: Icons.menu_book_outlined);
             return Column(children: [
               for (final subj in subjects)
                 _AllocationRow(
@@ -456,7 +458,7 @@ class _GroupsTabState extends State<_GroupsTab> {
               style: theme.textTheme.bodySmall),
           if (_error != null) ...[const Gap(8), _errorText(context, _error!)],
           const Gap(8),
-          if (groups.isEmpty) Text(tr('No groups yet.'), style: theme.textTheme.bodySmall),
+          if (groups.isEmpty) EmptyNote(tr('No groups yet.'), icon: Icons.group_work_outlined),
           for (final g in groups)
             ListTile(
               key: ValueKey('group-${g['id']}'),

@@ -6,6 +6,7 @@ import '../../../core/theme/emergera.dart';
 
 import '../../../core/constants/app_constants.dart';
 import 'package:academicos/core/theme/app_theme.dart';
+import '../../workspace/strings.dart';
 import 'package:academicos/core/theme/motion.dart';
 
 /// The style a main action carries so a thumb can hit it on the phone layout.
@@ -143,24 +144,56 @@ class LoadingIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
+    return Semantics(
+      liveRegion: true,
+      label: message ?? tr('Loading'),
+      child: Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          SizedBox(
+          ExcludeSemantics(child: SizedBox(
             width: size,
             height: size,
             child: CircularProgressIndicator(
               strokeWidth: 3,
               valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).colorScheme.primary),
             ),
-          ),
+          )),
           if (message != null) ...[
             const SizedBox(height: 16),
             Text(message!, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
           ],
         ],
       ),
+    ));
+  }
+}
+
+/// A quiet "nothing here yet" line for a list inside a page, where the
+/// full-page [EmptyState] would be too big. A muted icon and the sentence sit
+/// in a soft panel so an empty list reads as a state, not as a missing piece.
+class EmptyNote extends StatelessWidget {
+  final String message;
+  final IconData icon;
+
+  const EmptyNote(this.message, {super.key, this.icon = Icons.inbox_outlined});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHighest.withValues(alpha: 0.45),
+        borderRadius: BorderRadius.circular(AppConstants.borderRadius),
+      ),
+      child: Row(children: [
+        ExcludeSemantics(child: Icon(icon, size: 20, color: scheme.onSurfaceVariant)),
+        const SizedBox(width: 12),
+        Expanded(child: Text(message, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant))),
+      ]),
     );
   }
 }

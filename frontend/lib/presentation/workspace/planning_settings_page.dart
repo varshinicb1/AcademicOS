@@ -414,7 +414,7 @@ class _PlanningSettingsPageState extends State<PlanningSettingsPage> {
       Text(tr('Periods a week may be a half (0.5 is one period every two weeks). Subjects in the same '
           'alternating group take turns in one timetable subject\'s periods.'), style: theme.textTheme.bodySmall),
       const Gap(8),
-      if (_rows.isEmpty) Text(tr('No subjects yet.'), style: theme.textTheme.bodySmall),
+      if (_rows.isEmpty) EmptyNote(tr('No subjects yet.'), icon: Icons.menu_book_outlined),
       for (var i = 0; i < _rows.length; i++) _subjectRow(context, i),
       Align(
         alignment: Alignment.centerLeft,

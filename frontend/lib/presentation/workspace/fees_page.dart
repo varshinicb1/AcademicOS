@@ -655,7 +655,7 @@ class _FeesAdminPageState extends State<FeesAdminPage> {
                       ]),
                       const SizedBox(height: 12),
                       if (_section != null && _dues == null) const SizedBox(height: 120, child: LoadingIndicator()),
-                      if (_dues != null && _dues!.isEmpty) Text(tr('No students in this class yet.')),
+                      if (_dues != null && _dues!.isEmpty) EmptyNote(tr('No students in this class yet.'), icon: Icons.groups_outlined),
                       for (final d in _dues ?? const <Map<String, dynamic>>[])
                         ListTile(
                           key: ValueKey('dues-${d['studentId']}'),
@@ -883,6 +883,7 @@ class _FeesOverviewViewState extends State<FeesOverviewView> {
         ),
       const SizedBox(height: 16),
       Text(tr('By class'), style: theme.textTheme.titleSmall),
+      if (classes.isEmpty) EmptyNote(tr('No fees have been billed to any class yet.'), icon: Icons.receipt_long_outlined),
       for (final c in classes)
         ListTile(
           dense: true,

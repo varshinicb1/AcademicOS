@@ -40,7 +40,7 @@ class MacroMonthGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (months.isEmpty) return Text(tr('No periods are planned in any month yet.'));
+    if (months.isEmpty) return EmptyNote(tr('No periods are planned in any month yet.'), icon: Icons.calendar_month_outlined);
     return LayoutBuilder(builder: (context, c) {
       final width = c.maxWidth >= 900 ? (c.maxWidth - 12) / 2 : c.maxWidth;
       return Wrap(spacing: 12, runSpacing: 12, children: [

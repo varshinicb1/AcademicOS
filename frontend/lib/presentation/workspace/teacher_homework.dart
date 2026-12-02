@@ -388,7 +388,6 @@ class _TeacherHomeworkDetailPageState extends State<TeacherHomeworkDetailPage> {
     if (hw == null) {
       return Scaffold(appBar: AppBar(), body: _error != null ? ErrorDisplay(message: _error!) : const LoadingIndicator());
     }
-    final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(hw['title']), actions: [
         if (hw['status'] == 'draft') TextButton(onPressed: () => _act('publish'), child: Text(tr('Publish'))),
@@ -429,7 +428,7 @@ class _TeacherHomeworkDetailPageState extends State<TeacherHomeworkDetailPage> {
               ]),
           ]),
         ),
-        if (_rows.isEmpty) Text(tr('No students in these sections yet.'), style: theme.textTheme.bodySmall),
+        if (_rows.isEmpty) EmptyNote(tr('No students in these sections yet.'), icon: Icons.groups_outlined),
       ]),
     );
   }

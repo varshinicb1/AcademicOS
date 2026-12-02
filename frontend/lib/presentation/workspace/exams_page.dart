@@ -335,7 +335,7 @@ class _ExamDetailPageState extends State<ExamDetailPage> {
         SectionHeader(title: tr('Datesheet'),
             subtitle: trf('{start} to {end}', {'start': readableDate(e['startDate']), 'end': readableDate(e['endDate'])}),
             action: OutlinedButton.icon(onPressed: _addPaper, icon: const Icon(Icons.add), label: Text(tr('Paper')))),
-        if (papers.isEmpty) Text(tr('No papers yet.'), style: theme.textTheme.bodySmall),
+        if (papers.isEmpty) EmptyNote(tr('No papers yet.'), icon: Icons.description_outlined),
         for (final p in papers)
           ListTile(dense: true, title: Text(trf('Class {grade} · {subject}', {'grade': p['grade'], 'subject': p['subjectName']})),
               subtitle: Text('${p['date']} · ${p['startTime']}-${p['endTime']}')),
