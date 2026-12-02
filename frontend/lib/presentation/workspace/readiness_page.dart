@@ -7,6 +7,7 @@ import '../../data/datasources/api/api_error.dart';
 import '../shared/widgets/common_widgets.dart';
 import '../shared/widgets/shell.dart';
 import 'ops_api.dart';
+import 'inline_message.dart';
 import 'strings.dart';
 
 /// How ready each class's records are for the census (UDISE+) and for APAAR IDs: what is missing,
@@ -93,7 +94,7 @@ class _ReadinessPageState extends State<ReadinessPage> {
         ),
       ]),
       if (_note != null)
-        Padding(padding: const EdgeInsets.only(top: 12), child: Text(_note!, key: const ValueKey('readiness-note'))),
+        Padding(padding: const EdgeInsets.only(top: 12), child: InlineMessage(_note!, key: const ValueKey('readiness-note'))),
       const SizedBox(height: 24),
       Text(tr('By class'), style: theme.textTheme.titleMedium),
       const SizedBox(height: 8),

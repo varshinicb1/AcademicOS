@@ -45,6 +45,8 @@ import '../../presentation/workspace/fees_page.dart';
 import '../../presentation/workspace/payroll_page.dart';
 import '../../presentation/workspace/privacy_page.dart';
 import '../../presentation/workspace/hpc_page.dart';
+import '../../presentation/workspace/hpc_card_page.dart';
+import '../../presentation/workspace/verify_page.dart';
 import '../../presentation/workspace/documents_page.dart';
 import '../../presentation/workspace/upi_page.dart';
 import '../../presentation/workspace/readiness_page.dart';
@@ -56,6 +58,8 @@ import '../../presentation/workspace/family_page.dart';
 import '../../presentation/workspace/inbox_page.dart';
 import '../../presentation/workspace/marks_page.dart';
 import '../../presentation/workspace/practice_page.dart';
+import '../../presentation/workspace/tutor_page.dart';
+import '../../presentation/workspace/tutor_doubts_page.dart';
 import '../../presentation/workspace/student_pages.dart';
 import '../../presentation/workspace/student_today_page.dart';
 import '../../presentation/workspace/teacher_homework.dart';
@@ -113,6 +117,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             signInName: state.uri.queryParameters['u'],
             pin: state.uri.queryParameters['p']),
       ),
+      // DOC-1: check a certificate's printed code; open to anyone, signed in or not.
+      GoRoute(path: '/verify', builder: (context, state) => const VerifyPage()),
+      GoRoute(path: '/verify/:code', builder: (context, state) => VerifyPage(code: state.pathParameters['code'])),
       ShellRoute(
         // The teacher and student app builds get a phone shell (app_mode.dart).
         // GuideWelcome greets a person the first time they sign in here. On
@@ -345,6 +352,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(path: 'report-cards', builder: (context, state) => const ReportCardsPage()),
               GoRoute(path: 'my-report-card', builder: (context, state) =>
                   StudentReportCardPage(studentId: CurrentSession.userId, name: CurrentSession.name)),
+              GoRoute(path: 'my-hpc', builder: (context, state) =>
+                  HpcCardPage(studentId: CurrentSession.userId, name: CurrentSession.name)),
               GoRoute(path: 'today', builder: (context, state) => const StudentTodayPage()),
               GoRoute(path: 'week', builder: (context, state) => const WeekPage()),
               GoRoute(path: 'class-progress', builder: (context, state) => const ClassProgressPage()),
@@ -375,6 +384,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(path: 'term-report', builder: (context, state) => const TermReportPage()),
               // The Guide: each role's common jobs, step by step (guide_page.dart).
               GoRoute(path: 'guide', builder: (context, state) => const GuidePage()),
+              // TUT-1: the grounded AI tutor, and the teacher's view of what students asked it.
+              GoRoute(path: 'tutor', builder: (context, state) => const TutorPage()),
+              GoRoute(path: 'tutor-doubts',
+                  builder: (context, state) => TutorDoubtsPage(flaggedOnly: state.uri.queryParameters['flagged'] == '1')),
               GoRoute(path: 'practice/:id',
                   builder: (context, state) => PracticePage(practiceId: state.pathParameters['id']!)),
               GoRoute(path: 'marks/:paperId',
@@ -524,6 +537,8 @@ String? authRedirect(String location,
     {required bool signedIn, required bool offlineBuild}) {
   if (offlineBuild) return null;
   final isPublic = location == '/login' ||
+      location == '/verify' ||
+      location.startsWith('/verify/') ||
       location == '/settings/login' ||
       location.startsWith('/settings/legal/');
   if (!signedIn) return isPublic ? null : '/login';
@@ -548,11 +563,13 @@ const _replacedPages = {
 /// for them, so opening one showed a screen of errors with no way to tell why.
 const _studentPages = [
   '/school/today', '/school/week', '/school/my-homework', '/school/my-learning', '/school/my-exams',
-  '/school/my-report-card', '/school/inbox', '/school/guide', '/school/practice', '/practice', '/settings',
+  '/school/my-report-card', '/school/my-hpc', '/school/inbox', '/school/guide', '/school/practice', '/practice', '/settings',
   // Every page of a student's menu: the guard sent Attendance and Syllabus back home.
   '/school/my-attendance', '/school/my-syllabus-progress',
   // The My fees tile (FEE-1); the guard sent it back home.
   '/school/my-fees',
+  // TUT-1: Ask the tutor opens from the student's progress page.
+  '/school/tutor',
 ];
 const _parentPages = [
   '/school/family', '/school/inbox', '/school/guide', '/school/my-exams', '/school/my-homework', '/settings',
@@ -575,6 +592,8 @@ String? pageForRole(String location, {required String role, required bool offlin
   final base = location.split('?').first;
   final replaced = _replacedPages[base];
   if (replaced != null) return replaced;
+  // DOC-1: anyone may check a certificate's code, whatever their role.
+  if (_under(base, '/verify')) return null;
   switch (role) {
     case 'student':
       if (base == '/home' || base == '/school' || base == '/login') return null;
