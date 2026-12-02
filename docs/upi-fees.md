@@ -19,6 +19,7 @@ Code: `operations/upi.py`, `upi_routes.py`, `integrations/payments.py`; tests: `
 - **No gateway.** The owner has not chosen one (decision log: no online payments until then). `integrations/payments.py`
   defines `PaymentGateway` and a `NullGateway`; a chosen gateway's adapter would verify its signed webhook and confirm an
   intent as the office does. That needs the owner's contract and credentials, and a compliance review.
-- The parent screen, a QR image and the office queue screen are not built (backend only).
+- A QR image is not built. The office screen (`/school/upi`) and the parent's Fees tab (`GET /api/v1/children/{id}/fees/upi`
+  says whether UPI is on and lists the child's payments) are built; the parent sees a Pay by UPI button only when the school has switched UPI on.
 - Whether collecting through a school's own UPI address needs anything of the school beyond its bank account: the
   school's bank and counsel, not this product.

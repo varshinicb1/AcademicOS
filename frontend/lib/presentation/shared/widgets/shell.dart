@@ -173,6 +173,7 @@ List<NavSection> navSectionsFor(String role, {Set<String> grants = const {}}) {
           _item(Icons.restore_outlined, Icons.restore, 'Periods owed', '/school/periods-owed'),
           _item(Icons.assignment_turned_in_outlined, Icons.assignment_turned_in, 'Homework', '/school/homework'),
           _item(Icons.trending_up_outlined, Icons.trending_up, 'Class progress', '/school/class-progress'),
+          _item(Icons.question_answer_outlined, Icons.question_answer, 'Student doubts', '/school/tutor-doubts'),
           _item(Icons.fact_check_outlined, Icons.fact_check, 'Class register', '/school/attendance'),
           _item(Icons.forum_outlined, Icons.forum, 'Messages', '/school/messages'),
           _item(Icons.library_books_outlined, Icons.library_books, 'Question bank', '/school/question-bank'),
@@ -257,6 +258,7 @@ List<NavSection> navSectionsFor(String role, {Set<String> grants = const {}}) {
           _item(Icons.rate_review_outlined, Icons.rate_review, 'Paper reviews', '/school/reviews'),
           _item(Icons.event_available_outlined, Icons.event_available, 'Exam duties', '/school/my-exams'),
           _item(Icons.payments_outlined, Icons.payments, 'My payslips', '/school/my-pay'),
+          _item(Icons.question_answer_outlined, Icons.question_answer, 'Student doubts', '/school/tutor-doubts'),
         ]),
         // What the principal handed this teacher: open until they fold it.
         if (admin.isNotEmpty) _group('Admin', admin, open: true),

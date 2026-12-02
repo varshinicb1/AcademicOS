@@ -175,6 +175,10 @@ CATALOGUE: dict[str, Kind] = {k.key: k for k in (
     Kind("child_monthly_summary", "Your child's monthly progress", True, False,
          ("{student}: progress for {month}", "{detail}"),
          ("{student}: {month} की प्रगति", "{detail}")),
+    # TUT-1: a student's message to the AI tutor suggested they may be in danger; the principal hears at once.
+    Kind("tutor_safety_flag", "A student may need support", True, False,
+         ("{student} may need support", "A message to the AI tutor suggests {student} may need support. Please see them today."),
+         ("{student} को सहारे की ज़रूरत हो सकती है", "AI ट्यूटर को भेजे गए संदेश से लगता है कि {student} को सहारे की ज़रूरत हो सकती है। कृपया आज उनसे मिलें।")),
     Kind("homework_graded", "Homework marked", True, False,
          ("Homework marked: {subject}", "{title}: {marks}."),
          ("गृहकार्य जाँचा गया: {subject}", "{title}: {marks}।")),

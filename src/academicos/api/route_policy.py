@@ -390,6 +390,10 @@ ROUTE_POLICY: dict[tuple[str, str], Policy] = {
     ("GET", "/api/v1/my-practice"): _p(ANY_USER, "students only, their own sets"),
     ("GET", "/api/v1/my-practice/{practice_id}"): _p(ANY_USER, "students only, their own sets"),
     ("POST", "/api/v1/my-practice/{practice_id}/submit"): _p(ANY_USER, "students only, their own sets"),
+    # TUT-1 grounded AI tutor (operations/tutor_routes.py).
+    ("POST", "/api/v1/my-tutor/ask"): _p(ANY_USER, "students only; consent checked; a doubt is kept for the class's teachers"),
+    ("GET", "/api/v1/my-tutor"): _p(ANY_USER, "students only, their own doubts"),
+    ("GET", "/api/v1/tutor/exchanges"): _p(STAFF, "a teacher's own sections or the principal's school; logged"),
     ("GET", "/api/v1/sections/{section_id}/progress"): _p(STAFF, "the sections teachers or a reports admin; logged"),
     ("POST", "/api/v1/auth/code/request"): _p(PUBLIC, "sign-in: same answer whether or not the email exists; rate-limited"),
     ("POST", "/api/v1/auth/code/verify"): _p(PUBLIC, "sign-in: hashed six-digit code, 10 minutes, 5 tries, 30 a day; rate-limited"),
@@ -635,6 +639,7 @@ ROUTE_POLICY: dict[tuple[str, str], Policy] = {
     # ---- FEE-UPI-1 UPI fee payment without a gateway (operations/upi_routes.py) ----
     ("GET", "/api/v1/fees/upi-settings"): _p(ADMIN["fees"], "the school's own UPI address"),
     ("PUT", "/api/v1/fees/upi-settings"): _p(ADMIN["fees"], "sets or clears the school's UPI address; audited"),
+    ("GET", "/api/v1/children/{student_id}/fees/upi"): _p(ANY_USER, "handler admits a linked parent only; whether UPI is on and this child's own payments"),
     ("POST", "/api/v1/children/{student_id}/fees/upi-intents"): _p(ANY_USER, "handler admits a linked parent only; cannot exceed what is owed; audited"),
     ("POST", "/api/v1/children/{student_id}/fees/upi-intents/{intent_id}/paid"): _p(ANY_USER, "handler admits a linked parent only; a claim the office must confirm; audited"),
     ("GET", "/api/v1/fees/upi-intents"): _p(ADMIN["fees"], "the school's own claims, with student names"),
@@ -720,6 +725,7 @@ PARENT_PATHS = frozenset({
     "/api/v1/hpc/students/{student_id}",
     "/api/v1/hpc/students/{student_id}/mine",
     # FEE-UPI-1: a linked child's UPI payment, and the parent's report that it was made (checked in the handler).
+    "/api/v1/children/{student_id}/fees/upi",
     "/api/v1/children/{student_id}/fees/upi-intents",
     "/api/v1/children/{student_id}/fees/upi-intents/{intent_id}/paid",
 })

@@ -1085,6 +1085,29 @@
         "title": "ApproveRunResponse",
         "type": "object"
       },
+      "AskRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "question": {
+            "maxLength": 600,
+            "minLength": 3,
+            "title": "Question",
+            "type": "string"
+          },
+          "subject": {
+            "maxLength": 60,
+            "minLength": 2,
+            "title": "Subject",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subject",
+          "question"
+        ],
+        "title": "AskRequest",
+        "type": "object"
+      },
       "Assessment": {
         "properties": {
           "blueprint": {
@@ -4143,6 +4166,32 @@
           "role"
         ],
         "title": "ChildTimetableResponse",
+        "type": "object"
+      },
+      "ChildUpiOut": {
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "intents": {
+            "items": {
+              "$ref": "#/components/schemas/IntentOut"
+            },
+            "title": "Intents",
+            "type": "array"
+          },
+          "payeeName": {
+            "default": "",
+            "title": "Payeename",
+            "type": "string"
+          }
+        },
+        "required": [
+          "enabled",
+          "intents"
+        ],
+        "title": "ChildUpiOut",
         "type": "object"
       },
       "ClassAnalysis": {
@@ -7702,6 +7751,66 @@
           "unattributed"
         ],
         "title": "Exams",
+        "type": "object"
+      },
+      "ExchangeView": {
+        "properties": {
+          "answer": {
+            "title": "Answer",
+            "type": "string"
+          },
+          "createdAt": {
+            "title": "Createdat",
+            "type": "string"
+          },
+          "flagged": {
+            "title": "Flagged",
+            "type": "boolean"
+          },
+          "grade": {
+            "title": "Grade",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "mode": {
+            "title": "Mode",
+            "type": "string"
+          },
+          "outcome": {
+            "title": "Outcome",
+            "type": "string"
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/SourceItem"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "subject",
+          "grade",
+          "question",
+          "answer",
+          "outcome",
+          "mode",
+          "flagged",
+          "createdAt"
+        ],
+        "title": "ExchangeView",
         "type": "object"
       },
       "ExtractRequest": {
@@ -22818,6 +22927,24 @@
         "title": "SolveResponse",
         "type": "object"
       },
+      "SourceItem": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "stem": {
+            "title": "Stem",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "stem"
+        ],
+        "title": "SourceItem",
+        "type": "object"
+      },
       "Staff": {
         "properties": {
           "department": {
@@ -22881,6 +23008,86 @@
           "status"
         ],
         "title": "Staff",
+        "type": "object"
+      },
+      "StaffExchangeView": {
+        "properties": {
+          "answer": {
+            "title": "Answer",
+            "type": "string"
+          },
+          "createdAt": {
+            "title": "Createdat",
+            "type": "string"
+          },
+          "flagged": {
+            "title": "Flagged",
+            "type": "boolean"
+          },
+          "grade": {
+            "title": "Grade",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "mode": {
+            "title": "Mode",
+            "type": "string"
+          },
+          "outcome": {
+            "title": "Outcome",
+            "type": "string"
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          },
+          "sectionId": {
+            "title": "Sectionid",
+            "type": "string"
+          },
+          "sectionName": {
+            "title": "Sectionname",
+            "type": "string"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/SourceItem"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "studentId": {
+            "title": "Studentid",
+            "type": "string"
+          },
+          "studentName": {
+            "title": "Studentname",
+            "type": "string"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "subject",
+          "grade",
+          "question",
+          "answer",
+          "outcome",
+          "mode",
+          "flagged",
+          "createdAt",
+          "studentId",
+          "studentName",
+          "sectionId",
+          "sectionName"
+        ],
+        "title": "StaffExchangeView",
         "type": "object"
       },
       "StaffMember": {
@@ -31575,6 +31782,51 @@
           }
         ],
         "summary": "Child Receipt"
+      }
+    },
+    "/api/v1/children/{student_id}/fees/upi": {
+      "get": {
+        "description": "Whether the school takes UPI, and this child's payments so far, newest first. A payment not yet made\ncarries its link so a parent can come back to it. Only a linked parent.",
+        "operationId": "child_upi_api_v1_children__student_id__fees_upi_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "student_id",
+            "required": true,
+            "schema": {
+              "title": "Student Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChildUpiOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Child Upi"
       }
     },
     "/api/v1/children/{student_id}/fees/upi-intents": {
@@ -44950,6 +45202,77 @@
         "summary": "Submit Practice"
       }
     },
+    "/api/v1/my-tutor": {
+      "get": {
+        "operationId": "my_doubts_api_v1_my_tutor_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ExchangeView"
+                  },
+                  "title": "Response My Doubts Api V1 My Tutor Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Doubts"
+      }
+    },
+    "/api/v1/my-tutor/ask": {
+      "post": {
+        "description": "A doubt answered from the class's reviewed question bank, or declined\n(and shown to the teacher) when the bank does not cover it.",
+        "operationId": "ask_api_v1_my_tutor_ask_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AskRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExchangeView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ask"
+      }
+    },
     "/api/v1/notification-preferences": {
       "get": {
         "operationId": "get_preferences_api_v1_notification_preferences_get",
@@ -49982,6 +50305,68 @@
           }
         },
         "summary": "Get Timetable"
+      }
+    },
+    "/api/v1/tutor/exchanges": {
+      "get": {
+        "description": "The doubts students asked, newest first: a principal's whole school, a\nteacher's own sections. `flagged` keeps those the tutor declined or that\nraised a safeguarding concern. Reading is logged (docs/compliance.md).",
+        "operationId": "staff_exchanges_api_v1_tutor_exchanges_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "flagged",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Flagged",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/StaffExchangeView"
+                  },
+                  "title": "Response Staff Exchanges Api V1 Tutor Exchanges Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Staff Exchanges"
       }
     },
     "/api/v1/verify/{code}": {
