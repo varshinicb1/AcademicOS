@@ -71,12 +71,12 @@ CREATE TABLE IF NOT EXISTS hpc_entries (
     updated_at TEXT NOT NULL,
     PRIMARY KEY (term_id, student_id, competency_id, perspective)
 );
-CREATE TABLE IF NOT EXISTS hpc_reflections (
+CREATE TABLE IF NOT EXISTS hpc_reflection_notes (
     school_id TEXT NOT NULL,
     term_id TEXT NOT NULL,
     student_id TEXT NOT NULL,
     perspective TEXT NOT NULL,
-    text TEXT NOT NULL,
+    body TEXT NOT NULL,
     written_by TEXT NOT NULL,
     updated_at TEXT NOT NULL,
     PRIMARY KEY (term_id, student_id, perspective)
@@ -156,18 +156,18 @@ class HpcMixin:
         with self._conn_lock:
             if text:
                 self.conn.execute(
-                    "INSERT INTO hpc_reflections (school_id, term_id, student_id, perspective, text, written_by,"
+                    "INSERT INTO hpc_reflection_notes (school_id, term_id, student_id, perspective, body, written_by,"
                     " updated_at) VALUES (?,?,?,?,?,?,?) ON CONFLICT (term_id, student_id, perspective) DO UPDATE SET"
-                    " text=excluded.text, written_by=excluded.written_by, updated_at=excluded.updated_at",
+                    " body=excluded.body, written_by=excluded.written_by, updated_at=excluded.updated_at",
                     (school_id, term_id, student_id, perspective, text, by, _now()))
             else:
-                self.conn.execute("DELETE FROM hpc_reflections WHERE term_id=? AND student_id=? AND perspective=?",
+                self.conn.execute("DELETE FROM hpc_reflection_notes WHERE term_id=? AND student_id=? AND perspective=?",
                                   (term_id, student_id, perspective))
         self._commit()
 
-    def hpc_reflections_for(self, term_id: str, student_ids: list[str]) -> list[dict]:
+    def hpc_reflection_notes_for(self, term_id: str, student_ids: list[str]) -> list[dict]:
         if not student_ids:
             return []
         marks = ",".join("?" * len(student_ids))
-        return self._fetchall(f"SELECT * FROM hpc_reflections WHERE term_id=? AND student_id IN ({marks})",
+        return self._fetchall(f"SELECT * FROM hpc_reflection_notes WHERE term_id=? AND student_id IN ({marks})",
                               (term_id, *student_ids))
