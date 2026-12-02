@@ -228,6 +228,8 @@ API_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("POST", "/api/v1/curriculum/macro/calendar-import/apply"),
     ("GET", "/api/v1/curriculum/syllabus/progress"),
     ("PUT", "/api/v1/curriculum/syllabus/progress"),
+    ("POST", "/api/v1/curriculum/syllabus/progress/batch"),
+    ("GET", "/api/v1/curriculum/syllabus/coverage-overview"),
     ("POST", "/api/v1/curriculum/syllabus/recalculate"),
     ("GET", "/api/v1/curriculum/syllabus/class-tracker"),
     ("GET", "/api/v1/curriculum/syllabus/locks"),
@@ -694,6 +696,8 @@ AUTH_FIRST_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("POST", "/api/v1/curriculum/macro/calendar-import/apply"),
     ("GET", "/api/v1/curriculum/syllabus/progress"),
     ("PUT", "/api/v1/curriculum/syllabus/progress"),
+    ("POST", "/api/v1/curriculum/syllabus/progress/batch"),
+    ("GET", "/api/v1/curriculum/syllabus/coverage-overview"),
     ("POST", "/api/v1/curriculum/syllabus/recalculate"),
     ("GET", "/api/v1/curriculum/syllabus/class-tracker"),
     ("GET", "/api/v1/curriculum/syllabus/locks"),
@@ -1302,7 +1306,8 @@ def test_canonical_route_inventory_matches_live_app():
     # PAY-1 staff records and payroll: staff (list, add, change), a month (list, export, prepare, copy, edit,
     # approve, reopen, pay, reverse, history), the summary tile and a staff member's own payslips: 15.
     # ERP-2 fees: correct a fee, the class fee master, a charge for one student, carrying dues into a new year, the detailed fee report: 5.
-    assert len(API_ROUTES) == 447
+    # MS-13/MS-12: offline sign-offs replayed in one batch, and the principal's coverage overview: 2.
+    assert len(API_ROUTES) == 449
 
 
 def test_docs_routes_present():

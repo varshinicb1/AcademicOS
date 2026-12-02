@@ -11,8 +11,11 @@ accepted unscanned. See `operations/upload_harness.py`.
 - `deploy-gcp.yml` deploys one Cloud Run service with two containers in one instance:
   `backend` (the app) and `clamav`. They share a loopback network, so the app uses
   `ACOS_CLAMD_HOST=127.0.0.1`, `ACOS_CLAMD_PORT=3310`. Nothing is exposed to the internet.
-- The app starts after clamd answers on 3310 (`--depends-on=clamav` with a startup probe that allows
-  about five minutes for signatures to load). Expect a slower cold start than before.
+- Both containers start together. clamd takes a minute or two to load signatures; until it answers,
+  the app refuses uploads with "uploads are paused" (it never accepts them unscanned). There is no
+  startup probe or `--depends-on` on the sidecar: with a probe on port 3310, Cloud Run refused the
+  revision ("exactly one container with an exposed port"). Add the ordering back through a service YAML
+  if the first minutes' refusals matter.
 - The sidecar has 1 vCPU and 3 GiB (clamd keeps about 1.5 GiB of signatures in memory).
   The instance now needs 2 vCPU and 4 GiB. `--no-cpu-throttling` keeps CPU between requests, which
   costs more than request-only billing; `min-instances=1` already keeps one instance running.

@@ -9,6 +9,7 @@ import 'dashboard_card.dart' show friendlyDate;
 import 'fee_tools_page.dart' show rupeesToPaise;
 import 'fees_page.dart' show formatRupees;
 import 'ops_api.dart';
+import '../../core/theme/motion.dart';
 import 'strings.dart';
 
 String payStatusLabel(String s) => switch (s) {
@@ -757,22 +758,22 @@ class MyPayslipsPage extends StatelessWidget {
                   message: tr('Your pay appears here once the school has paid a month.'));
             }
             return ListView(key: const ValueKey('my-payslips'), padding: const EdgeInsets.all(16), children: [
-              for (final r in rows)
-                AppCard(
+              for (final (i, r) in rows.indexed)
+                FadeSlideIn(index: i, child: AppCard(
                   margin: const EdgeInsets.only(bottom: 12),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(_monthName('${r['month']}'), style: Theme.of(context).textTheme.titleSmall),
                     const SizedBox(height: 8),
-                    Text('${tr('Basic pay')}: ${formatRupees(r['basicPaise'] as int)}'),
-                    Text('${tr('Allowances')}: ${formatRupees(r['allowancesPaise'] as int)}'),
-                    Text('${tr('Deductions')}: ${formatRupees(r['deductionsPaise'] as int)}'),
+                    Text('${tr('Basic pay')}: ${formatRupees(r['basicPaise'] as int)}', style: Motion.figures),
+                    Text('${tr('Allowances')}: ${formatRupees(r['allowancesPaise'] as int)}', style: Motion.figures),
+                    Text('${tr('Deductions')}: ${formatRupees(r['deductionsPaise'] as int)}', style: Motion.figures),
                     const SizedBox(height: 4),
                     Text('${tr('Net pay')}: ${formatRupees(r['netPaise'] as int)}',
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+                        style: Theme.of(context).textTheme.titleMedium?.merge(Motion.figures).copyWith(fontWeight: FontWeight.w600)),
                     if (r['paidOn'] != null)
                       Text('${tr('Paid')} ${friendlyDate('${r['paidOn']}')}', style: Theme.of(context).textTheme.bodySmall),
                   ]),
-                ),
+                )),
             ]);
           },
         ),

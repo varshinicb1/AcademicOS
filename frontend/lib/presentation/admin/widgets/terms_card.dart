@@ -3,6 +3,7 @@ import 'package:gap/gap.dart';
 
 import '../../../data/datasources/api/curriculum_api.dart';
 import '../../shared/widgets/common_widgets.dart';
+import '../../workspace/strings.dart';
 
 /// The "Terms" card on the principal's Calendar & Setup tab.
 ///
@@ -47,7 +48,7 @@ class TermsCard extends StatefulWidget {
   /// "2026-04-01" -> "1 Apr 2026".
   static String readable(String isoDate) {
     final d = DateTime.tryParse(isoDate);
-    return d == null ? isoDate : '${d.day} ${_months[d.month - 1]} ${d.year}';
+    return d == null ? isoDate : '${d.day} ${tr(_months[d.month - 1])} ${d.year}';
   }
 
   @override
@@ -112,11 +113,11 @@ class _TermsCardState extends State<TermsCard> {
 
   /// The sentence to show before sending, or null when the form is fit to send.
   String? _check(String name, String start, String end) {
-    if (name.isEmpty) return 'Give the term a name, such as "Term 1".';
+    if (name.isEmpty) return tr('Give the term a name, such as "Term 1".');
     final s = DateTime.tryParse(start), e = DateTime.tryParse(end);
-    if (s == null || start.length != 10) return 'Enter the start date as YYYY-MM-DD.';
-    if (e == null || end.length != 10) return 'Enter the end date as YYYY-MM-DD.';
-    if (e.isBefore(s)) return 'The term ends before it starts.';
+    if (s == null || start.length != 10) return tr('Enter the start date as YYYY-MM-DD.');
+    if (e == null || end.length != 10) return tr('Enter the end date as YYYY-MM-DD.');
+    if (e.isBefore(s)) return tr('The term ends before it starts.');
     return null;
   }
 
@@ -135,10 +136,10 @@ class _TermsCardState extends State<TermsCard> {
     try {
       if (editing == null) {
         await widget.api.createTerm(widget.year.id, name: name, startDate: start, endDate: end);
-        widget.onMessage('Term "$name" added.');
+        widget.onMessage(trf('Term "{name}" added.', {'name': name}));
       } else {
         await widget.api.updateTerm(editing.id, name: name, startDate: start, endDate: end);
-        widget.onMessage('Term "$name" saved.');
+        widget.onMessage(trf('Term "{name}" saved.', {'name': name}));
       }
       _edit(null);
       await _load();
@@ -159,7 +160,7 @@ class _TermsCardState extends State<TermsCard> {
     try {
       await widget.api.createTerm(widget.year.id, name: 'Term 1', startDate: s1, endDate: e1);
       await widget.api.createTerm(widget.year.id, name: 'Term 2', startDate: s2, endDate: e2);
-      widget.onMessage('Term 1 and Term 2 added.');
+      widget.onMessage(tr('Term 1 and Term 2 added.'));
     } catch (e) {
       if (mounted) setState(() => _formError = serverErrorMessage(e));
     } finally {
@@ -175,12 +176,11 @@ class _TermsCardState extends State<TermsCard> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Remove ${t.name}?'),
-        content: const Text('Papers are not deleted. Exam coverage and time saved stop being '
-            'counted for these dates, and the term\'s own baseline is removed with it.'),
+        title: Text(trf('Remove {name}?', {'name': t.name})),
+        content: Text(tr("Papers are not deleted. Exam coverage and time saved stop being counted for these dates, and the term's own baseline is removed with it.")),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Keep')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Remove')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(tr('Keep'))),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(tr('Remove'))),
         ],
       ),
     );
@@ -188,12 +188,12 @@ class _TermsCardState extends State<TermsCard> {
     setState(() => _busy = true);
     try {
       await widget.api.deleteTerm(t.id);
-      widget.onMessage('Term "${t.name}" removed.');
+      widget.onMessage(trf('Term "{name}" removed.', {'name': t.name}));
       if (_editing?.id == t.id) _edit(null);
       await _load();
       widget.onChanged?.call();
     } catch (e) {
-      widget.onMessage('Could not remove ${t.name}: ${serverErrorMessage(e)}');
+      widget.onMessage(trf('Could not remove {name}: {e}', {'name': t.name, 'e': serverErrorMessage(e)}));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -217,9 +217,9 @@ class _TermsCardState extends State<TermsCard> {
         keyboardType: TextInputType.datetime,
         decoration: InputDecoration(
           labelText: label,
-          hintText: 'YYYY-MM-DD',
+          hintText: tr('YYYY-MM-DD'),
           suffixIcon: IconButton(
-            tooltip: 'Choose $label',
+            tooltip: trf('Choose {label}', {'label': label}),
             icon: const Icon(Icons.event),
             onPressed: _busy ? null : () => _pick(c),
           ),
@@ -237,24 +237,22 @@ class _TermsCardState extends State<TermsCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Terms', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
+          Text(tr('Terms'), style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
           const Gap(4),
           Text(
-            'Exam coverage and time saved are counted per term. '
-            '${year.label.isEmpty ? 'This year' : year.label} runs ${TermsCard.readable(year.startDate)} '
-            'to ${TermsCard.readable(year.endDate)}.',
+            trf('Exam coverage and time saved are counted per term. {label} runs {startDate} to {endDate}.', {'label': year.label.isEmpty ? tr('This year') : year.label, 'startDate': TermsCard.readable(year.startDate), 'endDate': TermsCard.readable(year.endDate)}),
             style: muted,
           ),
           const Gap(12),
           if (_loadError != null) ...[
-            Text('Could not load the terms: $_loadError', style: TextStyle(color: theme.colorScheme.error)),
+            Text(trf('Could not load the terms: {loadError}', {'loadError': _loadError}), style: TextStyle(color: theme.colorScheme.error)),
             const Gap(8),
-            OutlinedButton(onPressed: _load, style: phoneTapTarget(context), child: const Text('Retry')),
+            OutlinedButton(onPressed: _load, style: phoneTapTarget(context), child: Text(tr('Retry'))),
           ] else if (terms == null)
             const LinearProgressIndicator()
           else ...[
             if (terms.isEmpty) ...[
-              const Text('No terms yet. Most CBSE schools use two.', key: ValueKey('terms-empty')),
+              Text(tr('No terms yet. Most CBSE schools use two.'), key: const ValueKey('terms-empty')),
               const Gap(8),
               Builder(builder: (context) {
                 final (s1, e1, s2, e2) = TermsCard.twoTerms(year.startDate, year.endDate);
@@ -263,8 +261,7 @@ class _TermsCardState extends State<TermsCard> {
                   onPressed: _busy ? null : _addUsualTwo,
                   style: phoneTapTarget(context),
                   icon: const Icon(Icons.playlist_add),
-                  label: Text('Add Term 1 (${TermsCard.readable(s1)} - ${TermsCard.readable(e1)}) and '
-                      'Term 2 (${TermsCard.readable(s2)} - ${TermsCard.readable(e2)})'),
+                  label: Text(trf('Add Term 1 ({s1} - {e1}) and Term 2 ({s2} - {e2})', {'s1': TermsCard.readable(s1), 'e1': TermsCard.readable(e1), 's2': TermsCard.readable(s2), 'e2': TermsCard.readable(e2)})),
                 );
               }),
               const Gap(12),
@@ -278,30 +275,30 @@ class _TermsCardState extends State<TermsCard> {
                 subtitle: Text('${TermsCard.readable(t.startDate)} - ${TermsCard.readable(t.endDate)}'),
                 trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                   IconButton(
-                    tooltip: 'Edit ${t.name}',
+                    tooltip: trf('Edit {name}', {'name': t.name}),
                     icon: const Icon(Icons.edit_outlined),
                     onPressed: _busy ? null : () => _edit(t),
                   ),
                   IconButton(
-                    tooltip: 'Remove ${t.name}',
+                    tooltip: trf('Remove {name}', {'name': t.name}),
                     icon: const Icon(Icons.delete_outline),
                     onPressed: _busy ? null : () => _remove(t),
                   ),
                 ]),
               ),
             const Gap(8),
-            Text(_editing == null ? 'Add a term' : 'Edit ${_editing!.name}',
+            Text(_editing == null ? tr('Add a term') : trf('Edit {name}', {'name': _editing!.name}),
                 style: theme.textTheme.labelLarge),
             const Gap(8),
             TextField(
               key: const ValueKey('term-name'),
               controller: _name,
-              decoration: const InputDecoration(labelText: 'Name', hintText: 'Term 1'),
+              decoration: InputDecoration(labelText: tr('Name'), hintText: tr('Term 1')),
             ),
             const Gap(12),
-            _dateField('Start date', _start, const ValueKey('term-start')),
+            _dateField(tr('Start date'), _start, const ValueKey('term-start')),
             const Gap(12),
-            _dateField('End date', _end, const ValueKey('term-end')),
+            _dateField(tr('End date'), _end, const ValueKey('term-end')),
             if (_formError != null) ...[
               const Gap(8),
               Text(_formError!, key: const ValueKey('term-error'), style: TextStyle(color: theme.colorScheme.error)),
@@ -315,10 +312,10 @@ class _TermsCardState extends State<TermsCard> {
                 icon: _busy
                     ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                     : Icon(_editing == null ? Icons.add : Icons.save_outlined),
-                label: Text(_editing == null ? 'Add term' : 'Save term'),
+                label: Text(_editing == null ? tr('Add term') : tr('Save term')),
               ),
               if (_editing != null)
-                TextButton(onPressed: _busy ? null : () => _edit(null), style: phoneTapTarget(context), child: const Text('Cancel')),
+                TextButton(onPressed: _busy ? null : () => _edit(null), style: phoneTapTarget(context), child: Text(tr('Cancel'))),
             ]),
           ],
         ],

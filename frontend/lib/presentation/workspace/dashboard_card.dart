@@ -6,6 +6,7 @@ import '../../data/datasources/api/api_error.dart';
 import '../shared/widgets/common_widgets.dart';
 import 'ops_api.dart';
 import 'package:academicos/core/theme/app_theme.dart';
+import 'package:academicos/core/theme/motion.dart';
 
 const _weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const _months = [
@@ -104,10 +105,10 @@ class DashboardCard extends StatelessWidget {
               const gap = 10.0;
               final w = (box.maxWidth - gap * (cols - 1)) / cols;
               return Wrap(spacing: gap, runSpacing: gap, children: [
-                for (final t in tiles)
+                for (final (i, t) in tiles.indexed)
                   SizedBox(
                     width: w,
-                    child: Semantics(
+                    child: FadeSlideIn(index: i, child: PressScale(child: Semantics(
                       button: true,
                       label: '${t.label}: ${t.value}',
                       child: InkWell(
@@ -115,7 +116,7 @@ class DashboardCard extends StatelessWidget {
                         onTap: () => context.push(t.path),
                         child: StatCard(label: t.label, value: t.value, icon: t.icon, color: toneColor(context, t.tone)),
                       ),
-                    ),
+                    ))),
                   ),
               ]);
             }),

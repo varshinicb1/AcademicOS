@@ -5,6 +5,7 @@ import '../../../data/datasources/api/auth_api.dart';
 import '../../../data/datasources/api/curriculum_api.dart';
 import '../../shared/widgets/common_widgets.dart';
 import '../../workspace/grade_label.dart';
+import '../../workspace/strings.dart';
 
 /// The "Sections" card on the principal's Roster tab (M1.1).
 ///
@@ -87,31 +88,31 @@ class _SectionsCardState extends State<SectionsCard> {
 
   String? _teacherName(String? id) {
     if (id == null) return null;
-    return widget.teachers.where((t) => t.id == id).firstOrNull?.name ?? 'a staff member';
+    return widget.teachers.where((t) => t.id == id).firstOrNull?.name ?? tr('a staff member');
   }
 
   String _describe(SectionSummary s) {
     final students = switch (s.studentCount) {
-      0 => 'No students yet',
-      1 => '1 student',
-      final n => '$n students',
+      0 => tr('No students yet'),
+      1 => tr('1 student'),
+      final n => trf('{n} students', {'n': n}),
     };
     final teacher = _teacherName(s.classTeacherId);
-    return '$students · ${teacher == null ? 'No class teacher' : 'Class teacher: $teacher'}';
+    return '$students · ${teacher == null ? tr('No class teacher') : trf('Class teacher: {teacher}', {'teacher': teacher})}';
   }
 
   Future<void> _add(GradeSummary grade, List<SectionSummary> ofGrade) async {
     final saved = await showDialog<SectionSummary>(
       context: context,
       builder: (context) => _SectionDialog(
-        title: 'New section in ${gradeLabel(grade.number)}',
+        title: trf('New section in {number}', {'number': gradeLabel(grade.number)}),
         initialName: SectionsCard.nextLetter(ofGrade.map((s) => s.name)),
         teachers: widget.teachers,
         save: (name, teacherId, _) => widget.api.createSection(grade.id, name: name, classTeacherId: teacherId),
       ),
     );
     if (saved == null) return;
-    widget.onMessage('Section ${saved.label} added.');
+    widget.onMessage(trf('Section {label} added.', {'label': saved.label}));
     await _load();
   }
 
@@ -119,7 +120,7 @@ class _SectionsCardState extends State<SectionsCard> {
     final saved = await showDialog<SectionSummary>(
       context: context,
       builder: (context) => _SectionDialog(
-        title: 'Edit ${s.label}',
+        title: trf('Edit {label}', {'label': s.label}),
         initialName: s.name,
         initialTeacherId: s.classTeacherId,
         teachers: widget.teachers,
@@ -128,7 +129,7 @@ class _SectionsCardState extends State<SectionsCard> {
       ),
     );
     if (saved == null) return;
-    widget.onMessage('Section ${saved.label} saved.');
+    widget.onMessage(trf('Section {label} saved.', {'label': saved.label}));
     await _load();
   }
 
@@ -136,12 +137,11 @@ class _SectionsCardState extends State<SectionsCard> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Remove ${s.label}?'),
-        content: const Text('A section can be removed once no student is enrolled in it. '
-            'A class keeps at least one section.'),
+        title: Text(trf('Remove {label}?', {'label': s.label})),
+        content: Text(tr('A section can be removed once no student is enrolled in it. A class keeps at least one section.')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Keep')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Remove')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(tr('Keep'))),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(tr('Remove'))),
         ],
       ),
     );
@@ -149,10 +149,10 @@ class _SectionsCardState extends State<SectionsCard> {
     setState(() => _busy = true);
     try {
       await widget.api.deleteSection(s.id);
-      widget.onMessage('Section ${s.label} removed.');
+      widget.onMessage(trf('Section {label} removed.', {'label': s.label}));
       await _load();
     } catch (e) {
-      widget.onMessage('Could not remove ${s.label}: ${serverErrorMessage(e)}');
+      widget.onMessage(trf('Could not remove {label}: {e}', {'label': s.label, 'e': serverErrorMessage(e)}));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -169,15 +169,14 @@ class _SectionsCardState extends State<SectionsCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Sections', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
+          Text(tr('Sections'), style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
           const Gap(4),
-          Text('Each class has at least one section, and a student is enrolled in one. '
-              'Name a class teacher for each.', style: muted),
+          Text(tr('Each class has at least one section, and a student is enrolled in one. Name a class teacher for each.'), style: muted),
           const Gap(12),
           if (_loadError != null) ...[
-            Text('Could not load the sections: $_loadError', style: TextStyle(color: theme.colorScheme.error)),
+            Text(trf('Could not load the sections: {loadError}', {'loadError': _loadError}), style: TextStyle(color: theme.colorScheme.error)),
             const Gap(8),
-            OutlinedButton(onPressed: _load, style: phoneTapTarget(context), child: const Text('Retry')),
+            OutlinedButton(onPressed: _load, style: phoneTapTarget(context), child: Text(tr('Retry'))),
           ] else if (sections == null)
             const LinearProgressIndicator()
           else
@@ -192,12 +191,12 @@ class _SectionsCardState extends State<SectionsCard> {
                   subtitle: Text(_describe(s)),
                   trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                     IconButton(
-                      tooltip: 'Edit ${s.label}',
+                      tooltip: trf('Edit {label}', {'label': s.label}),
                       icon: const Icon(Icons.edit_outlined),
                       onPressed: _busy ? null : () => _edit(s),
                     ),
                     IconButton(
-                      tooltip: 'Remove ${s.label}',
+                      tooltip: trf('Remove {label}', {'label': s.label}),
                       icon: const Icon(Icons.delete_outline),
                       onPressed: _busy ? null : () => _remove(s),
                     ),
@@ -208,7 +207,7 @@ class _SectionsCardState extends State<SectionsCard> {
                 onPressed: _busy ? null : () => _add(grade, sections.where((s) => s.gradeId == grade.id).toList()),
                 style: phoneTapTarget(context),
                 icon: const Icon(Icons.add),
-                label: Text('Add a section to ${gradeLabel(grade.number)}'),
+                label: Text(trf('Add a section to {number}', {'number': gradeLabel(grade.number)})),
               ),
               const Gap(8),
             ],
@@ -260,7 +259,7 @@ class _SectionDialogState extends State<_SectionDialog> {
   Future<void> _save() async {
     final name = _name.text.trim();
     if (name.isEmpty) {
-      setState(() => _error = 'Give the section a name, such as A or Rose.');
+      setState(() => _error = tr('Give the section a name, such as A or Rose.'));
       return;
     }
     setState(() {
@@ -293,18 +292,18 @@ class _SectionDialogState extends State<_SectionDialog> {
             key: const ValueKey('section-name'),
             controller: _name,
             maxLength: 20,
-            decoration: const InputDecoration(labelText: 'Section name', hintText: 'A'),
+            decoration: InputDecoration(labelText: tr('Section name'), hintText: 'A'),
           ),
           const Gap(8),
           DropdownButtonFormField<String?>(
             key: const ValueKey('section-teacher'),
             initialValue: _teacherId,
             isExpanded: true,
-            decoration: const InputDecoration(labelText: 'Class teacher'),
+            decoration: InputDecoration(labelText: tr('Class teacher')),
             items: [
-              const DropdownMenuItem<String?>(value: null, child: Text('No class teacher')),
+              DropdownMenuItem<String?>(value: null, child: Text(tr('No class teacher'))),
               if (_currentIsUnlisted)
-                DropdownMenuItem<String?>(value: widget.initialTeacherId, child: const Text('Current class teacher')),
+                DropdownMenuItem<String?>(value: widget.initialTeacherId, child: Text(tr('Current class teacher'))),
               for (final t in widget.teachers)
                 DropdownMenuItem<String?>(value: t.id, child: Text(t.name, overflow: TextOverflow.ellipsis)),
             ],
@@ -317,13 +316,13 @@ class _SectionDialogState extends State<_SectionDialog> {
         ],
       ),
       actions: [
-        TextButton(onPressed: _saving ? null : () => Navigator.pop(context), child: const Text('Cancel')),
+        TextButton(onPressed: _saving ? null : () => Navigator.pop(context), child: Text(tr('Cancel'))),
         FilledButton(
           key: const ValueKey('section-save'),
           onPressed: _saving ? null : _save,
           child: _saving
               ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-              : const Text('Save'),
+              : Text(tr('Save')),
         ),
       ],
     );

@@ -21,6 +21,7 @@ import '../widgets/school_setup_card.dart';
 import '../widgets/sections_card.dart';
 import '../widgets/terms_card.dart';
 import 'package:academicos/core/theme/app_theme.dart';
+import '../../workspace/strings.dart';
 
 /// The console's tabs, in display order. The TabBar, the TabBarView and every
 /// jump between tabs are all derived from this list, so reordering or adding
@@ -53,8 +54,8 @@ enum _AdminTab {
 
 /// Shown when a subject has no chosen edition: no book at all, or several and
 /// none chosen yet (the server's 404 on GET .../selected-book).
-const _noEditionMessage =
-    'That subject has no chosen book edition yet -- choose one under Book editions on the Roster tab.';
+final _noEditionMessage =
+    tr('That subject has no chosen book edition yet -- choose one under Book editions on the Roster tab.');
 
 /// School Admin console (§2, §11-14, §17, §32):
 /// 1. Roster: Invite teachers and students (the only way anyone joins a
@@ -125,7 +126,7 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
   final _pushDateController = TextEditingController(
     text: DateTime.now().toString().substring(0, 10),
   );
-  final _pushReasonController = TextEditingController(text: 'Unexpected school closure');
+  final _pushReasonController = TextEditingController(text: tr('Unexpected school closure'));
   // Left blank, the server uses the subject's stored period allocation.
   final _pushPeriodsController = TextEditingController();
   bool _pushing = false;
@@ -134,7 +135,7 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
   final _adjustDateController = TextEditingController(
     text: DateTime.now().add(const Duration(days: 1)).toString().substring(0, 10),
   );
-  final _adjustReasonController = TextEditingController(text: 'Rescheduled to working day');
+  final _adjustReasonController = TextEditingController(text: tr('Rescheduled to working day'));
   bool _adjusting = false;
 
   // --- Master Calendar State ---
@@ -237,7 +238,7 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
     final curriculumApi = GetIt.I<CurriculumApi>();
     final authApi = GetIt.I<AuthApi>();
     final schoolId = LocalStore.instance.authUser?['schoolId'] as String?;
-    if (schoolId == null) throw StateError('Not signed in.');
+    if (schoolId == null) throw StateError(tr('Not signed in.'));
 
     final results = await Future.wait([
       curriculumApi.academicYears(schoolId),
@@ -332,7 +333,7 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
       // An empty subject dropdown after a failed load read as "this class
       // has no subjects" (Task 802 audit); say that it failed, and why.
       if (mounted) setState(() => _loadingSubjects = false);
-      _showMessage('Could not load subjects: ${serverErrorMessage(e)}');
+      _showMessage(trf('Could not load subjects: {e}', {'e': serverErrorMessage(e)}));
     }
   }
 
@@ -353,7 +354,7 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
       });
     } catch (e) {
       if (mounted) setState(() => _loadingPushSubjects = false);
-      _showMessage('Could not load subjects: ${serverErrorMessage(e)}');
+      _showMessage(trf('Could not load subjects: {e}', {'e': serverErrorMessage(e)}));
       return;
     }
     // The sections come separately: without them the school-wide plan can
@@ -365,7 +366,7 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
           (await GetIt.I<CurriculumApi>().sections(_academicYearId!)).where((s) => s.gradeId == gradeId).toList();
       if (mounted) setState(() => _pushSections = sections);
     } catch (e) {
-      _showMessage('Could not load sections: ${serverErrorMessage(e)}');
+      _showMessage(trf('Could not load sections: {e}', {'e': serverErrorMessage(e)}));
     }
   }
 
@@ -379,13 +380,13 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
         return;
       }
       await GetIt.I<CurriculumApi>().assignTeacher(teacherId: _assignTeacherId!, bookId: book.id);
-      _showMessage('Teacher assigned successfully.');
+      _showMessage(tr('Teacher assigned successfully.'));
       setState(() {
         _assignTeacherId = null;
         _assignSubjectId = null;
       });
     } catch (e) {
-      _showMessage('Could not assign teacher: ${serverErrorMessage(e)}');
+      _showMessage(trf('Could not assign teacher: {e}', {'e': serverErrorMessage(e)}));
     } finally {
       if (mounted) setState(() => _assigningTeacher = false);
     }
@@ -397,14 +398,14 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
     try {
       await GetIt.I<CurriculumApi>().enrollStudent(studentId: _enrollStudentId!, sectionId: _enrollSectionId!);
       final section = _sections.where((s) => s.id == _enrollSectionId).firstOrNull;
-      _showMessage(section == null ? 'Student enrolled.' : 'Student enrolled in ${section.label}.');
+      _showMessage(section == null ? tr('Student enrolled.') : trf('Student enrolled in {label}.', {'label': section.label}));
       setState(() {
         _enrollStudentId = null;
         _enrollSectionId = null;
         _sectionsVersion++;
       });
     } catch (e) {
-      _showMessage('Could not enroll student: ${serverErrorMessage(e)}');
+      _showMessage(trf('Could not enroll student: {e}', {'e': serverErrorMessage(e)}));
     } finally {
       if (mounted) setState(() => _enrollingStudent = false);
     }
@@ -412,13 +413,13 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
 
   Future<void> _submitPushSchedule() async {
     if (_pushSubjectId == null || _academicYearId == null) {
-      _showMessage('Select a subject to push.');
+      _showMessage(tr('Select a subject to push.'));
       return;
     }
     final periodsText = _pushPeriodsController.text.trim();
     final periodsPerWeek = periodsText.isEmpty ? null : int.tryParse(periodsText);
     if (periodsText.isNotEmpty && (periodsPerWeek == null || periodsPerWeek <= 0)) {
-      _showMessage('Periods per week must be a positive whole number, or left blank.');
+      _showMessage(tr('Periods per week must be a positive whole number, or left blank.'));
       return;
     }
     setState(() => _pushing = true);
@@ -439,7 +440,7 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
       _showMessage(res.summary);
       _loadReporting();
     } catch (e) {
-      _showMessage('Could not push schedule: ${serverErrorMessage(e)}');
+      _showMessage(trf('Could not push schedule: {e}', {'e': serverErrorMessage(e)}));
     } finally {
       if (mounted) setState(() => _pushing = false);
     }
@@ -466,17 +467,17 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
     final targetDate = _adjustDateController.text.trim();
     final reason = _adjustReasonController.text.trim();
     if (lessonId.isEmpty || targetDate.isEmpty) {
-      _showMessage('Provide Lesson ID and target date.');
+      _showMessage(tr('Provide Lesson ID and target date.'));
       return;
     }
     setState(() => _adjusting = true);
     try {
       await GetIt.I<CurriculumApi>().rescheduleLesson(lessonId, newDate: targetDate, reason: reason);
-      _showMessage('Lesson rescheduled successfully.');
+      _showMessage(tr('Lesson rescheduled successfully.'));
       _adjustLessonIdController.clear();
       _loadReporting();
     } catch (e) {
-      _showMessage('Could not reschedule lesson: ${serverErrorMessage(e)}');
+      _showMessage(trf('Could not reschedule lesson: {e}', {'e': serverErrorMessage(e)}));
     } finally {
       if (mounted) setState(() => _adjusting = false);
     }
@@ -490,7 +491,7 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
       final lessons = await GetIt.I<CurriculumApi>().schoolSchedule(startDate: start, endDate: end);
       if (mounted) setState(() => _masterLessons = lessons);
     } catch (e) {
-      _showMessage('Could not load school schedule: ${serverErrorMessage(e)}');
+      _showMessage(trf('Could not load school schedule: {e}', {'e': serverErrorMessage(e)}));
     } finally {
       if (mounted) setState(() => _loadingMasterCalendar = false);
     }
@@ -510,7 +511,7 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
       final subs = await GetIt.I<CurriculumApi>().subjects(gradeId);
       if (mounted) setState(() => _seqSubjects = subs);
     } catch (e) {
-      _showMessage('Could not load subjects: ${serverErrorMessage(e)}');
+      _showMessage(trf('Could not load subjects: {e}', {'e': serverErrorMessage(e)}));
     } finally {
       if (mounted) setState(() => _loadingSeqSubjects = false);
     }
@@ -543,7 +544,7 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
         }
       }
     } catch (e) {
-      _showMessage('Could not load curriculum: ${serverErrorMessage(e)}');
+      _showMessage(trf('Could not load curriculum: {e}', {'e': serverErrorMessage(e)}));
     } finally {
       if (mounted) setState(() => _loadingSeqContent = false);
     }
@@ -556,9 +557,9 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
     setState(() {});
     try {
       await GetIt.I<CurriculumApi>().setUnitSequence(item.id, newIndex);
-      _showMessage('Unit "${item.name}" sequence updated to #$newIndex');
+      _showMessage(trf('Unit "{name}" sequence updated to #{newIndex}', {'name': item.name, 'newIndex': newIndex}));
     } catch (e) {
-      _showMessage('Could not update sequence: ${serverErrorMessage(e)}');
+      _showMessage(trf('Could not update sequence: {e}', {'e': serverErrorMessage(e)}));
     }
   }
 
@@ -569,9 +570,9 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
     setState(() {});
     try {
       await GetIt.I<CurriculumApi>().setChapterSequence(item.id, newIndex);
-      _showMessage('Chapter "${item.name}" sequence updated to #$newIndex');
+      _showMessage(trf('Chapter "{name}" sequence updated to #{newIndex}', {'name': item.name, 'newIndex': newIndex}));
     } catch (e) {
-      _showMessage('Could not update sequence: ${serverErrorMessage(e)}');
+      _showMessage(trf('Could not update sequence: {e}', {'e': serverErrorMessage(e)}));
     }
   }
 
@@ -587,13 +588,13 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
           : await api.createCalendar(_academicYearId!,
               weeklyOffDays: weeklyOffDays, alternateSaturdayRule: altSatRule);
       _calendarKnownMissing = false;
-      _showMessage(updating ? 'Academic Calendar updated.' : 'Academic Calendar initialized successfully.');
+      _showMessage(updating ? tr('Academic Calendar updated.') : tr('Academic Calendar initialized successfully.'));
       // The saved line is the server's answer to this save, not a second
       // read: it said "Saturday rule none" after an update until a reload
       // (QA S-19).
       _loadCalendarSetup(saved: saved);
     } catch (e) {
-      _showMessage('Could not ${updating ? 'update' : 'initialize'} calendar: ${serverErrorMessage(e)}');
+      _showMessage(trf('Could not {updating} calendar: {e}', {'updating': updating ? tr('update') : tr('initialize'), 'e': serverErrorMessage(e)}));
     } finally {
       if (mounted) setState(() => _creatingCalendar = false);
     }
@@ -603,15 +604,15 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
     if (_academicYearId == null) return;
     final mins = int.tryParse(_periodMinutesController.text.trim());
     if (mins == null || mins <= 0) {
-      _showMessage('Enter valid period duration in minutes.');
+      _showMessage(tr('Enter valid period duration in minutes.'));
       return;
     }
     setState(() => _savingPeriodMinutes = true);
     try {
       await GetIt.I<CurriculumApi>().setPeriodConfiguration(_academicYearId!, periodMinutes: mins);
-      _showMessage('Period duration configured: $mins minutes.');
+      _showMessage(trf('Period duration configured: {mins} minutes.', {'mins': mins}));
     } catch (e) {
-      _showMessage('Could not set period configuration: ${serverErrorMessage(e)}');
+      _showMessage(trf('Could not set period configuration: {e}', {'e': serverErrorMessage(e)}));
     } finally {
       if (mounted) setState(() => _savingPeriodMinutes = false);
     }
@@ -623,7 +624,7 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
     final label = _holidayLabelController.text.trim();
     final end = _holidayEndDateController.text.trim();
     if (date.isEmpty || label.isEmpty) {
-      _showMessage('Please provide date and holiday label.');
+      _showMessage(tr('Please provide date and holiday label.'));
       return;
     }
     setState(() => _addingHoliday = true);
@@ -636,11 +637,11 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
         endDate: end.isEmpty ? null : end,
       );
       final change = h.planChange;
-      _showMessage('Holiday "$label" added.${change.isEmpty ? '' : ' $change'}');
+      _showMessage(trf('Holiday "{label}" added.{n}', {'label': label, 'n': change.isEmpty ? '' : ' $change'}));
       _holidayLabelController.clear();
       _loadCalendarSetup();
     } catch (e) {
-      _showMessage('Could not add holiday: ${serverErrorMessage(e)}');
+      _showMessage(trf('Could not add holiday: {e}', {'e': serverErrorMessage(e)}));
     } finally {
       if (mounted) setState(() => _addingHoliday = false);
     }
@@ -650,10 +651,10 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
     if (_academicYearId == null) return;
     try {
       await GetIt.I<CurriculumApi>().deleteHoliday(_academicYearId!, h.id);
-      _showMessage('Holiday "${h.label}" removed.');
+      _showMessage(trf('Holiday "{label}" removed.', {'label': h.label}));
       _loadCalendarSetup();
     } catch (e) {
-      _showMessage('Could not remove holiday: ${serverErrorMessage(e)}');
+      _showMessage(trf('Could not remove holiday: {e}', {'e': serverErrorMessage(e)}));
     }
   }
 
@@ -702,7 +703,7 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
           _holidaysList = [];
         });
       }
-      _showMessage('Could not load calendar: $message');
+      _showMessage(trf('Could not load calendar: {message}', {'message': message}));
     } finally {
       if (mounted) setState(() => _loadingWorkingDays = false);
     }
@@ -719,13 +720,13 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
     return Scaffold(
       appBar: AppBar(
         leading: forceShellLeading(context),
-        title: const Text('School Admin Console'),
+        title: Text(tr('School Admin Console')),
         bottom: TabBar(
           isScrollable: true,
           tabAlignment: TabAlignment.start,
           controller: _tabController,
           tabs: [
-            for (final tab in _AdminTab.values) Tab(text: tab.label, icon: Icon(tab.icon)),
+            for (final tab in _AdminTab.values) Tab(text: tr(tab.label), icon: Icon(tab.icon)),
           ],
         ),
       ),
@@ -733,11 +734,11 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
         future: _future,
         builder: (context, snap) {
           if (snap.connectionState != ConnectionState.done) {
-            return const LoadingIndicator(message: 'Loading school admin data…');
+            return LoadingIndicator(message: tr('Loading school admin data…'));
           }
           if (snap.hasError) {
             return ErrorDisplay(
-              message: 'Could not load school admin data: ${serverErrorMessage(snap.error!)}',
+              message: trf('Could not load school admin data: {error}', {'error': serverErrorMessage(snap.error!)}),
               onRetry: () => setState(() { _future = _load(); }),
             );
           }
@@ -754,7 +755,7 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
                   api: GetIt.I<CurriculumApi>(),
                   year: data.year,
                   onDone: () {
-                    _showMessage('Classes set up. Add your calendar rules and terms on Calendar & Setup.');
+                    _showMessage(tr('Classes set up. Add your calendar rules and terms on Calendar & Setup.'));
                     setState(() {
                       // A year the setup just made has no calendar yet.
                       if (data.year == null) _calendarKnownMissing = true;
@@ -810,16 +811,16 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
           },
         ),
         const Gap(24),
-        Text('Book editions', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+        Text(tr('Book editions'), style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
         const Gap(4),
-        Text('One book per subject for the year, chosen by the school. Scheduling, assigning and reordering use it.',
+        Text(tr('One book per subject for the year, chosen by the school. Scheduling, assigning and reordering use it.'),
             style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
         const Gap(12),
         BookEditionCard(key: const ValueKey('book-editions-card'), grades: data.grades, onMessage: _showMessage),
         const Gap(24),
-        Text('Assign a teacher', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+        Text(tr('Assign a teacher'), style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
         const Gap(4),
-        Text("A teacher is assigned to the subject's chosen book edition.",
+        Text(tr("A teacher is assigned to the subject's chosen book edition."),
             style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
         const Gap(12),
         AppCard(
@@ -827,7 +828,7 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _dropdown<AuthUser>(
-                label: 'Teacher',
+                label: tr('Teacher'),
                 value: data.teachers.where((t) => t.id == _assignTeacherId).firstOrNull,
                 items: data.teachers,
                 itemLabel: (t) => '${t.name} (${t.email})',
@@ -836,7 +837,7 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
               const Gap(12),
               _dropdown<GradeSummary>(
                 // Distinct from the book card's picker above (QA S-22).
-                label: 'Class',
+                label: tr('Class'),
                 value: data.grades.where((g) => g.id == _assignGradeId).firstOrNull,
                 items: data.grades,
                 itemLabel: (g) => g.label,
@@ -850,7 +851,7 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
                 const Padding(padding: EdgeInsets.symmetric(vertical: 8), child: LinearProgressIndicator())
               else
                 _dropdown<SubjectSummary>(
-                  label: 'Subject',
+                  label: tr('Subject'),
                   value: _subjectsForAssignGrade.where((s) => s.id == _assignSubjectId).firstOrNull,
                   items: _subjectsForAssignGrade,
                   itemLabel: (s) => s.name,
@@ -864,15 +865,15 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
                 style: phoneTapTarget(context),
                 child: _assigningTeacher
                     ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                    : const Text('Assign Teacher'),
+                    : Text(tr('Assign Teacher')),
               ),
             ],
           ),
         ),
         const Gap(24),
-        Text('Enroll a student', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+        Text(tr('Enroll a student'), style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
         const Gap(4),
-        Text('The section a student is in. Enrolling a student again moves them.',
+        Text(tr('The section a student is in. Enrolling a student again moves them.'),
             style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
         const Gap(12),
         AppCard(
@@ -880,7 +881,7 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _dropdown<AuthUser>(
-                label: 'Student',
+                label: tr('Student'),
                 value: data.students.where((s) => s.id == _enrollStudentId).firstOrNull,
                 items: data.students,
                 itemLabel: (s) => '${s.name} (${s.email})',
@@ -889,7 +890,7 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
               const Gap(12),
               _dropdown<SectionSummary>(
                 key: ValueKey('enroll-section-$_sectionsVersion-${_sections.length}'),
-                label: 'Class and section',
+                label: tr('Class and section'),
                 value: _sections.where((s) => s.id == _enrollSectionId).firstOrNull,
                 items: _sections,
                 itemLabel: (s) => s.label,
@@ -903,7 +904,7 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
                 style: phoneTapTarget(context),
                 child: _enrollingStudent
                     ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                    : const Text('Enroll Student'),
+                    : Text(tr('Enroll Student')),
               ),
             ],
           ),
@@ -922,11 +923,11 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
 
   Widget _buildCoverageTab(ThemeData theme) {
     if (_loadingReporting) {
-      return const LoadingIndicator(message: 'Calculating coverage & pace metrics…');
+      return LoadingIndicator(message: tr('Calculating coverage & pace metrics…'));
     }
     if (_reportingError != null) {
       return ErrorDisplay(
-        message: 'Could not load coverage report: $_reportingError',
+        message: trf('Could not load coverage report: {reportingError}', {'reportingError': _reportingError}),
         onRetry: _loadReporting,
       );
     }
@@ -936,7 +937,7 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
           onPressed: _loadReporting,
           style: phoneTapTarget(context),
           icon: const Icon(Icons.refresh),
-          label: const Text('Load Coverage Report'),
+          label: Text(tr('Load Coverage Report')),
         ),
       );
     }
@@ -955,17 +956,17 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
               // date ran 211 px off a 375 px phone (Task 801). The date still
               // sits at the right-hand end on a wide screen.
               Expanded(
-                child: Text('Academic Year Progress',
+                child: Text(tr('Academic Year Progress'),
                     style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
               ),
               const Gap(8),
-              Text('As of ${rep.asOfDate}', style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+              Text(trf('As of {asOfDate}', {'asOfDate': rep.asOfDate}), style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
             ],
           ),
           const Gap(12),
           _buildSummaryStats(theme, rep, del),
           const Gap(20),
-          Text('Subject-wise Coverage & Variance', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+          Text(tr('Subject-wise Coverage & Variance'), style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
           const Gap(8),
           ...rep.subjects.map((sub) => _buildSubjectCoverageCard(theme, sub)),
           const Gap(24),
@@ -979,20 +980,20 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
               // a laptop, away from the number it counts. Loose keeps the
               // heading at its natural width whenever it fits.
               Flexible(
-                child: Text('Delayed Topics',
+                child: Text(tr('Delayed Topics'),
                     style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
               ),
               const Gap(8),
               ChipTag(
-                label: '${del.delayedCount} overdue',
+                label: trf('{delayedCount} overdue', {'delayedCount': del.delayedCount}),
                 color: del.delayedCount > 0 ? theme.colorScheme.error : AppColors.success,
               ),
             ],
           ),
           const Gap(8),
           if (del.delayedLessons.isEmpty)
-            const AppCard(
-              child: Text('All scheduled lessons are currently on track or completed.'),
+            AppCard(
+              child: Text(tr('All scheduled lessons are currently on track or completed.')),
             )
           else
             ...del.delayedLessons.map((dl) => _buildDelayedLessonCard(theme, dl)),
@@ -1018,7 +1019,7 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
             )
           else if (_insightsError != null)
             ErrorDisplay(
-              message: 'Could not load time saved and bank coverage: $_insightsError',
+              message: trf('Could not load time saved and bank coverage: {insightsError}', {'insightsError': _insightsError}),
               onRetry: _loadInsights,
             ),
         ],
@@ -1043,8 +1044,8 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
                 Text('${rep.overallCoveragePct.toStringAsFixed(1)}%',
                     style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold, color: theme.colorScheme.primary)),
                 const Gap(4),
-                Text('Syllabus Covered', style: theme.textTheme.bodySmall),
-                Text('${rep.completedLessons} of ${rep.totalLessons} lessons taught', style: muted),
+                Text(tr('Syllabus Covered'), style: theme.textTheme.bodySmall),
+                Text(trf('{completedLessons} of {totalLessons} lessons taught', {'completedLessons': rep.completedLessons, 'totalLessons': rep.totalLessons}), style: muted),
               ],
             ),
           ),
@@ -1061,11 +1062,11 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
                             ? theme.colorScheme.onSurfaceVariant
                             : (pace >= 90 ? AppColors.success : AppColors.warning))),
                 const Gap(4),
-                Text('Overall Pace', style: theme.textTheme.bodySmall),
+                Text(tr('Overall Pace'), style: theme.textTheme.bodySmall),
                 Text(
                     pace == null
-                        ? 'No lessons due yet'
-                        : '${rep.completedToDate} of ${rep.plannedToDate} due lessons taught',
+                        ? tr('No lessons due yet')
+                        : trf('{completedToDate} of {plannedToDate} due lessons taught', {'completedToDate': rep.completedToDate, 'plannedToDate': rep.plannedToDate}),
                     style: muted),
               ],
             ),
@@ -1081,7 +1082,7 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
                         fontWeight: FontWeight.bold,
                         color: del.delayedCount > 0 ? theme.colorScheme.error : AppColors.success)),
                 const Gap(4),
-                Text('Overdue Topics', style: theme.textTheme.bodySmall),
+                Text(tr('Overdue Topics'), style: theme.textTheme.bodySmall),
               ],
             ),
           ),
@@ -1098,24 +1099,24 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
     final varianceColor = sub.variance >= 0 ? AppColors.success : AppColors.danger;
     final pace = sub.pace;
     final paceClause = pace == null
-        ? 'no lessons due yet'
-        : '${sub.completedToDate} of ${sub.plannedToDate} due to date · pace ${_paceText(pace)}';
+        ? tr('no lessons due yet')
+        : trf('{completedToDate} of {plannedToDate} due to date · pace {pace}', {'completedToDate': sub.completedToDate, 'plannedToDate': sub.plannedToDate, 'pace': _paceText(pace)});
     return AppCard(
       child: ExpansionTile(
         tilePadding: EdgeInsets.zero,
         title: Row(
           children: [
             Expanded(
-              child: Text('Grade ${sub.gradeNumber} · ${sub.subjectName}',
+              child: Text(trf('Grade {gradeNumber} · {subjectName}', {'gradeNumber': sub.gradeNumber, 'subjectName': sub.subjectName}),
                   style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
             ),
             ChipTag(
-              label: '${sub.coveragePct.toStringAsFixed(1)}% covered',
+              label: trf('{toStringAsFixed}% covered', {'toStringAsFixed': sub.coveragePct.toStringAsFixed(1)}),
               color: theme.colorScheme.primary,
             ),
             const Gap(6),
             ChipTag(
-              label: '${sub.variance >= 0 ? "+" : ""}${sub.variance} var',
+              label: trf('{variance}{variance2} var', {'variance': sub.variance >= 0 ? "+" : "", 'variance2': sub.variance}),
               color: varianceColor,
             ),
           ],
@@ -1126,8 +1127,7 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                  'Teacher: ${sub.teacherName ?? "Unassigned"} · '
-                  '${sub.completedLessons}/${sub.totalLessons} lessons taught · $paceClause',
+                  trf('Teacher: {teacherName} · {completedLessons}/{totalLessons} lessons taught · {paceClause}', {'teacherName': sub.teacherName ?? tr('Unassigned'), 'completedLessons': sub.completedLessons, 'totalLessons': sub.totalLessons, 'paceClause': paceClause}),
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
               const Gap(6),
               ClipRRect(
@@ -1174,11 +1174,11 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
         Text('${dl.subjectName} · ${dl.chapterName}',
             style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
         const Gap(2),
-        Text('Scheduled: ${dl.scheduledDate} · Teacher: ${dl.teacherName ?? "Unassigned"}',
+        Text(trf('Scheduled: {scheduledDate} · Teacher: {teacherName}', {'scheduledDate': dl.scheduledDate, 'teacherName': dl.teacherName ?? tr('Unassigned')}),
             style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
       ],
     );
-    final overdue = ChipTag(label: '${dl.daysOverdue}d overdue', color: theme.colorScheme.error);
+    final overdue = ChipTag(label: trf('{daysOverdue}d overdue', {'daysOverdue': dl.daysOverdue}), color: theme.colorScheme.error);
     final reschedule = TextButton(
       onPressed: () {
         _adjustLessonIdController.text = dl.lessonId;
@@ -1186,7 +1186,7 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
       },
       // The one action on the coverage dashboard, so it is phone-sized.
       style: phoneTapTarget(context),
-      child: const Text('Reschedule'),
+      child: Text(tr('Reschedule')),
     );
 
     return AppCard(
@@ -1227,9 +1227,9 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Text('Shift Schedule After Disruption (PUSH)', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+        Text(tr('Shift Schedule After Disruption (PUSH)'), style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
         const Gap(4),
-        Text('When school closures or unexpected events delay teaching, shift all subsequent lessons forward to the next available working days.',
+        Text(tr('When school closures or unexpected events delay teaching, shift all subsequent lessons forward to the next available working days.'),
             style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
         const Gap(12),
         AppCard(
@@ -1237,7 +1237,7 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _dropdown<GradeSummary>(
-                label: 'Grade',
+                label: tr('Grade'),
                 value: data.grades.where((g) => g.id == _pushGradeId).firstOrNull,
                 items: data.grades,
                 itemLabel: (g) => g.label,
@@ -1251,7 +1251,7 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
                 const Padding(padding: EdgeInsets.symmetric(vertical: 8), child: LinearProgressIndicator())
               else
                 _dropdown<SubjectSummary>(
-                  label: 'Subject',
+                  label: tr('Subject'),
                   value: _pushSubjects.where((s) => s.id == _pushSubjectId).firstOrNull,
                   items: _pushSubjects,
                   itemLabel: (s) => s.name,
@@ -1262,12 +1262,12 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
                 key: ValueKey('push-section-$_pushGradeId-${_pushSections.length}'),
                 initialValue: _pushSectionId,
                 isExpanded: true,
-                decoration: const InputDecoration(
-                  labelText: 'Section',
-                  helperText: "A section's own plan, or the school-wide plan",
+                decoration: InputDecoration(
+                  labelText: tr('Section'),
+                  helperText: tr("A section's own plan, or the school-wide plan"),
                 ),
                 items: [
-                  const DropdownMenuItem<String?>(value: null, child: Text('Every section (the school-wide plan)')),
+                  DropdownMenuItem<String?>(value: null, child: Text(tr('Every section (the school-wide plan)'))),
                   for (final s in _pushSections) DropdownMenuItem<String?>(value: s.id, child: Text(s.label)),
                 ],
                 onChanged: (id) => setState(() => _pushSectionId = id),
@@ -1278,26 +1278,26 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
                 controller: _pushDateController,
                 readOnly: true,
                 onTap: _pickPushDate,
-                decoration: const InputDecoration(
-                  labelText: 'Disruption Date',
-                  hintText: 'Lessons on or after this date will shift',
-                  suffixIcon: Icon(Icons.calendar_today),
+                decoration: InputDecoration(
+                  labelText: tr('Disruption Date'),
+                  hintText: tr('Lessons on or after this date will shift'),
+                  suffixIcon: const Icon(Icons.calendar_today),
                 ),
               ),
               const Gap(12),
               TextFormField(
                 controller: _pushReasonController,
-                decoration: const InputDecoration(
-                  labelText: 'Reason for Disruption',
+                decoration: InputDecoration(
+                  labelText: tr('Reason for Disruption'),
                 ),
               ),
               const Gap(12),
               TextFormField(
                 controller: _pushPeriodsController,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Periods per week (optional)',
-                  hintText: "Leave blank to use the subject's stored allocation",
+                decoration: InputDecoration(
+                  labelText: tr('Periods per week (optional)'),
+                  hintText: tr("Leave blank to use the subject's stored allocation"),
                 ),
               ),
               const Gap(16),
@@ -1307,15 +1307,15 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
                 icon: _pushing
                     ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                     : const Icon(Icons.fast_forward_outlined),
-                label: const Text('Push Subsequent Lessons'),
+                label: Text(tr('Push Subsequent Lessons')),
               ),
             ],
           ),
         ),
         const Gap(24),
-        Text('Adjust Single Lesson (ADJUST)', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+        Text(tr('Adjust Single Lesson (ADJUST)'), style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
         const Gap(4),
-        Text('Move an individual delayed or rescheduled lesson to a specific new working day.',
+        Text(tr('Move an individual delayed or rescheduled lesson to a specific new working day.'),
             style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
         const Gap(12),
         AppCard(
@@ -1324,23 +1324,23 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
             children: [
               TextFormField(
                 controller: _adjustLessonIdController,
-                decoration: const InputDecoration(
-                  labelText: 'Lesson ID',
-                  hintText: 'Select Reschedule from Delayed Topics or paste ID',
+                decoration: InputDecoration(
+                  labelText: tr('Lesson ID'),
+                  hintText: tr('Select Reschedule from Delayed Topics or paste ID'),
                 ),
               ),
               const Gap(12),
               TextFormField(
                 controller: _adjustDateController,
-                decoration: const InputDecoration(
-                  labelText: 'New Target Date (YYYY-MM-DD)',
+                decoration: InputDecoration(
+                  labelText: tr('New Target Date (YYYY-MM-DD)'),
                 ),
               ),
               const Gap(12),
               TextFormField(
                 controller: _adjustReasonController,
-                decoration: const InputDecoration(
-                  labelText: 'Reason for Adjustment',
+                decoration: InputDecoration(
+                  labelText: tr('Reason for Adjustment'),
                 ),
               ),
               const Gap(16),
@@ -1350,7 +1350,7 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
                 icon: _adjusting
                     ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                     : const Icon(Icons.edit_calendar),
-                label: const Text('Reschedule Single Lesson'),
+                label: Text(tr('Reschedule Single Lesson')),
               ),
             ],
           ),
@@ -1377,16 +1377,16 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('School-Wide Master Calendar', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+                  Text(tr('School-Wide Master Calendar'), style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
                   const Gap(2),
-                  Text('Master schedule of all lessons across all subjects and grades.',
+                  Text(tr('Master schedule of all lessons across all subjects and grades.'),
                       style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
                 ],
               ),
             ),
             IconButton(
               icon: const Icon(Icons.refresh),
-              tooltip: 'Refresh Schedule',
+              tooltip: tr('Refresh Schedule'),
               onPressed: _loadingMasterCalendar ? null : _loadMasterCalendar,
             ),
           ],
@@ -1395,7 +1395,7 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
         AppCard(
           child: Row(
             children: [
-              IconButton(tooltip: 'Previous day', 
+              IconButton(tooltip: tr('Previous day'), 
                 icon: const Icon(Icons.chevron_left),
                 onPressed: () {
                   setState(() => _masterCalendarDate = _masterCalendarDate.subtract(const Duration(days: 1)));
@@ -1424,13 +1424,13 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
                     },
                     icon: const Icon(Icons.calendar_today, size: 18),
                     label: Text(
-                      'Date: $curDateStr',
+                      trf('Date: {curDateStr}', {'curDateStr': curDateStr}),
                       style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
                     ),
                   ),
                 ),
               ),
-              IconButton(tooltip: 'Next day', 
+              IconButton(tooltip: tr('Next day'), 
                 icon: const Icon(Icons.chevron_right),
                 onPressed: () {
                   setState(() => _masterCalendarDate = _masterCalendarDate.add(const Duration(days: 1)));
@@ -1448,7 +1448,7 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Completed', style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.primary)),
+                    Text(tr('Completed'), style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.primary)),
                     Text('$totalCompleted', style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
                   ],
                 ),
@@ -1460,7 +1460,7 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Scheduled', style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.secondary)),
+                    Text(tr('Scheduled'), style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.secondary)),
                     Text('$totalScheduled', style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
                   ],
                 ),
@@ -1472,7 +1472,7 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Skipped', style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.error)),
+                    Text(tr('Skipped'), style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.error)),
                     Text('$totalSkipped', style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
                   ],
                 ),
@@ -1481,16 +1481,16 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
           ],
         ),
         const Gap(16),
-        Text('Lessons for $curDateStr (${dayLessons.length})',
+        Text(trf('Lessons for {curDateStr} ({n})', {'curDateStr': curDateStr, 'n': dayLessons.length}),
             style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
         const Gap(8),
         if (_loadingMasterCalendar)
           const Center(child: Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator()))
         else if (dayLessons.isEmpty)
-          const EmptyState(
+          EmptyState(
             icon: Icons.event_busy_outlined,
-            title: 'No lessons scheduled',
-            message: 'No lessons scheduled across the school for this date.',
+            title: tr('No lessons scheduled'),
+            message: tr('No lessons scheduled across the school for this date.'),
           )
         else
           ...dayLessons.map((l) {
@@ -1513,8 +1513,8 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
                   backgroundColor: statusColor.withValues(alpha: 0.12),
                   child: Icon(statusIcon, color: statusColor),
                 ),
-                title: Text('Period ${l.periodNumber} • Subtopic: ${l.subtopicId.split(':').last}'),
-                subtitle: Text('Book: ${l.bookId.split(':').last} • Status: ${l.status}${l.note != null ? " (${l.note})" : ""}'),
+                title: Text(trf('Period {periodNumber} • Subtopic: {last}', {'periodNumber': l.periodNumber, 'last': l.subtopicId.split(':').last})),
+                subtitle: Text(trf('Book: {last} • Status: {status}{null}', {'last': l.bookId.split(':').last, 'status': l.status, 'null': l.note != null ? " (${l.note})" : ""})),
                 trailing: Text(l.status.toUpperCase(), style: TextStyle(color: statusColor, fontWeight: FontWeight.bold, fontSize: 11)),
               ),
             );
@@ -1529,9 +1529,9 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Text('Curriculum Delivery Sequence', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+        Text(tr('Curriculum Delivery Sequence'), style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
         const Gap(4),
-        Text('Drag units or chapters into the order they are taught.',
+        Text(tr('Drag units or chapters into the order they are taught.'),
             style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
         const Gap(12),
         AppCard(
@@ -1539,7 +1539,7 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _dropdown<GradeSummary>(
-                label: 'Select Grade',
+                label: tr('Select Grade'),
                 value: data.grades.where((g) => g.id == _seqGradeId).firstOrNull,
                 items: data.grades,
                 itemLabel: (g) => g.label,
@@ -1552,7 +1552,7 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
               if (_seqSubjects.isNotEmpty) ...[
                 const Gap(12),
                 _dropdown<SubjectSummary>(
-                  label: 'Select Subject',
+                  label: tr('Select Subject'),
                   value: _seqSubjects.where((s) => s.id == _seqSubjectId).firstOrNull,
                   items: _seqSubjects,
                   itemLabel: (s) => s.name,
@@ -1567,18 +1567,18 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
           const Center(child: Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator()))
         else if (_seqUnits.isNotEmpty || _seqChapters.isNotEmpty) ...[
           SegmentedButton<int>(
-            segments: const [
-              ButtonSegment(value: 0, label: Text('Units Sequence'), icon: Icon(Icons.view_agenda_outlined)),
-              ButtonSegment(value: 1, label: Text('Chapters Sequence'), icon: Icon(Icons.list_alt_outlined)),
+            segments: [
+              ButtonSegment(value: 0, label: Text(tr('Units Sequence')), icon: const Icon(Icons.view_agenda_outlined)),
+              ButtonSegment(value: 1, label: Text(tr('Chapters Sequence')), icon: const Icon(Icons.list_alt_outlined)),
             ],
             selected: {_seqMode},
             onSelectionChanged: (set) => setState(() => _seqMode = set.first),
           ),
           const Gap(16),
           if (_seqMode == 0) ...[
-            Text('Reorder Units (${_seqUnits.length})', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
+            Text(trf('Reorder Units ({n})', {'n': _seqUnits.length}), style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
             const Gap(4),
-            Text('Hold and drag handle on the right to reorder sequence.', style: theme.textTheme.bodySmall),
+            Text(tr('Hold and drag handle on the right to reorder sequence.'), style: theme.textTheme.bodySmall),
             const Gap(8),
             ReorderableListView.builder(
               shrinkWrap: true,
@@ -1596,16 +1596,16 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
                       child: Text('${index + 1}'),
                     ),
                     title: Text(u.name),
-                    subtitle: Text('Unit ${u.unitNo} • ${u.marks} marks'),
+                    subtitle: Text(trf('Unit {unitNo} • {marks} marks', {'unitNo': u.unitNo, 'marks': u.marks})),
                     trailing: const Icon(Icons.drag_handle),
                   ),
                 );
               },
             ),
           ] else ...[
-            Text('Reorder Chapters (${_seqChapters.length})', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
+            Text(trf('Reorder Chapters ({n})', {'n': _seqChapters.length}), style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
             const Gap(4),
-            Text('Hold and drag handle on the right to reorder sequence.', style: theme.textTheme.bodySmall),
+            Text(tr('Hold and drag handle on the right to reorder sequence.'), style: theme.textTheme.bodySmall),
             const Gap(8),
             ReorderableListView.builder(
               shrinkWrap: true,
@@ -1623,7 +1623,7 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
                       child: Text('${index + 1}'),
                     ),
                     title: Text(c.name),
-                    subtitle: Text('ID: ${c.canonicalId}'),
+                    subtitle: Text(trf('ID: {canonicalId}', {'canonicalId': c.canonicalId})),
                     trailing: const Icon(Icons.drag_handle),
                   ),
                 );
@@ -1631,10 +1631,10 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
             ),
           ],
         ] else if (_seqSubjectId != null) ...[
-          const EmptyState(
+          EmptyState(
             icon: Icons.menu_book_outlined,
-            title: 'No units found',
-            message: 'No units or chapters found for this subject book.',
+            title: tr('No units found'),
+            message: tr('No units or chapters found for this subject book.'),
           ),
         ],
         const Gap(24),
@@ -1657,9 +1657,9 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Text('Calendar & Period Configuration', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+        Text(tr('Calendar & Period Configuration'), style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
         const Gap(4),
-        Text('The weekly off days and Saturday rule, the terms, the period length and the holidays.',
+        Text(tr('The weekly off days and Saturday rule, the terms, the period length and the holidays.'),
             style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
         const Gap(12),
         CalendarRulesCard(
@@ -1682,14 +1682,14 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Period Duration Configuration', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
+              Text(tr('Period Duration Configuration'), style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
               const Gap(8),
               TextField(
                 controller: _periodMinutesController,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Period Duration (minutes)',
-                  helperText: 'Standard teaching period duration in minutes (e.g. 45).',
+                decoration: InputDecoration(
+                  labelText: tr('Period Duration (minutes)'),
+                  helperText: tr('Standard teaching period duration in minutes (e.g. 45).'),
                 ),
               ),
               const Gap(12),
@@ -1699,7 +1699,7 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
                 icon: _savingPeriodMinutes
                     ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                     : const Icon(Icons.timer_outlined),
-                label: const Text('Save Period Duration'),
+                label: Text(tr('Save Period Duration')),
               ),
             ],
           ),
@@ -1709,16 +1709,16 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Add Block Holiday', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
+              Text(tr('Add Block Holiday'), style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
               const Gap(8),
               TextField(
                 controller: _holidayDateController,
-                decoration: const InputDecoration(labelText: 'Date (YYYY-MM-DD)'),
+                decoration: InputDecoration(labelText: tr('Date (YYYY-MM-DD)')),
               ),
               const Gap(12),
               TextField(
                 controller: _holidayLabelController,
-                decoration: const InputDecoration(labelText: 'Holiday Label (e.g. Diwali Vacation)'),
+                decoration: InputDecoration(labelText: tr('Holiday Label (e.g. Diwali Vacation)')),
               ),
               const Gap(12),
               DropdownButtonFormField<String>(
@@ -1727,21 +1727,21 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
                 // field sizes itself to its widest entry, 'School Event (still
                 // a working day)', and runs off a 375 px phone (Task 801).
                 isExpanded: true,
-                decoration: const InputDecoration(labelText: 'Holiday Kind'),
-                items: const [
-                  DropdownMenuItem(value: 'public', child: Text('Public Holiday', overflow: TextOverflow.ellipsis)),
-                  DropdownMenuItem(value: 'school', child: Text('School Holiday', overflow: TextOverflow.ellipsis)),
-                  DropdownMenuItem(value: 'emergency', child: Text('Emergency Closure', overflow: TextOverflow.ellipsis)),
+                decoration: InputDecoration(labelText: tr('Holiday Kind')),
+                items: [
+                  DropdownMenuItem(value: 'public', child: Text(tr('Public Holiday'), overflow: TextOverflow.ellipsis)),
+                  DropdownMenuItem(value: 'school', child: Text(tr('School Holiday'), overflow: TextOverflow.ellipsis)),
+                  DropdownMenuItem(value: 'emergency', child: Text(tr('Emergency Closure'), overflow: TextOverflow.ellipsis)),
                   // The one kind that does NOT remove a teaching day.
                   DropdownMenuItem(
-                      value: 'event', child: Text('School Event (still a working day)', overflow: TextOverflow.ellipsis)),
+                      value: 'event', child: Text(tr('School Event (still a working day)'), overflow: TextOverflow.ellipsis)),
                 ],
                 onChanged: (v) => setState(() => _holidayKind = v ?? 'public'),
               ),
               const Gap(12),
               TextField(
                 controller: _holidayEndDateController,
-                decoration: const InputDecoration(labelText: 'End Date (Optional, for range)'),
+                decoration: InputDecoration(labelText: tr('End Date (Optional, for range)')),
               ),
               const Gap(12),
               FilledButton.icon(
@@ -1750,7 +1750,7 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
                 icon: _addingHoliday
                     ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                     : const Icon(Icons.add_circle_outline),
-                label: const Text('Add Holiday'),
+                label: Text(tr('Add Holiday')),
               ),
             ],
           ),
@@ -1773,10 +1773,10 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
               Row(
                 children: [
                   Expanded(
-                    child: Text('Teaching days this year',
+                    child: Text(tr('Teaching days this year'),
                         style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
                   ),
-                  IconButton(tooltip: 'Reload', 
+                  IconButton(tooltip: tr('Reload'), 
                     icon: const Icon(Icons.refresh),
                     onPressed: _loadingWorkingDays
                         ? null
@@ -1791,30 +1791,30 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
               if (_loadingWorkingDays)
                 const LinearProgressIndicator()
               else if (_workingDaysSummary != null) ...[
-                Text('Total Days: ${_workingDaysSummary!.totalDays}'),
+                Text(trf('Total Days: {totalDays}', {'totalDays': _workingDaysSummary!.totalDays})),
                 const Gap(4),
-                Text('Working Days: ${_workingDaysSummary!.workingDays}',
+                Text(trf('Working Days: {workingDays}', {'workingDays': _workingDaysSummary!.workingDays}),
                     style: TextStyle(color: theme.colorScheme.primary, fontWeight: FontWeight.bold)),
                 const Gap(4),
-                Text('Holidays: ${_workingDaysSummary!.holidayCount}'),
+                Text(trf('Holidays: {holidayCount}', {'holidayCount': _workingDaysSummary!.holidayCount})),
                 const Gap(4),
-                Text('Weekly Offs: ${_workingDaysSummary!.weeklyOffCount}'),
+                Text(trf('Weekly Offs: {weeklyOffCount}', {'weeklyOffCount': _workingDaysSummary!.weeklyOffCount})),
                 const Gap(4),
-                Text('Alternate Saturdays Off: ${_workingDaysSummary!.alternateSaturdayOffCount}'),
+                Text(trf('Alternate Saturdays Off: {alternateSaturdayOffCount}', {'alternateSaturdayOffCount': _workingDaysSummary!.alternateSaturdayOffCount})),
                 if (_workingDaysSummary!.compensatoryCount > 0) ...[
                   const Gap(4),
-                  Text('Off days made working days: ${_workingDaysSummary!.compensatoryCount}'),
+                  Text(trf('Off days made working days: {compensatoryCount}', {'compensatoryCount': _workingDaysSummary!.compensatoryCount})),
                 ],
               ] else if (_calendarLoadError != null)
-                Text('Working days could not be computed: $_calendarLoadError',
+                Text(trf('Working days could not be computed: {calendarLoadError}', {'calendarLoadError': _calendarLoadError}),
                     style: TextStyle(color: theme.colorScheme.error))
               else
-                const Text('Initialize the academic calendar above to compute teaching days.'),
+                Text(tr('Initialize the academic calendar above to compute teaching days.')),
               if (_holidaysList.isNotEmpty) ...[
                 const Gap(8),
                 const Divider(),
                 const Gap(8),
-                Text('Configured Holidays (${_holidaysList.length}):',
+                Text(trf('Configured Holidays ({n}):', {'n': _holidaysList.length}),
                     style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
                 const Gap(4),
                 ..._holidaysList.map(
@@ -1822,11 +1822,15 @@ class _PrincipalAdminPageState extends State<PrincipalAdminPage> with SingleTick
                     children: [
                       Expanded(
                         child: Text(
-                            '• ${h.date}${h.endDate != null ? ' to ${h.endDate}' : ''}: ${h.label} (${h.describe})',
+                            trf('• {when}: {label} ({describe})', {
+                              'when': h.endDate != null ? trf('{date} to {end}', {'date': h.date, 'end': h.endDate}) : h.date,
+                              'label': h.label,
+                              'describe': h.describe,
+                            }),
                             style: theme.textTheme.bodySmall),
                       ),
                       IconButton(
-                        tooltip: 'Remove holiday',
+                        tooltip: tr('Remove holiday'),
                         visualDensity: VisualDensity.compact,
                         icon: const Icon(Icons.delete_outline, size: 18),
                         onPressed: () => _deleteHoliday(h),

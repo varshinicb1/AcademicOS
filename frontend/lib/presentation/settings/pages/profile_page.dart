@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/local_engine/local_store.dart';
 import '../../shared/widgets/common_widgets.dart';
 import '../../shared/widgets/shell.dart';
+import '../../workspace/strings.dart';
 
 /// Real, minimal teacher profile for this device -- the offline build has no
 /// login (see OfflineIdentity), so this is deliberately "whoever is using
@@ -40,7 +41,7 @@ class _ProfilePageState extends State<ProfilePage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(leading: shellLeading(context), title: const Text('Profile')),
+      appBar: AppBar(leading: shellLeading(context), title: Text(tr('Profile'))),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -56,26 +57,26 @@ class _ProfilePageState extends State<ProfilePage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Your details', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                Text(tr('Your details'), style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
                 const SizedBox(height: 4),
                 Text(
-                  'Shown on generated papers and reports where a teacher name is needed.',
+                  tr('Shown on generated papers and reports where a teacher name is needed.'),
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
                 const SizedBox(height: 16),
                 TextField(
                   controller: _name,
                   onChanged: (_) => setState(() => _saved = false),
-                  decoration: const InputDecoration(
-                    labelText: 'Your name',
+                  decoration: InputDecoration(
+                    labelText: tr('Your name'),
                   ),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: _subject,
                   onChanged: (_) => setState(() => _saved = false),
-                  decoration: const InputDecoration(
-                    labelText: 'Primary subject you teach',
+                  decoration: InputDecoration(
+                    labelText: tr('Primary subject you teach'),
                   ),
                 ),
               ],
@@ -86,20 +87,17 @@ class _ProfilePageState extends State<ProfilePage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Your role', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                Text(tr('Your role'), style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
                 const SizedBox(height: 4),
                 Text(
-                  'Recorded against every grading action you take on this device, and required '
-                  'to approve a finalized paper. This device cannot verify who you really are -- '
-                  'it can only record what this device says, the same honest limit as everything '
-                  'else in this offline build without a real login system.',
+                  tr('Recorded against every grading action you take on this device, and required to approve a finalized paper. This device cannot verify who you really are -- it can only record what this device says, the same honest limit as everything else in this offline build without a real login system.'),
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
                 const SizedBox(height: 12),
                 SegmentedButton<String>(
-                  segments: const [
-                    ButtonSegment(value: 'teacher', label: Text('Teacher'), icon: Icon(Icons.person_outline)),
-                    ButtonSegment(value: 'principal', label: Text('Principal'), icon: Icon(Icons.verified_user_outlined)),
+                  segments: [
+                    ButtonSegment(value: 'teacher', label: Text(tr('Teacher')), icon: const Icon(Icons.person_outline)),
+                    ButtonSegment(value: 'principal', label: Text(tr('Principal')), icon: const Icon(Icons.verified_user_outlined)),
                   ],
                   selected: {_role},
                   onSelectionChanged: (s) => setState(() {
@@ -114,7 +112,7 @@ class _ProfilePageState extends State<ProfilePage> {
           FilledButton.icon(
             onPressed: _save,
             icon: Icon(_saved ? Icons.check : Icons.save),
-            label: Text(_saved ? 'Saved' : 'Save'),
+            label: Text(_saved ? tr('Saved') : tr('Save')),
           ),
         ],
       ),

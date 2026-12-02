@@ -338,6 +338,8 @@ ROUTE_POLICY: dict[tuple[str, str], Policy] = {
     # Sign-off, recalculation, the class tracker and syllabus locks (curriculum/syllabus_routes.py).
     ("GET", "/api/v1/curriculum/syllabus/progress"): _p(STAFF, "the class's own teacher, a reports admin for it, or the principal"),
     ("PUT", "/api/v1/curriculum/syllabus/progress"): _p(STAFF, "the class's own teacher, a reports admin for it, or the principal; idempotent by opId; audited"),
+    ("POST", "/api/v1/curriculum/syllabus/progress/batch"): _p(STAFF, "offline sign-offs replayed; each item is checked as a single save is (class teacher, school, version); idempotent by opId; audited"),
+    ("GET", "/api/v1/curriculum/syllabus/coverage-overview"): _p(ADMIN["reports"], "the principal's coverage, pace and capacity page for the whole school"),
     ("POST", "/api/v1/curriculum/syllabus/recalculate"): _p(STAFF, "the class's own teacher, a reports admin for it, or the principal; audited"),
     ("GET", "/api/v1/curriculum/syllabus/class-tracker"): _p(ANY_USER, "a student their own class, a parent a linked child's, staff any section of the school"),
     ("GET", "/api/v1/curriculum/syllabus/locks"): _p(STAFF, "the callers own schools exam scopes"),

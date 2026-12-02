@@ -1,4 +1,5 @@
 import '../../core/local_engine/local_store.dart';
+import 'strings_hi_review.dart';
 
 /// English and Hindi for the School pages and the phone apps (TA-9, SA).
 ///
@@ -24,10 +25,11 @@ void setUiLanguage(String code) => LocalStore.instance.box.put(_key, code);
 /// (QA S-16). Both now change the one setting above and say the same.
 const hindiCoverage = 'Hindi covers the phone apps\' screens: the School page and its tiles, Today, My day, '
     'My week, homework, practice, progress, leave and cover, the inbox, the family pages, the Papers list, marks, '
-    'paper reviews, exams, report cards, import and staff permissions. The side menu, the paper builder, the '
-    'timetable, lesson plans, periods owed, the term report and Settings stay in English for now.';
+    'paper reviews, exams, report cards, import and staff permissions, and the school admin console, Settings, '
+    'the paper builder, the Guide and the setup wizard. The side menu, the timetable, lesson plans, periods owed '
+    'and the term report stay in English for now.';
 
-String tr(String en) => uiHindi ? (_hi[en] ?? en) : en;
+String tr(String en) => uiHindi ? (_hi[en] ?? hiMachineTranslated[en] ?? en) : en;
 
 /// [tr] for a sentence that carries values: the English is a template with
 /// `{name}` placeholders, translated whole and then filled. Joining fragments
@@ -40,7 +42,7 @@ String trf(String en, Map<String, Object?> args) {
 }
 
 /// Whether [en] has a Hindi entry: the coverage test reads it (R-B5).
-bool hasHindi(String en) => _hi.containsKey(en);
+bool hasHindi(String en) => _hi.containsKey(en) || hiMachineTranslated.containsKey(en);
 
 const _hi = <String, String>{
   // ONB-1 / ONB-2 the school onboarding wizard and its upload panels. The questions' own labels come from
@@ -1120,6 +1122,8 @@ const _hi = <String, String>{
       'प्रधानाचार्य से इसका संस्करण चुनने को कहें; फिर इसका पाठ्यक्रम यहाँ दिखेगा।',
   'Try again': 'फिर से कोशिश करें',
   'Reload': 'फिर से लोड करें',
+  'Sign-off': 'पूर्ण होने की प्रविष्टि',
+  'Waiting to send: saved on this phone': 'भेजने की प्रतीक्षा में: इस फ़ोन पर सहेजा गया',
   'Recalculate my plan': 'मेरी योजना फिर से बनाएँ',
   'Recalculate my plan?': 'मेरी योजना फिर से बनाएँ?',
   'Recalculate': 'फिर से बनाएँ',
