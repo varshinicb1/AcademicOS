@@ -181,6 +181,9 @@ List<NavSection> navSectionsFor(String role, {Set<String> grants = const {}}) {
           _item(Icons.payments_outlined, Icons.payments, 'Payroll', '/school/payroll'),
           _item(Icons.privacy_tip_outlined, Icons.privacy_tip, 'Privacy', '/school/privacy'),
           _item(Icons.fact_check_outlined, Icons.fact_check, 'Census and APAAR readiness', '/school/readiness'),
+          _item(Icons.emoji_objects_outlined, Icons.emoji_objects, 'Holistic Progress Card', '/school/hpc'),
+          _item(Icons.workspace_premium_outlined, Icons.workspace_premium, 'Certificates', '/school/documents'),
+          _item(Icons.qr_code_2_outlined, Icons.qr_code_2, 'UPI fees', '/school/upi'),
           // The year plan of each section's subject, month by month (MS-7 .. MS-9).
           _item(Icons.date_range_outlined, Icons.date_range, 'Macro calendar', '/school/macro-calendar'),
           // What every class has been taught against the plan, worst first (MS-12).

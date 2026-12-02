@@ -44,6 +44,9 @@ import '../../presentation/workspace/fee_tools_page.dart';
 import '../../presentation/workspace/fees_page.dart';
 import '../../presentation/workspace/payroll_page.dart';
 import '../../presentation/workspace/privacy_page.dart';
+import '../../presentation/workspace/hpc_page.dart';
+import '../../presentation/workspace/documents_page.dart';
+import '../../presentation/workspace/upi_page.dart';
 import '../../presentation/workspace/readiness_page.dart';
 import '../../presentation/workspace/question_bank_console.dart';
 import '../../presentation/workspace/term_report_page.dart';
@@ -359,6 +362,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(path: 'payroll', builder: (context, state) => const PayrollPage()),
               // PRIV-1, UDISE-1: data requests and incidents; census and APAAR readiness.
               GoRoute(path: 'privacy', builder: (context, state) => const PrivacyPage()),
+              // DOC-1, UPI-1: certificates with a verification code; fees paid by UPI.
+              GoRoute(path: 'documents', builder: (context, state) => const DocumentsPage()),
+              GoRoute(path: 'upi', builder: (context, state) => const UpiPage()),
+              // HPC-1: the Holistic Progress Card.
+              GoRoute(path: 'hpc', builder: (context, state) => const HpcPage()),
               GoRoute(path: 'readiness', builder: (context, state) => const ReadinessPage()),
               GoRoute(path: 'my-pay', builder: (context, state) => const MyPayslipsPage()),
               GoRoute(path: 'my-fees', builder: (context, state) => const MyFeesPage()),
