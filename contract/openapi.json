@@ -12952,6 +12952,42 @@
         "title": "MyTimetableResponse",
         "type": "object"
       },
+      "NetworkUsage": {
+        "properties": {
+          "assumptions": {
+            "additionalProperties": true,
+            "title": "Assumptions",
+            "type": "object"
+          },
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "schools": {
+            "items": {
+              "$ref": "#/components/schemas/academicos__operations__owner_routes__SchoolUsage"
+            },
+            "title": "Schools",
+            "type": "array"
+          },
+          "since": {
+            "title": "Since",
+            "type": "string"
+          },
+          "total": {
+            "$ref": "#/components/schemas/UsageFigures"
+          }
+        },
+        "required": [
+          "days",
+          "since",
+          "schools",
+          "total",
+          "assumptions"
+        ],
+        "title": "NetworkUsage",
+        "type": "object"
+      },
       "NewBreach": {
         "additionalProperties": false,
         "properties": {
@@ -20713,97 +20749,6 @@
         "title": "SchoolTemplate",
         "type": "object"
       },
-      "SchoolUsage": {
-        "properties": {
-          "homeworkLast30Days": {
-            "title": "Homeworklast30Days",
-            "type": "integer"
-          },
-          "lastActivity": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Lastactivity"
-          },
-          "lessonsMarkedLast30Days": {
-            "title": "Lessonsmarkedlast30Days",
-            "type": "integer"
-          },
-          "name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Name"
-          },
-          "papersLast30Days": {
-            "title": "Paperslast30Days",
-            "type": "integer"
-          },
-          "papersLast7Days": {
-            "title": "Paperslast7Days",
-            "type": "integer"
-          },
-          "papersTotal": {
-            "title": "Paperstotal",
-            "type": "integer"
-          },
-          "parents": {
-            "title": "Parents",
-            "type": "integer"
-          },
-          "pilotAgreementAcceptedAt": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Pilotagreementacceptedat"
-          },
-          "principals": {
-            "title": "Principals",
-            "type": "integer"
-          },
-          "schoolId": {
-            "title": "Schoolid",
-            "type": "string"
-          },
-          "students": {
-            "title": "Students",
-            "type": "integer"
-          },
-          "teachers": {
-            "title": "Teachers",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "schoolId",
-          "principals",
-          "teachers",
-          "students",
-          "parents",
-          "papersTotal",
-          "papersLast7Days",
-          "papersLast30Days",
-          "homeworkLast30Days",
-          "lessonsMarkedLast30Days"
-        ],
-        "title": "SchoolUsage",
-        "type": "object"
-      },
       "Scope": {
         "properties": {
           "asOf": {
@@ -27180,6 +27125,49 @@
         "title": "UploadRequest",
         "type": "object"
       },
+      "UsageFigures": {
+        "properties": {
+          "activeStudents": {
+            "title": "Activestudents",
+            "type": "integer"
+          },
+          "aiReadSubmissions": {
+            "title": "Aireadsubmissions",
+            "type": "integer"
+          },
+          "homeworkSubmitted": {
+            "title": "Homeworksubmitted",
+            "type": "integer"
+          },
+          "practiceSetsDone": {
+            "title": "Practicesetsdone",
+            "type": "integer"
+          },
+          "questionsAnswered": {
+            "title": "Questionsanswered",
+            "type": "integer"
+          },
+          "students": {
+            "title": "Students",
+            "type": "integer"
+          },
+          "teacherMinutesSavedEstimated": {
+            "title": "Teacherminutessavedestimated",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "students",
+          "activeStudents",
+          "questionsAnswered",
+          "practiceSetsDone",
+          "homeworkSubmitted",
+          "aiReadSubmissions",
+          "teacherMinutesSavedEstimated"
+        ],
+        "title": "UsageFigures",
+        "type": "object"
+      },
       "UsageWindow": {
         "properties": {
           "count": {
@@ -28048,6 +28036,50 @@
         "title": "ProgressResponse",
         "type": "object"
       },
+      "academicos__operations__owner_routes__SchoolUsage": {
+        "properties": {
+          "figures": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UsageFigures"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "schoolId": {
+            "title": "Schoolid",
+            "type": "string"
+          },
+          "students": {
+            "title": "Students",
+            "type": "integer"
+          },
+          "suppressed": {
+            "default": false,
+            "title": "Suppressed",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "schoolId",
+          "students"
+        ],
+        "title": "SchoolUsage",
+        "type": "object"
+      },
       "academicos__operations__progress_routes__ProgressResponse": {
         "properties": {
           "items": {
@@ -28062,6 +28094,97 @@
           "items"
         ],
         "title": "ProgressResponse",
+        "type": "object"
+      },
+      "academicos__operations__usage_routes__SchoolUsage": {
+        "properties": {
+          "homeworkLast30Days": {
+            "title": "Homeworklast30Days",
+            "type": "integer"
+          },
+          "lastActivity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lastactivity"
+          },
+          "lessonsMarkedLast30Days": {
+            "title": "Lessonsmarkedlast30Days",
+            "type": "integer"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "papersLast30Days": {
+            "title": "Paperslast30Days",
+            "type": "integer"
+          },
+          "papersLast7Days": {
+            "title": "Paperslast7Days",
+            "type": "integer"
+          },
+          "papersTotal": {
+            "title": "Paperstotal",
+            "type": "integer"
+          },
+          "parents": {
+            "title": "Parents",
+            "type": "integer"
+          },
+          "pilotAgreementAcceptedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pilotagreementacceptedat"
+          },
+          "principals": {
+            "title": "Principals",
+            "type": "integer"
+          },
+          "schoolId": {
+            "title": "Schoolid",
+            "type": "string"
+          },
+          "students": {
+            "title": "Students",
+            "type": "integer"
+          },
+          "teachers": {
+            "title": "Teachers",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "schoolId",
+          "principals",
+          "teachers",
+          "students",
+          "parents",
+          "papersTotal",
+          "papersLast7Days",
+          "papersLast30Days",
+          "homeworkLast30Days",
+          "lessonsMarkedLast30Days"
+        ],
+        "title": "SchoolUsage",
         "type": "object"
       }
     },
@@ -45546,7 +45669,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/SchoolUsage"
+                    "$ref": "#/components/schemas/academicos__operations__usage_routes__SchoolUsage"
                   },
                   "title": "Response Usage Api V1 Ops Usage Get",
                   "type": "array"
@@ -45883,6 +46006,54 @@
           }
         ],
         "summary": "Owner Schools"
+      }
+    },
+    "/api/v1/owner/usage": {
+      "get": {
+        "description": "What the linked schools used in the last `days` days: counts only, per\nschool and in total. A school with fewer than five active students shows\nno figures of its own (they could point at a child) but is in the total.\nTeacher time saved is an estimate; its assumptions come with it.",
+        "operationId": "owner_usage_api_v1_owner_usage_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 365,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NetworkUsage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Owner Usage"
       }
     },
     "/api/v1/paper-reviews": {

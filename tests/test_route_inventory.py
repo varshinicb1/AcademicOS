@@ -438,6 +438,7 @@ API_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("POST", "/api/v1/owner/active-school"),
     ("DELETE", "/api/v1/owner/active-school"),
     ("GET", "/api/v1/owner/overview"),
+    ("GET", "/api/v1/owner/usage"),
     ("POST", "/api/v1/owner/register"),
     ("POST", "/api/v1/assessments/{assessment_id}/review-request"),
     ("POST", "/api/v1/assessments/{assessment_id}/review-decision"),
@@ -932,6 +933,7 @@ AUTH_FIRST_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("POST", "/api/v1/owner/active-school"),
     ("DELETE", "/api/v1/owner/active-school"),
     ("GET", "/api/v1/owner/overview"),
+    ("GET", "/api/v1/owner/usage"),
     ("POST", "/api/v1/assessments/{assessment_id}/review-request"),
     ("POST", "/api/v1/assessments/{assessment_id}/review-decision"),
     ("GET", "/api/v1/assessments/{assessment_id}/reviews"),
@@ -1388,7 +1390,8 @@ def test_canonical_route_inventory_matches_live_app():
     # FEE-UPI-1: the school's UPI address (read, set), a parent's payment and claim, the office's list, confirm and
     # reject: 7. FAM-1: a parent's view of whether UPI is on and their child's payments: 1.
     # TUT-1: the grounded AI tutor (a student asks, a student reads their own, staff read the doubts): 3.
-    assert len(API_ROUTES) == 481
+    # NET-1: the network usage report for an owner account (1).
+    assert len(API_ROUTES) == 482
 
 
 def test_docs_routes_present():

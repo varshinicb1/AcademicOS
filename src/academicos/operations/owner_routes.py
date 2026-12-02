@@ -21,7 +21,7 @@ from __future__ import annotations
 
 from typing import Any, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import ConfigDict, Field
 from pydantic.alias_generators import to_camel
 
@@ -329,3 +329,64 @@ def owner_overview(owner: User = Depends(require_owner)) -> OwnerOverview:
     taught against plan, and cover filled. Aggregates per school, side by
     side; open a school to see anything behind a number."""
     return OwnerOverview(schools=_by_name([_summary(owner, sid) for sid in store().linked_school_ids(owner.id)]))
+
+
+# ---------------------------------------------------------------- NET-1: usage across the network
+
+
+class UsageFigures(Camel):
+    students: int
+    active_students: int
+    questions_answered: int
+    practice_sets_done: int
+    homework_submitted: int
+    ai_read_submissions: int
+    teacher_minutes_saved_estimated: int
+
+
+class SchoolUsage(Camel):
+    school_id: str
+    name: Optional[str] = None
+    students: int
+    suppressed: bool = False                 # fewer than 5 active students: no figures shown
+    figures: Optional[UsageFigures] = None
+
+
+class NetworkUsage(Camel):
+    days: int
+    since: str
+    schools: list[SchoolUsage]
+    total: UsageFigures
+    assumptions: dict[str, Any]
+
+
+def _figures(u: dict[str, Any]) -> UsageFigures:
+    from .network_usage import minutes_saved
+    return UsageFigures(students=u["students"], active_students=u["active_students"],
+                        questions_answered=u["questions_answered"], practice_sets_done=u["practice_sets_done"],
+                        homework_submitted=u["homework_submitted"], ai_read_submissions=u["ai_read_submissions"],
+                        teacher_minutes_saved_estimated=minutes_saved(u))
+
+
+@router.get("/owner/usage", response_model=NetworkUsage)
+def owner_usage(days: int = Query(default=30, ge=1, le=365), owner: User = Depends(require_owner)) -> NetworkUsage:
+    """What the linked schools used in the last `days` days: counts only, per
+    school and in total. A school with fewer than five active students shows
+    no figures of its own (they could point at a child) but is in the total.
+    Teacher time saved is an estimate; its assumptions come with it."""
+    from .network_usage import MIN_CELL, assumptions, school_usage, since_iso
+    s, users = store(), cr._require_users()
+    since = since_iso(days)
+    rows, total = [], {}
+    for sid in s.linked_school_ids(owner.id):
+        ids = [u.id for u in users.users_for_school(sid, role="student")]
+        u = school_usage(s, ids, since)
+        for k, v in u.items():
+            total[k] = total.get(k, 0) + v
+        hidden = u["students"] > 0 and u["active_students"] < MIN_CELL or u["students"] == 0
+        rows.append(SchoolUsage(school_id=sid, name=_school_name(sid), students=u["students"], suppressed=hidden,
+                                figures=None if hidden else _figures(u)))
+    if not total:
+        total = school_usage(s, [], since)
+    return NetworkUsage(days=days, since=since, schools=_by_name(rows), total=_figures(total),
+                        assumptions=assumptions())
