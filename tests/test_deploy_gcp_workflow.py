@@ -174,5 +174,6 @@ def test_an_old_single_container_is_removed_before_the_two_container_deploy():
     service still carried its original container beside ours."""
     run = _deploy_script()
     assert "--remove-containers=" in run
-    assert "case \"$c\" in backend|clamav)" in run
+    assert "backend|clamav)" in run
+    assert "run.googleapis.com/v2/" in run, "the v1 API leaves the original container's name blank"
     assert run.index("REMOVE_FLAG") < run.index("gcloud run deploy")
