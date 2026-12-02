@@ -4609,6 +4609,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Documents */
+        get: operations["list_documents_api_v1_documents_get"];
+        put?: never;
+        /** Issue */
+        post: operations["issue_api_v1_documents_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/documents/{document_id}/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Document Pdf */
+        get: operations["document_pdf_api_v1_documents__document_id__pdf_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/documents/{document_id}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Revoke */
+        post: operations["revoke_api_v1_documents__document_id__revoke_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/evaluations/answer": {
         parameters: {
             query?: never;
@@ -7989,6 +8041,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/verify/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Verify
+         * @description PUBLIC. Anyone with the printed code may ask. The answer is the school, the kind, the number, the date and
+         *     the student's short name, and whether it is revoked: no date of birth, marks or admission number. Rate
+         *     limited per address, and an unknown code is an ordinary 'unknown', not an error that helps a guesser.
+         */
+        get: operations["verify_api_v1_verify__code__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -10881,6 +10955,40 @@ export interface components {
             /** Status */
             status: string;
         };
+        /** DocumentOut */
+        DocumentOut: {
+            /** Code */
+            code: string;
+            /** Factssha256 */
+            factsSha256: string;
+            /** Id */
+            id: string;
+            /** Issuedat */
+            issuedAt: string;
+            /** Issuedby */
+            issuedBy: string;
+            /** Kind */
+            kind: string;
+            /** Number */
+            number: number;
+            /** Pushedto */
+            pushedTo: string;
+            /** Revokereason */
+            revokeReason?: string | null;
+            /** Revokedat */
+            revokedAt?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "valid" | "revoked";
+            /** Studentid */
+            studentId: string;
+            /** Title */
+            title: string;
+            /** Wordingversion */
+            wordingVersion: string;
+        };
         /** DoubtRequest */
         DoubtRequest: {
             /** Doubt */
@@ -12362,6 +12470,18 @@ export interface components {
             severity: "error" | "warning";
             /** Text */
             text: string;
+        };
+        /** IssueRequest */
+        IssueRequest: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "bonafide" | "report_card";
+            /** Studentid */
+            studentId: string;
+            /** Termid */
+            termId?: string | null;
         };
         /** IssueResponse */
         IssueResponse: {
@@ -15422,6 +15542,11 @@ export interface components {
              * @default fsrs
              */
             model: string;
+        };
+        /** RevokeRequest */
+        RevokeRequest: {
+            /** Reason */
+            reason: string;
         };
         /**
          * RightsSchema
@@ -18512,6 +18637,35 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /** VerifyOut */
+        VerifyOut: {
+            /** Issuedon */
+            issuedOn?: string | null;
+            /** Kind */
+            kind?: string | null;
+            /**
+             * Note
+             * @default This confirms the school issued a document with this code. It does not show the document's contents: compare them with the paper you hold.
+             */
+            note: string;
+            /** Number */
+            number?: number | null;
+            /** Revokedon */
+            revokedOn?: string | null;
+            /** School */
+            school?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "valid" | "revoked" | "unknown";
+            /** Student */
+            student?: string | null;
+            /** Title */
+            title?: string | null;
+            /** Valid */
+            valid: boolean;
         };
         /** VersionResponse */
         VersionResponse: {
@@ -26885,6 +27039,136 @@ export interface operations {
             };
         };
     };
+    list_documents_api_v1_documents_get: {
+        parameters: {
+            query?: {
+                student_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    issue_api_v1_documents_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IssueRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    document_pdf_api_v1_documents__document_id__pdf_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revoke_api_v1_documents__document_id__revoke_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RevokeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     evaluate_one_api_v1_evaluations_answer_post: {
         parameters: {
             query?: never;
@@ -32610,6 +32894,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TimetableResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    verify_api_v1_verify__code__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VerifyOut"];
                 };
             };
             /** @description Validation Error */

@@ -52,6 +52,9 @@ ERASED = {
     "fee_concessions": "the student's fee concessions",
     "fee_rollovers": "the dues carried for the student into a new year (ERP-2)",
     "fee_reversals": "which of the student's fee payments were reversed, and why",
+    "issued_documents": "documents the school issued for the student (DOC-1): the facts each stated and its "
+                        "verification code; erasing the student deletes the record, so the code then answers "
+                        "'unknown'",
     "hpc_entries": "what the teacher, the student, a peer view and the family recorded about the student's progress "
                    "on each competency (HPC-1)",
     "hpc_reflections": "the student's, the family's and the teacher's own words on the student's Holistic Progress "
@@ -141,6 +144,7 @@ class ForgetMixin:
             ("fee_rollovers", "student_id=?", (student_id,)),
             ("fee_heads", "student_id=?", (student_id,)),
             ("report_card_remarks", "student_id=?", (student_id,)),
+            ("issued_documents", "student_id=?", (student_id,)),
             ("hpc_entries", "student_id=?", (student_id,)),
             ("hpc_reflections", "student_id=?", (student_id,)),
             ("guardianships", "student_id=?", (student_id,)),

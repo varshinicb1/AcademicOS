@@ -626,6 +626,12 @@ ROUTE_POLICY: dict[tuple[str, str], Policy] = {
     ("PUT", "/api/v1/hpc/sections/{section_id}/entries"): _p(ANY_USER, "handler admits the principal, a teacher given reports and the class teacher; needs consent; audited"),
     ("PUT", "/api/v1/hpc/students/{student_id}/mine"): _p(ANY_USER, "handler admits the student themselves or a linked parent only; needs consent; audited"),
     ("GET", "/api/v1/hpc/students/{student_id}"): _p(ANY_USER, "handler admits the student, a linked parent, the principal, a teacher given reports and the class teacher; logged"),
+    # ---- DOC-1 verifiable documents (operations/documents_routes.py) ----
+    ("POST", "/api/v1/documents"): _p(PRINCIPAL, "issues a bonafide or an attested report card for a student of the school; needs consent for marks; audited"),
+    ("GET", "/api/v1/documents"): _p(PRINCIPAL, "the school's own issued documents"),
+    ("GET", "/api/v1/documents/{document_id}/pdf"): _p(PRINCIPAL, "the school's own document; audited"),
+    ("POST", "/api/v1/documents/{document_id}/revoke"): _p(PRINCIPAL, "withdraws the school's own document once; audited"),
+    ("GET", "/api/v1/verify/{code}"): _p(PUBLIC, "the printed code is the key; answers school, kind, number, date and a short name only; rate limited"),
     # ---- ROLE-4 multi-campus (operations/owner_routes.py) ----
     # A school's own principal links an owner. An owner acting as the school's
     # principal is refused here in the handler: it must not mint or withdraw
