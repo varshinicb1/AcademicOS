@@ -82,7 +82,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install pytest
+      - run: pip install -e ".[dev,api]"
       - name: Scan tracked files for credential-shaped strings
         run: pytest tests/test_no_committed_secrets.py -q -p no:cacheprovider
 
@@ -96,9 +96,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install pip-audit
-      - name: Audit the Python dependencies in the lock file
+      - name: Audit what the suite actually installs
+        # uv.lock is not what CI or the image installs (it lacks packages pyproject now needs,
+        # e.g. ortools), so the environment pip resolves is what is audited.
         run: |
-          pip install uv
-          uv export --frozen --no-hashes --no-emit-project -o "$RUNNER_TEMP/requirements.txt"
-          pip-audit --requirement "$RUNNER_TEMP/requirements.txt" --no-deps --disable-pip --progress-spinner off
+          pip install -e ".[dev,api,ocr,gcs,postgres,mcp]" pip-audit
+          pip-audit --progress-spinner off --skip-editable
