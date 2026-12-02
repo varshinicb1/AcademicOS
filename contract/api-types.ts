@@ -18915,6 +18915,12 @@ export interface components {
             activeStudents: number;
             /** Aireadsubmissions */
             aiReadSubmissions: number;
+            /** Doubtsanswered */
+            doubtsAnswered: number;
+            /** Doubtsasked */
+            doubtsAsked: number;
+            /** Doubtsdeclined */
+            doubtsDeclined: number;
             /** Homeworksubmitted */
             homeworkSubmitted: number;
             /** Practicesetsdone */
