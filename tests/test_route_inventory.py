@@ -281,6 +281,7 @@ API_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("POST", "/api/v1/pilot-agreement/accept"),
     ("GET", "/api/v1/fees/upi-settings"),
     ("PUT", "/api/v1/fees/upi-settings"),
+    ("GET", "/api/v1/children/{student_id}/fees/upi"),
     ("POST", "/api/v1/children/{student_id}/fees/upi-intents"),
     ("POST", "/api/v1/children/{student_id}/fees/upi-intents/{intent_id}/paid"),
     ("GET", "/api/v1/fees/upi-intents"),
@@ -754,6 +755,7 @@ AUTH_FIRST_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("POST", "/api/v1/pilot-agreement/accept"),
     ("GET", "/api/v1/fees/upi-settings"),
     ("PUT", "/api/v1/fees/upi-settings"),
+    ("GET", "/api/v1/children/{student_id}/fees/upi"),
     ("POST", "/api/v1/children/{student_id}/fees/upi-intents"),
     ("POST", "/api/v1/children/{student_id}/fees/upi-intents/{intent_id}/paid"),
     ("GET", "/api/v1/fees/upi-intents"),
@@ -1378,8 +1380,8 @@ def test_canonical_route_inventory_matches_live_app():
     # student's and family's own view, the card): 6.
     # DOC-1: verifiable documents (issue, list, pdf, revoke) and the public verify: 5.
     # FEE-UPI-1: the school's UPI address (read, set), a parent's payment and claim, the office's list, confirm and
-    # reject: 7.
-    assert len(API_ROUTES) == 477
+    # reject: 7. FAM-1: a parent's view of whether UPI is on and their child's payments: 1.
+    assert len(API_ROUTES) == 478
 
 
 def test_docs_routes_present():

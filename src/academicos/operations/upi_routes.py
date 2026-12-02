@@ -113,6 +113,23 @@ def _child(student_id: str, current: User) -> User:
     return _my_child(student_id, current)
 
 
+class ChildUpiOut(Camel):
+    enabled: bool
+    payee_name: str = ""
+    intents: list[IntentOut]
+
+
+@router.get("/children/{student_id}/fees/upi", response_model=ChildUpiOut)
+def child_upi(student_id: str, current: User = Depends(get_current_user)) -> ChildUpiOut:
+    """Whether the school takes UPI, and this child's payments so far, newest first. A payment not yet made
+    carries its link so a parent can come back to it. Only a linked parent."""
+    child = _child(student_id, current)
+    cfg = store().upi_settings(child.school_id)
+    rows = sorted(store().upi_intents(child.school_id, student_id=child.id), key=lambda r: r["created_at"], reverse=True)
+    return ChildUpiOut(enabled=cfg is not None, payee_name=cfg["payee_name"] if cfg else "",
+                       intents=[_out(r, link=True) for r in rows])
+
+
 @router.post("/children/{student_id}/fees/upi-intents", response_model=IntentOut, status_code=201)
 def start(student_id: str, req: IntentRequest, current: User = Depends(get_current_user)) -> IntentOut:
     """A linked parent starts a payment of part or all of one fee. The amount cannot exceed what is still owed

@@ -53,6 +53,9 @@ const appScreens = [
   'lib/presentation/workspace/documents_page.dart',
   'lib/presentation/workspace/upi_page.dart',
   'lib/presentation/workspace/hpc_page.dart',
+  'lib/presentation/workspace/upi_pay.dart',
+  'lib/presentation/workspace/hpc_card_page.dart',
+  'lib/presentation/workspace/verify_page.dart',
   'lib/presentation/guide/guide_welcome.dart',
   'lib/presentation/guide/guide_content.dart',
   // Admin, Settings, the paper builder, the Guide and the setup wizard.

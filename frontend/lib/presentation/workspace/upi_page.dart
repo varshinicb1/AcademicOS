@@ -6,6 +6,7 @@ import '../shared/widgets/shell.dart';
 import 'dashboard_card.dart' show friendlyDate;
 import 'fees_page.dart' show formatRupees;
 import 'ops_api.dart';
+import 'inline_message.dart';
 import 'strings.dart';
 
 String upiStatusLabel(String s) => switch (s) {
@@ -119,7 +120,7 @@ class _UpiIntentsTabState extends State<UpiIntentsTab> {
               'confirming records the fee as paid.'),
           style: theme.textTheme.bodySmall),
       if (_note != null)
-        Padding(padding: const EdgeInsets.only(top: 12), child: Text(_note!, key: const ValueKey('upi-note'))),
+        Padding(padding: const EdgeInsets.only(top: 12), child: InlineMessage(_note!, key: const ValueKey('upi-note'))),
       const SizedBox(height: 16),
       if (rows.isEmpty)
         EmptyState(
@@ -263,7 +264,7 @@ class _UpiSettingsTabState extends State<UpiSettingsTab> {
           OutlinedButton(
               key: const ValueKey('upi-off'), onPressed: _busy ? null : () => _save(off: true), child: Text(tr('Switch UPI off'))),
       ]),
-      if (_note != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(_note!, key: const ValueKey('upi-settings-note'))),
+      if (_note != null) Padding(padding: const EdgeInsets.only(top: 12), child: InlineMessage(_note!, key: const ValueKey('upi-settings-note'))),
     ]);
   }
 }

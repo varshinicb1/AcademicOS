@@ -4145,6 +4145,32 @@
         "title": "ChildTimetableResponse",
         "type": "object"
       },
+      "ChildUpiOut": {
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "intents": {
+            "items": {
+              "$ref": "#/components/schemas/IntentOut"
+            },
+            "title": "Intents",
+            "type": "array"
+          },
+          "payeeName": {
+            "default": "",
+            "title": "Payeename",
+            "type": "string"
+          }
+        },
+        "required": [
+          "enabled",
+          "intents"
+        ],
+        "title": "ChildUpiOut",
+        "type": "object"
+      },
       "ClassAnalysis": {
         "properties": {
           "absent": {
@@ -31575,6 +31601,51 @@
           }
         ],
         "summary": "Child Receipt"
+      }
+    },
+    "/api/v1/children/{student_id}/fees/upi": {
+      "get": {
+        "description": "Whether the school takes UPI, and this child's payments so far, newest first. A payment not yet made\ncarries its link so a parent can come back to it. Only a linked parent.",
+        "operationId": "child_upi_api_v1_children__student_id__fees_upi_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "student_id",
+            "required": true,
+            "schema": {
+              "title": "Student Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChildUpiOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Child Upi"
       }
     },
     "/api/v1/children/{student_id}/fees/upi-intents": {

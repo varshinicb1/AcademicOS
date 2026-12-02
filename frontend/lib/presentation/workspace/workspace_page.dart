@@ -44,6 +44,7 @@ List<_Tile> _tilesFor(String role, Set<String> caps) {
         (icon: Icons.insights_outlined, title: tr('My progress'), subtitle: tr('Subjects, chapters and what to revise'), path: '/school/my-learning'),
         (icon: Icons.event_note_outlined, title: tr('My exams'), subtitle: tr('Your datesheet'), path: '/school/my-exams'),
         (icon: Icons.grading_outlined, title: tr('My report card'), subtitle: tr('This term\'s marks by subject'), path: '/school/my-report-card'),
+        (icon: Icons.emoji_objects_outlined, title: tr('Progress card'), subtitle: tr('Skills this term, and your own view'), path: '/school/my-hpc'),
         (icon: Icons.how_to_reg_outlined, title: tr('My attendance'), subtitle: tr('Days attended, and days away or late'), path: '/school/my-attendance'),
         (icon: Icons.menu_book_outlined, title: tr('Class syllabus'), subtitle: tr('What your class has been taught, and the exam syllabus'), path: '/school/my-syllabus-progress'),
         (icon: Icons.receipt_long_outlined, title: tr('My fees'), subtitle: tr('What is paid and still to pay'), path: '/school/my-fees'),

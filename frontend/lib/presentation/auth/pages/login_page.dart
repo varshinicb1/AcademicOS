@@ -753,6 +753,14 @@ class _LoginPageState extends State<LoginPage> {
             label: const Text('New to AcademicOS? How your school joins'),
           ),
         ),
+        Center(
+          child: TextButton.icon(
+            key: const Key('check-certificate'),
+            onPressed: () => context.go('/verify'),
+            icon: const Icon(Icons.verified_outlined, size: 18),
+            label: const Text('Check a certificate from a school'),
+          ),
+        ),
       ],
     );
   }
