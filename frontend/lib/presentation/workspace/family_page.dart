@@ -8,6 +8,7 @@ import 'dashboard_card.dart' show friendlyDate, shortDate;
 import 'fees_page.dart';
 import 'ops_api.dart';
 import 'report_cards_page.dart';
+import 'hpc_card_page.dart';
 import 'student_pages.dart';
 import 'strings.dart';
 import 'package:academicos/core/theme/app_theme.dart';
@@ -93,6 +94,14 @@ class _ChildView extends StatelessWidget {
           icon: const Icon(Icons.grading_outlined),
           label: Text(tr('Report card')),
         )),
+        // HPC-1: this term's Holistic Progress Card, with the family's own view.
+        Align(alignment: Alignment.centerLeft, child: TextButton.icon(
+          key: ValueKey('child-hpc-$id'),
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => HpcCardPage(studentId: id, name: child['name'] as String))),
+          icon: const Icon(Icons.emoji_objects_outlined),
+          label: Text(tr('Progress card')),
+        )),
         // Scrollable, so a 375 px phone shows each label whole: four fixed
         // tabs cut "Homework" to "Homewo" (QA S-24).
         TabBar(
@@ -112,7 +121,7 @@ class _ChildView extends StatelessWidget {
           // MS-16: what the child's class has been taught, and its locked exam syllabus.
           ClassSyllabusView(studentId: id),
           AttendanceRecordView(path: '/children/$id/attendance'),
-          FeeStatementView(path: '/children/$id/fees'),
+          FeeStatementView(path: '/children/$id/fees', upiStudentId: id),
         ])),
       ]),
     );

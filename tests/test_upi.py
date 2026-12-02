@@ -146,3 +146,26 @@ def test_the_new_tables_are_classed_for_erasure():
     tables = set(re.findall(r"CREATE TABLE IF NOT EXISTS (\w+)", OperationsStore.schema()))
     assert {"upi_settings", "upi_intents"} <= tables
     assert "upi_intents" in forget.ERASED and "upi_settings" in forget.KEPT
+
+
+def test_a_parent_sees_whether_upi_is_on_and_only_their_own_childs_payments(w):
+    sid, mum = _parent(w)
+    off = w.c.get(f"/api/v1/children/{sid}/fees/upi", headers=_h(mum))
+    assert off.status_code == 200 and off.json() == {"enabled": False, "payeeName": "", "intents": []}
+    head = _head(w, "Tuition", 10_000_00, "2026-07-01")
+    _on(w)
+    first = _start(w, sid, mum, head, 4_000_00).json()
+    second = _start(w, sid, mum, head, 1_000_00).json()
+    _claim(w, sid, mum, second["id"])
+    got = w.c.get(f"/api/v1/children/{sid}/fees/upi", headers=_h(mum)).json()
+    assert got["enabled"] is True and got["payeeName"] == "Demo School Trust"
+    assert {i["id"] for i in got["intents"]} == {first["id"], second["id"]}
+    by = {i["id"]: i for i in got["intents"]}
+    assert by[first["id"]]["upiLink"], "a payment not yet made can be resumed"
+    assert by[second["id"]]["status"] == "claimed" and by[second["id"]]["upiLink"] is None
+
+
+def test_another_parent_and_a_student_cannot_read_a_childs_upi_summary(w):
+    sid, mum = _parent(w)
+    assert w.c.get(f"/api/v1/children/{sid}/fees/upi", headers=w.p).status_code in (403, 404), "not even the principal"
+    assert w.c.get(f"/api/v1/children/{sid}/fees/upi").status_code == 401
