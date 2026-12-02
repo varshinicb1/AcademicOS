@@ -8,6 +8,7 @@ import '../shared/widgets/shell.dart';
 import 'macro_month_card.dart';
 import 'notice.dart';
 import 'ops_api.dart';
+import '../../core/theme/motion.dart';
 import 'strings.dart';
 import 'syllabus_shared.dart';
 import 'teacher_homework.dart' show TeachingContext;
@@ -363,8 +364,8 @@ class _PairViewState extends State<_PairView> {
       Text(trf('{done} of {total} subtopics done', {'done': p['completedSubtopics'], 'total': p['totalSubtopics']}),
           key: const ValueKey('syl-total'), style: theme.textTheme.bodyMedium),
       const Gap(8),
-      for (final c in chapters)
-        AppCard(
+      for (final (i, c) in chapters.indexed)
+        FadeSlideIn(index: i, child: AppCard(
           key: ValueKey('syl-chapter-${c['chapterId']}'),
           padding: EdgeInsets.zero,
           child: ExpansionTile(
@@ -378,7 +379,7 @@ class _PairViewState extends State<_PairView> {
               for (final r in rows.where((r) => r['chapterId'] == c['chapterId'])) _row(bookId, r),
             ],
           ),
-        ),
+        )),
     ]);
   }
 

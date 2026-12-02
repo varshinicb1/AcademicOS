@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../core/theme/motion.dart';
 import '../../data/datasources/api/api_error.dart';
 import '../shared/widgets/common_widgets.dart';
 import '../shared/widgets/shell.dart';
@@ -118,7 +119,12 @@ class _OnboardingPageState extends State<OnboardingPage> {
       const SizedBox(height: 4),
       Semantics(
           label: '$pct percent ready',
-          child: LinearProgressIndicator(value: pct / 100, minHeight: 6, borderRadius: BorderRadius.circular(3))),
+          child: TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: pct / 100),
+              duration: Motion.reduced(context) ? Duration.zero : const Duration(milliseconds: 280),
+              curve: Motion.easeOut,
+              builder: (context, v, _) =>
+                  LinearProgressIndicator(value: v, minHeight: 6, borderRadius: BorderRadius.circular(3)))),
     ]);
   }
 
@@ -190,7 +196,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
     final s = _current;
     final items = [for (final i in (s['items'] as List).cast<Map>()) Map<String, dynamic>.from(i)];
     final theme = Theme.of(context);
-    return ListView(key: ValueKey('content-${s['key']}'), padding: padding, children: [
+    return FadeSlideIn(key: ValueKey('enter-${s['key']}'), child: ListView(key: ValueKey('content-${s['key']}'), padding: padding, children: [
       Text(_title(s), style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w600)),
       const SizedBox(height: 4),
       Text(tr(s['intro'] as String), style: theme.textTheme.bodyMedium),
@@ -236,7 +242,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
             onChanged: _load,
           ),
       if (s['key'] == 'launch') _Launch(data: _data!, onGo: _go, onChanged: _load) else _Items(items: items, onGo: _go, onChanged: _load),
-    ]);
+    ]));
   }
 }
 
