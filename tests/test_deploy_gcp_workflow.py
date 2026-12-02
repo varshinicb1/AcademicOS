@@ -166,3 +166,12 @@ def test_service_level_flags_come_before_the_first_container():
     first = deploy.index("--container=")
     assert "--quiet" in deploy[:first]
     assert "--quiet" not in deploy[first:]
+
+
+def test_an_old_single_container_is_removed_before_the_two_container_deploy():
+    """Cloud Run refused the deploy ("exactly one container with an exposed port") while the
+    service still carried its original container beside ours."""
+    run = _deploy_script()
+    assert "--remove-containers=" in run
+    assert "case \"$c\" in backend|clamav)" in run
+    assert run.index("REMOVE_FLAG") < run.index("gcloud run deploy")
