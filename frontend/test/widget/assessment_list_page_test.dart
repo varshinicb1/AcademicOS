@@ -121,7 +121,8 @@ void main() {
   testWidgets('Refresh and pull-to-refresh read the list again', (tester) async {
     final router = await pumpRouted(tester, env.buildAssessmentBloc());
     expect(router.state.uri.path, '/assessment');
-    expect(find.text('No papers yet. Start one with New paper.'), findsOneWidget, reason: 'P-15');
+    expect(find.text('No papers yet.'), findsOneWidget, reason: 'P-15');
+    expect(find.text('Start one with New paper.'), findsOneWidget, reason: 'P-15');
 
     LocalStore.instance.upsertAssessment(_paper('a1', 'Unit Test').toJson());
     await tester.tap(find.byTooltip('Refresh'));
