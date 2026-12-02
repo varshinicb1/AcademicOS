@@ -883,6 +883,7 @@ class _FeesOverviewViewState extends State<FeesOverviewView> {
         ),
       const SizedBox(height: 16),
       Text(tr('By class'), style: theme.textTheme.titleSmall),
+      if (classes.isEmpty) EmptyNote(tr('No fees have been billed to any class yet.'), icon: Icons.receipt_long_outlined),
       for (final c in classes)
         ListTile(
           dense: true,

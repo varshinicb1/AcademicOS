@@ -157,8 +157,12 @@ class _AssessmentListPageState extends State<AssessmentListPage> {
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(24, 120, 24, 24),
-            child: Text(tr('No papers yet. Start one with New paper.'), textAlign: TextAlign.center),
+            padding: const EdgeInsets.only(top: 96),
+            child: EmptyState(
+              icon: Icons.description_outlined,
+              title: tr('No papers yet.'),
+              message: tr('Start one with New paper.'),
+            ),
           ),
         ],
       );
