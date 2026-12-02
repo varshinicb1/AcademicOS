@@ -1,0 +1,63 @@
+# One-click Cloud SQL schema apply. Run it from Actions > "Apply Cloud SQL schema" > Run workflow.
+#
+# Why: scripts/apply_cloudsql_schema.sh needs a person in Cloud Shell with the database password.
+# This does the same thing from CI with the deploy service account (roles/cloudsql.client and
+# Secret Manager access, granted by deploy/gcp/bootstrap.sh), so nobody types or pastes a credential.
+# The password is read from the `postgres-password` secret into the step's environment only and is
+# masked; it is never echoed.
+#
+# Safe to re-run: every statement in deploy/gcp/schema.sql is IF NOT EXISTS / CREATE OR REPLACE,
+# and psql runs with ON_ERROR_STOP so a half-applied schema fails the job instead of passing.
+name: Apply Cloud SQL schema
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: apply-cloudsql-schema
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    runs-on: ubuntu-24.04
+    if: vars.GCP_PROJECT_ID != ''
+    env:
+      PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+      SQL_CONNECTION: ${{ vars.SQL_CONNECTION }}
+      SQL_DB: academicos
+      SQL_USER: academicos
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.WIF_PROVIDER }}
+          service_account: ${{ vars.DEPLOY_SA }}
+
+      - uses: google-github-actions/setup-gcloud@v2
+
+      - name: Start Cloud SQL Auth Proxy
+        run: |
+          curl -fsSL -o cloud-sql-proxy \
+            https://storage.googleapis.com/cloud-sql-connectors/cloud-sql-proxy/v2.14.1/cloud-sql-proxy.linux.amd64
+          chmod +x cloud-sql-proxy
+          ./cloud-sql-proxy --port 5432 "$SQL_CONNECTION" > proxy.log 2>&1 &
+          for i in $(seq 1 30); do
+            (echo > /dev/tcp/127.0.0.1/5432) 2>/dev/null && exit 0
+            sleep 1
+          done
+          echo "::error::Cloud SQL proxy did not start"; cat proxy.log; exit 1
+
+      - name: Apply deploy/gcp/schema.sql
+        run: |
+          PGPASSWORD="$(gcloud secrets versions access latest --secret=postgres-password --project "$PROJECT_ID")"
+          echo "::add-mask::$PGPASSWORD"
+          export PGPASSWORD
+          { echo '\set ON_ERROR_STOP on'; cat deploy/gcp/schema.sql; } \
+            | psql -h 127.0.0.1 -p 5432 -U "$SQL_USER" -d "$SQL_DB" -v ON_ERROR_STOP=1
+          psql -h 127.0.0.1 -p 5432 -U "$SQL_USER" -d "$SQL_DB" -Atc \
+            "select count(*) || ' tables in public' from information_schema.tables where table_schema='public'"
