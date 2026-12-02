@@ -120,7 +120,7 @@ def _card(ctx, current: User) -> HpcCard:
     by: dict[str, dict[str, ViewpointEntry]] = {}
     for e in entries:
         by.setdefault(e["competency_id"], {})[e["perspective"]] = ViewpointEntry(level=e["level"], note=e["note"])
-    refl = {r["perspective"]: r["text"] for r in _store().hpc_reflections_for(ctx.term.id, [ctx.student.id])}
+    refl = {r["perspective"]: r["body"] for r in _store().hpc_reflection_notes_for(ctx.term.id, [ctx.student.id])}
     return HpcCard(
         student_id=ctx.student.id, student_name=ctx.student.name, section=cr._require()._section_label(ctx.section),
         term_id=ctx.term.id, term_name=ctx.term.name, year_label=ctx.year.label if ctx.year else "", stage=stage,
@@ -176,7 +176,7 @@ def _sheet(section_id: str, current: User, term_id: Optional[str]) -> SheetRespo
     comps = _framework(current.school_id, stage)
     ids = [s.id for s in students]
     ent = _store().hpc_entries_for(term.id, ids)
-    refl = {(r["student_id"], r["perspective"]): r["text"] for r in _store().hpc_reflections_for(term.id, ids)}
+    refl = {(r["student_id"], r["perspective"]): r["body"] for r in _store().hpc_reflection_notes_for(term.id, ids)}
     rows = []
     for s in students:
         mine = {"teacher": {}, "peer": {}}
