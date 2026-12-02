@@ -885,6 +885,11 @@ def _homework_photo_reading(ops, cs, users, notify, now: datetime) -> int:
     return homework_photo_reading(ops, cs, users, notify, now)
 
 
+def _parent_monthly_summary(ops, cs, users, notify, now: datetime) -> int:
+    from .parent_summary import parent_monthly_summary
+    return parent_monthly_summary(ops, cs, users, notify, now)
+
+
 # (job, opens at IST hour, period: "day" | "week" | "run", weekday or None, function)
 JOBS: list[tuple[str, int, str, Optional[int], Callable[..., int]]] = [
     ("homework_due_tomorrow", 16, "day", None, homework_due_tomorrow),
@@ -902,6 +907,7 @@ JOBS: list[tuple[str, int, str, Optional[int], Callable[..., int]]] = [
     ("lessons_unmarked", 16, "day", None, lessons_unmarked),
     ("exam_reminders", 17, "day", None, exam_reminders),
     ("term_report", 15, "day", None, term_report),
+    ("parent_monthly_summary", 10, "day", None, _parent_monthly_summary),  # PAR-1: before "deliveries"
     ("period_starting", 7, "run", None, period_starting),
     ("user_digests", 0, "run", None, user_digests),
     ("deliveries", 0, "run", None, deliveries),
@@ -916,7 +922,7 @@ PER_SCHOOL_JOBS = frozenset({
     "homework_due_tomorrow", "homework_overdue", "substitution_escalation", "teacher_daily_digest",
     "principal_weekly_digest", "principal_alerts", "staff_check_in", "marking_due", "exam_reminders",
     "term_report", "period_starting", "lessons_unmarked", "attendance_not_taken", "fee_reminders",
-    "substitution_timeout", "auto_compensate",
+    "substitution_timeout", "auto_compensate", "parent_monthly_summary",
 })
 
 
