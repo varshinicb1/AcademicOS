@@ -1,3 +1,4 @@
+import 'presentation/workspace/strings_te_review.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -43,6 +44,7 @@ void main() async {
   final reporter = ErrorReporter.forApp();
   if (reporter != null) ErrorReporter.install(reporter);
 
+  registerTelugu(); // LANG-2: offered, and marked not yet reviewed
   runApp(const ProviderScope(child: AcademicOSApp()));
 }
 
