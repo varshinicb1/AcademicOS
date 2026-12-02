@@ -53,7 +53,7 @@ from ..operations import google_sign_in, pilot_agreement_routes, sign_in_codes, 
 from ..operations import question_reviews
 from ..operations import exam_routes
 from ..operations import grant_routes
-from ..operations import owner_routes
+from ..operations import owner_routes, privacy_routes
 from ..operations import attendance_report, attendance_routes, fee_routes, fees_report, guardian_routes, message_routes, payroll_routes
 from ..operations import homework_routes
 from ..operations import import_routes, holiday_sync, onboarding_routes, phone_otp, student_profile_routes
@@ -342,6 +342,7 @@ app.include_router(fees_report.router)
 app.include_router(payroll_routes.router)
 app.include_router(grant_routes.router)
 app.include_router(owner_routes.router)
+app.include_router(privacy_routes.router)
 app.include_router(import_routes.router)
 app.include_router(onboarding_routes.router)
 app.include_router(student_profile_routes.router)

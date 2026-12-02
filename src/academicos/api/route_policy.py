@@ -607,6 +607,15 @@ ROUTE_POLICY: dict[tuple[str, str], Policy] = {
         PRINCIPAL, "the term's manual paper baseline, which time saved is measured "
         "against; Depends(require_principal)"),
 
+    # ---- COMP-1 DPDP requests, breach clock, data inventory (operations/privacy_routes.py) ----
+    ("GET", "/api/v1/privacy/inventory"): _p(STAFF, "what the product holds about children and who else receives it; no person's data"),
+    ("GET", "/api/v1/privacy/requests"): _p(PRINCIPAL, "the school's own register; ids and dates, no names"),
+    ("POST", "/api/v1/privacy/requests"): _p(PRINCIPAL, "records a request on the day it arrived; subject must be in the school; audited"),
+    ("POST", "/api/v1/privacy/requests/{request_id}/resolve"): _p(PRINCIPAL, "closes the school's own request once; audited"),
+    ("GET", "/api/v1/privacy/breaches"): _p(PRINCIPAL, "the school's own breach register; counts, no names"),
+    ("POST", "/api/v1/privacy/breaches"): _p(PRINCIPAL, "starts the 6-hour CERT-In clock; audited"),
+    ("POST", "/api/v1/privacy/breaches/{breach_id}/steps"): _p(PRINCIPAL, "records a notice; first record stands; audited"),
+    ("POST", "/api/v1/privacy/breaches/{breach_id}/close"): _p(PRINCIPAL, "closes an incident once; audited"),
     # ---- ROLE-4 multi-campus (operations/owner_routes.py) ----
     # A school's own principal links an owner. An owner acting as the school's
     # principal is refused here in the handler: it must not mint or withdraw

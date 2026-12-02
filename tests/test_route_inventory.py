@@ -279,6 +279,14 @@ API_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("POST", "/api/v1/auth/code/verify"),
     ("GET", "/api/v1/pilot-agreement"),
     ("POST", "/api/v1/pilot-agreement/accept"),
+    ("GET", "/api/v1/privacy/inventory"),
+    ("GET", "/api/v1/privacy/requests"),
+    ("POST", "/api/v1/privacy/requests"),
+    ("POST", "/api/v1/privacy/requests/{request_id}/resolve"),
+    ("GET", "/api/v1/privacy/breaches"),
+    ("POST", "/api/v1/privacy/breaches"),
+    ("POST", "/api/v1/privacy/breaches/{breach_id}/steps"),
+    ("POST", "/api/v1/privacy/breaches/{breach_id}/close"),
     ("GET", "/api/v1/auth/providers"),
     ("GET", "/api/v1/qbank/coverage-map"),
     ("GET", "/api/v1/qbank/review-queue"),
@@ -724,6 +732,14 @@ AUTH_FIRST_ROUTES: frozenset[tuple[str, str]] = frozenset({
     # The Phase 1 pilot agreement (authenticates first).
     ("GET", "/api/v1/pilot-agreement"),
     ("POST", "/api/v1/pilot-agreement/accept"),
+    ("GET", "/api/v1/privacy/inventory"),
+    ("GET", "/api/v1/privacy/requests"),
+    ("POST", "/api/v1/privacy/requests"),
+    ("POST", "/api/v1/privacy/requests/{request_id}/resolve"),
+    ("GET", "/api/v1/privacy/breaches"),
+    ("POST", "/api/v1/privacy/breaches"),
+    ("POST", "/api/v1/privacy/breaches/{breach_id}/steps"),
+    ("POST", "/api/v1/privacy/breaches/{breach_id}/close"),
     ("GET", "/api/v1/staff"),
     ("GET", "/api/v1/dashboard/summary"),
     ("GET", "/api/v1/dashboard/term"),
@@ -1119,6 +1135,14 @@ def _valid_body_for(method: str, path: str) -> dict:
     if path in ("/api/v1/curriculum/academic-years/{academic_year_id}/terms",
                 "/api/v1/curriculum/terms/{term_id}"):  # POST / PUT
         return {"name": "Term 1", "startDate": "2026-04-01", "endDate": "2026-09-30"}
+    if path == "/api/v1/privacy/requests":
+        return {"kind": "access", "requesterRole": "parent"}
+    if path == "/api/v1/privacy/requests/{request_id}/resolve":
+        return {"outcome": "done", "outcomeNote": "sent the summary"}
+    if path == "/api/v1/privacy/breaches":
+        return {"kind": "data_leak"}
+    if path == "/api/v1/privacy/breaches/{breach_id}/steps":
+        return {"step": "cert_in_reported"}
     if path == "/api/v1/auth/phone/request":
         return {"phone": "9876543210"}
     if path == "/api/v1/auth/phone/verify":
@@ -1307,7 +1331,9 @@ def test_canonical_route_inventory_matches_live_app():
     # approve, reopen, pay, reverse, history), the summary tile and a staff member's own payslips: 15.
     # ERP-2 fees: correct a fee, the class fee master, a charge for one student, carrying dues into a new year, the detailed fee report: 5.
     # MS-13/MS-12: offline sign-offs replayed in one batch, and the principal's coverage overview: 2.
-    assert len(API_ROUTES) == 449
+    # COMP-1: the data inventory, the DPDP request register (list, record, resolve) and the breach clock
+    # (list, record, a notice step, close): 8.
+    assert len(API_ROUTES) == 457
 
 
 def test_docs_routes_present():
