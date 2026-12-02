@@ -632,6 +632,14 @@ ROUTE_POLICY: dict[tuple[str, str], Policy] = {
     ("GET", "/api/v1/documents/{document_id}/pdf"): _p(PRINCIPAL, "the school's own document; audited"),
     ("POST", "/api/v1/documents/{document_id}/revoke"): _p(PRINCIPAL, "withdraws the school's own document once; audited"),
     ("GET", "/api/v1/verify/{code}"): _p(PUBLIC, "the printed code is the key; answers school, kind, number, date and a short name only; rate limited"),
+    # ---- FEE-UPI-1 UPI fee payment without a gateway (operations/upi_routes.py) ----
+    ("GET", "/api/v1/fees/upi-settings"): _p(ADMIN["fees"], "the school's own UPI address"),
+    ("PUT", "/api/v1/fees/upi-settings"): _p(ADMIN["fees"], "sets or clears the school's UPI address; audited"),
+    ("POST", "/api/v1/children/{student_id}/fees/upi-intents"): _p(ANY_USER, "handler admits a linked parent only; cannot exceed what is owed; audited"),
+    ("POST", "/api/v1/children/{student_id}/fees/upi-intents/{intent_id}/paid"): _p(ANY_USER, "handler admits a linked parent only; a claim the office must confirm; audited"),
+    ("GET", "/api/v1/fees/upi-intents"): _p(ADMIN["fees"], "the school's own claims, with student names"),
+    ("POST", "/api/v1/fees/upi-intents/{intent_id}/confirm"): _p(ADMIN["fees"], "records the payment once; one UPI reference confirms one claim; audited"),
+    ("POST", "/api/v1/fees/upi-intents/{intent_id}/reject"): _p(ADMIN["fees"], "declines a claim once; audited"),
     # ---- ROLE-4 multi-campus (operations/owner_routes.py) ----
     # A school's own principal links an owner. An owner acting as the school's
     # principal is refused here in the handler: it must not mint or withdraw
@@ -711,6 +719,9 @@ PARENT_PATHS = frozenset({
     # HPC-1: a linked child's Holistic Progress Card, and the family's own view of it (checked in the handler).
     "/api/v1/hpc/students/{student_id}",
     "/api/v1/hpc/students/{student_id}/mine",
+    # FEE-UPI-1: a linked child's UPI payment, and the parent's report that it was made (checked in the handler).
+    "/api/v1/children/{student_id}/fees/upi-intents",
+    "/api/v1/children/{student_id}/fees/upi-intents/{intent_id}/paid",
 })
 
 
