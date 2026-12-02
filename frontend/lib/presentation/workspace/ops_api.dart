@@ -158,8 +158,11 @@ class Ops {
   /// marks, handing in answers, answering a cover request, reading a
   /// notification -- never for one whose time is the point (checking in).
   /// A later change to the same thing replaces the waiting one.
+  ///
+  /// [dedupeKey] names what a later change replaces when the path alone does not say: many
+  /// sign-offs go to one path, and a second subtopic must not replace the first (MS-13).
   static Future<dynamic> send(String method, String path,
-      {Object? body, Map<String, dynamic>? query, required String label}) async {
+      {Object? body, Map<String, dynamic>? query, required String label, String? dedupeKey}) async {
     _reading.clear();
     try {
       final data = await _call(() => _dio.request(path, data: body, queryParameters: query,
@@ -169,7 +172,7 @@ class Ops {
     } on OpsError catch (e) {
       if (e.status != null) rethrow;               // the server answered: a real refusal
       _enqueue({'method': method, 'path': path, 'body': body, 'query': query, 'label': label,
-          'at': DateTime.now().toIso8601String()});
+          if (dedupeKey != null) 'key': dedupeKey, 'at': DateTime.now().toIso8601String()});
       throw OpsQueued(label);
     }
   }
@@ -186,7 +189,8 @@ class Ops {
   static void _write(String key, List<Map<String, dynamic>> items) =>
       LocalStore.instance.box.put(key, jsonEncode(items));
 
-  static String _sameThing(Map item) => '${item['method']} ${item['path']} ${jsonEncode(item['query'])}';
+  static String _sameThing(Map item) =>
+      '${item['method']} ${item['path']} ${jsonEncode(item['query'])} ${item['key'] ?? ''}';
 
   static void _enqueue(Map<String, dynamic> item) {
     final queue = _read(_queueKey)..removeWhere((q) => _sameThing(q) == _sameThing(item));
