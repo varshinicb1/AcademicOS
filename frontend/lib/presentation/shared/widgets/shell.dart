@@ -181,6 +181,8 @@ List<NavSection> navSectionsFor(String role, {Set<String> grants = const {}}) {
           _item(Icons.payments_outlined, Icons.payments, 'Payroll', '/school/payroll'),
           // The year plan of each section's subject, month by month (MS-7 .. MS-9).
           _item(Icons.date_range_outlined, Icons.date_range, 'Macro calendar', '/school/macro-calendar'),
+          // What every class has been taught against the plan, worst first (MS-12).
+          _item(Icons.fact_check_outlined, Icons.fact_check, 'Syllabus coverage', '/school/coverage'),
           // Which chapters each exam covers: drafted, locked and reopened here (MS-9, MS-10).
           _item(Icons.rule_folder_outlined, Icons.rule_folder, 'Exam syllabus', '/school/exam-syllabus'),
         ]),

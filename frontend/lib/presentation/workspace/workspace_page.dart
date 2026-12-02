@@ -67,6 +67,7 @@ List<_Tile> _tilesFor(String role, Set<String> caps) {
         (icon: Icons.table_chart_outlined, title: tr('Timetable'), subtitle: tr('Allocations, rooms, the bell; generate and publish'), path: '/school/timetable'),
         (icon: Icons.menu_book_outlined, title: tr('Lesson plans'), subtitle: tr("Date each section's lessons from its book and timetable"), path: '/school/lesson-plans'),
         (icon: Icons.date_range_outlined, title: tr('Macro calendar'), subtitle: tr("The year month by month, and each section's plan on it"), path: '/school/macro-calendar'),
+        (icon: Icons.donut_small_outlined, title: tr('Syllabus coverage'), subtitle: tr('What every class has been taught, against the plan'), path: '/school/coverage'),
         (icon: Icons.rule_folder_outlined, title: tr('Exam syllabus'), subtitle: tr('Which chapters each exam covers; lock and publish'), path: '/school/exam-syllabus'),
         (icon: Icons.tune_outlined, title: tr('Planning settings'), subtitle: tr('The week and each subject\'s periods the year plan uses'), path: '/school/planning-settings'),
         (icon: Icons.badge_outlined, title: tr('School profile'), subtitle: tr('The name and logo printed on papers'), path: '/school/school-profile'),
