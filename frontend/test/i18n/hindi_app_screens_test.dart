@@ -35,6 +35,10 @@ const appScreens = [
   'lib/presentation/workspace/class_progress_page.dart',
   'lib/presentation/workspace/admin_pages.dart',
   'lib/presentation/workspace/exams_page.dart',
+  'lib/presentation/workspace/timetable_admin_page.dart',
+  'lib/presentation/workspace/lesson_plan_page.dart',
+  'lib/presentation/workspace/periods_owed_page.dart',
+  'lib/presentation/workspace/term_report_page.dart',
   'lib/presentation/workspace/report_cards_page.dart',
   // A teacher's syllabus sign-off, the exam syllabus an exams admin locks,
   // and what a student or parent sees of the class's syllabus (MS-9 .. MS-17).
@@ -261,6 +265,9 @@ List<_Lit> _literals(String s) {
 /// values, lookup keys, file names and log lines. Anything else in English
 /// must be translated.
 const notShown = <String>{
+  r'^(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})(?:\s+(teaching|break|assembly|zero))?$', // the bell parser's pattern
+  'Main', // the default bell name: a name a school types
+  '08:00-08:45\n08:45-09:30\n09:30-09:50 break', // the bell box's example; "break" is the keyword the parser reads
   'GET', 'POST', 'PUT', 'PATCH', 'DELETE', // HTTP methods
   'ACADEMICOS_APP', // the build flag
   'Leave', // the reason a leave request is sent with when none is typed
