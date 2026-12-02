@@ -76,6 +76,8 @@ List<_Tile> _tilesFor(String role, Set<String> caps) {
         (icon: Icons.receipt_long_outlined, title: tr('Fees'), subtitle: tr('Fees per class, payments and dues'), path: '/school/fees'),
         (icon: Icons.table_rows_outlined, title: tr('Fee set-up'), subtitle: tr('Fee master, dues carried over, fee report'), path: '/school/fee-tools'),
         (icon: Icons.payments_outlined, title: tr('Payroll'), subtitle: tr('Staff pay: prepare, approve, pay'), path: '/school/payroll'),
+        (icon: Icons.privacy_tip_outlined, title: tr('Privacy'), subtitle: tr('Data requests and incidents, with deadlines'), path: '/school/privacy'),
+        (icon: Icons.fact_check_outlined, title: tr('Census and APAAR readiness'), subtitle: tr('What is missing before the forms are filled'), path: '/school/readiness'),
         (icon: Icons.event_note_outlined, title: tr('Exams'), subtitle: tr('Datesheets and invigilation'), path: '/school/exams'),
         (icon: Icons.rate_review_outlined, title: tr('Paper reviews'), subtitle: tr('Papers waiting for review or approval'), path: '/school/reviews'),
         (icon: Icons.upload_file_outlined, title: tr('Import & export'), subtitle: tr('Sections, people, allocations, holidays'), path: '/school/import'),
