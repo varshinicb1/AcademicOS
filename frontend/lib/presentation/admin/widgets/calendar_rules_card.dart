@@ -3,6 +3,7 @@ import 'package:gap/gap.dart';
 
 import '../../../data/datasources/api/curriculum_api.dart';
 import '../../shared/widgets/common_widgets.dart';
+import '../../workspace/strings.dart';
 
 /// The "Academic Calendar Rules" card on the principal's Calendar & Setup tab:
 /// weekly off day(s) and the Saturday rule, submitted as a create (no saved
@@ -28,34 +29,34 @@ class CalendarRulesCard extends StatefulWidget {
   /// Saturdays off". The status line showed the stored value itself (QA S-19).
   static String saturdayRuleWords(String rule) {
     final r = rule.trim().toLowerCase();
-    if (r == 'none' || r.isEmpty) return 'every Saturday a working day';
-    if (r == 'all') return 'every Saturday off';
+    if (r == 'none' || r.isEmpty) return tr('every Saturday a working day');
+    if (r == 'all') return tr('every Saturday off');
     final parts = [for (final p in r.split(RegExp(r'[,_\s]+'))) if (p.isNotEmpty) _ordinals[p] ?? p];
     if (parts.isEmpty || parts.any((p) => !RegExp(r'^[1-5](st|nd|rd|th)$').hasMatch(p))) {
-      return 'Saturday rule "$rule"';
+      return trf('Saturday rule "{rule}"', {'rule': rule});
     }
     final list = parts.length == 1
         ? parts.single
-        : '${parts.take(parts.length - 1).join(', ')} and ${parts.last}';
-    return '$list Saturdays off';
+        : trf('{join} and {last}', {'join': parts.take(parts.length - 1).join(', '), 'last': parts.last});
+    return trf('{list} Saturdays off', {'list': list});
   }
 
   /// Weekly off days in words: "Sundays off", "Saturdays and Sundays off".
   static String weeklyOffWords(List<String> days) {
-    if (days.isEmpty) return 'no weekly off day';
+    if (days.isEmpty) return tr('no weekly off day');
     final names = [for (final d in days) d.isEmpty ? d : '${d[0].toUpperCase()}${d.substring(1).toLowerCase()}s'];
     final list = names.length == 1
         ? names.single
-        : '${names.take(names.length - 1).join(', ')} and ${names.last}';
-    return '$list off';
+        : trf('{join} and {last}', {'join': names.take(names.length - 1).join(', '), 'last': names.last});
+    return trf('{list} off', {'list': list});
   }
 
   /// The saved calendar as one sentence. With Saturday a weekly off day the
   /// Saturday rule changes nothing, so it is not repeated.
   static String describe(CalendarInfo c) {
     final offs = weeklyOffWords(c.weeklyOffDays);
-    if (c.weeklyOffDays.any((d) => d.toLowerCase() == 'saturday')) return 'Saved: $offs.';
-    return 'Saved: $offs; ${saturdayRuleWords(c.alternateSaturdayRule)}.';
+    if (c.weeklyOffDays.any((d) => d.toLowerCase() == 'saturday')) return trf('Saved: {offs}.', {'offs': offs});
+    return trf('Saved: {offs}; {alternateSaturdayRule}.', {'offs': offs, 'alternateSaturdayRule': saturdayRuleWords(c.alternateSaturdayRule)});
   }
 
   @override
@@ -122,7 +123,7 @@ class _CalendarRulesCardState extends State<CalendarRulesCard> {
   /// '2nd & 4th Saturdays Off' -- which is wider than a 375 px phone's card
   /// and overflowed it by 118 px (Task 801, review of 2026-09-22). Same shape
   /// as the console's own _dropdown<T> helper.
-  static Widget _entry(String text) => Text(text, overflow: TextOverflow.ellipsis);
+  static Widget _entry(String text) => Text(tr(text), overflow: TextOverflow.ellipsis);
 
   List<DropdownMenuItem<String>> _weeklyOffItems() {
     final items = [
@@ -133,7 +134,7 @@ class _CalendarRulesCardState extends State<CalendarRulesCard> {
       final days = widget.saved!.weeklyOffDays;
       items.add(DropdownMenuItem(
         value: saved,
-        child: _entry('Saved: ${days.isEmpty ? 'no weekly off day' : days.map(_dayName).join(' & ')}'),
+        child: _entry(trf('Saved: {join}', {'join': days.isEmpty ? tr('no weekly off day') : days.map(_dayName).join(' & ')})),
       ));
     }
     return items;
@@ -146,7 +147,7 @@ class _CalendarRulesCardState extends State<CalendarRulesCard> {
     final saved = _savedRule;
     if (saved != null && !_ruleChoices.containsKey(saved)) {
       final words = CalendarRulesCard.saturdayRuleWords(saved);
-      items.add(DropdownMenuItem(value: saved, child: _entry('Saved: ${words[0].toUpperCase()}${words.substring(1)}')));
+      items.add(DropdownMenuItem(value: saved, child: _entry(trf('Saved: {toUpperCase}{substring}', {'toUpperCase': words[0].toUpperCase(), 'substring': words.substring(1)}))));
     }
     return items;
   }
@@ -159,7 +160,7 @@ class _CalendarRulesCardState extends State<CalendarRulesCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Academic Calendar Rules', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
+          Text(tr('Academic Calendar Rules'), style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
           const Gap(8),
           if (saved != null) ...[
             Text(
@@ -169,8 +170,7 @@ class _CalendarRulesCardState extends State<CalendarRulesCard> {
             ),
             if (_savedOutsideMenus)
               Text(
-                'The saved rules include a choice the standard menus do not offer; it is '
-                'selected below as "Saved: ..." and kept on Update unless you pick another.',
+                tr('The saved rules include a choice the standard menus do not offer; it is selected below as "Saved: ..." and kept on Update unless you pick another.'),
                 style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),
             const Gap(8),
@@ -179,7 +179,7 @@ class _CalendarRulesCardState extends State<CalendarRulesCard> {
             key: ValueKey('weekly-off-$_generation'),
             initialValue: _weeklyOff,
             isExpanded: true,
-            decoration: const InputDecoration(labelText: 'Weekly Off Day'),
+            decoration: InputDecoration(labelText: tr('Weekly Off Day')),
             items: _weeklyOffItems(),
             onChanged: (v) => setState(() => _weeklyOff = v ?? 'sunday'),
           ),
@@ -188,7 +188,7 @@ class _CalendarRulesCardState extends State<CalendarRulesCard> {
             key: ValueKey('alt-sat-$_generation'),
             initialValue: _rule,
             isExpanded: true,
-            decoration: const InputDecoration(labelText: 'Alternate Saturday Rule'),
+            decoration: InputDecoration(labelText: tr('Alternate Saturday Rule')),
             items: _ruleItems(),
             onChanged: (v) => setState(() => _rule = v ?? 'none'),
           ),
@@ -202,7 +202,7 @@ class _CalendarRulesCardState extends State<CalendarRulesCard> {
             icon: widget.busy
                 ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                 : const Icon(Icons.calendar_month),
-            label: Text(saved == null ? 'Initialize Calendar' : 'Update Calendar'),
+            label: Text(saved == null ? tr('Initialize Calendar') : tr('Update Calendar')),
           ),
         ],
       ),

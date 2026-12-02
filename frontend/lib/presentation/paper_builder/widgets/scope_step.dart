@@ -5,6 +5,7 @@ import '../../../data/datasources/api/paper_builder_api.dart';
 import '../paper_builder_controller.dart';
 import 'class_subject_step.dart';
 import 'section_editor.dart';
+import '../../workspace/strings.dart';
 
 /// Step 3: the chapters, with the template's availability check running on
 /// every change -- the gaps are on screen BEFORE Generate, each with the
@@ -27,13 +28,13 @@ class ScopeStep extends StatelessWidget {
           // Wraps: cut at two lines, a phone read "Half-Yearly Examination ·
           // 80 marks · 1…" (QA P-35).
           Expanded(
-            child: Text('${t.name} · ${marksText(t.totalMarks)} · ${t.durationMinutes} min',
+            child: Text(trf('{name} · {totalMarks} · {durationMinutes} min', {'name': t.name, 'totalMarks': marksText(t.totalMarks), 'durationMinutes': t.durationMinutes}),
                 key: const ValueKey('scope-template'), style: theme.textTheme.titleSmall),
           ),
           TextButton(
             onPressed: () => c.goTo(BuilderStep.template),
             style: TextButton.styleFrom(minimumSize: const Size(64, 44)),
-            child: const Text('Change'),
+            child: Text(tr('Change')),
           ),
         ]),
         const SizedBox(height: 8),
@@ -41,20 +42,19 @@ class ScopeStep extends StatelessWidget {
         if (c.generateError != null)
           Padding(
             padding: const EdgeInsets.only(top: 8),
-            child: Text('Could not generate: ${c.generateError}', style: TextStyle(color: theme.colorScheme.error)),
+            child: Text(trf('Could not generate: {generateError}', {'generateError': c.generateError}), style: TextStyle(color: theme.colorScheme.error)),
           ),
         const SizedBox(height: 16),
-        Text('Question sets', style: theme.textTheme.titleMedium),
+        Text(tr('Question sets'), style: theme.textTheme.titleMedium),
         const SizedBox(height: 4),
-        Text('Sets B and C print different questions of the same marks and kind, where the bank has them. '
-            'A question a set has to repeat is listed with the paper.',
+        Text(tr('Sets B and C print different questions of the same marks and kind, where the bank has them. A question a set has to repeat is listed with the paper.'),
             style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
         const SizedBox(height: 6),
         SegmentedButton<int>(
-          segments: const [
-            ButtonSegment(value: 1, label: Text('1 set')),
-            ButtonSegment(value: 2, label: Text('A, B')),
-            ButtonSegment(value: 3, label: Text('A, B, C')),
+          segments: [
+            ButtonSegment(value: 1, label: Text(tr('1 set'))),
+            const ButtonSegment(value: 2, label: Text('A, B')),
+            const ButtonSegment(value: 3, label: Text('A, B, C')),
           ],
           selected: {c.setCount},
           onSelectionChanged: (s) => c.setSets(s.first),
@@ -64,14 +64,14 @@ class ScopeStep extends StatelessWidget {
         // questions by the judged level and says if it changed nothing.
         if (c.tierChoice) ...[
           const SizedBox(height: 12),
-          Text('Level', style: theme.textTheme.titleSmall),
+          Text(tr('Level'), style: theme.textTheme.titleSmall),
           const SizedBox(height: 6),
           SegmentedButton<String>(
             key: const ValueKey('builder-tier'),
-            segments: const [
-              ButtonSegment(value: 'foundation', label: Text('Foundation')),
-              ButtonSegment(value: 'standard', label: Text('Standard')),
-              ButtonSegment(value: 'advanced', label: Text('Advanced')),
+            segments: [
+              ButtonSegment(value: 'foundation', label: Text(tr('Foundation'))),
+              ButtonSegment(value: 'standard', label: Text(tr('Standard'))),
+              ButtonSegment(value: 'advanced', label: Text(tr('Advanced'))),
             ],
             selected: {c.tier},
             onSelectionChanged: (s) => c.setTier(s.first),
@@ -87,7 +87,7 @@ class ScopeStep extends StatelessWidget {
                 style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
           ),
         const SizedBox(height: 16),
-        Text('Chapters', style: theme.textTheme.titleMedium),
+        Text(tr('Chapters'), style: theme.textTheme.titleMedium),
         _Chapters(c: c),
       ],
     );
@@ -106,23 +106,23 @@ class _Chapters extends StatelessWidget {
     }
     if (c.chaptersError != null) {
       return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('Could not load chapters: ${c.chaptersError}', style: TextStyle(color: theme.colorScheme.error)),
-        Text('You can still generate from the whole syllabus.', style: theme.textTheme.bodySmall),
+        Text(trf('Could not load chapters: {chaptersError}', {'chaptersError': c.chaptersError}), style: TextStyle(color: theme.colorScheme.error)),
+        Text(tr('You can still generate from the whole syllabus.'), style: theme.textTheme.bodySmall),
         // Only where trying again can work: a 401 or a 403 answers the same
         // way every time (see PaperBuilderController's class doc).
         if (c.chaptersRetryable)
           OutlinedButton.icon(
-              onPressed: c.loadChapters, icon: const Icon(Icons.refresh), label: const Text('Try again')),
+              onPressed: c.loadChapters, icon: const Icon(Icons.refresh), label: Text(tr('Try again'))),
       ]);
     }
     if (c.chapters.isEmpty) {
-      return Text('No chapter list for Class ${c.grade} ${c.subject} yet; the paper draws on the whole syllabus.',
+      return Text(trf('No chapter list for Class {grade} {subject} yet; the paper draws on the whole syllabus.', {'grade': c.grade, 'subject': c.subject}),
           style: TextStyle(color: theme.colorScheme.onSurfaceVariant));
     }
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       CheckboxListTile(
         contentPadding: EdgeInsets.zero,
-        title: const Text('Whole syllabus (all chapters)'),
+        title: Text(tr('Whole syllabus (all chapters)')),
         value: c.chapterIds.isEmpty,
         onChanged: (_) => c.useAllChapters(),
       ),
@@ -136,8 +136,8 @@ class _Chapters extends StatelessWidget {
             contentPadding: EdgeInsets.zero,
             title: Text(ch.chapterName),
             subtitle: Text(ch.questionCount == 0
-                ? 'No questions in the bank yet'
-                : '${ch.questionCount} question${ch.questionCount == 1 ? '' : 's'} available'),
+                ? tr('No questions in the bank yet')
+                : trf('{questionCount} question{questionCount2} available', {'questionCount': ch.questionCount, 'questionCount2': ch.questionCount == 1 ? '' : 's'})),
             value: c.chapterIds.contains(ch.chapterId),
             onChanged: (_) => c.toggleChapter(ch.chapterId),
           ),
@@ -173,8 +173,8 @@ class _CompetencyLine extends StatelessWidget {
     // The check runs on Set A's questions; the other sets draw their own,
     // and their share is known only once they are generated (QA P-13).
     final others = sets == 2
-        ? 'Set B draws its own questions; its share'
-        : 'Sets B and C draw their own questions; their share';
+        ? tr('Set B draws its own questions; its share')
+        : tr('Sets B and C draw their own questions; their share');
     return Padding(
       key: const ValueKey('availability-competency'),
       padding: const EdgeInsets.only(top: 8),
@@ -183,9 +183,9 @@ class _CompetencyLine extends StatelessWidget {
         const SizedBox(width: 8),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(sets > 1 ? 'Set A: ${check.summary}' : check.summary, style: theme.textTheme.bodyMedium),
+            Text(sets > 1 ? trf('Set A: {summary}', {'summary': check.summary}) : check.summary, style: theme.textTheme.bodyMedium),
             if (sets > 1)
-              Text('$others is shown with the paper once it is generated.',
+              Text(trf('{others} is shown with the paper once it is generated.', {'others': others}),
                   key: const ValueKey('competency-other-sets'), style: theme.textTheme.bodySmall),
             if (check.detail.isNotEmpty) Text(check.detail, style: theme.textTheme.bodySmall),
             if (check.belowTarget && check.counted.isNotEmpty)
@@ -211,26 +211,26 @@ class AvailabilityPanel extends StatelessWidget {
     final a = c.availability;
     if (c.availabilityError != null) {
       return _box(context, theme.colorScheme.errorContainer, [
-        Text('Could not check the bank: ${c.availabilityError}'),
+        Text(trf('Could not check the bank: {availabilityError}', {'availabilityError': c.availabilityError})),
         // A template a colleague has just deleted (404) will not come back
         // on a second check; "Change" above goes to a template that exists.
         // Only a failure that could pass next time offers to check again.
         if (c.availabilityRetryable)
           TextButton.icon(
-              onPressed: c.checkAvailability, icon: const Icon(Icons.refresh), label: const Text('Check again')),
+              onPressed: c.checkAvailability, icon: const Icon(Icons.refresh), label: Text(tr('Check again'))),
       ]);
     }
     if (a == null) {
       return _box(context, theme.colorScheme.surfaceContainerHighest, [
-        const Row(children: [
-          SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
-          SizedBox(width: 12),
-          Expanded(child: Text('Checking what the question bank holds for this paper…')),
+        Row(children: [
+          const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
+          const SizedBox(width: 12),
+          Expanded(child: Text(tr('Checking what the question bank holds for this paper…'))),
         ]),
       ]);
     }
     final short = a.short;
-    final scope = c.chapterIds.isEmpty ? 'the whole syllabus' : '${c.chapterIds.length} chapter${c.chapterIds.length == 1 ? '' : 's'}';
+    final scope = c.chapterIds.isEmpty ? tr('the whole syllabus') : trf('{n} chapter{n2}', {'n': c.chapterIds.length, 'n2': c.chapterIds.length == 1 ? '' : 's'});
     final notes = [...a.scopeNotes, for (final s in a.sections) ...s.notes];
     return _box(
       context,
@@ -243,10 +243,10 @@ class AvailabilityPanel extends StatelessWidget {
           Expanded(
             child: Text(
               a.nothingFits
-                  ? 'The bank has nothing for this paper in $scope yet.'
+                  ? trf('The bank has nothing for this paper in {scope} yet.', {'scope': scope})
                   : short.isEmpty
-                      ? 'Ready: every section can be filled from $scope.'
-                      : '${short.length} of ${a.sections.length} sections cannot be filled from $scope.',
+                      ? trf('Ready: every section can be filled from {scope}.', {'scope': scope})
+                      : trf('{n} of {n2} sections cannot be filled from {scope}.', {'n': short.length, 'n2': a.sections.length, 'scope': scope}),
               key: const ValueKey('availability-summary'),
               style: theme.textTheme.titleSmall,
             ),
@@ -256,7 +256,7 @@ class AvailabilityPanel extends StatelessWidget {
         if (c.fillFromOutsideScope)
           Padding(
             padding: const EdgeInsets.only(top: 4),
-            child: Text('Gaps are filled from outside the chosen chapters; the paper lists those questions.',
+            child: Text(tr('Gaps are filled from outside the chosen chapters; the paper lists those questions.'),
                 style: theme.textTheme.bodySmall),
           ),
         // How short, in marks: the sections alone never said the paper would
@@ -266,8 +266,7 @@ class AvailabilityPanel extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 4),
               child: Text(
-                'The paper would print ${reach.reached} of ${marksText(reach.total)}'
-                '${reach.reached < reach.total ? ' — ${reach.total - reach.reached} short' : ''}.',
+                trf('The paper would print {reached} of {total}{total2}.', {'reached': reach.reached, 'total': marksText(reach.total), 'total2': reach.reached < reach.total ? trf(' — {n} short', {'n': reach.total - reach.reached}) : ''}),
                 key: const ValueKey('availability-marks'),
                 style: theme.textTheme.bodyMedium,
               ),
@@ -282,8 +281,7 @@ class AvailabilityPanel extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: 8),
             child: Text(
-              'Nothing can be generated until the bank has questions here. Choose other chapters, another '
-              'template, or another class -- or check back when more questions are added.',
+              tr('Nothing can be generated until the bank has questions here. Choose other chapters, another template, or another class -- or check back when more questions are added.'),
               style: theme.textTheme.bodySmall,
             ),
           ),
@@ -292,7 +290,7 @@ class AvailabilityPanel extends StatelessWidget {
             data: theme.copyWith(dividerColor: Colors.transparent),
             child: ExpansionTile(
               tilePadding: EdgeInsets.zero,
-              title: Text('${notes.length} note${notes.length == 1 ? '' : 's'} on this paper',
+              title: Text(trf('{n} note{n2} on this paper', {'n': notes.length, 'n2': notes.length == 1 ? '' : 's'}),
                   style: theme.textTheme.bodyMedium),
               children: [
                 for (final n in notes)
@@ -337,9 +335,7 @@ class _ShortSection extends StatelessWidget {
         // marks than fit the section, and the server's reason below counts
         // those (QA P-18).
         Text(
-          '${s.title} needs ${s.needed} × ${s.marksEach}-mark, ${s.filled} '
-          '${s.filled == 1 ? 'fits' : 'fit'} '
-          '${c.chapterIds.isEmpty ? 'from the whole syllabus' : 'from these chapters'}.',
+          trf('{title} needs {needed} × {marksEach}-mark, {filled} {filled2} {n}.', {'title': s.title, 'needed': s.needed, 'marksEach': s.marksEach, 'filled': s.filled, 'filled2': s.filled == 1 ? 'fits' : 'fit', 'n': c.chapterIds.isEmpty ? tr('from the whole syllabus') : tr('from these chapters')}),
           style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
         ),
         if (s.reason.isNotEmpty) Text(s.reason, style: theme.textTheme.bodySmall),
@@ -370,8 +366,8 @@ class _ShortSection extends StatelessWidget {
     if (draft == null || !context.mounted) return;
     final totalNote = draft.totalMarks == before.totalMarks
         ? ''
-        : ' The total is now ${draft.totalMarks} marks (was ${before.totalMarks}).';
+        : trf(' The total is now {totalMarks} marks (was {totalMarks2}).', {'totalMarks': draft.totalMarks, 'totalMarks2': before.totalMarks});
     await showSectionEditor(context, c, draft,
-        note: 'Changed ${s.title}: ${f.label}$totalNote Save to use it for this paper.');
+        note: trf('Changed {title}: {label}{totalNote} Save to use it for this paper.', {'title': s.title, 'label': f.label, 'totalNote': totalNote}));
   }
 }

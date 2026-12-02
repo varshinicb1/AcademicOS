@@ -6,6 +6,7 @@ import '../../../data/datasources/api/auth_api.dart';
 import '../../../data/datasources/api/curriculum_api.dart' show serverErrorMessage;
 import '../../shared/widgets/common_widgets.dart';
 import '../../shared/widgets/copyable_value.dart';
+import '../../workspace/strings.dart';
 
 /// Where a principal lets people into their school. Since 2026-09-21 an
 /// account can only be created with an invite code (users.py): the server
@@ -67,7 +68,7 @@ class _InvitesPanelState extends State<InvitesPanel> {
       final rows = await _api.invites();
       if (mounted) setState(() => _invites = rows);
     } catch (e) {
-      if (mounted) setState(() => _error = 'Could not load invites: ${serverErrorMessage(e)}');
+      if (mounted) setState(() => _error = trf('Could not load invites: {e}', {'e': serverErrorMessage(e)}));
     }
   }
 
@@ -80,7 +81,7 @@ class _InvitesPanelState extends State<InvitesPanel> {
       rows.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
       if (mounted) setState(() => _students = rows);
     } catch (e) {
-      if (mounted) setState(() => _studentsError = 'Could not load the students: ${serverErrorMessage(e)}');
+      if (mounted) setState(() => _studentsError = trf('Could not load the students: {e}', {'e': serverErrorMessage(e)}));
     }
   }
 
@@ -105,7 +106,7 @@ class _InvitesPanelState extends State<InvitesPanel> {
 
   Future<void> _create() async {
     if (_role == 'parent' && _childId == null) {
-      setState(() => _error = 'Choose the child this parent is for.');
+      setState(() => _error = tr('Choose the child this parent is for.'));
       return;
     }
     await _run(() async {
@@ -129,17 +130,16 @@ class _InvitesPanelState extends State<InvitesPanel> {
       await showDialog<void>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('Invite created'),
+          title: Text(tr('Invite created')),
           content: SizedBox(
             width: 440,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Give this code to the $who. It works once and expires ${_date(expiresAt)}.'
-                    '${_role == 'parent' ? ' The account made with it is linked to their child.' : ''}'),
+                Text(trf('Give this code to the {who}. It works once and expires {expiresAt}.{role}', {'who': who, 'expiresAt': _date(expiresAt), 'role': _role == 'parent' ? tr(' The account made with it is linked to their child.') : ''})),
                 const Gap(12),
-                CopyableValue(value: code, copiedMessage: 'Invite code copied.', copyLabel: 'Copy code'),
+                CopyableValue(value: code, copiedMessage: tr('Invite code copied.'), copyLabel: tr('Copy code')),
               ],
             ),
           ),
@@ -148,10 +148,10 @@ class _InvitesPanelState extends State<InvitesPanel> {
             // so nobody types a 22-character code.
             TextButton(
               key: const ValueKey('invite-copy-link'),
-              onPressed: () => copyWithNotice(ctx, inviteLink(code), 'Invite link copied.'),
-              child: const Text('Copy invite link'),
+              onPressed: () => copyWithNotice(ctx, inviteLink(code), tr('Invite link copied.')),
+              child: Text(tr('Copy invite link')),
             ),
-            FilledButton(onPressed: () => Navigator.pop(ctx), child: const Text('Done')),
+            FilledButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('Done'))),
           ],
         ),
       );
@@ -160,10 +160,9 @@ class _InvitesPanelState extends State<InvitesPanel> {
 
   Future<void> _revoke(Invite invite) async {
     final ok = await confirmAction(context,
-        title: 'Withdraw this invite?',
-        message: 'The code ${invite.code} stops working at once, and whoever you gave it to cannot '
-            'create their account with it. You can create a new invite later.',
-        confirmLabel: 'Withdraw invite');
+        title: tr('Withdraw this invite?'),
+        message: trf('The code {code} stops working at once, and whoever you gave it to cannot create their account with it. You can create a new invite later.', {'code': invite.code}),
+        confirmLabel: tr('Withdraw invite'));
     if (!ok || !mounted) return;
     await _run(() async {
       await _api.revokeInvite(invite.code);
@@ -175,7 +174,7 @@ class _InvitesPanelState extends State<InvitesPanel> {
     if (d == null) return iso;
     // "4 Oct 2026", as people read a date (was 2026-10-04).
     const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    return '${d.day} ${months[d.month - 1]} ${d.year}';
+    return '${d.day} ${tr(months[d.month - 1])} ${d.year}';
   }
 
   Widget _childPicker(ThemeData theme) {
@@ -185,7 +184,7 @@ class _InvitesPanelState extends State<InvitesPanel> {
     }
     if (students == null) return const LinearProgressIndicator();
     if (students.isEmpty) {
-      return Text('No students have joined yet. Invite the student first; then invite their parents.',
+      return Text(tr('No students have joined yet. Invite the student first; then invite their parents.'),
           style: theme.textTheme.bodySmall);
     }
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -195,8 +194,8 @@ class _InvitesPanelState extends State<InvitesPanel> {
         enableFilter: true,
         requestFocusOnTap: true,
         expandedInsets: EdgeInsets.zero,
-        label: const Text('Child'),
-        hintText: 'Type a name',
+        label: Text(tr('Child')),
+        hintText: tr('Type a name'),
         dropdownMenuEntries: [
           for (final s in students) DropdownMenuEntry(value: s.id, label: s.name),
         ],
@@ -206,7 +205,7 @@ class _InvitesPanelState extends State<InvitesPanel> {
       DropdownButtonFormField<String>(
         key: const ValueKey('invite-relation'),
         initialValue: _relation,
-        decoration: const InputDecoration(labelText: 'Relation'),
+        decoration: InputDecoration(labelText: tr('Relation')),
         items: [
           for (final r in guardianRelations)
             DropdownMenuItem(value: r, child: Text(r[0].toUpperCase() + r.substring(1))),
@@ -224,10 +223,9 @@ class _InvitesPanelState extends State<InvitesPanel> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Invite people', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+        Text(tr('Invite people'), style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
         const Gap(4),
-        Text('Teachers, students and parents join your school only with a code you issue here. '
-            'Each code works once.', style: muted),
+        Text(tr('Teachers, students and parents join your school only with a code you issue here. Each code works once.'), style: muted),
         const Gap(12),
         AppCard(
           child: Column(
@@ -238,7 +236,7 @@ class _InvitesPanelState extends State<InvitesPanel> {
                 // Without the tick, "Teacher" fits a phone's third of the row.
                 showSelectedIcon: false,
                 segments: [
-                  for (final e in _roleNames.entries) ButtonSegment(value: e.key, label: Text(e.value)),
+                  for (final e in _roleNames.entries) ButtonSegment(value: e.key, label: Text(tr(e.value))),
                 ],
                 selected: {_role},
                 onSelectionChanged: _busy
@@ -256,20 +254,20 @@ class _InvitesPanelState extends State<InvitesPanel> {
               TextField(
                 controller: _email,
                 keyboardType: TextInputType.emailAddress,
-                decoration: const InputDecoration(
-                  labelText: 'Email (optional)',
-                  hintText: 'Only this person can use the code',
+                decoration: InputDecoration(
+                  labelText: tr('Email (optional)'),
+                  hintText: tr('Only this person can use the code'),
                 ),
               ),
               const Gap(12),
               DropdownButtonFormField<int>(
                 initialValue: _days,
-                decoration: const InputDecoration(labelText: 'Expires after'),
-                items: const [
-                  DropdownMenuItem(value: 7, child: Text('7 days')),
-                  DropdownMenuItem(value: 14, child: Text('14 days')),
-                  DropdownMenuItem(value: 30, child: Text('30 days')),
-                  DropdownMenuItem(value: 90, child: Text('90 days')),
+                decoration: InputDecoration(labelText: tr('Expires after')),
+                items: [
+                  DropdownMenuItem(value: 7, child: Text(tr('7 days'))),
+                  DropdownMenuItem(value: 14, child: Text(tr('14 days'))),
+                  DropdownMenuItem(value: 30, child: Text(tr('30 days'))),
+                  DropdownMenuItem(value: 90, child: Text(tr('90 days'))),
                 ],
                 onChanged: _busy ? null : (v) => setState(() => _days = v ?? 14),
               ),
@@ -279,7 +277,7 @@ class _InvitesPanelState extends State<InvitesPanel> {
                 onPressed: _busy ? null : _create,
                 style: phoneTapTarget(context),
                 icon: const Icon(Icons.add),
-                label: const Text('Create invite'),
+                label: Text(tr('Create invite')),
               ),
               if (_error != null) ...[
                 const Gap(8),
@@ -292,7 +290,7 @@ class _InvitesPanelState extends State<InvitesPanel> {
         if (_invites == null && _error == null)
           const Padding(padding: EdgeInsets.all(12), child: Center(child: CircularProgressIndicator()))
         else if (_invites != null && _invites!.isEmpty)
-          Text('No invites yet. Create one above for each teacher, student or parent who should join.',
+          Text(tr('No invites yet. Create one above for each teacher, student or parent who should join.'),
               style: muted)
         else if (_invites != null)
           AppCard(
@@ -306,18 +304,18 @@ class _InvitesPanelState extends State<InvitesPanel> {
                       'parent' => Icons.family_restroom_outlined,
                       _ => Icons.co_present_outlined,
                     }),
-                    title: Text('${_roleNames[i.role] ?? i.role}${i.email != null ? ' · ${i.email}' : ''}'),
+                    title: Text('${tr(_roleNames[i.role] ?? i.role)}${i.email != null ? ' · ${i.email}' : ''}'),
                     subtitle: Text(switch (i.status) {
-                      'used' => 'Used ${_date(i.usedAt ?? '')}',
-                      'revoked' => 'Withdrawn ${_date(i.revokedAt ?? '')}',
-                      'expired' => 'Expired ${_date(i.expiresAt)}',
-                      _ => 'Open · expires ${_date(i.expiresAt)} · ${i.code}',
+                      'used' => trf('Used {usedAt}', {'usedAt': _date(i.usedAt ?? '')}),
+                      'revoked' => trf('Withdrawn {revokedAt}', {'revokedAt': _date(i.revokedAt ?? '')}),
+                      'expired' => trf('Expired {expiresAt}', {'expiresAt': _date(i.expiresAt)}),
+                      _ => trf('Open · expires {expiresAt} · {code}', {'expiresAt': _date(i.expiresAt), 'code': i.code}),
                     }),
                     trailing: i.isOpen
                         ? TextButton(
                             onPressed: _busy ? null : () => _revoke(i),
                             style: phoneTapTarget(context),
-                            child: const Text('Withdraw'),
+                            child: Text(tr('Withdraw')),
                           )
                         : null,
                   ),

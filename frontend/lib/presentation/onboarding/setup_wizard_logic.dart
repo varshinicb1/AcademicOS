@@ -5,6 +5,8 @@
 /// section called "a") are tested without a widget tree.
 library;
 
+import '../workspace/strings.dart';
+
 /// The classes the setup can make. 9 and 10 are what the question bank is for;
 /// 1-8 are offered because a school usually has them too and the server seeds
 /// their books' chapters (classes 1-5 from 2026-10-04).
@@ -98,33 +100,33 @@ List<String> calendarProblems(CalendarDraft c) {
   final out = <String>[];
   final start = parseIsoDate(c.start), end = parseIsoDate(c.end);
   if (start == null || end == null) {
-    out.add('The year needs a first and a last day, written YYYY-MM-DD.');
+    out.add(tr('The year needs a first and a last day, written YYYY-MM-DD.'));
   } else if (!end.isAfter(start)) {
-    out.add('The year must end after it starts.');
+    out.add(tr('The year must end after it starts.'));
   }
   for (final t in c.terms) {
     final a = parseIsoDate(t.start), b = parseIsoDate(t.end);
     if (a == null || b == null) {
-      out.add('${t.name}: both dates are needed, written YYYY-MM-DD.');
+      out.add(trf('{name}: both dates are needed, written YYYY-MM-DD.', {'name': t.name}));
       continue;
     }
-    if (b.isBefore(a)) out.add('${t.name} ends before it starts.');
+    if (b.isBefore(a)) out.add(trf('{name} ends before it starts.', {'name': t.name}));
     if (start != null && end != null && (a.isBefore(start) || b.isAfter(end))) {
-      out.add('${t.name} falls outside the school year.');
+      out.add(trf('{name} falls outside the school year.', {'name': t.name}));
     }
   }
   final sorted = [...c.terms]..sort((x, y) => x.start.compareTo(y.start));
   for (var i = 1; i < sorted.length; i++) {
     if (sorted[i].start.compareTo(sorted[i - 1].end) <= 0) {
-      out.add('${sorted[i - 1].name} and ${sorted[i].name} overlap.');
+      out.add(trf('{name} and {name2} overlap.', {'name': sorted[i - 1].name, 'name2': sorted[i].name}));
     }
   }
-  if (c.weeklyOff.length >= 7) out.add('Every day of the week is off.');
+  if (c.weeklyOff.length >= 7) out.add(tr('Every day of the week is off.'));
   if (RegExp(r'^\d{2}:\d{2}$').firstMatch(c.bell.startsAt) == null) {
-    out.add('The first bell is a time like 08:00.');
+    out.add(tr('The first bell is a time like 08:00.'));
   }
   if (c.bell.breakAfterPeriod > c.bell.periods) {
-    out.add('The break comes after a period the day does not have.');
+    out.add(tr('The break comes after a period the day does not have.'));
   }
   return out;
 }
@@ -182,9 +184,9 @@ Map<int, String> teacherRowProblems(List<TeacherRow> rows) {
     if (r.name.trim().isEmpty && r.email.trim().isEmpty) continue;
     final email = r.email.trim().toLowerCase();
     if (!validEmail(email)) {
-      out[i + 1] = 'needs an email like name@school.in';
+      out[i + 1] = tr('needs an email like name@school.in');
     } else if (!seen.add(email)) {
-      out[i + 1] = 'is the same email as an earlier row';
+      out[i + 1] = tr('is the same email as an earlier row');
     }
   }
   return out;
@@ -214,4 +216,4 @@ int defaultPeriodsPerWeek(String subject) {
 
 /// The five core subjects a first paper is offered for, with the bank's own
 /// subject names.
-const coreSubjects = ['English', 'Hindi', 'Mathematics', 'Science', 'Social Science'];
+final coreSubjects = ['English', 'Hindi', 'Mathematics', 'Science', 'Social Science'];

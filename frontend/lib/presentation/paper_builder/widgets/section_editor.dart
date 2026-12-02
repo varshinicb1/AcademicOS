@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../data/datasources/api/api_error.dart';
 import '../../../data/datasources/api/paper_builder_api.dart';
 import '../paper_builder_controller.dart';
+import '../../workspace/strings.dart';
 
 /// Opens the section editor on [initial] -- a new template, one of the
 /// teacher's own, a preset or shared one (saved as a copy), or a template
@@ -28,11 +29,14 @@ const sectionKinds = <String, List<String>>{
   'Case / source based': ['case_study'],
 };
 
+/// The name a section is saved with when none is typed: stored on the template, so it stays English.
+String _sectionName(int i) => 'Section ${String.fromCharCode(65 + i)}';
+
 String kindOf(List<String> types) {
   for (final e in sectionKinds.entries) {
     if (e.value.length == types.length && e.value.toSet().containsAll(types)) return e.key;
   }
-  return types.isEmpty ? 'Any kind' : 'As in the template';
+  return types.isEmpty ? tr('Any kind') : tr('As in the template');
 }
 
 /// A simple section editor: add a section, set its count, marks and ORs with
@@ -81,7 +85,7 @@ class _SectionEditorState extends State<SectionEditor> {
         durationMinutes: _durationMinutes,
         sections: [
           for (final (i, s) in t.sections.indexed)
-            s.copyWith(title: _titles[i].text.trim().isEmpty ? 'Section ${String.fromCharCode(65 + i)}' : _titles[i].text.trim()),
+            s.copyWith(title: _titles[i].text.trim().isEmpty ? _sectionName(i) : _titles[i].text.trim()),
         ],
       );
 
@@ -89,11 +93,11 @@ class _SectionEditorState extends State<SectionEditor> {
   List<String> get _problems {
     final d = _draft;
     return [
-      if (d.name.isEmpty) 'Give the template a name.',
-      if (d.sections.isEmpty) 'Add at least one section.',
-      if (_durationMinutes <= 0) 'Set the duration in minutes.',
+      if (d.name.isEmpty) tr('Give the template a name.'),
+      if (d.sections.isEmpty) tr('Add at least one section.'),
+      if (_durationMinutes <= 0) tr('Set the duration in minutes.'),
       if (d.sections.isNotEmpty && d.sectionMarks != _totalMarks)
-        'Sections add up to ${d.sectionMarks} marks but the total is $_totalMarks.',
+        trf('Sections add up to {sectionMarks} marks but the total is {totalMarks}.', {'sectionMarks': d.sectionMarks, 'totalMarks': _totalMarks}),
     ];
   }
 
@@ -105,10 +109,10 @@ class _SectionEditorState extends State<SectionEditor> {
 
   void _addSection() => setState(() {
         final i = t.sections.length;
-        _titles.add(TextEditingController(text: 'Section ${String.fromCharCode(65 + i)}'));
+        _titles.add(TextEditingController(text: _sectionName(i)));
         t = t.copyWith(sections: [
           ...t.sections,
-          TemplateSectionView(title: 'Section ${String.fromCharCode(65 + i)}', questionCount: 5, marksEach: 2),
+          TemplateSectionView(title: _sectionName(i), questionCount: 5, marksEach: 2),
         ]);
       });
 
@@ -142,8 +146,8 @@ class _SectionEditorState extends State<SectionEditor> {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-            tooltip: 'Close without saving', icon: const Icon(Icons.close), onPressed: () => Navigator.of(context).pop()),
-        title: Text(widget.initial.id.isEmpty ? 'New template' : (_own ? 'Edit template' : 'Edit a copy')),
+            tooltip: tr('Close without saving'), icon: const Icon(Icons.close), onPressed: () => Navigator.of(context).pop()),
+        title: Text(widget.initial.id.isEmpty ? tr('New template') : (_own ? tr('Edit template') : tr('Edit a copy'))),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
@@ -155,7 +159,7 @@ class _SectionEditorState extends State<SectionEditor> {
             ),
           TextField(
             controller: _name,
-            decoration: const InputDecoration(labelText: 'Template name'),
+            decoration: InputDecoration(labelText: tr('Template name')),
             onChanged: (_) => setState(() {}),
           ),
           const SizedBox(height: 12),
@@ -165,7 +169,7 @@ class _SectionEditorState extends State<SectionEditor> {
                 key: const ValueKey('editor-total'),
                 controller: _total,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'Total marks'),
+                decoration: InputDecoration(labelText: tr('Total marks')),
                 onChanged: (_) => setState(() {}),
               ),
             ),
@@ -174,7 +178,7 @@ class _SectionEditorState extends State<SectionEditor> {
               child: TextField(
                 controller: _duration,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'Minutes'),
+                decoration: InputDecoration(labelText: tr('Minutes')),
                 onChanged: (_) => setState(() {}),
               ),
             ),
@@ -186,7 +190,7 @@ class _SectionEditorState extends State<SectionEditor> {
             child: OutlinedButton.icon(
               onPressed: _addSection,
               icon: const Icon(Icons.add),
-              label: const Text('Add section'),
+              label: Text(tr('Add section')),
               style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)),
             ),
           ),
@@ -201,7 +205,7 @@ class _SectionEditorState extends State<SectionEditor> {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Text(
-                'Running total: ${d.sectionMarks} of $_totalMarks marks',
+                trf('Running total: {sectionMarks} of {totalMarks} marks', {'sectionMarks': d.sectionMarks, 'totalMarks': _totalMarks}),
                 key: const ValueKey('editor-running-total'),
                 style: theme.textTheme.titleSmall?.copyWith(
                     color: d.sectionMarks == _totalMarks ? theme.colorScheme.primary : theme.colorScheme.error),
@@ -214,7 +218,7 @@ class _SectionEditorState extends State<SectionEditor> {
                   child: TextButton(
                     onPressed: () => setState(() => _total.text = '${d.sectionMarks}'),
                     style: TextButton.styleFrom(minimumSize: const Size(0, 44)),
-                    child: Text('Set the total to ${d.sectionMarks}'),
+                    child: Text(trf('Set the total to {sectionMarks}', {'sectionMarks': d.sectionMarks})),
                   ),
                 ),
               if (_error != null) Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
@@ -225,7 +229,7 @@ class _SectionEditorState extends State<SectionEditor> {
                     child: OutlinedButton(
                       onPressed: ok && !_saving ? () => _save(asNew: true) : null,
                       style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
-                      child: const Text('Save as new'),
+                      child: Text(tr('Save as new')),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -235,7 +239,7 @@ class _SectionEditorState extends State<SectionEditor> {
                     key: const ValueKey('editor-save'),
                     onPressed: ok && !_saving ? () => _save(asNew: !_own) : null,
                     style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
-                    child: Text(_saving ? 'Saving…' : (_own ? 'Save' : (widget.saveAsNew ? 'Save as new' : 'Save & use'))),
+                    child: Text(_saving ? tr('Saving…') : (_own ? tr('Save') : (widget.saveAsNew ? tr('Save as new') : tr('Save & use')))),
                   ),
                 ),
               ]),
@@ -258,12 +262,12 @@ class _SectionEditorState extends State<SectionEditor> {
             Expanded(
               child: TextField(
                 controller: _titles[i],
-                decoration: InputDecoration(labelText: 'Section $letter title'),
+                decoration: InputDecoration(labelText: trf('Section {letter} title', {'letter': letter})),
                 onChanged: (_) => setState(() {}),
               ),
             ),
             IconButton(
-              tooltip: 'Remove section $letter',
+              tooltip: trf('Remove section {letter}', {'letter': letter}),
               icon: const Icon(Icons.delete_outline),
               onPressed: () => _removeSection(i),
             ),
@@ -271,23 +275,23 @@ class _SectionEditorState extends State<SectionEditor> {
           const SizedBox(height: 4),
           Wrap(spacing: 12, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
             _Stepper(
-              label: 'Questions',
-              semantic: 'section $letter questions',
+              label: tr('Questions'),
+              semantic: trf('section {letter} questions', {'letter': letter}),
               value: s.questionCount,
               min: 1,
               onChanged: (v) => _setSection(i, s.copyWith(questionCount: v)),
             ),
             _Stepper(
-              label: 'Marks each',
-              semantic: 'section $letter marks each',
+              label: tr('Marks each'),
+              semantic: trf('section {letter} marks each', {'letter': letter}),
               value: s.marksEach,
               min: 1,
               max: 20,
               onChanged: (v) => _setSection(i, s.copyWith(marksEach: v)),
             ),
             _Stepper(
-              label: 'OR choices',
-              semantic: 'section $letter OR choices',
+              label: tr('OR choices'),
+              semantic: trf('section {letter} OR choices', {'letter': letter}),
               value: s.choiceCount > s.questionCount ? s.questionCount : s.choiceCount,
               min: 0,
               max: s.questionCount,
@@ -295,14 +299,14 @@ class _SectionEditorState extends State<SectionEditor> {
             ),
           ]),
           Row(children: [
-            Text('Kind: ', style: theme.textTheme.bodySmall),
+            Text(tr('Kind: '), style: theme.textTheme.bodySmall),
             Flexible(
               child: DropdownButton<String>(
                 value: kindOf(s.questionTypes),
                 isExpanded: true,
                 items: [
                   for (final k in {...sectionKinds.keys, kindOf(s.questionTypes)})
-                    DropdownMenuItem(value: k, child: Text(k, overflow: TextOverflow.ellipsis)),
+                    DropdownMenuItem(value: k, child: Text(tr(k), overflow: TextOverflow.ellipsis)),
                 ],
                 onChanged: (k) {
                   if (k == null || !sectionKinds.containsKey(k)) return;
@@ -312,7 +316,7 @@ class _SectionEditorState extends State<SectionEditor> {
             ),
           ]),
           Text(
-            '= ${s.marks} marks${s.choiceCount > 0 ? ' · ${s.choiceCount} with an OR choice' : ''}',
+            trf('= {marks} marks{choiceCount}', {'marks': s.marks, 'choiceCount': s.choiceCount > 0 ? trf(' · {n} with an OR choice', {'n': s.choiceCount}) : ''}),
             style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
         ]),
@@ -343,13 +347,13 @@ class _Stepper extends StatelessWidget {
     return Row(mainAxisSize: MainAxisSize.min, children: [
       Text(label, style: Theme.of(context).textTheme.bodySmall),
       IconButton(
-        tooltip: 'Fewer $semantic',
+        tooltip: trf('Fewer {semantic}', {'semantic': semantic}),
         icon: const Icon(Icons.remove_circle_outline),
         onPressed: value > min ? () => onChanged(value - 1) : null,
       ),
       Text('$value', style: Theme.of(context).textTheme.titleSmall),
       IconButton(
-        tooltip: 'More $semantic',
+        tooltip: trf('More {semantic}', {'semantic': semantic}),
         icon: const Icon(Icons.add_circle_outline),
         onPressed: value < max ? () => onChanged(value + 1) : null,
       ),

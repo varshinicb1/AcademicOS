@@ -202,7 +202,7 @@ class _WorkspacePageState extends State<WorkspacePage> {
             if (uiHindi) {
               ScaffoldMessenger.of(context)
                 ..hideCurrentSnackBar()
-                ..showSnackBar(const SnackBar(content: Text(hindiCoverage)));
+                ..showSnackBar(SnackBar(content: Text(tr(hindiCoverage))));
             }
           },
         ),

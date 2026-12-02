@@ -7,6 +7,7 @@ import '../../../data/datasources/api/pillar_api.dart';
 import '../../shared/widgets/common_widgets.dart';
 import '../../shared/widgets/shell.dart';
 import 'package:academicos/core/theme/app_theme.dart';
+import '../../workspace/strings.dart';
 
 /// Pillar 1 — the template maker.
 ///
@@ -51,16 +52,16 @@ class _SectionDraft {
 class _TemplateMakerPageState extends State<TemplateMakerPage> {
   String get _schoolId => widget.schoolId ?? CurrentSession.schoolId;
 
-  final _name = TextEditingController(text: 'School Term Paper Format');
+  final _name = TextEditingController(text: tr('School Term Paper Format'));
   final _margin = TextEditingController(text: '18');
   final _fontSize = TextEditingController(text: '11');
 
   List<_SectionDraft> _sections = [
-    _SectionDraft('A', 'MCQ', 1, 20),
-    _SectionDraft('B', 'Very Short Answer', 2, 5),
-    _SectionDraft('C', 'Short Answer', 3, 7),
-    _SectionDraft('D', 'Long Answer', 5, 3),
-    _SectionDraft('E', 'Case Study', 4, 3),
+    _SectionDraft('A', tr('MCQ'), 1, 20),
+    _SectionDraft('B', tr('Very Short Answer'), 2, 5),
+    _SectionDraft('C', tr('Short Answer'), 3, 7),
+    _SectionDraft('D', tr('Long Answer'), 5, 3),
+    _SectionDraft('E', tr('Case Study'), 4, 3),
   ];
 
   // Fields this screen doesn't expose editors for yet, but must round-trip
@@ -128,7 +129,7 @@ class _TemplateMakerPageState extends State<TemplateMakerPage> {
           _sections = sections
               .map((s) => _SectionDraft(
                     s['label'] as String? ?? '?',
-                    s['name'] as String? ?? 'Section',
+                    s['name'] as String? ?? tr('Section'),
                     (s['marksPerQuestion'] as num?)?.toInt() ?? 1,
                     (s['questionCount'] as num?)?.toInt() ?? 1,
                   ))
@@ -162,7 +163,7 @@ class _TemplateMakerPageState extends State<TemplateMakerPage> {
         {
           'id': _templateId,
           'schoolId': _schoolId,
-          'name': _name.text.trim().isEmpty ? 'School Template' : _name.text.trim(),
+          'name': _name.text.trim().isEmpty ? tr('School Template') : _name.text.trim(),
           'tagline': _tagline,
           'brandColor': _brandColor,
           'headerHtml': _headerHtml,
@@ -172,7 +173,7 @@ class _TemplateMakerPageState extends State<TemplateMakerPage> {
           'marginBottom': double.tryParse(_margin.text) ?? 18,
           'marginLeft': double.tryParse(_margin.text) ?? 18,
           'marginRight': double.tryParse(_margin.text) ?? 18,
-          'fontFamily': 'Helvetica',
+          'fontFamily': tr('Helvetica'),
           'fontSize': int.tryParse(_fontSize.text) ?? 11,
           'lineHeight': 1.4,
           'sectionFormatting': _sectionFormatting,
@@ -183,7 +184,7 @@ class _TemplateMakerPageState extends State<TemplateMakerPage> {
       setState(() {
         _error = false;
         _templateId = (saved['id'] as String?) ?? _templateId;
-        _message = 'Saved "${saved['name']}" as the default format for this school.';
+        _message = trf('Saved "{saved}" as the default format for this school.', {'saved': saved['name']});
       });
     } catch (e) {
       setState(() {
@@ -198,16 +199,16 @@ class _TemplateMakerPageState extends State<TemplateMakerPage> {
   void _addSection() {
     final idx = _sections.length;
     final next = idx < 26 ? String.fromCharCode(65 + idx) : 'S${idx + 1}';
-    setState(() => _sections.add(_SectionDraft(next, 'New Section', 2, 4)));
+    setState(() => _sections.add(_SectionDraft(next, tr('New Section'), 2, 4)));
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(leading: shellLeading(context), title: const Text('Paper Template')),
+      appBar: AppBar(leading: shellLeading(context), title: Text(tr('Paper Template'))),
       body: _loading
-          ? const LoadingIndicator(message: 'Loading school template…')
+          ? LoadingIndicator(message: tr('Loading school template…'))
           : _buildForm(theme),
     );
   }
@@ -220,17 +221,17 @@ class _TemplateMakerPageState extends State<TemplateMakerPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('School format',
+                Text(tr('School format'),
                     style: theme.textTheme.titleMedium
                         ?.copyWith(fontWeight: FontWeight.w700)),
                 const Gap(4),
-                Text('Every generated paper will follow this layout exactly.',
+                Text(tr('Every generated paper will follow this layout exactly.'),
                     style: theme.textTheme.bodySmall),
                 const Gap(14),
                 TextField(
                   controller: _name,
-                  decoration: const InputDecoration(
-                      labelText: 'Template name'),
+                  decoration: InputDecoration(
+                      labelText: tr('Template name')),
                 ),
                 const Gap(12),
                 Row(children: [
@@ -238,8 +239,8 @@ class _TemplateMakerPageState extends State<TemplateMakerPage> {
                     child: TextField(
                       controller: _margin,
                       keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(
-                          labelText: 'Margin (mm)'),
+                      decoration: InputDecoration(
+                          labelText: tr('Margin (mm)')),
                     ),
                   ),
                   const Gap(12),
@@ -247,8 +248,8 @@ class _TemplateMakerPageState extends State<TemplateMakerPage> {
                     child: TextField(
                       controller: _fontSize,
                       keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(
-                          labelText: 'Font size (pt)'),
+                      decoration: InputDecoration(
+                          labelText: tr('Font size (pt)')),
                     ),
                   ),
                 ]),
@@ -257,12 +258,12 @@ class _TemplateMakerPageState extends State<TemplateMakerPage> {
           ),
           Row(
             children: [
-              Text('Sections',
+              Text(tr('Sections'),
                   style: theme.textTheme.titleMedium
                       ?.copyWith(fontWeight: FontWeight.w700)),
               const Spacer(),
               ChipTag(
-                label: 'Total $_total marks',
+                label: trf('Total {total} marks', {'total': _total}),
                 color: theme.colorScheme.primary,
               ),
             ],
@@ -273,7 +274,7 @@ class _TemplateMakerPageState extends State<TemplateMakerPage> {
           OutlinedButton.icon(
             onPressed: _addSection,
             icon: const Icon(Icons.add),
-            label: const Text('Add section'),
+            label: Text(tr('Add section')),
           ),
           const Gap(16),
           if (_loadFailed)
@@ -287,9 +288,7 @@ class _TemplateMakerPageState extends State<TemplateMakerPage> {
                     const Gap(10),
                     Expanded(
                       child: Text(
-                        'Couldn\'t check whether this school already has a saved template. '
-                        'Saving now could create a duplicate instead of updating the real one. '
-                        '(${_loadError ?? ''})',
+                        trf("Couldn't check whether this school already has a saved template. Saving now could create a duplicate instead of updating the real one. ({loadError})", {'loadError': _loadError ?? ''}),
                         style: theme.textTheme.bodySmall,
                       ),
                     ),
@@ -298,7 +297,7 @@ class _TemplateMakerPageState extends State<TemplateMakerPage> {
                   OutlinedButton.icon(
                     onPressed: _retryLoad,
                     icon: const Icon(Icons.refresh),
-                    label: const Text('Retry'),
+                    label: Text(tr('Retry')),
                   ),
                 ],
               ),
@@ -320,7 +319,7 @@ class _TemplateMakerPageState extends State<TemplateMakerPage> {
                 ? const SizedBox(
                     width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
                 : const Icon(Icons.save),
-            label: Text(_saving ? 'Saving…' : 'Save as school default'),
+            label: Text(_saving ? tr('Saving…') : tr('Save as school default')),
             style: FilledButton.styleFrom(minimumSize: const Size(double.infinity, 48)),
           ),
         ],
@@ -348,8 +347,8 @@ class _TemplateMakerPageState extends State<TemplateMakerPage> {
               Expanded(
                 child: TextFormField(
                   initialValue: s.name,
-                  decoration: const InputDecoration(
-                      labelText: 'Section name', isDense: true),
+                  decoration: InputDecoration(
+                      labelText: tr('Section name'), isDense: true),
                   onChanged: (v) => setState(() => s.name = v),
                 ),
               ),
@@ -360,7 +359,7 @@ class _TemplateMakerPageState extends State<TemplateMakerPage> {
             ChipTag(label: '${s.totalMarks}m'),
             const Spacer(),
             IconButton(
-              tooltip: 'Remove section',
+              tooltip: tr('Remove section'),
               icon: const Icon(Icons.delete_outline, size: 20),
               onPressed: _sections.length > 1
                   ? () => setState(() => _sections.removeAt(index))
@@ -370,12 +369,12 @@ class _TemplateMakerPageState extends State<TemplateMakerPage> {
           const Gap(6),
           Row(children: [
             Expanded(
-              child: _stepper(theme, 'Marks', s.marksPerQuestion, 1, 10,
+              child: _stepper(theme, tr('Marks'), s.marksPerQuestion, 1, 10,
                   (v) => setState(() => s.marksPerQuestion = v)),
             ),
             const Gap(12),
             Expanded(
-              child: _stepper(theme, 'Qs', s.questionCount, 1, 40,
+              child: _stepper(theme, tr('Qs'), s.questionCount, 1, 40,
                   (v) => setState(() => s.questionCount = v)),
             ),
           ]),
@@ -399,13 +398,13 @@ class _TemplateMakerPageState extends State<TemplateMakerPage> {
               maxLines: 1, overflow: TextOverflow.ellipsis),
         ),
         IconButton(
-          tooltip: 'Decrease $label',
+          tooltip: trf('Decrease {label}', {'label': label}),
           icon: const Icon(Icons.remove_circle_outline, size: 19),
           onPressed: value > min ? () => onChanged(value - 1) : null,
         ),
         Text('$value', style: const TextStyle(fontWeight: FontWeight.w600)),
         IconButton(
-          tooltip: 'Increase $label',
+          tooltip: trf('Increase {label}', {'label': label}),
           icon: const Icon(Icons.add_circle_outline, size: 19),
           onPressed: value < max ? () => onChanged(value + 1) : null,
         ),

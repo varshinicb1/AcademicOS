@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../paper_builder_controller.dart';
+import '../../workspace/strings.dart';
 
 /// Step 1: which class and subject. Chips, not dropdowns: every choice is one
 /// tap and all of them are visible at once on a phone.
@@ -24,11 +25,10 @@ class ClassSubjectStep extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 8, 8),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Continue where you left off', style: theme.textTheme.titleSmall),
+                Text(tr('Continue where you left off'), style: theme.textTheme.titleSmall),
                 const SizedBox(height: 2),
                 Text(
-                    'Class ${last.grade} · ${last.subject}'
-                    '${c.memory.templateId != null ? ', with the template you used last' : ''}.',
+                    trf('Class {grade} · {subject}{null}.', {'grade': last.grade, 'subject': last.subject, 'null': c.memory.templateId != null ? tr(', with the template you used last') : ''}),
                     style: theme.textTheme.bodySmall),
                 Align(
                   alignment: Alignment.centerRight,
@@ -36,35 +36,35 @@ class ClassSubjectStep extends StatelessWidget {
                     onPressed: c.continueLastTime,
                     style: TextButton.styleFrom(minimumSize: const Size(0, 44)),
                     icon: const Icon(Icons.arrow_forward),
-                    label: Text('Continue with Class ${last.grade} ${last.subject}'),
+                    label: Text(trf('Continue with Class {grade} {subject}', {'grade': last.grade, 'subject': last.subject})),
                   ),
                 ),
               ]),
             ),
           ),
-        Text('Which class is this paper for?', style: theme.textTheme.titleMedium),
+        Text(tr('Which class is this paper for?'), style: theme.textTheme.titleMedium),
         const SizedBox(height: 8),
         Wrap(spacing: 8, runSpacing: 8, children: [
           for (final g in c.offeredGrades)
             ChoiceChip(
-              label: Text('Class $g'),
+              label: Text(trf('Class {g}', {'g': g})),
               selected: c.grade == g,
               onSelected: (_) => c.pickGrade(g),
               materialTapTargetSize: MaterialTapTargetSize.padded,
             ),
         ]),
         const SizedBox(height: 24),
-        Text('Subject', style: theme.textTheme.titleMedium),
+        Text(tr('Subject'), style: theme.textTheme.titleMedium),
         const SizedBox(height: 8),
         if (c.grade == null)
-          Text('Choose a class first.', style: TextStyle(color: theme.colorScheme.onSurfaceVariant))
+          Text(tr('Choose a class first.'), style: TextStyle(color: theme.colorScheme.onSurfaceVariant))
         else if (c.loadingCatalog)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 8),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
             child: Row(children: [
-              SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)),
-              SizedBox(width: 12),
-              Text('Checking which subjects have questions...'),
+              const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)),
+              const SizedBox(width: 12),
+              Text(tr('Checking which subjects have questions...')),
             ]),
           )
         else if (c.catalogError != null)
@@ -95,12 +95,12 @@ class ClassSubjectStep extends StatelessWidget {
 
   /// "Hindi, Sanskrit and Computer Science have no questions for Class 8 yet."
   static String _notYet(bool none, List<String> subjects, int grade) {
-    if (none) return 'The question bank has no questions for Class $grade yet.';
+    if (none) return trf('The question bank has no questions for Class {grade} yet.', {'grade': grade});
     final list = subjects.length == 1
         ? subjects.first
-        : '${subjects.sublist(0, subjects.length - 1).join(', ')} and ${subjects.last}';
+        : trf('{join} and {last}', {'join': subjects.sublist(0, subjects.length - 1).join(', '), 'last': subjects.last});
     final verb = subjects.length == 1 ? 'has' : 'have';
-    return '$list $verb no questions for Class $grade yet.';
+    return trf('{list} {verb} no questions for Class {grade} yet.', {'list': list, 'verb': verb, 'grade': grade});
   }
 }
 
@@ -120,7 +120,7 @@ class _CatalogError extends StatelessWidget {
           child: OutlinedButton(
             onPressed: c.loadCatalog,
             style: OutlinedButton.styleFrom(minimumSize: const Size(88, 44)),
-            child: const Text('Retry'),
+            child: Text(tr('Retry')),
           ),
         ),
     ]);
@@ -140,13 +140,13 @@ class ClassSubjectBanner extends StatelessWidget {
       Icon(Icons.school_outlined, size: 20, color: theme.colorScheme.primary),
       const SizedBox(width: 8),
       Expanded(
-        child: Text('Class ${c.grade} · ${c.subject}',
+        child: Text(trf('Class {grade} · {subject}', {'grade': c.grade, 'subject': c.subject}),
             style: theme.textTheme.titleSmall, overflow: TextOverflow.ellipsis),
       ),
       TextButton(
         onPressed: () => c.goTo(BuilderStep.classSubject),
         style: TextButton.styleFrom(minimumSize: const Size(64, 44)),
-        child: const Text('Change'),
+        child: Text(tr('Change')),
       ),
     ]);
   }
