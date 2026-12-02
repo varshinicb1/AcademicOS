@@ -20,7 +20,7 @@ import '../responsive/responsive_harness.dart';
 const _principalCore = ['Overview', 'Papers', 'Exams', 'Timetable', 'Lesson plans', 'Attendance and cover',
   'Term report', 'Inbox'];
 const _principalMore = ['Paper reviews', 'School insights', 'Periods owed', 'Homework', 'Class progress',
-  'Class register', 'Messages', 'Question bank', 'Fees', 'Fee set-up', 'Payroll', 'Privacy', 'Census and APAAR readiness', 'Certificates', 'UPI fees', 'Macro calendar', 'Exam syllabus'];
+  'Class register', 'Messages', 'Question bank', 'Fees', 'Fee set-up', 'Payroll', 'Privacy', 'Census and APAAR readiness', 'Holistic Progress Card', 'Certificates', 'UPI fees', 'Macro calendar', 'Exam syllabus'];
 const _principalSetup = ['Set up your school', 'Invite people', 'Staff and access', 'School profile', 'Import and export',
   'Calendar and terms', 'Planning settings'];
 
@@ -39,7 +39,7 @@ Widget _app(String initial) {
       );
   const paths = ['/school', '/assessment', '/school/exams', '/school/timetable', '/school/lesson-plans',
     '/school/cover', '/school/term-report', '/school/inbox', '/school/reviews', '/analytics/school',
-    '/school/periods-owed', '/school/privacy', '/school/readiness', '/school/documents', '/school/upi', '/school/homework', '/school/class-progress', '/school/question-bank', '/admin',
+    '/school/periods-owed', '/school/privacy', '/school/readiness', '/school/hpc', '/school/documents', '/school/upi', '/school/homework', '/school/class-progress', '/school/question-bank', '/admin',
     '/school/grants', '/school/school-profile', '/school/import', '/school/setup', '/settings', '/home',
     '/school/my-day', '/school/week', '/evaluation', '/questions', '/school/my-exams', '/school/today',
     '/school/my-homework', '/school/my-learning', '/school/macro-calendar', '/school/planning-settings',
@@ -59,7 +59,7 @@ Widget _app(String initial) {
 
 /// A laptop tall enough for the whole side navigation, groups open: the
 /// list is lazy, so a row below the fold would not be built at all.
-const _tallLaptop = (size: Size(1280, 1500), textScale: 1.0);
+const _tallLaptop = (size: Size(1280, 1600), textScale: 1.0);
 
 Finder _inNav(String label) => find.descendant(of: find.byType(SideNav), matching: find.text(label));
 
