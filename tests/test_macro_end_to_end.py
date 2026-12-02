@@ -66,3 +66,83 @@ def test_the_demo_from_settings_to_a_holiday_that_changes_nothing_published(w):
     assert kept["status"] == "locked" and kept["sha256"] == locked["sha256"] and kept["chapterIds"] == [chapters[0]]
     assert [l["label"] for l in w.c.get(f"{SYL}/class-tracker", headers=w.stu).json()["lockedScopes"]] == ["PA1"]
     assert len(_items(w, w.stu, "exam_syllabus_published")) == 1             # and no second notice
+
+
+def test_a_real_paper_and_answer_key_come_from_the_lock_not_from_a_stub(w, monkeypatch):
+    """Step 15: the exam scope is locked, then the REAL paper planner builds a paper and an answer key
+    from it. The bank is a fixture with questions in both chapters; only the locked chapter may print,
+    every printed question carries a verified key, and a lock the bank cannot fill is refused, not
+    narrowed. (MS-10; the stubbed route tests prove the scope reaches the planner, this proves what
+    comes out.)"""
+    from academicos.assessment import pool as pool_mod
+    from test_paper_templates import _fixture_pool, _record
+    from test_syllabus_routes import GEN, PRESET10, _locked
+
+    ch1, ch2 = "chemical-reactions-equations", "acids-bases-salts"
+    bank = ([_record(f"in1_{i}", 1, ch1) for i in range(12)] + [_record(f"in3_{i}", 3, ch1) for i in range(8)]
+            + [_record(f"out1_{i}", 1, ch2) for i in range(12)] + [_record(f"out3_{i}", 3, ch2) for i in range(8)])
+    monkeypatch.setitem(pool_mod._CACHE, ("Science", "X"), _fixture_pool(bank))
+    book, chapters, subs = _book(w)
+    _finish_chapter(w, w.a10, subs[0])
+    _finish_chapter(w, w.b10, subs[0])
+    _, locked = _locked(w, book, [chapters[0]])
+
+    r = w.c.post(GEN, json={"templateId": PRESET10, "syllabusLockId": locked["id"]}, headers=w.t["ana"])
+    assert r.status_code == 200, r.text
+    paper = r.json()["paper"]
+    printed = [q["questionId"] for s in paper["sections"] for q in s["questions"]]
+    assert printed and all(i.startswith("in") for i in printed), f"a question from outside the lock printed: {printed}"
+    key = paper["sets"][0]["answerKey"] if paper.get("sets") else paper["answerKey"]
+    assert len(key) == len(printed) and all(str(v).strip() for v in key.values())
+    assert sum(s["totalMarks"] for s in paper["sections"]) == paper["metadata"]["totalMarks"] > 0
+
+    # A lock over the chapter the bank has too few questions for is refused (409/400), never narrowed to fit.
+    monkeypatch.setitem(pool_mod._CACHE, ("Science", "X"), _fixture_pool(bank[:3]))
+    thin = w.c.post(GEN, json={"templateId": PRESET10, "syllabusLockId": locked["id"]}, headers=w.t["ana"])
+    assert thin.status_code in (400, 409), thin.text
+
+
+def test_the_demo_steps_the_first_test_took_from_fixtures_sign_in_calendar_buffer_and_the_principals_view(w):
+    """Steps 1, 2, 13 and 18 of the 20-step demo, which the test above does not run: the principal
+    signs in with a password (not a fixture token), reads the calendar text and applies the reviewed
+    entries, the buffer figures move when work is signed off, and the principal's overview shows the
+    coverage, pace and capacity of every class. Synthetic school; nothing real. (MS-1, MS-12, MS-14)"""
+    from test_calendar_import import READ, APPLY
+    book, chapters, subs = _book(w)
+
+    # Step 1: a real sign-in with the password, not the token the fixture was handed
+    login = w.c.post("/api/v1/auth/login", json={"email": "p1@example.com", "password": "correct horse battery"})
+    assert login.status_code == 200, login.text
+    me = {"Authorization": f"Bearer {login.json()['token']}"}
+    assert w.c.get(f"{MACRO}/settings", headers=me).status_code == 200
+    assert w.c.post("/api/v1/auth/login", json={"email": "p1@example.com", "password": "wrong"}).status_code in (400, 401)
+    assert w.c.get(f"{MACRO}/settings").status_code == 401
+
+    # Step 2: the calendar is read into entries, reviewed, and only the ready ones are applied
+    text = "Independence Day 15 Aug 2026\n2026-10-19 to 2026-10-23 Diwali break\nAnnual Day 12 Dec\n"
+    read = w.c.post(READ, json={"text": text}, headers=me)
+    assert read.status_code == 200, read.text
+    ready = [p for p in read.json()["proposals"] if p["include"] and not p["issues"]]
+    assert {p["label"] for p in ready} >= {"Independence Day", "Diwali break"}
+    entries = [{"date": p["date"], "endDate": p.get("endDate"), "label": p["label"], "kind": p["kind"]} for p in ready]
+    applied = w.c.post(APPLY, json={"entries": entries}, headers=me)
+    assert applied.status_code == 200 and applied.json()["added"] == len(entries)
+    holiday_labels = {h.label for h in w.store.holidays_for_calendar(w.store.get_calendar_for_year(w.year).id)}
+    assert {"Independence Day", "Diwali break"} <= holiday_labels
+
+    # Step 13: signing work off moves the plan's done-periods, and the principal sees it
+    assert _save(w).status_code == 200
+    def done_periods():
+        return w.c.get(f"{MACRO}/plan", params={"bookId": book, "sectionId": w.a10}, headers=me).json()["pace"]["donePeriods"]
+    before = done_periods()
+    _finish_chapter(w, w.a10, subs[0])
+    assert done_periods() > before
+
+    # Step 18: the principal's one page
+    ov = w.c.get(f"{SYL}/coverage-overview", headers=me)
+    assert ov.status_code == 200, ov.text
+    rows = {(r["sectionId"], r["bookId"]): r for r in ov.json()["rows"]}
+    a, b = rows[(w.a10, book)], rows[(w.b10, book)]
+    assert a["percent"] == 50 and b["percent"] == 0
+    assert a["pace"] in ("on_track", "using_buffer", "behind") and "bufferRemaining" in a
+    assert {"behind", "usingBuffer", "capacityAlerts"} <= set(ov.json())
