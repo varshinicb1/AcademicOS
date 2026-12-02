@@ -171,6 +171,10 @@ CATALOGUE: dict[str, Kind] = {k.key: k for k in (
     Kind("child_exam_tomorrow", "Your child's exam tomorrow", True, False,
          ("{student}: exam tomorrow, {subject}", "{exam}: {subject}, {start}-{end}."),
          ("{student}: कल परीक्षा, {subject}", "{exam}: {subject}, {start}-{end}।")),
+    # PAR-1: a parent's monthly progress message for their child (off unless ACOS_PARENT_MONTHLY_SUMMARY=1).
+    Kind("child_monthly_summary", "Your child's monthly progress", True, False,
+         ("{student}: progress for {month}", "{detail}"),
+         ("{student}: {month} की प्रगति", "{detail}")),
     Kind("homework_graded", "Homework marked", True, False,
          ("Homework marked: {subject}", "{title}: {marks}."),
          ("गृहकार्य जाँचा गया: {subject}", "{title}: {marks}।")),
