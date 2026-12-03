@@ -6,7 +6,7 @@ from __future__ import annotations
 from datetime import date
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 
 from ..assessment.auth_routes import get_current_user
 from ..assessment.users import User
@@ -112,3 +112,55 @@ def student_learning(student_id: str, current: User = Depends(get_current_user))
         record_pii_read(get_audit_log(cr._cfg.data_root), actor=current.id, what="learning_progress",
                         student_id=student_id)
     return progress_for(student_id)
+
+
+class PlanSitting(Camel):
+    subject: str
+    grade: int
+    chapter_id: str
+    chapter_name: str
+    kind: str                      # first | revisit | final
+    minutes: int
+    reason: str
+
+
+class PlanDay(Camel):
+    date: str
+    minutes: int
+    sessions: list[PlanSitting]
+
+
+class RevisionPlan(Camel):
+    exam_date: str
+    today: str
+    study_days: int
+    minutes_per_day: int
+    days: list[PlanDay]
+    sessions: int
+    left_out: int
+    units: int
+    assumptions: dict
+    note: str
+
+
+@router.get("/my-revision-plan", response_model=RevisionPlan)
+def my_revision_plan(exam_date: date = Query(alias="examDate"),
+                     minutes_per_day: int = Query(default=90, alias="minutesPerDay"),
+                     days_per_week: int = Query(default=6, alias="daysPerWeek"),
+                     current: User = Depends(get_current_user)) -> RevisionPlan:
+    """SA-4: the caller's day-by-day revision plan up to an exam, from their
+    own learning progress only: weak chapters first and revisited, mastered
+    ones looked at once at the end. Students only; nothing is compared with
+    classmates."""
+    from ..assessment.paper_timing import school_today
+    from .revision_plan import build_plan
+    if current.role != "student":
+        raise HTTPException(403, "this endpoint is for students only")
+    progress = progress_for(current.id)
+    try:
+        plan = build_plan([s.model_dump(by_alias=False) for s in progress.subjects],
+                          today=date.fromisoformat(school_today()), exam_date=exam_date,
+                          minutes_per_day=minutes_per_day, days_per_week=days_per_week)
+    except ValueError as e:
+        raise HTTPException(422, str(e))
+    return RevisionPlan(**plan)

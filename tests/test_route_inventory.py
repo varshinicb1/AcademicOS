@@ -331,6 +331,7 @@ API_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("GET", "/api/v1/my-homework/{homework_id}"),
     ("POST", "/api/v1/my-homework/{homework_id}/submit"),
     ("GET", "/api/v1/my-learning"),
+    ("GET", "/api/v1/my-revision-plan"),
     ("GET", "/api/v1/students/{student_id}/learning"),
     ("POST", "/api/v1/students/{student_id}/guardian-invites"),
     ("GET", "/api/v1/students/{student_id}/guardians"),
@@ -826,6 +827,7 @@ AUTH_FIRST_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("GET", "/api/v1/my-homework/{homework_id}"),
     ("POST", "/api/v1/my-homework/{homework_id}/submit"),
     ("GET", "/api/v1/my-learning"),
+    ("GET", "/api/v1/my-revision-plan"),
     ("GET", "/api/v1/students/{student_id}/learning"),
     ("POST", "/api/v1/students/{student_id}/guardian-invites"),
     ("GET", "/api/v1/students/{student_id}/guardians"),
@@ -1391,7 +1393,8 @@ def test_canonical_route_inventory_matches_live_app():
     # reject: 7. FAM-1: a parent's view of whether UPI is on and their child's payments: 1.
     # TUT-1: the grounded AI tutor (a student asks, a student reads their own, staff read the doubts): 3.
     # NET-1: the network usage report for an owner account (1).
-    assert len(API_ROUTES) == 482
+    # SA-4: a student's revision plan up to an exam (1).
+    assert len(API_ROUTES) == 483
 
 
 def test_docs_routes_present():

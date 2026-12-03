@@ -423,6 +423,7 @@ ROUTE_POLICY: dict[tuple[str, str], Policy] = {
     # SA-3 learning progress (operations/learning_routes.py).
     ("GET", "/api/v1/my-learning"): _p(ANY_USER, "handler admits students only, their own progress"),
     ("GET", "/api/v1/students/{student_id}/learning"): _p(SELF_OR_STAFF),
+    ("GET", "/api/v1/my-revision-plan"): _p(ANY_USER, "SA-4: handler admits students only, their own plan"),
     # M1.5 parents (operations/guardian_routes.py).
     ("POST", "/api/v1/students/{student_id}/guardian-invites"): _p(ADMIN["users"]),
     ("GET", "/api/v1/students/{student_id}/guardians"): _p(STAFF),

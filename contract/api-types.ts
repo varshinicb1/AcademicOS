@@ -6378,6 +6378,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/my-revision-plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Revision Plan
+         * @description SA-4: the caller's day-by-day revision plan up to an exam, from their
+         *     own learning progress only: weak chapters first and revisited, mastered
+         *     ones looked at once at the end. Students only; nothing is compared with
+         *     classmates.
+         */
+        get: operations["my_revision_plan_api_v1_my_revision_plan_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/my-tutor": {
         parameters: {
             query?: never;
@@ -14532,6 +14555,15 @@ export interface components {
             /** Warning */
             warning?: string | null;
         };
+        /** PlanDay */
+        PlanDay: {
+            /** Date */
+            date: string;
+            /** Minutes */
+            minutes: number;
+            /** Sessions */
+            sessions: components["schemas"]["PlanSitting"][];
+        };
         /** PlanResponse */
         PlanResponse: {
             /** Bookid */
@@ -14561,6 +14593,23 @@ export interface components {
             teachingPeriods: number;
             /** Warnings */
             warnings: string[];
+        };
+        /** PlanSitting */
+        PlanSitting: {
+            /** Chapterid */
+            chapterId: string;
+            /** Chaptername */
+            chapterName: string;
+            /** Grade */
+            grade: number;
+            /** Kind */
+            kind: string;
+            /** Minutes */
+            minutes: number;
+            /** Reason */
+            reason: string;
+            /** Subject */
+            subject: string;
         };
         /** PracticeItemResponse */
         PracticeItemResponse: {
@@ -15887,6 +15936,31 @@ export interface components {
              * @default fsrs
              */
             model: string;
+        };
+        /** RevisionPlan */
+        RevisionPlan: {
+            /** Assumptions */
+            assumptions: {
+                [key: string]: unknown;
+            };
+            /** Days */
+            days: components["schemas"]["PlanDay"][];
+            /** Examdate */
+            examDate: string;
+            /** Leftout */
+            leftOut: number;
+            /** Minutesperday */
+            minutesPerDay: number;
+            /** Note */
+            note: string;
+            /** Sessions */
+            sessions: number;
+            /** Studydays */
+            studyDays: number;
+            /** Today */
+            today: string;
+            /** Units */
+            units: number;
         };
         /** RevokeRequest */
         RevokeRequest: {
@@ -30394,6 +30468,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PracticeView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_revision_plan_api_v1_my_revision_plan_get: {
+        parameters: {
+            query: {
+                examDate: string;
+                minutesPerDay?: number;
+                daysPerWeek?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevisionPlan"];
                 };
             };
             /** @description Validation Error */
