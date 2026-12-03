@@ -7,6 +7,7 @@ import '../../data/datasources/api/api_error.dart';
 import '../shared/widgets/common_widgets.dart';
 import '../shared/widgets/shell.dart';
 import 'ops_api.dart';
+import 'owner_usage.dart';
 import 'strings.dart';
 
 /// An owner's schools side by side (ROLE-4): each linked school's term at a
@@ -128,6 +129,7 @@ class _OwnerOverviewPageState extends State<OwnerOverviewPage> {
                 style: Theme.of(context).textTheme.bodySmall),
             const SizedBox(height: 12),
             for (final s in schools) _school(context, s),
+            const OwnerUsageCard(),
           ]);
         },
       ),
