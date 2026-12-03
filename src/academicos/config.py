@@ -193,7 +193,7 @@ REQUIRED_PRODUCTION_SECRETS = ("ACOS_PRINCIPAL_BOOTSTRAP_KEY", "ACOS_POSTGRES_PA
 # table in docs/compliance.md (tests/test_production_guard.py pins the two
 # together -- docs/ is not in the image, so the list lives here too). Adding a
 # provider means adding it there, here, and to the DPA's sub-processor list.
-APPROVED_LLM_HOSTS = frozenset({"api.sarvam.ai"})
+APPROVED_LLM_HOSTS = frozenset({"api.anthropic.com", "api.sarvam.ai"})
 
 LLM_NOT_ENABLED_DETAIL = (
     "AI features (scan reading, AI marking) are not enabled for this school. "
@@ -247,20 +247,22 @@ def demo_accounts_enabled() -> bool:
 
 
 def llm_key_configured() -> bool:
-    return bool(credential_or_none("SARVAM_API_KEY") or credential_or_none("ACOS_LLM_API_KEY"))
+    return bool(credential_or_none("SARVAM_API_KEY") or credential_or_none("ACOS_LLM_API_KEY")
+                or credential_or_none("ANTHROPIC_API_KEY") or credential_or_none("ACOS_ANTHROPIC_API_KEY"))
 
 
 def _llm_feature_urls(cfg: "Config") -> list[tuple[str, str]]:
     """Every base URL an LLM feature sends school data to. Imported lazily:
     these modules import config, not the other way round."""
     from .assessment import llm_evaluate, vision
-    from .llm import sarvam
+    from .llm import claude, sarvam
 
     return [
         ("doubt critic (ACOS_LLM_BASE_URL / config.toml llm_base_url)", cfg.llm_base_url),
         ("scan OCR (assessment/vision.py)", vision.BASE_URL),
         ("AI marking (assessment/llm_evaluate.py)", llm_evaluate.CHAT_URL),
         ("curriculum extraction (llm/sarvam.py)", sarvam.DEFAULT_BASE_URL),
+        ("Claude (llm/claude.py)", claude.DEFAULT_BASE_URL),
     ]
 
 

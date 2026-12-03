@@ -344,6 +344,9 @@ class UsageFigures(Camel):
     doubts_asked: int
     doubts_answered: int
     doubts_declined: int
+    ai_calls: int = 0              # provider calls made for this school (cached answers are not calls)
+    ai_cache_hits: int = 0
+    ai_tokens: int = 0             # input + output tokens the provider reported, counted not priced
     teacher_minutes_saved_estimated: int
 
 
@@ -369,7 +372,8 @@ def _figures(u: dict[str, Any]) -> UsageFigures:
                         questions_answered=u["questions_answered"], practice_sets_done=u["practice_sets_done"],
                         homework_submitted=u["homework_submitted"], ai_read_submissions=u["ai_read_submissions"],
                         doubts_asked=u["doubts_asked"], doubts_answered=u["doubts_answered"],
-                        doubts_declined=u["doubts_declined"],
+                        doubts_declined=u["doubts_declined"], ai_calls=u.get("ai_calls", 0),
+                        ai_cache_hits=u.get("ai_cache_hits", 0), ai_tokens=u.get("ai_tokens", 0),
                         teacher_minutes_saved_estimated=minutes_saved(u))
 
 
@@ -388,6 +392,8 @@ def owner_usage(days: int = Query(default=30, ge=1, le=365), owner: User = Depen
         u = school_usage(s, ids, since)
         td = s.tutor_usage(sid, since)
         u.update(doubts_asked=td["asked"], doubts_answered=td["answered"], doubts_declined=td["declined"])
+        ai = s.ai_usage_since(sid, since[:10])
+        u.update(ai_calls=ai["calls"], ai_cache_hits=ai["cache_hits"], ai_tokens=ai["input_tokens"] + ai["output_tokens"])
         for k, v in u.items():
             total[k] = total.get(k, 0) + v
         hidden = u["students"] > 0 and u["active_students"] < MIN_CELL or u["students"] == 0
