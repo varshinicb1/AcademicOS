@@ -47,6 +47,7 @@ from .base import LLMProvider
 from .budget import consume_budget
 from .resilience import RetryPolicy, is_retryable_status, parse_retry_after
 from .telemetry import TELEMETRY, LLMCallRecord, now_ms
+from .usage import report_usage
 
 log = logging.getLogger(__name__)
 
@@ -196,6 +197,8 @@ class SarvamLLM(LLMProvider):
             self._record(operation, attempt, ok=latency_ok, started=started,
                          prompt_chars=prompt_chars, status_code=status,
                          completion_chars=len(content), prompt_tokens=used[0], completion_tokens=used[1])
+            if used[0] or used[1]:
+                report_usage(prompt_tokens=used[0], completion_tokens=used[1])
             return content
 
         # Every attempt was retryable and the budget ran out. `last_error` is

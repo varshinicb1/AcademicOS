@@ -320,7 +320,9 @@ def process_session(session: ScanSession,
             ]
             force_review = True
 
-        ev = llm_evaluate.evaluate_answer_llm(q, q.answer_scheme, answer_text)
+        from ..llm.governor import llm_scope
+        with llm_scope(school_id=_session_school.get(session.id), feature="scan_marking"):
+            ev = llm_evaluate.evaluate_answer_llm(q, q.answer_scheme, answer_text)
         items.append(ReviewItem(
             question_id=q.id, display_number=gq.display_number, stem=q.stem,
             max_marks=ev.max_marks, student_answer=answer_text,

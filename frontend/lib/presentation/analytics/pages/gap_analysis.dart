@@ -203,7 +203,7 @@ class _GapAnalysisPageState extends State<GapAnalysisPage> {
                           Expanded(
                             child: Text(c.conceptName,
                                 style: const TextStyle(
-                                    fontWeight: FontWeight.w600, fontSize: 15)),
+                                    fontWeight: FontWeight.w600, fontSize: 14)),
                           ),
                           ChipTag(
                             label: '${(c.classAccuracy * 100).round()}%',

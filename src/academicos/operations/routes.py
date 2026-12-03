@@ -37,6 +37,12 @@ def init(cfg: Config) -> None:
         return getattr(u, "email", None) if u else None
     OperationsStore.email_for = staticmethod(_email)
 
+    # AI usage is counted per school and day in the operations store: the governor checks a school's
+    # daily allowance against it and the owner's usage report reads it.
+    from ..llm import usage as llm_usage
+    from .ai_usage import StoreUsageSink
+    llm_usage.set_sink(StoreUsageSink(store))
+
     # Learning progress (SA-3) records every marked answer the knowledge
     # store records: sheets, scans, practice and homework.
     from ..assessment import knowledge

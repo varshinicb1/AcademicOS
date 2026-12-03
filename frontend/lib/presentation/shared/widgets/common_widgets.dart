@@ -147,7 +147,8 @@ class LoadingIndicator extends StatelessWidget {
     return Semantics(
       liveRegion: true,
       label: message ?? tr('Loading'),
-      child: Center(
+      // Held back 200 ms, then faded in: a load that finishes quickly never flashes a spinner.
+      child: _AfterDelay(child: Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -165,8 +166,38 @@ class LoadingIndicator extends StatelessWidget {
           ],
         ],
       ),
-    ));
+    )));
   }
+}
+
+/// Shows [child] after a short hold, fading it in. With reduced motion it appears after the hold, without the fade.
+class _AfterDelay extends StatelessWidget {
+  const _AfterDelay({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    const hold = Duration(milliseconds: 200);
+    final total = hold + Motion.enter;
+    final reduced = Motion.reduced(context);
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: total,
+      curve: _HoldThenEase(hold.inMilliseconds / total.inMilliseconds),
+      builder: (context, t, child) => Opacity(opacity: reduced ? (t > 0 ? 1 : 0) : t, alwaysIncludeSemantics: true, child: child),
+      child: child,
+    );
+  }
+}
+
+class _HoldThenEase extends Curve {
+  const _HoldThenEase(this.start);
+
+  final double start;
+
+  @override
+  double transformInternal(double t) => t <= start ? 0 : Motion.easeOut.transform((t - start) / (1 - start));
 }
 
 /// A quiet "nothing here yet" line for a list inside a page, where the
@@ -181,7 +212,7 @@ class EmptyNote extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return Container(
+    return FadeSlideIn(child: Container(
       width: double.infinity,
       margin: const EdgeInsets.symmetric(vertical: 8),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -194,7 +225,7 @@ class EmptyNote extends StatelessWidget {
         const SizedBox(width: 12),
         Expanded(child: Text(message, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant))),
       ]),
-    );
+    ));
   }
 }
 
@@ -220,7 +251,7 @@ class EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
+    return FadeSlideIn(child: Center(
       child: Padding(
         padding: const EdgeInsets.all(AppConstants.largePadding),
         child: Column(
@@ -241,7 +272,7 @@ class EmptyState extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ));
   }
 }
 

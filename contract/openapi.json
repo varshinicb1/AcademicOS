@@ -27131,8 +27131,23 @@
             "title": "Activestudents",
             "type": "integer"
           },
+          "aiCacheHits": {
+            "default": 0,
+            "title": "Aicachehits",
+            "type": "integer"
+          },
+          "aiCalls": {
+            "default": 0,
+            "title": "Aicalls",
+            "type": "integer"
+          },
           "aiReadSubmissions": {
             "title": "Aireadsubmissions",
+            "type": "integer"
+          },
+          "aiTokens": {
+            "default": 0,
+            "title": "Aitokens",
             "type": "integer"
           },
           "doubtsAnswered": {

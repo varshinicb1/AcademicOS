@@ -91,10 +91,12 @@ class LLMEvaluationError(RuntimeError):
 
 
 def _api_key() -> str:
-    key = credential_or_none("SARVAM_API_KEY")
-    if key is None:
+    """Raises LLMNotEnabled unless some AI provider (Claude or Sarvam) is configured. Returns the
+    Sarvam key, or "" when marking will go to Claude."""
+    from ..llm.factory import provider_name
+    if provider_name() == "none":
         raise LLMNotEnabled()
-    return key
+    return credential_or_none("SARVAM_API_KEY") or ""
 
 
 def _build_user_prompt(question: QuestionSchema, scheme: AnswerSchemeSchema,
@@ -157,6 +159,18 @@ def _call_sarvam(system: str, user: str) -> dict:
     return _extract_json(content)
 
 
+def _call_model(system: str, user: str) -> dict:
+    """One marking call through the configured provider: Claude (governed: quota, cache, breaker)
+    when its key is set, otherwise Sarvam directly."""
+    from ..llm.factory import build_llm, provider_name
+    if provider_name() == "anthropic":
+        llm = build_llm("marking")
+        raw = llm.chat([{"role": "system", "content": system}, {"role": "user", "content": user}],
+                       max_tokens=MAX_TOKENS, operation="marking")
+        return _extract_json(raw)
+    return _call_sarvam(system, user)
+
+
 def evaluate_answer_llm(question: QuestionSchema, scheme: AnswerSchemeSchema,
                         student_answer: str, *, concept_label: str | None = None) -> Evaluation:
     """LLM-scored equivalent of `evaluate.evaluate_answer`. On a provider
@@ -182,7 +196,7 @@ def evaluate_answer_llm(question: QuestionSchema, scheme: AnswerSchemeSchema,
         )
 
     try:
-        result = _call_sarvam(_SYSTEM_PROMPT, _build_user_prompt(question, scheme, answer, ocr_flags))
+        result = _call_model(_SYSTEM_PROMPT, _build_user_prompt(question, scheme, answer, ocr_flags))
     except Exception as exc:
         log.warning("LLM evaluation failed for %s: %s", question.id, exc)
         return Evaluation(

@@ -108,7 +108,7 @@ class _PracticeSessionPageState extends State<PracticeSessionPage> {
                 child: Row(children: [
                   const Icon(Icons.warning_amber, color: AppColors.warning, size: 18),
                   const SizedBox(width: 8),
-                  Expanded(child: Text(w, style: const TextStyle(fontSize: 13))),
+                  Expanded(child: Text(w, style: const TextStyle(fontSize: 14))),
                 ]),
               ),
             SectionHeader(

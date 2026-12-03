@@ -212,6 +212,7 @@ before any key for it is deployed.
 
 | Provider | Host | Used for | Data it receives |
 |---|---|---|---|
+| Anthropic (Claude) | `api.anthropic.com` | AI marking of typed and photo-read answers (`assessment/llm_evaluate.py`), the student tutor (`operations/tutor.py`) and the doubt critic, through `llm/claude.py` and the governor in `llm/governor.py`. Photo and scan OCR stays with Sarvam Vision | The question, its marking scheme, the OCR'd or typed answer text, and the student's typed doubt with the reviewed passages. Never an image. E-mail addresses, mobile numbers and 12-digit ID numbers are removed before sending; no student id or name is put in a prompt; prompts are cached per school for an hour in memory only |
 | Sarvam AI | `api.sarvam.ai` | Scan OCR (`assessment/vision.py`), AI marking (`assessment/llm_evaluate.py`), homework-photo reading (`operations/homework_ai.py`), curriculum extraction (`llm/sarvam.py`); the doubt critic when `ACOS_LLM_BASE_URL` points here | Answer-sheet images, homework photos, OCR'd answer text, student-typed doubts, textbook chapter text |
 
 Not listed, so refused in production: Groq (`api.groq.com`), which
