@@ -15503,6 +15503,32 @@
         "title": "PlanBuiltResponse",
         "type": "object"
       },
+      "PlanDay": {
+        "properties": {
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "sessions": {
+            "items": {
+              "$ref": "#/components/schemas/PlanSitting"
+            },
+            "title": "Sessions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "date",
+          "minutes",
+          "sessions"
+        ],
+        "title": "PlanDay",
+        "type": "object"
+      },
       "PlanResponse": {
         "properties": {
           "bookId": {
@@ -15604,6 +15630,49 @@
           "pace"
         ],
         "title": "PlanResponse",
+        "type": "object"
+      },
+      "PlanSitting": {
+        "properties": {
+          "chapterId": {
+            "title": "Chapterid",
+            "type": "string"
+          },
+          "chapterName": {
+            "title": "Chaptername",
+            "type": "string"
+          },
+          "grade": {
+            "title": "Grade",
+            "type": "integer"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subject",
+          "grade",
+          "chapterId",
+          "chapterName",
+          "kind",
+          "minutes",
+          "reason"
+        ],
+        "title": "PlanSitting",
         "type": "object"
       },
       "PracticeItemResponse": {
@@ -19400,6 +19469,68 @@
           }
         },
         "title": "ReviseRequest",
+        "type": "object"
+      },
+      "RevisionPlan": {
+        "properties": {
+          "assumptions": {
+            "additionalProperties": true,
+            "title": "Assumptions",
+            "type": "object"
+          },
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/PlanDay"
+            },
+            "title": "Days",
+            "type": "array"
+          },
+          "examDate": {
+            "title": "Examdate",
+            "type": "string"
+          },
+          "leftOut": {
+            "title": "Leftout",
+            "type": "integer"
+          },
+          "minutesPerDay": {
+            "title": "Minutesperday",
+            "type": "integer"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "sessions": {
+            "title": "Sessions",
+            "type": "integer"
+          },
+          "studyDays": {
+            "title": "Studydays",
+            "type": "integer"
+          },
+          "today": {
+            "title": "Today",
+            "type": "string"
+          },
+          "units": {
+            "title": "Units",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "examDate",
+          "today",
+          "studyDays",
+          "minutesPerDay",
+          "days",
+          "sessions",
+          "leftOut",
+          "units",
+          "assumptions",
+          "note"
+        ],
+        "title": "RevisionPlan",
         "type": "object"
       },
       "RevokeRequest": {
@@ -45353,6 +45484,72 @@
           }
         ],
         "summary": "Submit Practice"
+      }
+    },
+    "/api/v1/my-revision-plan": {
+      "get": {
+        "description": "SA-4: the caller's day-by-day revision plan up to an exam, from their\nown learning progress only: weak chapters first and revisited, mastered\nones looked at once at the end. Students only; nothing is compared with\nclassmates.",
+        "operationId": "my_revision_plan_api_v1_my_revision_plan_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "examDate",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Examdate",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "minutesPerDay",
+            "required": false,
+            "schema": {
+              "default": 90,
+              "title": "Minutesperday",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "daysPerWeek",
+            "required": false,
+            "schema": {
+              "default": 6,
+              "title": "Daysperweek",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevisionPlan"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Revision Plan"
       }
     },
     "/api/v1/my-tutor": {
