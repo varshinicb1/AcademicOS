@@ -9648,7 +9648,10 @@ export interface components {
             copyrightConfirmed: boolean;
             /** Doctype */
             docType: string;
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
             /**
              * Schoolid
@@ -9668,22 +9671,34 @@ export interface components {
         };
         /** Body_upload_leave_document_api_v1_curriculum_leave_requests__leave_id__document_post */
         Body_upload_leave_document_api_v1_curriculum_leave_requests__leave_id__document_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_upload_photo_api_v1_my_homework__homework_id__photos_post */
         Body_upload_photo_api_v1_my_homework__homework_id__photos_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_upload_scan_page_api_v1_scan_sessions__session_id__pages_post */
         Body_upload_scan_page_api_v1_scan_sessions__session_id__pages_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_upload_school_logo_api_v1_curriculum_school_profile_logo_post */
         Body_upload_school_logo_api_v1_curriculum_school_profile_logo_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** BookProgressResponse */
