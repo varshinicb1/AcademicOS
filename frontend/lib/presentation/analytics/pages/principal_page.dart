@@ -122,7 +122,7 @@ class _PrincipalPageState extends State<PrincipalPage> {
                       children: [
                         Text('${sub.subject} · Class ${sub.grade}',
                             style: const TextStyle(
-                                fontWeight: FontWeight.w600, fontSize: 15)),
+                                fontWeight: FontWeight.w600, fontSize: 14)),
                         const SizedBox(height: 10),
                         _bar(context, 'Mastery', sub.averageMastery),
                         const SizedBox(height: 8),

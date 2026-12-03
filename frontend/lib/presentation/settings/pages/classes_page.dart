@@ -262,7 +262,7 @@ class _ClassesPageState extends State<ClassesPage> {
             children: [
               Text(
                 tr('Record that a real, verifiable consent step already happened outside this app (a signed admission-form clause naming this specific use, or a confirmed call/message to the parent/guardian) — this screen logs the record, it does not itself verify consent.'),
-                style: const TextStyle(fontSize: 12.5),
+                style: const TextStyle(fontSize: 12),
               ),
               const SizedBox(height: 14),
               TextFormField(

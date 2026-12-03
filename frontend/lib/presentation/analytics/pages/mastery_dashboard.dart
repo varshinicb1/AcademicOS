@@ -190,7 +190,7 @@ class _MasteryDashboardState extends State<MasteryDashboard> {
             children: [
               Expanded(
                 child: Text(c.conceptName,
-                    style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
+                    style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
               ),
               ChipTag(label: c.status, color: color),
             ],

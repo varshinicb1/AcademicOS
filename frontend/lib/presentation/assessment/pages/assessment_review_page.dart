@@ -467,7 +467,7 @@ class _AssessmentReviewPageState extends State<AssessmentReviewPage> {
             for (final item in items)
               Padding(
                 padding: const EdgeInsets.only(top: 2),
-                child: Text('• $item', style: const TextStyle(fontSize: 13)),
+                child: Text('• $item', style: const TextStyle(fontSize: 14)),
               ),
           ],
         ),
@@ -540,7 +540,7 @@ class _AssessmentReviewPageState extends State<AssessmentReviewPage> {
                           children: [
                             Text('OR', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 11, color: theme.colorScheme.primary)),
                             const SizedBox(height: 2),
-                            Text(q.internalChoiceText!, style: const TextStyle(fontStyle: FontStyle.italic, fontSize: 13)),
+                            Text(q.internalChoiceText!, style: const TextStyle(fontStyle: FontStyle.italic, fontSize: 14)),
                           ],
                         ),
                       ),
