@@ -21,7 +21,7 @@ import sys
 import urllib.error
 import urllib.request
 
-LIVE_API = "https://academicos-backend-2eskom55ta-el.a.run.app/api/v1"
+LIVE_API = "https://academicos-backend-fpspprqp2a-el.a.run.app/api/v1"
 
 
 def slug(name: str) -> str:
@@ -45,7 +45,7 @@ def main() -> None:
     p.add_argument("--id", help="the school ID (3-60 lowercase letters, digits and hyphens)")
     p.add_argument("--days", type=int, default=14, help="how long the link works (1-90, default 14)")
     p.add_argument("--api", default=LIVE_API)
-    p.add_argument("--project", default="vidyuthlabs")
+    p.add_argument("--project", default="vidyuthlabs-514315")
     args = p.parse_args()
     school_id = args.id or slug(args.name)
     req = urllib.request.Request(
