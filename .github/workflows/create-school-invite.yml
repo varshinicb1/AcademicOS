@@ -1,0 +1,61 @@
+# One-click "create a school's first-principal invite". Run it from Actions > "Create school invite" >
+# Run workflow. It does what scripts/new_school.py does, from CI, so nobody handles the operator key.
+#
+# The operator key is read from the `principal-bootstrap-key` secret into the step's environment only,
+# masked, and never printed. The output is a single-use invite LINK (not a password): the principal
+# opens it and chooses their own name, email and password. The link is in the job summary; it expires
+# after `days` and works once. Refuses (409) if the school already has a principal.
+name: Create school invite
+
+on:
+  workflow_dispatch:
+    inputs:
+      school_id:
+        description: "School ID (3-60 lowercase letters, digits, hyphens)"
+        required: true
+        default: school1
+      days:
+        description: "Days the link works (1-90)"
+        required: true
+        default: "14"
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  invite:
+    runs-on: ubuntu-24.04
+    if: vars.GCP_PROJECT_ID != ''
+    env:
+      PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+      SCHOOL_ID: ${{ inputs.school_id }}
+      DAYS: ${{ inputs.days }}
+    steps:
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.WIF_PROVIDER }}
+          service_account: ${{ vars.DEPLOY_SA }}
+
+      - uses: google-github-actions/setup-gcloud@v2
+
+      - name: Create the invite
+        run: |
+          URL="$(gcloud run services describe academicos-backend --region asia-south1 \
+            --project "$PROJECT_ID" --format='value(status.url)')"
+          KEY="$(gcloud secrets versions access latest --secret=principal-bootstrap-key --project "$PROJECT_ID")"
+          echo "::add-mask::$KEY"
+          BODY="$(jq -nc --arg s "$SCHOOL_ID" --argjson d "$DAYS" '{schoolId:$s, expiresInDays:$d}')"
+          RESP="$(curl -sS --max-time 60 -X POST "$URL/api/v1/auth/operator/school-invites" \
+            -H "Content-Type: application/json" -H "X-Operator-Key: $KEY" -d "$BODY" -w '\n%{http_code}')"
+          CODE="${RESP##*$'\n'}"; JSON="${RESP%$'\n'*}"
+          if [ "$CODE" != "200" ]; then echo "::error::refused ($CODE): $JSON"; exit 1; fi
+          LINK="$(printf '%s' "$JSON" | jq -r .link)"
+          EXP="$(printf '%s' "$JSON" | jq -r '.expiresAt[0:10]')"
+          {
+            echo "### Invite for school \`$SCHOOL_ID\`"
+            echo "Send this link to the principal (works once, expires $EXP):"
+            echo
+            echo "$LINK"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "::notice::Invite created for $SCHOOL_ID, expires $EXP. Link is in the job summary."
