@@ -1,0 +1,84 @@
+# One-click "create a school's first principal login" (owner-approved, 2026-12-04).
+# Run it from Actions > "Create school principal" > Run workflow.
+#
+# It makes the school's first principal with a generated strong password, then stores the
+# password ONLY in Secret Manager (secret `<school_id>-principal-password`). Nothing secret is
+# ever printed: the operator key and the password are masked and written nowhere but Secret
+# Manager. The login email is printed (it is not a secret).
+#
+# Read the password once, then change it after first sign-in (Settings > Change password):
+#   Secret Manager page for the project > secret `<school_id>-principal-password` > Versions > View secret value.
+# Refuses if the secret already exists or the school already has a principal (409).
+name: Create school principal
+
+on:
+  workflow_dispatch:
+    inputs:
+      school_id:
+        description: "School ID (3-60 lowercase letters, digits, hyphens)"
+        required: true
+        default: school1
+      email:
+        description: "Principal login email (placeholder is fine; the school can change it)"
+        required: true
+        default: principal.school1@vidyuthlabs.com
+      name:
+        description: "Principal display name"
+        required: true
+        default: School Principal
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  principal:
+    runs-on: ubuntu-24.04
+    if: vars.GCP_PROJECT_ID != ''
+    env:
+      PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+      SCHOOL_ID: ${{ inputs.school_id }}
+      LOGIN_EMAIL: ${{ inputs.email }}
+      DISPLAY_NAME: ${{ inputs.name }}
+    steps:
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.WIF_PROVIDER }}
+          service_account: ${{ vars.DEPLOY_SA }}
+
+      - uses: google-github-actions/setup-gcloud@v2
+
+      - name: Create the principal and store the password
+        run: |
+          set -euo pipefail
+          SECRET="${SCHOOL_ID}-principal-password"
+          if gcloud secrets describe "$SECRET" --project "$PROJECT_ID" >/dev/null 2>&1; then
+            echo "::error::secret $SECRET already exists; refusing to overwrite"; exit 1
+          fi
+          URL="$(gcloud run services describe academicos-backend --region asia-south1 \
+            --project "$PROJECT_ID" --format='value(status.url)')"
+          KEY="$(gcloud secrets versions access latest --secret=principal-bootstrap-key --project "$PROJECT_ID")"
+          echo "::add-mask::$KEY"
+          PASSWORD="Aa1-$(openssl rand -base64 24 | tr -d '/+=' | cut -c1-24)"
+          echo "::add-mask::$PASSWORD"
+
+          # Register the first principal with the operator key (no invite link involved).
+          export KEY PASSWORD
+          RESP="$(jq -nc --arg n "$DISPLAY_NAME" --arg e "$LOGIN_EMAIL" --arg s "$SCHOOL_ID" \
+            '{name:$n, email:$e, password:env.PASSWORD, schoolId:$s, principalKey:env.KEY}' | \
+            curl -sS --max-time 60 -X POST "$URL/api/v1/auth/register" \
+              -H "Content-Type: application/json" -d @- -o /tmp/resp.json -w '%{http_code}')"
+          if [ "$RESP" != "200" ] && [ "$RESP" != "201" ]; then
+            echo "::error::register refused ($RESP): $(jq -r '.detail // empty' /tmp/resp.json 2>/dev/null)"; exit 1
+          fi
+
+          # Only now store the password, so a refused registration leaves no stray secret.
+          printf '%s' "$PASSWORD" | gcloud secrets create "$SECRET" --project "$PROJECT_ID" \
+            --replication-policy=automatic --data-file=-
+          rm -f /tmp/resp.json
+          {
+            echo "### Principal created for \`$SCHOOL_ID\`"
+            echo "Login email: \`$LOGIN_EMAIL\`"
+            echo "Password: Secret Manager secret \`$SECRET\` (view its latest version once, then change it after first sign-in)."
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "Principal created for $SCHOOL_ID; password stored in secret $SECRET."
