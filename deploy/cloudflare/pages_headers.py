@@ -25,7 +25,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-CLOUD_RUN_ORIGIN = "https://academicos-backend-2eskom55ta-el.a.run.app"
+CLOUD_RUN_ORIGIN = "https://academicos-backend-fpspprqp2a-el.a.run.app"
 
 # firebase.json's one regex rule, as the globs Pages understands.
 HASHED_ENTRY_GLOBS = ("/main.dart.*.js", "/flutter_bootstrap.*.js")
