@@ -38,7 +38,7 @@ import urllib.request
 from datetime import date
 from pathlib import Path
 
-LIVE_API = "https://academicos-backend-2eskom55ta-el.a.run.app/api/v1"
+LIVE_API = "https://academicos-backend-fpspprqp2a-el.a.run.app/api/v1"
 
 TEACHERS = [("maths", "Meera Iyer", "Mathematics"), ("science", "Suresh Rao", "Science"),
             ("english", "Esha Thomas", "English")]
@@ -84,6 +84,8 @@ def main() -> None:
     p.add_argument("--school-id", default=f"test-school-{date.today():%Y%m%d}")
     p.add_argument("--school-name", default="AcademicOS Test School")
     p.add_argument("--out", default=None, help="where to write the sign-in details (default: your home folder)")
+    p.add_argument("--fixed-password", default=None,
+                   help="give EVERY account this one password (a public demo school only; never a real school)")
     args = p.parse_args()
 
     key = os.environ.get("ACOS_PRINCIPAL_KEY") or getpass.getpass("Principal key (not shown): ")
@@ -95,7 +97,7 @@ def main() -> None:
     logins: list[tuple[str, str, str, str]] = []
 
     def password() -> str:
-        return secrets.token_urlsafe(12)
+        return args.fixed_password or secrets.token_urlsafe(12)
 
     # -- the principal ---------------------------------------------------------
     pw = password()
@@ -175,6 +177,8 @@ def main() -> None:
     print(f"{len(logins)} accounts made; sign-in details written to {out}")
     for role, name, email, _ in logins:
         print(f"  {role:<10} {email}")
+    if args.fixed_password:
+        print(f"  (every account uses the fixed demo password)")
 
 
 if __name__ == "__main__":
