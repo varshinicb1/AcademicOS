@@ -530,6 +530,8 @@ ROUTE_POLICY: dict[tuple[str, str], Policy] = {
     ("POST", "/api/v1/exams/{exam_id}/invigilation/auto"): _p(ADMIN["exams"]),
     ("PUT", "/api/v1/exams/{exam_id}/invigilation"): _p(ADMIN["exams"]),
     ("POST", "/api/v1/exams/{exam_id}/publish"): _p(ADMIN["exams"]),
+    ("GET", "/api/v1/exams/{exam_id}/hall-tickets/pdf"): _p(ADMIN["exams"], "own school; a published exam; audited"),
+    ("GET", "/api/v1/my-exams/{exam_id}/hall-ticket/pdf"): _p(ANY_USER, "a student their own ticket for a published exam of their class"),
     ("GET", "/api/v1/my-exams"): _p(ANY_USER, "a student their class papers; a teacher their duties"),
     ("GET", "/api/v1/curriculum/subjects/{subject_id}/books"): _p(ANY_USER, "school-scoped since calendar Task 101"),
     ("GET", "/api/v1/curriculum/books/{book_id}/units"): _p(ANY_USER, "school-scoped since calendar Task 101"),

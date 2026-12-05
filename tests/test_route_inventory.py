@@ -455,6 +455,8 @@ API_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("POST", "/api/v1/exams/{exam_id}/invigilation/auto"),
     ("PUT", "/api/v1/exams/{exam_id}/invigilation"),
     ("POST", "/api/v1/exams/{exam_id}/publish"),
+    ("GET", "/api/v1/exams/{exam_id}/hall-tickets/pdf"),
+    ("GET", "/api/v1/my-exams/{exam_id}/hall-ticket/pdf"),
     ("GET", "/api/v1/my-exams"),
     ("GET", "/api/v1/curriculum/subjects/{subject_id}/books"),
     ("POST", "/api/v1/curriculum/subjects/{subject_id}/books"),
@@ -968,6 +970,8 @@ AUTH_FIRST_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("POST", "/api/v1/exams/{exam_id}/invigilation/auto"),
     ("PUT", "/api/v1/exams/{exam_id}/invigilation"),
     ("POST", "/api/v1/exams/{exam_id}/publish"),
+    ("GET", "/api/v1/exams/{exam_id}/hall-tickets/pdf"),
+    ("GET", "/api/v1/my-exams/{exam_id}/hall-ticket/pdf"),
     ("GET", "/api/v1/my-exams"),
     ("GET", "/api/v1/curriculum/subjects/{subject_id}/books"),
     ("POST", "/api/v1/curriculum/subjects/{subject_id}/books"),
@@ -1387,6 +1391,7 @@ def test_canonical_route_inventory_matches_live_app():
     # EX-8 the class teacher's report-card remarks (read with drafts, save).
     # EX-8 co-scholastic A-E grades per area for a section (read, save): 2.
     # NOTICE-1 school notices (circulars) from the principal (list, send): 2.
+    # EX-9 hall tickets: a class's or the school's as one PDF, and a student's own: 2.
     # ADM-1 admission enquiries (list, add, change, admit as a student, delete): 5.
     # TA-4 AI reading of homework photos (ask for a reading, see it).
     # MS-1..MS-9 the macro-scheduler (settings read, check, save; the calendar month by
@@ -1415,7 +1420,7 @@ def test_canonical_route_inventory_matches_live_app():
     # TUT-1: the grounded AI tutor (a student asks, a student reads their own, staff read the doubts): 3.
     # NET-1: the network usage report for an owner account (1).
     # SA-4: a student's revision plan up to an exam (1).
-    assert len(API_ROUTES) == 492
+    assert len(API_ROUTES) == 494
 
 
 def test_docs_routes_present():

@@ -5012,6 +5012,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/exams/{exam_id}/hall-tickets/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Hall Tickets Pdf
+         * @description One hall ticket per active student of the exam's classes (or of one class), as a single PDF. Only a
+         *     published exam has tickets: the datesheet is final.
+         */
+        get: operations["hall_tickets_pdf_api_v1_exams__exam_id__hall_tickets_pdf_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/exams/{exam_id}/invigilation": {
         parameters: {
             query?: never;
@@ -6142,6 +6163,26 @@ export interface paths {
          * @description Published exams: a student's class's papers; a teacher's duties.
          */
         get: operations["my_exams_api_v1_my_exams_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my-exams/{exam_id}/hall-ticket/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Hall Ticket Pdf
+         * @description A student's own hall ticket for a published exam of their class.
+         */
+        get: operations["my_hall_ticket_pdf_api_v1_my_exams__exam_id__hall_ticket_pdf_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -28631,6 +28672,39 @@ export interface operations {
             };
         };
     };
+    hall_tickets_pdf_api_v1_exams__exam_id__hall_tickets_pdf_get: {
+        parameters: {
+            query?: {
+                sectionId?: string | null;
+            };
+            header?: never;
+            path: {
+                exam_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     set_invigilation_api_v1_exams__exam_id__invigilation_put: {
         parameters: {
             query?: never;
@@ -30500,6 +30574,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MyExams"];
+                };
+            };
+        };
+    };
+    my_hall_ticket_pdf_api_v1_my_exams__exam_id__hall_ticket_pdf_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exam_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
