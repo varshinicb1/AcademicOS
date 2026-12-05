@@ -95,6 +95,8 @@ ROUTE_POLICY: dict[tuple[str, str], Policy] = {
     ("PUT", "/api/v1/report-cards/sections/{section_id}/remarks"): _p(ANY_USER, "a reports admin or the section's class teacher; students of the section with consent; audited"),
     ("GET", "/api/v1/report-cards/sections/{section_id}/coscholastic"): _p(ANY_USER, "a reports admin or the section's class teacher; each student's A-E grades per area; logged"),
     ("PUT", "/api/v1/report-cards/sections/{section_id}/coscholastic"): _p(ANY_USER, "a reports admin or the section's class teacher; students of the section with consent; audited"),
+    ("GET", "/api/v1/notices"): _p(PRINCIPAL, "own school only; the notices the principal sent"),
+    ("POST", "/api/v1/notices"): _p(PRINCIPAL, "own school only; a class of the school; idempotent on opId; audited"),
     ("GET", "/v1/registry/stats"): _p(ANY_USER, "one corpus-wide document count"),
     ("POST", "/v1/search"): _p(ANY_USER, "shared NCERT corpus, no school data"),
     ("POST", "/v1/agent/doubt"): _p(ANY_USER, "a student asking a doubt is the intended user"),

@@ -66,6 +66,8 @@ ERASED = {
 }
 
 KEPT = {
+    "school_notices": "the principal's circulars (NOTICE-1): the text the school wrote and a count of people addressed; "
+                      "no student, parent or recipient is named, so there is nothing of a person to erase",
     "ai_usage_daily": "AI call and token counts per school, day and feature: no student, parent, prompt or answer, so "
                       "there is nothing of a person to erase",
     "staff_members": "the school's staff list (PAY-1): staff, never a student or parent. A staff member's own erasure "

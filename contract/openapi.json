@@ -13253,6 +13253,123 @@
         "title": "NormsBody",
         "type": "object"
       },
+      "NoticeIn": {
+        "additionalProperties": false,
+        "properties": {
+          "audience": {
+            "enum": [
+              "parents",
+              "students",
+              "staff",
+              "everyone"
+            ],
+            "title": "Audience",
+            "type": "string"
+          },
+          "body": {
+            "maxLength": 600,
+            "minLength": 1,
+            "title": "Body",
+            "type": "string"
+          },
+          "bodyHi": {
+            "default": "",
+            "maxLength": 600,
+            "title": "Bodyhi",
+            "type": "string"
+          },
+          "opId": {
+            "maxLength": 64,
+            "minLength": 8,
+            "title": "Opid",
+            "type": "string"
+          },
+          "sectionId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sectionid"
+          },
+          "title": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "titleHi": {
+            "default": "",
+            "maxLength": 120,
+            "title": "Titlehi",
+            "type": "string"
+          }
+        },
+        "required": [
+          "opId",
+          "title",
+          "body",
+          "audience"
+        ],
+        "title": "NoticeIn",
+        "type": "object"
+      },
+      "NoticeOut": {
+        "properties": {
+          "audience": {
+            "title": "Audience",
+            "type": "string"
+          },
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "bodyHi": {
+            "title": "Bodyhi",
+            "type": "string"
+          },
+          "createdAt": {
+            "title": "Createdat",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "recipients": {
+            "title": "Recipients",
+            "type": "integer"
+          },
+          "sectionId": {
+            "title": "Sectionid",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "titleHi": {
+            "title": "Titlehi",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "body",
+          "titleHi",
+          "bodyHi",
+          "audience",
+          "sectionId",
+          "createdAt",
+          "recipients"
+        ],
+        "title": "NoticeOut",
+        "type": "object"
+      },
       "NotificationResponse": {
         "properties": {
           "body": {
@@ -45803,6 +45920,74 @@
           }
         ],
         "summary": "Ask"
+      }
+    },
+    "/api/v1/notices": {
+      "get": {
+        "operationId": "list_notices_api_v1_notices_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/NoticeOut"
+                  },
+                  "title": "Response List Notices Api V1 Notices Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Notices"
+      },
+      "post": {
+        "operationId": "send_notice_api_v1_notices_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoticeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoticeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Send Notice"
       }
     },
     "/api/v1/notification-preferences": {

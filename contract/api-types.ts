@@ -6439,6 +6439,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/notices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Notices */
+        get: operations["list_notices_api_v1_notices_get"];
+        put?: never;
+        /** Send Notice */
+        post: operations["send_notice_api_v1_notices_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/notification-preferences": {
         parameters: {
             query?: never;
@@ -13681,6 +13699,53 @@ export interface components {
             periodsPerDay: number;
             /** Workingdaysperweek */
             workingDaysPerWeek: number;
+        };
+        /** NoticeIn */
+        NoticeIn: {
+            /**
+             * Audience
+             * @enum {string}
+             */
+            audience: "parents" | "students" | "staff" | "everyone";
+            /** Body */
+            body: string;
+            /**
+             * Bodyhi
+             * @default
+             */
+            bodyHi: string;
+            /** Opid */
+            opId: string;
+            /** Sectionid */
+            sectionId?: string | null;
+            /** Title */
+            title: string;
+            /**
+             * Titlehi
+             * @default
+             */
+            titleHi: string;
+        };
+        /** NoticeOut */
+        NoticeOut: {
+            /** Audience */
+            audience: string;
+            /** Body */
+            body: string;
+            /** Bodyhi */
+            bodyHi: string;
+            /** Createdat */
+            createdAt: string;
+            /** Id */
+            id: string;
+            /** Recipients */
+            recipients: number;
+            /** Sectionid */
+            sectionId: string;
+            /** Title */
+            title: string;
+            /** Titlehi */
+            titleHi: string;
         };
         /** NotificationResponse */
         NotificationResponse: {
@@ -30657,6 +30722,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ExchangeView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_notices_api_v1_notices_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoticeOut"][];
+                };
+            };
+        };
+    };
+    send_notice_api_v1_notices_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoticeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoticeOut"];
                 };
             };
             /** @description Validation Error */
