@@ -51,6 +51,15 @@ class _Backend implements HttpClientAdapter {
       {'studentId': 'stu_3', 'studentName': 'Charu', 'percent': null, 'band': null, 'remark': null, 'draft': null},
     ],
   };
+  Map<String, dynamic> cosch = {
+    'termId': 'term_1', 'termName': 'Term 1', 'section': '10-A',
+    'areas': ['Work education', 'Art education', 'Health and physical education', 'Discipline'],
+    'gradeScale': ['A', 'B', 'C', 'D', 'E'],
+    'rows': [
+      {'studentId': 'stu_1', 'studentName': 'Asha', 'grades': <String, dynamic>{'Discipline': 'B'}},
+      {'studentId': 'stu_2', 'studentName': 'Bhavna', 'grades': <String, dynamic>{}},
+    ],
+  };
   int? sectionPdfStatus;
   static const _json = {Headers.contentTypeHeader: ['application/json']};
 
@@ -72,6 +81,22 @@ class _Backend implements HttpClientAdapter {
           }
         }
         return _ok(remarks);
+      case '/report-cards/sections/sec_a/coscholastic':
+        if (o.method == 'PUT') {
+          puts.add(o.data);
+          final rows = (cosch['rows'] as List).cast<Map<String, dynamic>>();
+          for (final e in ((o.data as Map)['entries'] as List).cast<Map>()) {
+            final row = rows.firstWhere((r) => r['studentId'] == e['studentId']);
+            (e['grades'] as Map).forEach((a, g) {
+              if ((g as String).isEmpty) {
+                (row['grades'] as Map).remove(a);
+              } else {
+                (row['grades'] as Map)[a] = g;
+              }
+            });
+          }
+        }
+        return _ok(cosch);
       case '/report-cards/students/stu_1/pdf':
       case '/report-cards/sections/sec_a/pdf':
         if (o.path.startsWith('/report-cards/sections') && sectionPdfStatus != null) {
@@ -177,6 +202,41 @@ void main() {
     await pump(tester, const StudentReportCardPage(studentId: 'stu_1', name: 'Asha'));
     expect(find.text("Class teacher's remark"), findsOneWidget);
     expect(find.text('Asha works steadily.'), findsOneWidget);
+  });
+
+  testWidgets("a student's card states days attended, leaving excused days out",
+      (tester) async {
+    _card['attendance'] = {'daysTaken': 46, 'present': 38, 'late': 2, 'absent': 5, 'excused': 1, 'percent': 88.9};
+    addTearDown(() => _card.remove('attendance'));
+    await pump(tester, const StudentReportCardPage(studentId: 'stu_1', name: 'Asha'));
+    expect(find.text('Attendance: present 40 of 45 school days (88.9%)'), findsOneWidget);
+  });
+
+  testWidgets("a student's card lists the co-scholastic grades the class teacher gave", (tester) async {
+    _card['coscholastic'] = {'Art education': 'A', 'Discipline': 'B'};
+    addTearDown(() => _card.remove('coscholastic'));
+    await pump(tester, const StudentReportCardPage(studentId: 'stu_1', name: 'Asha'));
+    expect(find.text('Co-scholastic areas'), findsOneWidget);
+    expect(find.text('Art education: A'), findsOneWidget);
+    expect(find.text('Discipline: B'), findsOneWidget);
+  });
+
+  testWidgets('co-scholastic grades open on the saved ones and save only what changed', (tester) async {
+    await pump(tester, const ReportCoscholasticPage(sectionId: 'sec_a', termId: 'term_1'));
+    expect(find.text('Asha'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('cosch-stu_2-Art education')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('A').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('cosch-save')));
+    await tester.pumpAndSettle();
+    expect(backend.puts.single, {'entries': [{'studentId': 'stu_2', 'grades': {'Art education': 'A'}}]});
+    expect(find.text('Grades saved'), findsOneWidget);
+  });
+
+  testWidgets('a card with no register taken shows no attendance line', (tester) async {
+    await pump(tester, const StudentReportCardPage(studentId: 'stu_1', name: 'Asha'));
+    expect(find.byKey(const ValueKey('card-attendance')), findsNothing);
   });
 
   testWidgets('remarks open on the saved one or a draft from the marks, and save what changed', (tester) async {

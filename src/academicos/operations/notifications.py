@@ -273,6 +273,8 @@ CATALOGUE: dict[str, Kind] = {k.key: k for k in (
     Kind("term_report_ready", "The term report at the end of a term", False, True,
          ("Term report: {term}", "{term} ends {end}. Its report is ready to open or download."),
          ("सत्र रिपोर्ट: {term}", "{term} {end} को समाप्त। इसकी रिपोर्ट खोलने या डाउनलोड करने के लिए तैयार है।")),
+    Kind("school_notice", "A notice from the school", True, False,
+         ("{title}", "{body}"), ("{title}", "{body}")),
     Kind("principal_alert", "Something needs the principal", False, True,
          ("{title}", "{body}"), ("{title}", "{body}")),
 )}

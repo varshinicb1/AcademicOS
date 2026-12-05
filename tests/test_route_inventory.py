@@ -538,6 +538,10 @@ API_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("GET", "/api/v1/report-cards/sections/{section_id}/pdf"),
     ("GET", "/api/v1/report-cards/sections/{section_id}/remarks"),
     ("PUT", "/api/v1/report-cards/sections/{section_id}/remarks"),
+    ("GET", "/api/v1/report-cards/sections/{section_id}/coscholastic"),
+    ("PUT", "/api/v1/report-cards/sections/{section_id}/coscholastic"),
+    ("GET", "/api/v1/notices"),
+    ("POST", "/api/v1/notices"),
     # --- consent_routes.py (DPDP Act 2023 parental consent) ---
     ("GET", "/api/v1/consent"),
     ("POST", "/api/v1/consent"),
@@ -572,6 +576,10 @@ AUTH_FIRST_ROUTES: frozenset[tuple[str, str]] = frozenset({
     ("GET", "/api/v1/report-cards/sections/{section_id}/pdf"),
     ("GET", "/api/v1/report-cards/sections/{section_id}/remarks"),
     ("PUT", "/api/v1/report-cards/sections/{section_id}/remarks"),
+    ("GET", "/api/v1/report-cards/sections/{section_id}/coscholastic"),
+    ("PUT", "/api/v1/report-cards/sections/{section_id}/coscholastic"),
+    ("GET", "/api/v1/notices"),
+    ("POST", "/api/v1/notices"),
     # paper-timing authenticates first, like the other paper routes.
     ("GET", "/api/v1/paper-timing"),
     # --- routes.py (assessment designer) ---
@@ -1367,6 +1375,8 @@ def test_canonical_route_inventory_matches_live_app():
     # statement for the school, a class's dues, a parent's child's and a student's own;
     # the overview and the overdue list; reversing a payment and the receipt PDFs.
     # EX-8 the class teacher's report-card remarks (read with drafts, save).
+    # EX-8 co-scholastic A-E grades per area for a section (read, save): 2.
+    # NOTICE-1 school notices (circulars) from the principal (list, send): 2.
     # TA-4 AI reading of homework photos (ask for a reading, see it).
     # MS-1..MS-9 the macro-scheduler (settings read, check, save; the calendar month by
     # month; a class's subject plan; summative blocks; reading a calendar and applying
@@ -1394,7 +1404,7 @@ def test_canonical_route_inventory_matches_live_app():
     # TUT-1: the grounded AI tutor (a student asks, a student reads their own, staff read the doubts): 3.
     # NET-1: the network usage report for an owner account (1).
     # SA-4: a student's revision plan up to an exam (1).
-    assert len(API_ROUTES) == 483
+    assert len(API_ROUTES) == 487
 
 
 def test_docs_routes_present():

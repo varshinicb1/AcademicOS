@@ -44,6 +44,7 @@ from ..assessment.auth_routes import get_current_user, holds
 from ..assessment.users import User
 from ..curriculum import routes as cr
 from ..curriculum.schemas import Camel
+from .report_coscholastic import AREAS as COSCHOLASTIC_AREAS, GRADES as COSCHOLASTIC_GRADES
 
 router = APIRouter(prefix="/api/v1/report-cards")
 
@@ -52,8 +53,9 @@ EXAM_TYPE_LABELS = {
     "class_test": "Class test", "weekly_test": "Weekly test", "board": "Board", "custom": "Test",
 }
 EXAM_TYPE_ORDER = ["unit_test", "weekly_test", "class_test", "periodic", "half_yearly", "annual", "board", "custom"]
-NOT_RECORDED = ("Marks entered in AcademicOS for papers set this term, and the class teacher's remark. "
-                "Co-scholastic areas and attendance are not recorded here.")
+NOT_RECORDED = ("Marks entered in AcademicOS for papers set this term, the class teacher's remark, the "
+                "attendance the school took and the co-scholastic grades given. Anything else on a school's own "
+                "card is not recorded here.")
 REMARK_MAX = 600
 
 
@@ -237,6 +239,16 @@ class SubjectLineResponse(Camel):
     band: Optional[str] = None
 
 
+class AttendanceResponse(Camel):
+    """Days attended in the term, from the register (ATT-1). Excused days are left out of the share."""
+    days_taken: int
+    present: int
+    late: int
+    absent: int
+    excused: int
+    percent: Optional[float] = None
+
+
 class ReportCardResponse(Camel):
     student_id: str
     student_name: str
@@ -252,7 +264,23 @@ class ReportCardResponse(Camel):
     # The class teacher's saved remark for the term; none until one is saved
     # (a draft is never shown on the card).
     remark: Optional[str] = None
+    # None when the school took no register for this student in the term: a card never shows 0 days.
+    attendance: Optional[AttendanceResponse] = None
+    # Area -> grade A-E, the areas the class teacher graded; empty when none.
+    coscholastic: dict[str, str] = Field(default_factory=dict)
     note: str = NOT_RECORDED
+
+
+def _attendance(ctx: "_Context") -> Optional[AttendanceResponse]:
+    from .attendance import summarise
+    rows = _store().attendance_of_student(ctx.student.school_id, ctx.student.id,
+                                          start=ctx.term.start_date, end=ctx.term.end_date)
+    if not rows:
+        return None
+    a = summarise(rows)
+    c = a["counts"]
+    return AttendanceResponse(days_taken=a["days_taken"], present=c["present"], late=c["late"], absent=c["absent"],
+                              excused=c["excused"], percent=a["percent"])
 
 
 def _response(ctx: _Context, lines: list[SubjectLine]) -> ReportCardResponse:
@@ -271,7 +299,9 @@ def _response(ctx: _Context, lines: list[SubjectLine]) -> ReportCardResponse:
                                       incomplete=p.incomplete)
                     for p in l.papers]) for l in lines],
         obtained=obtained, maximum=maximum, percent=pct, band=_band(pct),
-        remark=(_store().remark_for(ctx.term.id, ctx.student.id) or {}).get("remark"))
+        remark=(_store().remark_for(ctx.term.id, ctx.student.id) or {}).get("remark"),
+        attendance=_attendance(ctx),
+        coscholastic=_store().coscholastic_for(ctx.term.id, [ctx.student.id]).get(ctx.student.id, {}))
 
 
 @router.get("/students/{student_id}", response_model=ReportCardResponse)
@@ -360,6 +390,18 @@ def render_pdf(cards: list[ReportCardResponse], school_id: str) -> bytes:
                                    ("VALIGN", (0, 0), (-1, -1), "TOP")]))
         story.append(table if c.subjects else Paragraph("No marks have been entered for this term yet.", cell))
         story.append(Spacer(1, 8))
+        if c.attendance is not None:
+            a = c.attendance
+            story.append(Paragraph(pdf_export.escape(
+                f"Attendance: present {a.present + a.late} of {a.days_taken - a.excused} school days"
+                f"{f' ({_fmt(a.percent)}%)' if a.percent is not None else ''}"
+                f"{f', {a.excused} excused' if a.excused else ''}."), cell))
+            story.append(Spacer(1, 8))
+        if c.coscholastic:
+            story.append(Paragraph("<b>Co-scholastic areas</b>", cell))
+            story.append(Paragraph(pdf_export.escape("; ".join(
+                f"{area}: {c.coscholastic[area]}" for area in COSCHOLASTIC_AREAS if area in c.coscholastic)), cell))
+            story.append(Spacer(1, 8))
         if c.remark:
             story.append(Paragraph("<b>Class teacher's remark</b>", cell))
             story.append(Paragraph(pdf_export.escape(c.remark), cell))
@@ -550,3 +592,82 @@ def save_section_remarks(section_id: str, req: RemarksRequest,
                  "written": written, "removed": [sid for sid, t in texts.items() if not t and sid in before],
                  "changed": [sid for sid in written if sid in before and before[sid]["remark"] != texts[sid]]})
     return _remarks(section_id, current, term.id)
+
+
+# ---------------------------------------------------------------- co-scholastic grades
+
+class CoscholasticEntry(_Req):
+    student_id: str
+    # Area -> "A".."E"; an empty grade removes that area for the student.
+    grades: dict[str, str] = Field(max_length=len(COSCHOLASTIC_AREAS))
+
+
+class CoscholasticRequest(_Req):
+    entries: list[CoscholasticEntry] = Field(min_length=1, max_length=200)
+
+
+class CoscholasticRow(Camel):
+    student_id: str
+    student_name: str
+    grades: dict[str, str]
+
+
+class CoscholasticResponse(Camel):
+    term_id: str
+    term_name: str
+    section: str
+    areas: list[str]
+    grade_scale: list[str]
+    rows: list[CoscholasticRow]
+
+
+def _coscholastic(section_id: str, current: User, term_id: Optional[str]) -> CoscholasticResponse:
+    students = sorted(_section_students(section_id, current), key=lambda u: u.name.lower())
+    term = _term(term_id, current.school_id)
+    saved = _store().coscholastic_for(term.id, [u.id for u in students])
+    section = cr._require().get_section(section_id)
+    return CoscholasticResponse(
+        term_id=term.id, term_name=term.name, section=cr._require()._section_label(section),
+        areas=list(COSCHOLASTIC_AREAS), grade_scale=list(COSCHOLASTIC_GRADES),
+        rows=[CoscholasticRow(student_id=u.id, student_name=u.name, grades=saved.get(u.id, {})) for u in students])
+
+
+@router.get("/sections/{section_id}/coscholastic", response_model=CoscholasticResponse)
+def section_coscholastic(section_id: str, term_id: Optional[str] = Query(default=None, alias="termId"),
+                         current: User = Depends(get_current_user)) -> CoscholasticResponse:
+    """Each student's co-scholastic grades for the term, for whoever may print the section's cards."""
+    out = _coscholastic(section_id, current, term_id)
+    _log_read(current, "report_card_coscholastic", [r.student_id for r in out.rows], sectionId=section_id,
+              termId=out.term_id)
+    return out
+
+
+@router.put("/sections/{section_id}/coscholastic", response_model=CoscholasticResponse)
+def save_section_coscholastic(section_id: str, req: CoscholasticRequest,
+                              term_id: Optional[str] = Query(default=None, alias="termId"),
+                              current: User = Depends(get_current_user)) -> CoscholasticResponse:
+    """Save grades for students of the section. The whole batch is refused for a student outside the section,
+    an unknown area or grade, or a student with no parental consent on record; it is audited."""
+    from ..assessment.audit_log import get_audit_log
+    from ..assessment.authz import require_consent_for_all
+    from ..assessment.consent import get_consent_store
+    students = {u.id for u in _section_students(section_id, current)}
+    term = _term(term_id, current.school_id)
+    grades: dict[str, dict[str, str]] = {}
+    for e in req.entries:
+        if e.student_id not in students:
+            raise HTTPException(422, "a grade is for a student of this section; reload the list and try again")
+        for area, g in e.grades.items():
+            if area not in COSCHOLASTIC_AREAS:
+                raise HTTPException(422, f"{area!r} is not a co-scholastic area of the card")
+            if g and g not in COSCHOLASTIC_GRADES:
+                raise HTTPException(422, f"{g!r} is not a grade; use A, B, C, D or E")
+        grades[e.student_id] = {a: g.strip() for a, g in e.grades.items()}
+    written = [sid for sid, by in grades.items() if any(by.values())]
+    if written:
+        require_consent_for_all(get_consent_store(cr._cfg.data_root), current.school_id, written)
+    _store().save_coscholastic(school_id=current.school_id, term_id=term.id, grades=grades, written_by=current.id)
+    get_audit_log(cr._cfg.data_root).append(
+        "report_card_coscholastic_saved", actor=current.id,
+        details={"schoolId": current.school_id, "sectionId": section_id, "termId": term.id, "students": sorted(grades)})
+    return _coscholastic(section_id, current, term.id)

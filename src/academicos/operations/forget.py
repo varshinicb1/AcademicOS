@@ -41,6 +41,7 @@ ERASED = {
     "paper_marks": "the student's marks per question",
     "paper_absent": "the student marked absent for a paper",
     "report_card_remarks": "the class teacher's remark on the student's report card",
+    "report_card_coscholastic": "the class teacher's co-scholastic grades on the student's report card",
     "guardianships": "the links between the student and their parents",
     "guardian_invites": "parent invites made for the student, or used by the parent",
     "pending_guardian_links": "parent links waiting for the student to join",
@@ -65,6 +66,8 @@ ERASED = {
 }
 
 KEPT = {
+    "school_notices": "the principal's circulars (NOTICE-1): the text the school wrote and a count of people addressed; "
+                      "no student, parent or recipient is named, so there is nothing of a person to erase",
     "ai_usage_daily": "AI call and token counts per school, day and feature: no student, parent, prompt or answer, so "
                       "there is nothing of a person to erase",
     "staff_members": "the school's staff list (PAY-1): staff, never a student or parent. A staff member's own erasure "
@@ -150,6 +153,7 @@ class ForgetMixin:
             ("fee_rollovers", "student_id=?", (student_id,)),
             ("fee_heads", "student_id=?", (student_id,)),
             ("report_card_remarks", "student_id=?", (student_id,)),
+            ("report_card_coscholastic", "student_id=?", (student_id,)),
             ("upi_intents", "student_id=?", (student_id,)),
             ("issued_documents", "student_id=?", (student_id,)),
             ("hpc_entries", "student_id=?", (student_id,)),

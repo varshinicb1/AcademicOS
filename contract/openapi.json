@@ -1508,35 +1508,6 @@
         "title": "AttendanceRequest",
         "type": "object"
       },
-      "AttendanceResponse": {
-        "properties": {
-          "date": {
-            "title": "Date",
-            "type": "string"
-          },
-          "rows": {
-            "items": {
-              "$ref": "#/components/schemas/AttendanceRow"
-            },
-            "title": "Rows",
-            "type": "array"
-          },
-          "substitutions": {
-            "default": [],
-            "items": {
-              "$ref": "#/components/schemas/SubstitutionResponse"
-            },
-            "title": "Substitutions",
-            "type": "array"
-          }
-        },
-        "required": [
-          "date",
-          "rows"
-        ],
-        "title": "AttendanceResponse",
-        "type": "object"
-      },
       "AttendanceRow": {
         "properties": {
           "leaveId": {
@@ -5473,6 +5444,121 @@
           "skipped"
         ],
         "title": "CopyResult",
+        "type": "object"
+      },
+      "CoscholasticEntry": {
+        "additionalProperties": false,
+        "properties": {
+          "grades": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "maxProperties": 4,
+            "title": "Grades",
+            "type": "object"
+          },
+          "studentId": {
+            "title": "Studentid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "studentId",
+          "grades"
+        ],
+        "title": "CoscholasticEntry",
+        "type": "object"
+      },
+      "CoscholasticRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/CoscholasticEntry"
+            },
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Entries",
+            "type": "array"
+          }
+        },
+        "required": [
+          "entries"
+        ],
+        "title": "CoscholasticRequest",
+        "type": "object"
+      },
+      "CoscholasticResponse": {
+        "properties": {
+          "areas": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Areas",
+            "type": "array"
+          },
+          "gradeScale": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Gradescale",
+            "type": "array"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/CoscholasticRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "section": {
+            "title": "Section",
+            "type": "string"
+          },
+          "termId": {
+            "title": "Termid",
+            "type": "string"
+          },
+          "termName": {
+            "title": "Termname",
+            "type": "string"
+          }
+        },
+        "required": [
+          "termId",
+          "termName",
+          "section",
+          "areas",
+          "gradeScale",
+          "rows"
+        ],
+        "title": "CoscholasticResponse",
+        "type": "object"
+      },
+      "CoscholasticRow": {
+        "properties": {
+          "grades": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Grades",
+            "type": "object"
+          },
+          "studentId": {
+            "title": "Studentid",
+            "type": "string"
+          },
+          "studentName": {
+            "title": "Studentname",
+            "type": "string"
+          }
+        },
+        "required": [
+          "studentId",
+          "studentName",
+          "grades"
+        ],
+        "title": "CoscholasticRow",
         "type": "object"
       },
       "Cover": {
@@ -13167,6 +13253,123 @@
         "title": "NormsBody",
         "type": "object"
       },
+      "NoticeIn": {
+        "additionalProperties": false,
+        "properties": {
+          "audience": {
+            "enum": [
+              "parents",
+              "students",
+              "staff",
+              "everyone"
+            ],
+            "title": "Audience",
+            "type": "string"
+          },
+          "body": {
+            "maxLength": 600,
+            "minLength": 1,
+            "title": "Body",
+            "type": "string"
+          },
+          "bodyHi": {
+            "default": "",
+            "maxLength": 600,
+            "title": "Bodyhi",
+            "type": "string"
+          },
+          "opId": {
+            "maxLength": 64,
+            "minLength": 8,
+            "title": "Opid",
+            "type": "string"
+          },
+          "sectionId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sectionid"
+          },
+          "title": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "titleHi": {
+            "default": "",
+            "maxLength": 120,
+            "title": "Titlehi",
+            "type": "string"
+          }
+        },
+        "required": [
+          "opId",
+          "title",
+          "body",
+          "audience"
+        ],
+        "title": "NoticeIn",
+        "type": "object"
+      },
+      "NoticeOut": {
+        "properties": {
+          "audience": {
+            "title": "Audience",
+            "type": "string"
+          },
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "bodyHi": {
+            "title": "Bodyhi",
+            "type": "string"
+          },
+          "createdAt": {
+            "title": "Createdat",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "recipients": {
+            "title": "Recipients",
+            "type": "integer"
+          },
+          "sectionId": {
+            "title": "Sectionid",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "titleHi": {
+            "title": "Titlehi",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "body",
+          "titleHi",
+          "bodyHi",
+          "audience",
+          "sectionId",
+          "createdAt",
+          "recipients"
+        ],
+        "title": "NoticeOut",
+        "type": "object"
+      },
       "NotificationResponse": {
         "properties": {
           "body": {
@@ -18731,6 +18934,16 @@
       },
       "ReportCardResponse": {
         "properties": {
+          "attendance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/academicos__operations__report_cards__AttendanceResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "band": {
             "anyOf": [
               {
@@ -18742,12 +18955,19 @@
             ],
             "title": "Band"
           },
+          "coscholastic": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Coscholastic",
+            "type": "object"
+          },
           "maximum": {
             "title": "Maximum",
             "type": "integer"
           },
           "note": {
-            "default": "Marks entered in AcademicOS for papers set this term, and the class teacher's remark. Co-scholastic areas and attendance are not recorded here.",
+            "default": "Marks entered in AcademicOS for papers set this term, the class teacher's remark, the attendance the school took and the co-scholastic grades given. Anything else on a school's own card is not recorded here.",
             "title": "Note",
             "type": "string"
           },
@@ -28109,6 +28329,35 @@
         "title": "WorkingDaysResponse",
         "type": "object"
       },
+      "academicos__curriculum__cover_routes__AttendanceResponse": {
+        "properties": {
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/AttendanceRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "substitutions": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/SubstitutionResponse"
+            },
+            "title": "Substitutions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "date",
+          "rows"
+        ],
+        "title": "AttendanceResponse",
+        "type": "object"
+      },
       "academicos__curriculum__syllabus_routes__ProgressResponse": {
         "properties": {
           "chapterId": {
@@ -28260,6 +28509,51 @@
           "items"
         ],
         "title": "ProgressResponse",
+        "type": "object"
+      },
+      "academicos__operations__report_cards__AttendanceResponse": {
+        "description": "Days attended in the term, from the register (ATT-1). Excused days are left out of the share.",
+        "properties": {
+          "absent": {
+            "title": "Absent",
+            "type": "integer"
+          },
+          "daysTaken": {
+            "title": "Daystaken",
+            "type": "integer"
+          },
+          "excused": {
+            "title": "Excused",
+            "type": "integer"
+          },
+          "late": {
+            "title": "Late",
+            "type": "integer"
+          },
+          "percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percent"
+          },
+          "present": {
+            "title": "Present",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "daysTaken",
+          "present",
+          "late",
+          "absent",
+          "excused"
+        ],
+        "title": "AttendanceResponse",
         "type": "object"
       },
       "academicos__operations__usage_routes__SchoolUsage": {
@@ -40255,7 +40549,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AttendanceResponse"
+                  "$ref": "#/components/schemas/academicos__curriculum__cover_routes__AttendanceResponse"
                 }
               }
             },
@@ -40315,7 +40609,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AttendanceResponse"
+                  "$ref": "#/components/schemas/academicos__curriculum__cover_routes__AttendanceResponse"
                 }
               }
             },
@@ -45628,6 +45922,74 @@
         "summary": "Ask"
       }
     },
+    "/api/v1/notices": {
+      "get": {
+        "operationId": "list_notices_api_v1_notices_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/NoticeOut"
+                  },
+                  "title": "Response List Notices Api V1 Notices Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Notices"
+      },
+      "post": {
+        "operationId": "send_notice_api_v1_notices_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoticeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoticeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Send Notice"
+      }
+    },
     "/api/v1/notification-preferences": {
       "get": {
         "operationId": "get_preferences_api_v1_notification_preferences_get",
@@ -48612,6 +48974,136 @@
           }
         ],
         "summary": "Export Sheet"
+      }
+    },
+    "/api/v1/report-cards/sections/{section_id}/coscholastic": {
+      "get": {
+        "description": "Each student's co-scholastic grades for the term, for whoever may print the section's cards.",
+        "operationId": "section_coscholastic_api_v1_report_cards_sections__section_id__coscholastic_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "section_id",
+            "required": true,
+            "schema": {
+              "title": "Section Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "termId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Termid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoscholasticResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Section Coscholastic"
+      },
+      "put": {
+        "description": "Save grades for students of the section. The whole batch is refused for a student outside the section,\nan unknown area or grade, or a student with no parental consent on record; it is audited.",
+        "operationId": "save_section_coscholastic_api_v1_report_cards_sections__section_id__coscholastic_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "section_id",
+            "required": true,
+            "schema": {
+              "title": "Section Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "termId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Termid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CoscholasticRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoscholasticResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Save Section Coscholastic"
       }
     },
     "/api/v1/report-cards/sections/{section_id}/pdf": {

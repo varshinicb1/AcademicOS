@@ -6439,6 +6439,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/notices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Notices */
+        get: operations["list_notices_api_v1_notices_get"];
+        put?: never;
+        /** Send Notice */
+        post: operations["send_notice_api_v1_notices_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/notification-preferences": {
         parameters: {
             query?: never;
@@ -7577,6 +7595,31 @@ export interface paths {
          */
         get: operations["export_sheet_api_v1_readiness_export_get"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/report-cards/sections/{section_id}/coscholastic": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Section Coscholastic
+         * @description Each student's co-scholastic grades for the term, for whoever may print the section's cards.
+         */
+        get: operations["section_coscholastic_api_v1_report_cards_sections__section_id__coscholastic_get"];
+        /**
+         * Save Section Coscholastic
+         * @description Save grades for students of the section. The whole batch is refused for a student outside the section,
+         *     an unknown area or grade, or a student with no parental consent on record; it is audited.
+         */
+        put: operations["save_section_coscholastic_api_v1_report_cards_sections__section_id__coscholastic_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -9318,18 +9361,6 @@ export interface components {
             /** Marks */
             marks: components["schemas"]["AttendanceMark"][];
         };
-        /** AttendanceResponse */
-        AttendanceResponse: {
-            /** Date */
-            date: string;
-            /** Rows */
-            rows: components["schemas"]["AttendanceRow"][];
-            /**
-             * Substitutions
-             * @default []
-             */
-            substitutions: components["schemas"]["SubstitutionResponse"][];
-        };
         /** AttendanceRow */
         AttendanceRow: {
             /** Leaveid */
@@ -10816,6 +10847,46 @@ export interface components {
             created: number;
             /** Skipped */
             skipped: number;
+        };
+        /** CoscholasticEntry */
+        CoscholasticEntry: {
+            /** Grades */
+            grades: {
+                [key: string]: string;
+            };
+            /** Studentid */
+            studentId: string;
+        };
+        /** CoscholasticRequest */
+        CoscholasticRequest: {
+            /** Entries */
+            entries: components["schemas"]["CoscholasticEntry"][];
+        };
+        /** CoscholasticResponse */
+        CoscholasticResponse: {
+            /** Areas */
+            areas: string[];
+            /** Gradescale */
+            gradeScale: string[];
+            /** Rows */
+            rows: components["schemas"]["CoscholasticRow"][];
+            /** Section */
+            section: string;
+            /** Termid */
+            termId: string;
+            /** Termname */
+            termName: string;
+        };
+        /** CoscholasticRow */
+        CoscholasticRow: {
+            /** Grades */
+            grades: {
+                [key: string]: string;
+            };
+            /** Studentid */
+            studentId: string;
+            /** Studentname */
+            studentName: string;
         };
         /** Cover */
         Cover: {
@@ -13629,6 +13700,53 @@ export interface components {
             /** Workingdaysperweek */
             workingDaysPerWeek: number;
         };
+        /** NoticeIn */
+        NoticeIn: {
+            /**
+             * Audience
+             * @enum {string}
+             */
+            audience: "parents" | "students" | "staff" | "everyone";
+            /** Body */
+            body: string;
+            /**
+             * Bodyhi
+             * @default
+             */
+            bodyHi: string;
+            /** Opid */
+            opId: string;
+            /** Sectionid */
+            sectionId?: string | null;
+            /** Title */
+            title: string;
+            /**
+             * Titlehi
+             * @default
+             */
+            titleHi: string;
+        };
+        /** NoticeOut */
+        NoticeOut: {
+            /** Audience */
+            audience: string;
+            /** Body */
+            body: string;
+            /** Bodyhi */
+            bodyHi: string;
+            /** Createdat */
+            createdAt: string;
+            /** Id */
+            id: string;
+            /** Recipients */
+            recipients: number;
+            /** Sectionid */
+            sectionId: string;
+            /** Title */
+            title: string;
+            /** Titlehi */
+            titleHi: string;
+        };
         /** NotificationResponse */
         NotificationResponse: {
             /** Body */
@@ -15674,13 +15792,18 @@ export interface components {
         };
         /** ReportCardResponse */
         ReportCardResponse: {
+            attendance?: components["schemas"]["academicos__operations__report_cards__AttendanceResponse"] | null;
             /** Band */
             band?: string | null;
+            /** Coscholastic */
+            coscholastic?: {
+                [key: string]: string;
+            };
             /** Maximum */
             maximum: number;
             /**
              * Note
-             * @default Marks entered in AcademicOS for papers set this term, and the class teacher's remark. Co-scholastic areas and attendance are not recorded here.
+             * @default Marks entered in AcademicOS for papers set this term, the class teacher's remark, the attendance the school took and the co-scholastic grades given. Anything else on a school's own card is not recorded here.
              */
             note: string;
             /** Obtained */
@@ -19337,6 +19460,18 @@ export interface components {
             /** Workingdays */
             workingDays: number;
         };
+        /** AttendanceResponse */
+        academicos__curriculum__cover_routes__AttendanceResponse: {
+            /** Date */
+            date: string;
+            /** Rows */
+            rows: components["schemas"]["AttendanceRow"][];
+            /**
+             * Substitutions
+             * @default []
+             */
+            substitutions: components["schemas"]["SubstitutionResponse"][];
+        };
         /** ProgressResponse */
         academicos__curriculum__syllabus_routes__ProgressResponse: {
             /** Chapterid */
@@ -19389,6 +19524,24 @@ export interface components {
             items: {
                 [key: string]: components["schemas"]["ProgressEntry"];
             };
+        };
+        /**
+         * AttendanceResponse
+         * @description Days attended in the term, from the register (ATT-1). Excused days are left out of the share.
+         */
+        academicos__operations__report_cards__AttendanceResponse: {
+            /** Absent */
+            absent: number;
+            /** Daystaken */
+            daysTaken: number;
+            /** Excused */
+            excused: number;
+            /** Late */
+            late: number;
+            /** Percent */
+            percent?: number | null;
+            /** Present */
+            present: number;
         };
         /** SchoolUsage */
         academicos__operations__usage_routes__SchoolUsage: {
@@ -27118,7 +27271,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AttendanceResponse"];
+                    "application/json": components["schemas"]["academicos__curriculum__cover_routes__AttendanceResponse"];
                 };
             };
             /** @description Validation Error */
@@ -27153,7 +27306,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AttendanceResponse"];
+                    "application/json": components["schemas"]["academicos__curriculum__cover_routes__AttendanceResponse"];
                 };
             };
             /** @description Validation Error */
@@ -30582,6 +30735,59 @@ export interface operations {
             };
         };
     };
+    list_notices_api_v1_notices_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoticeOut"][];
+                };
+            };
+        };
+    };
+    send_notice_api_v1_notices_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoticeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoticeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_preferences_api_v1_notification_preferences_get: {
         parameters: {
             query?: never;
@@ -32552,6 +32758,76 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    section_coscholastic_api_v1_report_cards_sections__section_id__coscholastic_get: {
+        parameters: {
+            query?: {
+                termId?: string | null;
+            };
+            header?: never;
+            path: {
+                section_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoscholasticResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_section_coscholastic_api_v1_report_cards_sections__section_id__coscholastic_put: {
+        parameters: {
+            query?: {
+                termId?: string | null;
+            };
+            header?: never;
+            path: {
+                section_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CoscholasticRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoscholasticResponse"];
                 };
             };
             /** @description Validation Error */

@@ -74,6 +74,7 @@ List<_Tile> _tilesFor(String role, Set<String> caps) {
         (icon: Icons.tune_outlined, title: tr('Planning settings'), subtitle: tr('The week and each subject\'s periods the year plan uses'), path: '/school/planning-settings'),
         (icon: Icons.badge_outlined, title: tr('School profile'), subtitle: tr('The name and logo printed on papers'), path: '/school/school-profile'),
         (icon: Icons.grading_outlined, title: tr('Report cards'), subtitle: tr('A term\'s marks for a section, as a PDF'), path: '/school/report-cards'),
+        (icon: Icons.campaign_outlined, title: tr('Notices'), subtitle: tr('Send a circular to parents, students or staff'), path: '/school/notices'),
         (icon: Icons.receipt_long_outlined, title: tr('Fees'), subtitle: tr('Fees per class, payments and dues'), path: '/school/fees'),
         (icon: Icons.table_rows_outlined, title: tr('Fee set-up'), subtitle: tr('Fee master, dues carried over, fee report'), path: '/school/fee-tools'),
         (icon: Icons.payments_outlined, title: tr('Payroll'), subtitle: tr('Staff pay: prepare, approve, pay'), path: '/school/payroll'),
