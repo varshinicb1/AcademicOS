@@ -27,7 +27,7 @@ class _QuestionBankConsolePageState extends State<QuestionBankConsolePage> {
     return DefaultTabController(
       length: review ? 2 : 1,
       child: Scaffold(
-        appBar: destinationAppBar(context,
+        appBar: destinationAppBar(context,
           title: Text(tr('Question bank')),
           bottom: TabBar(tabs: [
             Tab(text: tr('Coverage')),
