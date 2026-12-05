@@ -49,6 +49,17 @@ CREATE INDEX IF NOT EXISTS idx_homework_photos ON homework_photos(homework_id, s
 """
 MAX_BYTES = 5 * 1024 * 1024
 MAX_PHOTOS = 6
+
+
+def _sniff(data: bytes) -> Optional[str]:
+    """The photo's real type from its first bytes, never from the client's label."""
+    if data.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg"
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "image/png"
+    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return "image/webp"
+    return None
 TYPES = {"image/jpeg": "jpg", "image/png": "png", "image/webp": "webp"}
 
 
@@ -134,6 +145,14 @@ async def upload_photo(homework_id: str, file: UploadFile = File(...),
         raise HTTPException(413, "a photo may be at most 5 MB")
     if not data:
         raise HTTPException(422, "the photo is empty")
+    kind = _sniff(data)
+    if kind is None or kind != file.content_type:
+        raise HTTPException(415, "this file is not the photo it says it is; take the photo again and send a JPEG, PNG or WebP")
+    from . import upload_harness as uh
+    try:
+        uh._clamav(data, uh.SafetyReport())      # the same virus scan the onboarding uploads get
+    except uh.UploadRefused as e:
+        raise HTTPException(422 if e.code == "virus" else 503, str(e))
     hr._consent(hw.school_id, current.id)
     blob_key = None
     photo = store().add_photo(homework_id=hw.id, student_id=current.id, content_type=file.content_type,
