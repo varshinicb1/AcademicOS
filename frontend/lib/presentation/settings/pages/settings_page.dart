@@ -319,24 +319,36 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Widget _buildDropdownTile(IconData icon, String title, String value, Map<String, String> options, ValueChanged<String> onChanged, {String? subtitle}) {
-    return ListTile(
+    final tile = ListTile(
       leading: Icon(icon, color: Theme.of(context).colorScheme.primary),
       title: Text(title),
-      subtitle: subtitle == null
-          ? null
-          : Text(subtitle, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
-      trailing: DropdownButton<String>(
-        value: value,
-        underline: const SizedBox.shrink(),
-        items: options.entries
-            .map((e) => DropdownMenuItem(value: e.key, child: Text(e.value)))
-            .toList(),
-        onChanged: (v) {
-          if (v != null) onChanged(v);
-        },
+      // Bounded, or on a phone the menu took the row's width and left the title one letter wide.
+      trailing: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 140),
+        child: DropdownButton<String>(
+          value: value,
+          isExpanded: true,
+          underline: const SizedBox.shrink(),
+          items: options.entries
+              .map((e) => DropdownMenuItem(value: e.key, child: Text(e.value, overflow: TextOverflow.ellipsis)))
+              .toList(),
+          onChanged: (v) {
+            if (v != null) onChanged(v);
+          },
+        ),
       ),
       contentPadding: EdgeInsets.zero,
     );
+    if (subtitle == null) return tile;
+    // The note takes the full row, under the title and menu: beside the menu it wrapped a word per line on a phone.
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      tile,
+      Padding(
+        padding: const EdgeInsets.only(left: 40, bottom: 8),
+        child: Text(subtitle,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+      ),
+    ]);
   }
 
   // Real overflow bug: `value` used to be crammed into ListTile.trailing,
