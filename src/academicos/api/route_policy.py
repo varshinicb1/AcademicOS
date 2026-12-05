@@ -100,6 +100,7 @@ ROUTE_POLICY: dict[tuple[str, str], Policy] = {
     ("GET", "/api/v1/admissions/enquiries"): _p(PRINCIPAL, "own school only; the admission enquiries and the follow-ups due"),
     ("POST", "/api/v1/admissions/enquiries"): _p(PRINCIPAL, "own school only; idempotent on opId; audited"),
     ("PATCH", "/api/v1/admissions/enquiries/{enquiry_id}"): _p(PRINCIPAL, "own school only; audited"),
+    ("POST", "/api/v1/admissions/enquiries/{enquiry_id}/admit"): _p(PRINCIPAL, "own school only; a class of the school; makes the student's PIN login, shown once; audited"),
     ("DELETE", "/api/v1/admissions/enquiries/{enquiry_id}"): _p(PRINCIPAL, "own school only; erases the family's details; audited"),
     ("GET", "/v1/registry/stats"): _p(ANY_USER, "one corpus-wide document count"),
     ("POST", "/v1/search"): _p(ANY_USER, "shared NCERT corpus, no school data"),

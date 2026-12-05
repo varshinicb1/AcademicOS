@@ -3,6 +3,7 @@
   GET    /admissions/enquiries        the school's enquiries, newest first, with counts by status and the follow-ups due
   POST   /admissions/enquiries        record one (idempotent on opId)
   PATCH  /admissions/enquiries/{id}   move its status, set the next follow-up, edit the note or contact
+  POST   /admissions/enquiries/{id}/admit   admit the child: a PIN login, a place in a class, an office record
   DELETE /admissions/enquiries/{id}   delete it at once (the family's data, erased)
 All principal-only, own school only, audited.
 """
@@ -155,3 +156,53 @@ def delete_enquiry(enquiry_id: str, principal: User = Depends(require_principal)
         raise HTTPException(404, "no enquiry of your school with that id; reload the list")
     _audit("admission_enquiry_deleted", principal, {"enquiryId": enquiry_id})
     return {"deleted": True}
+
+
+class AdmitIn(_In):
+    section_id: str = Field(min_length=1, max_length=80)
+    admission_no: str = Field(min_length=1, max_length=40)
+
+
+class AdmitOut(Camel):
+    student_id: str
+    name: str
+    login: str
+    pin: str                   # shown once; only a salted hash is kept
+    enquiry: EnquiryOut
+
+
+@router.post("/{enquiry_id}/admit", response_model=AdmitOut)
+def admit(enquiry_id: str, req: AdmitIn, principal: User = Depends(require_principal)) -> AdmitOut:
+    """Turn an enquiry into a student (ADM-1): the same PIN login a class upload makes (ONB-3), a place in the
+    chosen class, and an office record holding the admission number and the parent's mobile. The enquiry becomes
+    `admitted`. Refused, with nothing made, when the enquiry is already admitted, the admission number is in use,
+    or the class is another school's. The PIN is returned once."""
+    from ..assessment.users import EmailAlreadyRegistered
+    from ..curriculum import routes as cr
+    ops = store()
+    row = ops.enquiry(principal.school_id, enquiry_id)
+    if row is None:
+        raise HTTPException(404, "no enquiry of your school with that id; reload the list")
+    if row["status"] == "admitted":
+        raise HTTPException(409, "this child was already admitted; find them under Student records")
+    section = cr._require_school_owns_section(req.section_id, principal)
+    adm = req.admission_no.strip()
+    if ops.student_by_admission(principal.school_id, adm) is not None:
+        raise HTTPException(409, f"admission number {adm} already belongs to another student; choose a new one")
+    users = cr._require_users()
+    try:
+        user, pin = users.register_managed_student(school_id=principal.school_id, name=row["child_name"],
+                                                   admission_no=adm)
+    except EmailAlreadyRegistered:
+        raise HTTPException(409, f"admission number {adm} already has a sign-in; choose a new one") from None
+    except ValueError as e:
+        raise HTTPException(422, str(e)) from None
+    cr._require().enroll_student(school_id=principal.school_id, student_id=user.id, section_id=section.id)
+    fields = {"admission_no": adm}
+    if row["parent_phone"]:
+        fields["parent_phone"] = row["parent_phone"]
+    ops.save_student_profile(principal.school_id, user.id, fields, user_id=principal.id)
+    done = ops.update_enquiry(principal.school_id, enquiry_id, {"status": "admitted"})
+    _audit("admission_enquiry_admitted", principal, {"enquiryId": enquiry_id, "studentId": user.id,
+                                                      "sectionId": section.id})
+    return AdmitOut(student_id=user.id, name=user.name, login=user.email, pin=pin, enquiry=_out(done))

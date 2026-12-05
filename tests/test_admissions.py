@@ -49,3 +49,35 @@ def test_who_may_use_it_and_what_is_refused(w):
     assert _add(w, opId="op_enquiry_004", gradeSought=13).status_code == 422
     assert _add(w, opId="op_enquiry_005", extra="x").status_code == 422
     assert w.c.get(URL, headers=w.p).json()["enquiries"] == [], "nothing refused was kept"
+
+
+def test_admitting_makes_a_pin_student_in_the_class_with_the_parent_mobile(w):
+    from academicos.assessment.audit_log import get_audit_log
+    from academicos.curriculum import routes as cr
+    from academicos.operations.routes import store
+    e = _add(w).json()
+    r = w.c.post(f"{URL}/{e['id']}/admit", json={"sectionId": w.a10, "admissionNo": "A-2027-01"}, headers=w.p)
+    assert r.status_code == 200, r.text
+    d = r.json()
+    assert d["enquiry"]["status"] == "admitted" and len(d["pin"]) == 8 and d["login"].startswith("a-2027-01@students.")
+    assert [x for x in cr._require().enrollments_for_section(w.a10) if x.student_id == d["studentId"]], "in 10-A"
+    prof = store().student_profile("school_1", d["studentId"])
+    assert (prof["admission_no"], prof["parent_phone"]) == ("A-2027-01", "9876543210")
+    signin = w.c.post("/api/v1/auth/login", json={"email": d["login"], "password": d["pin"]})
+    assert signin.status_code == 200, signin.text
+    assert d["pin"] not in str(get_audit_log(cr._cfg.data_root).for_action("admission_enquiry_admitted"))
+
+
+def test_admitting_twice_a_taken_number_or_a_strangers_class_makes_nothing(w):
+    e1, e2 = _add(w).json(), _add(w, opId="op_enquiry_002", childName="Dev").json()
+    ok = w.c.post(f"{URL}/{e1['id']}/admit", json={"sectionId": w.a10, "admissionNo": "A1"}, headers=w.p)
+    assert ok.status_code == 200
+    again = w.c.post(f"{URL}/{e1['id']}/admit", json={"sectionId": w.a10, "admissionNo": "A9"}, headers=w.p)
+    assert again.status_code == 409, "already admitted"
+    taken = w.c.post(f"{URL}/{e2['id']}/admit", json={"sectionId": w.a10, "admissionNo": "A1"}, headers=w.p)
+    assert taken.status_code == 409, "the number is in use"
+    assert w.c.post(f"{URL}/{e2['id']}/admit", json={"sectionId": w.a10, "admissionNo": "A2"}, headers=w.p2).status_code == 404
+    other = w.c.post(f"{URL}/{e2['id']}/admit", json={"sectionId": "sec_nobody", "admissionNo": "A2"}, headers=w.p)
+    assert other.status_code == 404
+    assert w.c.post(f"{URL}/{e2['id']}/admit", json={"sectionId": w.a10, "admissionNo": "A2"}, headers=w.ana).status_code == 403
+    assert w.c.get(URL, headers=w.p).json()["counts"]["admitted"] == 1

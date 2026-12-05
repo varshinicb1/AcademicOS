@@ -378,6 +378,61 @@
         "title": "AdjustLessonRequest",
         "type": "object"
       },
+      "AdmitIn": {
+        "additionalProperties": false,
+        "properties": {
+          "admissionNo": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Admissionno",
+            "type": "string"
+          },
+          "sectionId": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Sectionid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sectionId",
+          "admissionNo"
+        ],
+        "title": "AdmitIn",
+        "type": "object"
+      },
+      "AdmitOut": {
+        "properties": {
+          "enquiry": {
+            "$ref": "#/components/schemas/EnquiryOut"
+          },
+          "login": {
+            "title": "Login",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "pin": {
+            "title": "Pin",
+            "type": "string"
+          },
+          "studentId": {
+            "title": "Studentid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "studentId",
+          "name",
+          "login",
+          "pin",
+          "enquiry"
+        ],
+        "title": "AdmitOut",
+        "type": "object"
+      },
       "AllocationRequest": {
         "additionalProperties": false,
         "description": "coTeacherId, roomKind and doublePeriods left out keep what the cell\nhas; null clears the co-teacher or the room kind (SCH-2, SCH-8).",
@@ -30319,6 +30374,61 @@
           }
         ],
         "summary": "Change Enquiry"
+      }
+    },
+    "/api/v1/admissions/enquiries/{enquiry_id}/admit": {
+      "post": {
+        "description": "Turn an enquiry into a student (ADM-1): the same PIN login a class upload makes (ONB-3), a place in the\nchosen class, and an office record holding the admission number and the parent's mobile. The enquiry becomes\n`admitted`. Refused, with nothing made, when the enquiry is already admitted, the admission number is in use,\nor the class is another school's. The PIN is returned once.",
+        "operationId": "admit_api_v1_admissions_enquiries__enquiry_id__admit_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "enquiry_id",
+            "required": true,
+            "schema": {
+              "title": "Enquiry Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdmitIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdmitOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admit"
       }
     },
     "/api/v1/api-keys": {

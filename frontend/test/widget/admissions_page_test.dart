@@ -25,6 +25,17 @@ class _Backend implements HttpClientAdapter {
 
   @override
   Future<ResponseBody> fetch(RequestOptions o, Stream<List<int>>? body, Future<void>? cancel) async {
+    if (o.path == '/curriculum/academic-years') {
+      return _ok([{'id': 'ay_1', 'label': '2026-27', 'startDate': '2026-04-01', 'endDate': '2027-03-31'}]);
+    }
+    if (o.path == '/curriculum/academic-years/ay_1/sections') {
+      return _ok([{'id': 'sec_a', 'gradeNumber': 1, 'name': 'A', 'gradeId': 'g1'}]);
+    }
+    if (o.path.endsWith('/admit')) {
+      writes.add(o);
+      rows[0]['status'] = 'admitted';
+      return _ok({'studentId': 's1', 'name': 'Riya Sharma', 'login': 'a1@students.school_1', 'pin': 'K7M2P9QX', 'enquiry': rows[0]});
+    }
     if (o.path.startsWith('/admissions/enquiries')) {
       if (o.method != 'GET') {
         if (failWith != null) {
@@ -124,6 +135,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(backend.writes.last.method, 'DELETE');
     expect(find.text('No enquiries here yet.'), findsOneWidget);
+  });
+
+  testWidgets('admitting asks for a class and a number, then shows the sign-in slip once', (tester) async {
+    await pump(tester);
+    await tester.tap(find.byKey(const ValueKey('enquiry-admit-e1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('admit-go')));
+    await tester.pumpAndSettle();
+    expect(find.text('Choose a class and write the admission number.'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('admit-class')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('1-A').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('admit-number')), 'A1');
+    await tester.tap(find.byKey(const ValueKey('admit-go')));
+    await tester.pumpAndSettle();
+    expect(backend.writes.single.data, {'sectionId': 'sec_a', 'admissionNo': 'A1'});
+    expect(find.byKey(const ValueKey('slip-pin')), findsOneWidget);
+    expect(find.text('K7M2P9QX'), findsOneWidget);
   });
 
   testWidgets('a refusal is shown as the server words it', (tester) async {

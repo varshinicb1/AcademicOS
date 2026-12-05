@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 
+import '../../core/session/current_session.dart';
 import '../../data/datasources/api/api_error.dart';
 import '../shared/widgets/common_widgets.dart';
 import 'dashboard_card.dart' show friendlyDate;
 import 'grade_label.dart';
 import 'ops_api.dart';
+import 'pin_slip.dart';
 import 'strings.dart';
 import 'syllabus_shared.dart' show newOpId;
 
@@ -34,6 +36,7 @@ class AdmissionsPage extends StatefulWidget {
 class _AdmissionsPageState extends State<AdmissionsPage> {
   Map<String, dynamic>? _data;
   String? _error, _actionError, _filter;
+  List<Map<String, dynamic>> _sections = const [];
 
   @override
   void initState() {
@@ -45,7 +48,10 @@ class _AdmissionsPageState extends State<AdmissionsPage> {
     setState(() => _error = null);
     try {
       final d = Map<String, dynamic>.from(await Ops.get('/admissions/enquiries') as Map);
-      if (mounted) setState(() => _data = d);
+      final years = await Ops.list('/curriculum/academic-years', query: {'school_id': CurrentSession.schoolId});
+      years.sort((a, b) => (a['startDate'] as String).compareTo(b['startDate'] as String));
+      final sections = years.isEmpty ? <Map<String, dynamic>>[] : await Ops.list('/curriculum/academic-years/${years.last['id']}/sections');
+      if (mounted) setState(() { _data = d; _sections = sections; });
     } catch (e) {
       if (mounted) setState(() => _error = serverErrorMessage(e));
     }
@@ -65,6 +71,22 @@ class _AdmissionsPageState extends State<AdmissionsPage> {
     final body = await showDialog<Map<String, dynamic>>(context: context, builder: (_) => const _EnquiryDialog());
     if (body == null) return;
     await _run(() => Ops.post('/admissions/enquiries', body: {'opId': newOpId(), ...body}));
+  }
+
+  /// Admit the child: a class and an admission number, then the sign-in slip, shown once.
+  Future<void> _admit(Map e) async {
+    final pick = await showDialog<Map<String, String>>(context: context, builder: (_) => _AdmitDialog(sections: _sections));
+    if (pick == null) return;
+    setState(() => _actionError = null);
+    try {
+      final r = Map<String, dynamic>.from(await Ops.post('/admissions/enquiries/${e['id']}/admit',
+          body: {'sectionId': pick['sectionId'], 'admissionNo': pick['admissionNo']}) as Map);
+      await _load();
+      if (!mounted) return;
+      await showPinSlips(context, [{'name': r['name'], 'email': r['login'], 'code': r['pin']}]);
+    } catch (err) {
+      if (mounted) setState(() => _actionError = serverErrorMessage(err));
+    }
   }
 
   Future<void> _remove(Map e) async {
@@ -148,6 +170,16 @@ class _AdmissionsPageState extends State<AdmissionsPage> {
                               style: theme.textTheme.bodySmall),
                         if ((e['note'] as String).isNotEmpty) Text(e['note'] as String, style: theme.textTheme.bodySmall),
                         const Gap(8),
+                        if (e['status'] != 'admitted')
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: OutlinedButton.icon(
+                              key: ValueKey('enquiry-admit-${e['id']}'),
+                              onPressed: () => _admit(e),
+                              icon: const Icon(Icons.how_to_reg_outlined),
+                              label: Text(tr('Admit as a student')),
+                            ),
+                          ),
                         DropdownButtonFormField<String>(
                           key: ValueKey('enquiry-status-${e['id']}'),
                           initialValue: e['status'] as String,
@@ -235,6 +267,64 @@ class _EnquiryDialogState extends State<_EnquiryDialog> {
             });
           },
           child: Text(tr('Save')),
+        ),
+      ],
+    );
+  }
+}
+
+class _AdmitDialog extends StatefulWidget {
+  final List<Map<String, dynamic>> sections;
+  const _AdmitDialog({required this.sections});
+
+  @override
+  State<_AdmitDialog> createState() => _AdmitDialogState();
+}
+
+class _AdmitDialogState extends State<_AdmitDialog> {
+  final _adm = TextEditingController();
+  String? _section;
+  String? _error;
+
+  @override
+  void dispose() {
+    _adm.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(tr('Admit as a student')),
+      content: SingleChildScrollView(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          DropdownButtonFormField<String>(
+            key: const ValueKey('admit-class'),
+            initialValue: _section,
+            decoration: InputDecoration(labelText: tr('Class')),
+            items: [
+              for (final s in widget.sections)
+                DropdownMenuItem(value: s['id'] as String, child: Text(sectionLabel(s['gradeNumber'] as int, '${s['name']}'))),
+            ],
+            onChanged: (v) => setState(() => _section = v),
+          ),
+          TextField(key: const ValueKey('admit-number'), controller: _adm, maxLength: 40,
+              decoration: InputDecoration(labelText: tr('Admission number'))),
+          if (_error != null) Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+        ]),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Cancel'))),
+        FilledButton(
+          key: const ValueKey('admit-go'),
+          onPressed: () {
+            if (_section == null || _adm.text.trim().isEmpty) {
+              setState(() => _error = tr('Choose a class and write the admission number.'));
+              return;
+            }
+            Navigator.pop(context, {'sectionId': _section!, 'admissionNo': _adm.text.trim()});
+          },
+          child: Text(tr('Admit')),
         ),
       ],
     );

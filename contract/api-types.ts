@@ -503,6 +503,29 @@ export interface paths {
         patch: operations["change_enquiry_api_v1_admissions_enquiries__enquiry_id__patch"];
         trace?: never;
     };
+    "/api/v1/admissions/enquiries/{enquiry_id}/admit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Admit
+         * @description Turn an enquiry into a student (ADM-1): the same PIN login a class upload makes (ONB-3), a place in the
+         *     chosen class, and an office record holding the admission number and the parent's mobile. The enquiry becomes
+         *     `admitted`. Refused, with nothing made, when the enquiry is already admitted, the admission number is in use,
+         *     or the class is another school's. The PIN is returned once.
+         */
+        post: operations["admit_api_v1_admissions_enquiries__enquiry_id__admit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/api-keys": {
         parameters: {
             query?: never;
@@ -8985,6 +9008,25 @@ export interface components {
             newDate: string;
             /** Reason */
             reason: string;
+        };
+        /** AdmitIn */
+        AdmitIn: {
+            /** Admissionno */
+            admissionNo: string;
+            /** Sectionid */
+            sectionId: string;
+        };
+        /** AdmitOut */
+        AdmitOut: {
+            enquiry: components["schemas"]["EnquiryOut"];
+            /** Login */
+            login: string;
+            /** Name */
+            name: string;
+            /** Pin */
+            pin: string;
+            /** Studentid */
+            studentId: string;
         };
         /**
          * AllocationRequest
@@ -20620,6 +20662,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EnquiryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    admit_api_v1_admissions_enquiries__enquiry_id__admit_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                enquiry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdmitIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdmitOut"];
                 };
             };
             /** @description Validation Error */
