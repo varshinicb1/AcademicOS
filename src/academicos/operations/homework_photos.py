@@ -149,10 +149,7 @@ async def upload_photo(homework_id: str, file: UploadFile = File(...),
     if kind is None or kind != file.content_type:
         raise HTTPException(415, "this file is not the photo it says it is; take the photo again and send a JPEG, PNG or WebP")
     from . import upload_harness as uh
-    try:
-        uh._clamav(data, uh.SafetyReport())      # the same virus scan the onboarding uploads get
-    except uh.UploadRefused as e:
-        raise HTTPException(422 if e.code == "virus" else 503, str(e))
+    uh.scan_http(data)      # the same virus scan the onboarding uploads get
     hr._consent(hw.school_id, current.id)
     blob_key = None
     photo = store().add_photo(homework_id=hw.id, student_id=current.id, content_type=file.content_type,

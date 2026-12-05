@@ -519,6 +519,8 @@ async def upload_leave_document(leave_id: str, file: UploadFile = File(...),
         raise HTTPException(422, "the file is empty")
     if not data.startswith(_MAGIC[file.content_type]):
         raise HTTPException(415, "that file is not the PDF or image it says it is")
+    from ..operations.upload_harness import scan_http
+    scan_http(data)
     store = cr._require()
     ext = LEAVE_DOCUMENT_TYPES[file.content_type]
     if leave.document_type:

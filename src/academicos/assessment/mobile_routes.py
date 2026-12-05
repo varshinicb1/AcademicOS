@@ -152,6 +152,8 @@ async def upload_scan_page(
         raise HTTPException(400, "empty file upload")
     if len(image_bytes) > MAX_SCAN_PAGE_BYTES:
         raise HTTPException(413, f"a page photo can be at most {MAX_SCAN_PAGE_BYTES // (1024 * 1024)} MB")
+    from ..operations.upload_harness import scan_http
+    scan_http(image_bytes)
     page = mobile_scan.add_page(session, image_bytes)
     return CapturedPageResponse(
         page_no=page.page_no, cropped=page.cropped,
