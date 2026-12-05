@@ -6953,6 +6953,271 @@
         "title": "EditLockRequest",
         "type": "object"
       },
+      "EnquiriesOut": {
+        "properties": {
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Counts",
+            "type": "object"
+          },
+          "enquiries": {
+            "items": {
+              "$ref": "#/components/schemas/EnquiryOut"
+            },
+            "title": "Enquiries",
+            "type": "array"
+          },
+          "followUpsDue": {
+            "title": "Followupsdue",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "enquiries",
+          "counts",
+          "followUpsDue"
+        ],
+        "title": "EnquiriesOut",
+        "type": "object"
+      },
+      "EnquiryIn": {
+        "additionalProperties": false,
+        "properties": {
+          "childName": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Childname",
+            "type": "string"
+          },
+          "gradeSought": {
+            "maximum": 12.0,
+            "minimum": -2.0,
+            "title": "Gradesought",
+            "type": "integer"
+          },
+          "nextFollowUp": {
+            "default": "",
+            "maxLength": 10,
+            "title": "Nextfollowup",
+            "type": "string"
+          },
+          "note": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Note",
+            "type": "string"
+          },
+          "opId": {
+            "maxLength": 64,
+            "minLength": 8,
+            "title": "Opid",
+            "type": "string"
+          },
+          "parentName": {
+            "default": "",
+            "maxLength": 80,
+            "title": "Parentname",
+            "type": "string"
+          },
+          "parentPhone": {
+            "default": "",
+            "maxLength": 20,
+            "title": "Parentphone",
+            "type": "string"
+          },
+          "source": {
+            "default": "",
+            "maxLength": 60,
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "opId",
+          "childName",
+          "gradeSought"
+        ],
+        "title": "EnquiryIn",
+        "type": "object"
+      },
+      "EnquiryOut": {
+        "properties": {
+          "childName": {
+            "title": "Childname",
+            "type": "string"
+          },
+          "createdAt": {
+            "title": "Createdat",
+            "type": "string"
+          },
+          "gradeSought": {
+            "title": "Gradesought",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "nextFollowUp": {
+            "title": "Nextfollowup",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "parentName": {
+            "title": "Parentname",
+            "type": "string"
+          },
+          "parentPhone": {
+            "title": "Parentphone",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "updatedAt": {
+            "title": "Updatedat",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "childName",
+          "gradeSought",
+          "parentName",
+          "parentPhone",
+          "source",
+          "status",
+          "nextFollowUp",
+          "note",
+          "createdAt",
+          "updatedAt"
+        ],
+        "title": "EnquiryOut",
+        "type": "object"
+      },
+      "EnquiryPatch": {
+        "additionalProperties": false,
+        "properties": {
+          "childName": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Childname"
+          },
+          "gradeSought": {
+            "anyOf": [
+              {
+                "maximum": 12.0,
+                "minimum": -2.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gradesought"
+          },
+          "nextFollowUp": {
+            "anyOf": [
+              {
+                "maxLength": 10,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nextfollowup"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "parentName": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parentname"
+          },
+          "parentPhone": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parentphone"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "new",
+                  "contacted",
+                  "visited",
+                  "applied",
+                  "admitted",
+                  "declined",
+                  "lost"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          }
+        },
+        "title": "EnquiryPatch",
+        "type": "object"
+      },
       "EnrollStudentRequest": {
         "description": "sectionId is the class (M1.1). gradeId alone still works for a\ngrade with one section, as it did before sections existed; for a grade\nwith several it is a 422 naming them.",
         "properties": {
@@ -29892,6 +30157,168 @@
           }
         ],
         "summary": "Reset Pin"
+      }
+    },
+    "/api/v1/admissions/enquiries": {
+      "get": {
+        "operationId": "list_enquiries_api_v1_admissions_enquiries_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnquiriesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Enquiries"
+      },
+      "post": {
+        "operationId": "add_enquiry_api_v1_admissions_enquiries_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnquiryIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnquiryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Enquiry"
+      }
+    },
+    "/api/v1/admissions/enquiries/{enquiry_id}": {
+      "delete": {
+        "operationId": "delete_enquiry_api_v1_admissions_enquiries__enquiry_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "enquiry_id",
+            "required": true,
+            "schema": {
+              "title": "Enquiry Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Delete Enquiry Api V1 Admissions Enquiries  Enquiry Id  Delete",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Enquiry"
+      },
+      "patch": {
+        "operationId": "change_enquiry_api_v1_admissions_enquiries__enquiry_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "enquiry_id",
+            "required": true,
+            "schema": {
+              "title": "Enquiry Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnquiryPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnquiryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Change Enquiry"
       }
     },
     "/api/v1/api-keys": {

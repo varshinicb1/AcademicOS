@@ -467,6 +467,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admissions/enquiries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Enquiries */
+        get: operations["list_enquiries_api_v1_admissions_enquiries_get"];
+        put?: never;
+        /** Add Enquiry */
+        post: operations["add_enquiry_api_v1_admissions_enquiries_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admissions/enquiries/{enquiry_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Enquiry */
+        delete: operations["delete_enquiry_api_v1_admissions_enquiries__enquiry_id__delete"];
+        options?: never;
+        head?: never;
+        /** Change Enquiry */
+        patch: operations["change_enquiry_api_v1_admissions_enquiries__enquiry_id__patch"];
+        trace?: never;
+    };
     "/api/v1/api-keys": {
         parameters: {
             query?: never;
@@ -11389,6 +11425,95 @@ export interface components {
             /** Chapterids */
             chapterIds: string[];
         };
+        /** EnquiriesOut */
+        EnquiriesOut: {
+            /** Counts */
+            counts: {
+                [key: string]: number;
+            };
+            /** Enquiries */
+            enquiries: components["schemas"]["EnquiryOut"][];
+            /** Followupsdue */
+            followUpsDue: number;
+        };
+        /** EnquiryIn */
+        EnquiryIn: {
+            /** Childname */
+            childName: string;
+            /** Gradesought */
+            gradeSought: number;
+            /**
+             * Nextfollowup
+             * @default
+             */
+            nextFollowUp: string;
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+            /** Opid */
+            opId: string;
+            /**
+             * Parentname
+             * @default
+             */
+            parentName: string;
+            /**
+             * Parentphone
+             * @default
+             */
+            parentPhone: string;
+            /**
+             * Source
+             * @default
+             */
+            source: string;
+        };
+        /** EnquiryOut */
+        EnquiryOut: {
+            /** Childname */
+            childName: string;
+            /** Createdat */
+            createdAt: string;
+            /** Gradesought */
+            gradeSought: number;
+            /** Id */
+            id: string;
+            /** Nextfollowup */
+            nextFollowUp: string;
+            /** Note */
+            note: string;
+            /** Parentname */
+            parentName: string;
+            /** Parentphone */
+            parentPhone: string;
+            /** Source */
+            source: string;
+            /** Status */
+            status: string;
+            /** Updatedat */
+            updatedAt: string;
+        };
+        /** EnquiryPatch */
+        EnquiryPatch: {
+            /** Childname */
+            childName?: string | null;
+            /** Gradesought */
+            gradeSought?: number | null;
+            /** Nextfollowup */
+            nextFollowUp?: string | null;
+            /** Note */
+            note?: string | null;
+            /** Parentname */
+            parentName?: string | null;
+            /** Parentphone */
+            parentPhone?: string | null;
+            /** Source */
+            source?: string | null;
+            /** Status */
+            status?: ("new" | "contacted" | "visited" | "applied" | "admitted" | "declined" | "lost") | null;
+        };
         /**
          * EnrollStudentRequest
          * @description sectionId is the class (M1.1). gradeId alone still works for a
@@ -20374,6 +20499,127 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PinOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_enquiries_api_v1_admissions_enquiries_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnquiriesOut"];
+                };
+            };
+        };
+    };
+    add_enquiry_api_v1_admissions_enquiries_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnquiryIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnquiryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_enquiry_api_v1_admissions_enquiries__enquiry_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                enquiry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_enquiry_api_v1_admissions_enquiries__enquiry_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                enquiry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnquiryPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnquiryOut"];
                 };
             };
             /** @description Validation Error */

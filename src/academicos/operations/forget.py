@@ -66,6 +66,8 @@ ERASED = {
 }
 
 KEPT = {
+    "admission_enquiries": "a prospective family's enquiry (ADM-1): not a student or user, so a student's erasure does not "
+                           "reach it; the principal deletes an enquiry by id (DELETE /admissions/enquiries/{id})",
     "school_notices": "the principal's circulars (NOTICE-1): the text the school wrote and a count of people addressed; "
                       "no student, parent or recipient is named, so there is nothing of a person to erase",
     "ai_usage_daily": "AI call and token counts per school, day and feature: no student, parent, prompt or answer, so "

@@ -44,13 +44,14 @@ from .paper_reviews import REVIEWS_SCHEMA, ReviewsMixin
 from .question_reviews import QUESTION_REVIEWS_SCHEMA, QuestionReviewsMixin
 from .report_coscholastic import COSCHOLASTIC_SCHEMA, CoscholasticMixin
 from .notices import NOTICES_SCHEMA, NoticesMixin
+from .admissions import ADMISSIONS_SCHEMA, AdmissionsMixin
 from .report_remarks import REMARKS_SCHEMA, RemarksMixin
 
 
 class OperationsStore(NotificationsMixin, HomeworkMixin, LearningMixin, GuardiansMixin, AutomationsMixin,
                       ReviewsMixin, MarksMixin, ExamsMixin, GrantsMixin,
                       FeedsMixin, PhotosMixin, PracticeMixin, CodesMixin, QuestionReviewsMixin, OwnersMixin,
-                      ProgressMixin, PilotMixin, PrivacyMixin, HpcMixin, DocumentsMixin, UpiMixin, AttendanceMixin, MessagesMixin, FeesMixin, PayrollMixin, RemarksMixin, CoscholasticMixin, NoticesMixin, HomeworkAIMixin, TutorMixin, AiUsageMixin, ForgetMixin, OnboardingMixin, StudentProfileMixin, PhoneOtpMixin):
+                      ProgressMixin, PilotMixin, PrivacyMixin, HpcMixin, DocumentsMixin, UpiMixin, AttendanceMixin, MessagesMixin, FeesMixin, PayrollMixin, RemarksMixin, CoscholasticMixin, NoticesMixin, AdmissionsMixin, HomeworkAIMixin, TutorMixin, AiUsageMixin, ForgetMixin, OnboardingMixin, StudentProfileMixin, PhoneOtpMixin):
     _SNAPSHOT_KEY = "operations.sqlite"
     _SNAPSHOT_DEBOUNCE_SECONDS = 20.0
 
@@ -102,7 +103,7 @@ class OperationsStore(NotificationsMixin, HomeworkMixin, LearningMixin, Guardian
                 + REVIEWS_SCHEMA + MARKS_SCHEMA + EXAMS_SCHEMA + GRANTS_SCHEMA
                 + FEEDS_SCHEMA + PHOTOS_SCHEMA + PRACTICE_SCHEMA
                 + CODES_SCHEMA + QUESTION_REVIEWS_SCHEMA + OWNERS_SCHEMA + PROGRESS_SCHEMA + PILOT_SCHEMA
-                + ATTENDANCE_SCHEMA + MESSAGES_SCHEMA + FEES_SCHEMA + REMARKS_SCHEMA + COSCHOLASTIC_SCHEMA + NOTICES_SCHEMA + AI_SCHEMA
+                + ATTENDANCE_SCHEMA + MESSAGES_SCHEMA + FEES_SCHEMA + REMARKS_SCHEMA + COSCHOLASTIC_SCHEMA + NOTICES_SCHEMA + ADMISSIONS_SCHEMA + AI_SCHEMA
                 + ONBOARDING_SCHEMA + STUDENT_PROFILE_SCHEMA + PHONE_OTP_SCHEMA + PAYROLL_SCHEMA + PRIVACY_SCHEMA + HPC_SCHEMA + DOCUMENTS_SCHEMA + UPI_SCHEMA + TUTOR_SCHEMA + AI_USAGE_SCHEMA)
 
     def _exec(self, sql: str, params: tuple = ()) -> None:
