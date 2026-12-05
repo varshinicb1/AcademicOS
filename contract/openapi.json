@@ -1508,35 +1508,6 @@
         "title": "AttendanceRequest",
         "type": "object"
       },
-      "AttendanceResponse": {
-        "properties": {
-          "date": {
-            "title": "Date",
-            "type": "string"
-          },
-          "rows": {
-            "items": {
-              "$ref": "#/components/schemas/AttendanceRow"
-            },
-            "title": "Rows",
-            "type": "array"
-          },
-          "substitutions": {
-            "default": [],
-            "items": {
-              "$ref": "#/components/schemas/SubstitutionResponse"
-            },
-            "title": "Substitutions",
-            "type": "array"
-          }
-        },
-        "required": [
-          "date",
-          "rows"
-        ],
-        "title": "AttendanceResponse",
-        "type": "object"
-      },
       "AttendanceRow": {
         "properties": {
           "leaveId": {
@@ -18731,6 +18702,16 @@
       },
       "ReportCardResponse": {
         "properties": {
+          "attendance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/academicos__operations__report_cards__AttendanceResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "band": {
             "anyOf": [
               {
@@ -18747,7 +18728,7 @@
             "type": "integer"
           },
           "note": {
-            "default": "Marks entered in AcademicOS for papers set this term, and the class teacher's remark. Co-scholastic areas and attendance are not recorded here.",
+            "default": "Marks entered in AcademicOS for papers set this term, the class teacher's remark and the attendance the school took. Co-scholastic areas are not recorded here.",
             "title": "Note",
             "type": "string"
           },
@@ -28109,6 +28090,35 @@
         "title": "WorkingDaysResponse",
         "type": "object"
       },
+      "academicos__curriculum__cover_routes__AttendanceResponse": {
+        "properties": {
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/AttendanceRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "substitutions": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/SubstitutionResponse"
+            },
+            "title": "Substitutions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "date",
+          "rows"
+        ],
+        "title": "AttendanceResponse",
+        "type": "object"
+      },
       "academicos__curriculum__syllabus_routes__ProgressResponse": {
         "properties": {
           "chapterId": {
@@ -28260,6 +28270,51 @@
           "items"
         ],
         "title": "ProgressResponse",
+        "type": "object"
+      },
+      "academicos__operations__report_cards__AttendanceResponse": {
+        "description": "Days attended in the term, from the register (ATT-1). Excused days are left out of the share.",
+        "properties": {
+          "absent": {
+            "title": "Absent",
+            "type": "integer"
+          },
+          "daysTaken": {
+            "title": "Daystaken",
+            "type": "integer"
+          },
+          "excused": {
+            "title": "Excused",
+            "type": "integer"
+          },
+          "late": {
+            "title": "Late",
+            "type": "integer"
+          },
+          "percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percent"
+          },
+          "present": {
+            "title": "Present",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "daysTaken",
+          "present",
+          "late",
+          "absent",
+          "excused"
+        ],
+        "title": "AttendanceResponse",
         "type": "object"
       },
       "academicos__operations__usage_routes__SchoolUsage": {
@@ -40255,7 +40310,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AttendanceResponse"
+                  "$ref": "#/components/schemas/academicos__curriculum__cover_routes__AttendanceResponse"
                 }
               }
             },
@@ -40315,7 +40370,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AttendanceResponse"
+                  "$ref": "#/components/schemas/academicos__curriculum__cover_routes__AttendanceResponse"
                 }
               }
             },

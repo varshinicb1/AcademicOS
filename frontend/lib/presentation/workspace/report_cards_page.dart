@@ -88,6 +88,11 @@ class _StudentReportCardPageState extends State<StudentReportCardPage> {
             if (subjects.isNotEmpty)
               Text('${tr('Overall')}: ${_n(c['obtained'])}/${c['maximum']}  ${_n(c['percent'])}%  ${c['band'] ?? '-'}',
                   key: const ValueKey('card-overall'), style: theme.textTheme.titleSmall),
+            if (c['attendance'] is Map) ...[
+              const Gap(8),
+              Text(_attendanceLine(Map<String, dynamic>.from(c['attendance'] as Map)),
+                  key: const ValueKey('card-attendance'), style: theme.textTheme.bodyMedium),
+            ],
             if ((c['remark'] as String? ?? '').isNotEmpty) ...[
               const Gap(12),
               AppCard(key: const ValueKey('card-remark'), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -107,6 +112,15 @@ class _StudentReportCardPageState extends State<StudentReportCardPage> {
 
 /// For the principal, a teacher given reports, and a class teacher: a term
 /// and a section, and the section's report cards as one PDF, a page each.
+/// "Attendance: present 40 of 45 school days (88.9%)": excused days are left out of the days counted.
+String _attendanceLine(Map<String, dynamic> a) {
+  final attended = (a['present'] as int) + (a['late'] as int);
+  final counted = (a['daysTaken'] as int) - (a['excused'] as int);
+  final pct = a['percent'] == null ? '' : ' (${(a['percent'] as num).toStringAsFixed(1)}%)';
+  return trf('Attendance: present {attended} of {counted} school days{pct}',
+      {'attended': attended, 'counted': counted, 'pct': pct});
+}
+
 class ReportCardsPage extends StatefulWidget {
   const ReportCardsPage({super.key});
 

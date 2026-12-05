@@ -179,6 +179,19 @@ void main() {
     expect(find.text('Asha works steadily.'), findsOneWidget);
   });
 
+  testWidgets("a student's card states days attended, leaving excused days out",
+      (tester) async {
+    _card['attendance'] = {'daysTaken': 46, 'present': 38, 'late': 2, 'absent': 5, 'excused': 1, 'percent': 88.9};
+    addTearDown(() => _card.remove('attendance'));
+    await pump(tester, const StudentReportCardPage(studentId: 'stu_1', name: 'Asha'));
+    expect(find.text('Attendance: present 40 of 45 school days (88.9%)'), findsOneWidget);
+  });
+
+  testWidgets('a card with no register taken shows no attendance line', (tester) async {
+    await pump(tester, const StudentReportCardPage(studentId: 'stu_1', name: 'Asha'));
+    expect(find.byKey(const ValueKey('card-attendance')), findsNothing);
+  });
+
   testWidgets('remarks open on the saved one or a draft from the marks, and save what changed', (tester) async {
     await pump(tester, const ReportRemarksPage(sectionId: 'sec_a', termId: 'term_1'));
     expect(tester.takeException(), isNull, reason: 'fits a phone');

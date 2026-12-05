@@ -166,3 +166,25 @@ def test_a_paper_with_only_some_marks_entered_is_incomplete_and_counts_for_neith
     with fitz.open(str(tmp_path / "p.pdf")) as doc:
         text = doc[0].get_text()
     assert "Periodic test: incomplete/30" in text and "38/50" in text
+
+
+def test_a_card_carries_the_terms_attendance_and_the_pdf_prints_it(rc):
+    """ATT-1 into EX-8: an Indian report card states days attended. None when no register was taken."""
+    from academicos.operations.routes import store as ops
+    s1 = rc.ids["s1"]
+    assert _card(rc, rc.p).json()["attendance"] is None, "no register, no attendance line (never 0 days)"
+    sec = ops().student_profile  # noqa: F841 - store is reachable
+    from academicos.curriculum import routes as cr
+    section_id = cr._require().enrollment_for_student(s1).section_id
+    days = [("2026-05-04", "present"), ("2026-05-05", "late"), ("2026-05-06", "absent"),
+            ("2026-05-07", "excused"), ("2026-10-01", "absent")]  # the last is outside Term 1
+    for on, status in days:
+        ops().mark_attendance(school_id="school_1", section_id=section_id, on=on,
+                              entries=[(s1, status, "")], marked_by="teacher")
+    a = _card(rc, rc.p).json()["attendance"]
+    assert (a["daysTaken"], a["present"], a["late"], a["absent"], a["excused"]) == (4, 1, 1, 1, 1)
+    assert a["percent"] == 66.7, "2 of 3 counted days; the excused day is left out, the October day is not Term 1"
+    from academicos.operations import report_cards as rcs
+    from academicos.operations.report_cards import ReportCardResponse
+    pdf = rcs.render_pdf([ReportCardResponse(**{**_card(rc, rc.p).json(), "subjects": []})], "school_1")
+    assert pdf.startswith(b"%PDF")

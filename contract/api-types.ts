@@ -9318,18 +9318,6 @@ export interface components {
             /** Marks */
             marks: components["schemas"]["AttendanceMark"][];
         };
-        /** AttendanceResponse */
-        AttendanceResponse: {
-            /** Date */
-            date: string;
-            /** Rows */
-            rows: components["schemas"]["AttendanceRow"][];
-            /**
-             * Substitutions
-             * @default []
-             */
-            substitutions: components["schemas"]["SubstitutionResponse"][];
-        };
         /** AttendanceRow */
         AttendanceRow: {
             /** Leaveid */
@@ -15674,13 +15662,14 @@ export interface components {
         };
         /** ReportCardResponse */
         ReportCardResponse: {
+            attendance?: components["schemas"]["academicos__operations__report_cards__AttendanceResponse"] | null;
             /** Band */
             band?: string | null;
             /** Maximum */
             maximum: number;
             /**
              * Note
-             * @default Marks entered in AcademicOS for papers set this term, and the class teacher's remark. Co-scholastic areas and attendance are not recorded here.
+             * @default Marks entered in AcademicOS for papers set this term, the class teacher's remark and the attendance the school took. Co-scholastic areas are not recorded here.
              */
             note: string;
             /** Obtained */
@@ -19337,6 +19326,18 @@ export interface components {
             /** Workingdays */
             workingDays: number;
         };
+        /** AttendanceResponse */
+        academicos__curriculum__cover_routes__AttendanceResponse: {
+            /** Date */
+            date: string;
+            /** Rows */
+            rows: components["schemas"]["AttendanceRow"][];
+            /**
+             * Substitutions
+             * @default []
+             */
+            substitutions: components["schemas"]["SubstitutionResponse"][];
+        };
         /** ProgressResponse */
         academicos__curriculum__syllabus_routes__ProgressResponse: {
             /** Chapterid */
@@ -19389,6 +19390,24 @@ export interface components {
             items: {
                 [key: string]: components["schemas"]["ProgressEntry"];
             };
+        };
+        /**
+         * AttendanceResponse
+         * @description Days attended in the term, from the register (ATT-1). Excused days are left out of the share.
+         */
+        academicos__operations__report_cards__AttendanceResponse: {
+            /** Absent */
+            absent: number;
+            /** Daystaken */
+            daysTaken: number;
+            /** Excused */
+            excused: number;
+            /** Late */
+            late: number;
+            /** Percent */
+            percent?: number | null;
+            /** Present */
+            present: number;
         };
         /** SchoolUsage */
         academicos__operations__usage_routes__SchoolUsage: {
@@ -27118,7 +27137,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AttendanceResponse"];
+                    "application/json": components["schemas"]["academicos__curriculum__cover_routes__AttendanceResponse"];
                 };
             };
             /** @description Validation Error */
@@ -27153,7 +27172,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AttendanceResponse"];
+                    "application/json": components["schemas"]["academicos__curriculum__cover_routes__AttendanceResponse"];
                 };
             };
             /** @description Validation Error */

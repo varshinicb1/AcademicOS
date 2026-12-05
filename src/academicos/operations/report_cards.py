@@ -52,8 +52,8 @@ EXAM_TYPE_LABELS = {
     "class_test": "Class test", "weekly_test": "Weekly test", "board": "Board", "custom": "Test",
 }
 EXAM_TYPE_ORDER = ["unit_test", "weekly_test", "class_test", "periodic", "half_yearly", "annual", "board", "custom"]
-NOT_RECORDED = ("Marks entered in AcademicOS for papers set this term, and the class teacher's remark. "
-                "Co-scholastic areas and attendance are not recorded here.")
+NOT_RECORDED = ("Marks entered in AcademicOS for papers set this term, the class teacher's remark and the "
+                "attendance the school took. Co-scholastic areas are not recorded here.")
 REMARK_MAX = 600
 
 
@@ -237,6 +237,16 @@ class SubjectLineResponse(Camel):
     band: Optional[str] = None
 
 
+class AttendanceResponse(Camel):
+    """Days attended in the term, from the register (ATT-1). Excused days are left out of the share."""
+    days_taken: int
+    present: int
+    late: int
+    absent: int
+    excused: int
+    percent: Optional[float] = None
+
+
 class ReportCardResponse(Camel):
     student_id: str
     student_name: str
@@ -252,7 +262,21 @@ class ReportCardResponse(Camel):
     # The class teacher's saved remark for the term; none until one is saved
     # (a draft is never shown on the card).
     remark: Optional[str] = None
+    # None when the school took no register for this student in the term: a card never shows 0 days.
+    attendance: Optional[AttendanceResponse] = None
     note: str = NOT_RECORDED
+
+
+def _attendance(ctx: "_Context") -> Optional[AttendanceResponse]:
+    from .attendance import summarise
+    rows = _store().attendance_of_student(ctx.student.school_id, ctx.student.id,
+                                          start=ctx.term.start_date, end=ctx.term.end_date)
+    if not rows:
+        return None
+    a = summarise(rows)
+    c = a["counts"]
+    return AttendanceResponse(days_taken=a["days_taken"], present=c["present"], late=c["late"], absent=c["absent"],
+                              excused=c["excused"], percent=a["percent"])
 
 
 def _response(ctx: _Context, lines: list[SubjectLine]) -> ReportCardResponse:
@@ -271,7 +295,8 @@ def _response(ctx: _Context, lines: list[SubjectLine]) -> ReportCardResponse:
                                       incomplete=p.incomplete)
                     for p in l.papers]) for l in lines],
         obtained=obtained, maximum=maximum, percent=pct, band=_band(pct),
-        remark=(_store().remark_for(ctx.term.id, ctx.student.id) or {}).get("remark"))
+        remark=(_store().remark_for(ctx.term.id, ctx.student.id) or {}).get("remark"),
+        attendance=_attendance(ctx))
 
 
 @router.get("/students/{student_id}", response_model=ReportCardResponse)
@@ -360,6 +385,13 @@ def render_pdf(cards: list[ReportCardResponse], school_id: str) -> bytes:
                                    ("VALIGN", (0, 0), (-1, -1), "TOP")]))
         story.append(table if c.subjects else Paragraph("No marks have been entered for this term yet.", cell))
         story.append(Spacer(1, 8))
+        if c.attendance is not None:
+            a = c.attendance
+            story.append(Paragraph(pdf_export.escape(
+                f"Attendance: present {a.present + a.late} of {a.days_taken - a.excused} school days"
+                f"{f' ({_fmt(a.percent)}%)' if a.percent is not None else ''}"
+                f"{f', {a.excused} excused' if a.excused else ''}."), cell))
+            story.append(Spacer(1, 8))
         if c.remark:
             story.append(Paragraph("<b>Class teacher's remark</b>", cell))
             story.append(Paragraph(pdf_export.escape(c.remark), cell))

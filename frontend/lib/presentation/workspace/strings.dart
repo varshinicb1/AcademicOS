@@ -991,6 +991,8 @@ const _hi = <String, String>{
   'No marks have been entered for this term yet.': 'इस सत्र के अंक अभी दर्ज नहीं किए गए हैं।',
   'incomplete': 'अधूरा',
   'Overall': 'कुल मिलाकर',
+  'Attendance: present {attended} of {counted} school days{pct}':
+      'उपस्थिति: {counted} विद्यालय दिवसों में से {attended} दिन उपस्थित{pct}',
   'Downloaded.': 'डाउनलोड हो गया।',
   'No terms yet': 'अभी कोई सत्र नहीं',
   'Declare the school\'s terms on Calendar & Setup: a report card is for a term.':
