@@ -5,6 +5,7 @@ import '../../core/session/current_session.dart';
 import '../../data/datasources/api/api_error.dart';
 import '../shared/readable.dart';
 import '../shared/widgets/common_widgets.dart';
+import 'hall_ticket_download.dart';
 import 'ops_api.dart';
 import 'practice_page.dart';
 import 'photos_ui.dart';
@@ -463,6 +464,16 @@ class MyExamsPage extends StatelessWidget {
           return ListView(padding: const EdgeInsets.all(16), children: [
             for (final e in exams) ...[
               SectionHeader(title: e['name'], subtitle: trf('{start} to {end}', {'start': e['startDate'], 'end': e['endDate']})),
+              if (CurrentSession.role == 'student' && (e['papers'] as List).isNotEmpty)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: OutlinedButton.icon(
+                    key: ValueKey('hall-ticket-${e['id']}'),
+                    onPressed: () => downloadHallTickets(context, '/my-exams/${e['id']}/hall-ticket/pdf'),
+                    icon: const Icon(Icons.badge_outlined),
+                    label: Text(tr('Hall ticket (PDF)')),
+                  ),
+                ),
               for (final p in (e['papers'] as List).cast<Map>().where((_) => (e['duties'] as List).isEmpty))
                 ListTile(leading: const Icon(Icons.description_outlined), title: Text(p['subjectName']),
                     subtitle: Text('${p['date']} · ${p['startTime']}-${p['endTime']}'),

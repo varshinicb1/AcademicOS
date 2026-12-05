@@ -42777,6 +42777,65 @@
         "summary": "Set Datesheet"
       }
     },
+    "/api/v1/exams/{exam_id}/hall-tickets/pdf": {
+      "get": {
+        "description": "One hall ticket per active student of the exam's classes (or of one class), as a single PDF. Only a\npublished exam has tickets: the datesheet is final.",
+        "operationId": "hall_tickets_pdf_api_v1_exams__exam_id__hall_tickets_pdf_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "exam_id",
+            "required": true,
+            "schema": {
+              "title": "Exam Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sectionId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sectionid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Hall Tickets Pdf"
+      }
+    },
     "/api/v1/exams/{exam_id}/invigilation": {
       "put": {
         "operationId": "set_invigilation_api_v1_exams__exam_id__invigilation_put",
@@ -45655,6 +45714,49 @@
           }
         ],
         "summary": "My Exams"
+      }
+    },
+    "/api/v1/my-exams/{exam_id}/hall-ticket/pdf": {
+      "get": {
+        "description": "A student's own hall ticket for a published exam of their class.",
+        "operationId": "my_hall_ticket_pdf_api_v1_my_exams__exam_id__hall_ticket_pdf_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "exam_id",
+            "required": true,
+            "schema": {
+              "title": "Exam Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Hall Ticket Pdf"
       }
     },
     "/api/v1/my-fees": {

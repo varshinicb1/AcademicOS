@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/session/current_session.dart';
 import '../../data/datasources/api/api_error.dart';
 import '../shared/widgets/common_widgets.dart';
+import 'hall_ticket_download.dart';
 import 'ops_api.dart';
 import 'teacher_homework.dart' show TeachingContext;
 import 'strings.dart';
@@ -330,6 +331,13 @@ class _ExamDetailPageState extends State<ExamDetailPage> {
     return Scaffold(
       appBar: AppBar(title: Text(e['name']), actions: [
         if (e['status'] != 'published') TextButton(onPressed: papers.isEmpty ? null : _publish, child: Text(tr('Publish'))),
+        if (e['status'] == 'published')
+          IconButton(
+            key: const ValueKey('hall-tickets'),
+            tooltip: tr('Hall tickets (PDF)'),
+            onPressed: () => downloadHallTickets(context, '/exams/${widget.examId}/hall-tickets/pdf'),
+            icon: const Icon(Icons.badge_outlined),
+          ),
       ]),
       body: ListView(padding: const EdgeInsets.all(16), children: [
         SectionHeader(title: tr('Datesheet'),

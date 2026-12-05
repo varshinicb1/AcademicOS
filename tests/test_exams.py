@@ -179,3 +179,47 @@ def test_who_may(w):
     assert w.c.post("/api/v1/exams", json={"name": "x", "startDate": "2026-06-01", "endDate": "2026-06-02",
                                            "grades": [4]}, headers=w.p).status_code == 422
     assert w.c.post(f"/api/v1/exams/{eid}/publish", headers=w.p).status_code == 409      # no datesheet yet
+
+
+def _published(w):
+    eid = _exam(w)
+    _sheet(w, eid, [(10, "Science", "2026-06-01"), (10, "Maths", "2026-06-03"), (9, "Maths", "2026-06-02")])
+    w.c.post(f"/api/v1/exams/{eid}/invigilation/auto", headers=w.p)
+    assert w.c.post(f"/api/v1/exams/{eid}/publish", headers=w.p).status_code == 200
+    return eid
+
+
+def _pdf_text(content, tmp_path):
+    import fitz
+    path = tmp_path / "t.pdf"
+    path.write_bytes(content)
+    return [p.get_text() for p in fitz.open(path)]
+
+
+def test_hall_tickets_carry_each_students_datesheet_one_page_each(w, tmp_path):
+    """EX-9: a published exam prints a ticket per student of the sitting classes, with their own papers."""
+    eid = _published(w)
+    r = w.c.get(f"/api/v1/exams/{eid}/hall-tickets/pdf", headers=w.p)
+    assert r.status_code == 200 and r.headers["content-type"] == "application/pdf", r.text
+    assert r.headers["cache-control"] == "no-store"
+    pages = _pdf_text(r.content, tmp_path)
+    assert len(pages) >= 1 and all("HALL TICKET: Unit test 1" in p for p in pages)
+    ten = [p for p in pages if "Class 10" in p or "10-" in p]
+    assert ten and all("Science" in p and "Maths" in p for p in ten), "class 10 sits Science and Maths"
+    mine = w.c.get(f"/api/v1/my-exams/{eid}/hall-ticket/pdf", headers=w.stu)
+    assert mine.status_code == 200
+    assert len(_pdf_text(mine.content, tmp_path)) == 1, "a student's own ticket is one page"
+
+
+def test_hall_tickets_need_a_published_exam_and_the_right_person(w):
+    eid = _exam(w)
+    _sheet(w, eid, [(10, "Science", "2026-06-01")])
+    assert w.c.get(f"/api/v1/exams/{eid}/hall-tickets/pdf", headers=w.p).status_code == 409, "not published"
+    assert w.c.get(f"/api/v1/my-exams/{eid}/hall-ticket/pdf", headers=w.stu).status_code == 409
+    w.c.post(f"/api/v1/exams/{eid}/invigilation/auto", headers=w.p)
+    w.c.post(f"/api/v1/exams/{eid}/publish", headers=w.p)
+    assert w.c.get(f"/api/v1/exams/{eid}/hall-tickets/pdf", headers=w.stu).status_code == 403, "a student"
+    assert w.c.get(f"/api/v1/my-exams/{eid}/hall-ticket/pdf", headers=w.p).status_code == 403, "not the office's route"
+    assert w.c.get(f"/api/v1/exams/{eid}/hall-tickets/pdf", params={"sectionId": "sec_nobody"},
+                   headers=w.p).status_code == 404
+    assert w.c.get(f"/api/v1/exams/{eid}/hall-tickets/pdf", headers=w.p2).status_code in (403, 404), "another school"

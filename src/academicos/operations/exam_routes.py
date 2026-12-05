@@ -7,7 +7,8 @@ import hashlib
 from datetime import date
 from typing import Any, Optional
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi.responses import Response
 from pydantic import ConfigDict, Field
 from pydantic.alias_generators import to_camel
 
@@ -389,3 +390,78 @@ def my_exams(current: User = Depends(get_current_user)) -> MyExams:
             if mine or current.role == "principal":
                 out.append(full.model_copy(update={"duties": mine if current.role == "teacher" else full.duties}))
     return MyExams(exams=out)
+
+
+# ---------------------------------------------------------------- hall tickets (EX-9)
+
+def _tickets(e: dict, student_ids: list[str]) -> list:
+    from .hall_tickets import Ticket
+    cs, users, ops = cr._require(), cr._require_users(), store()
+    papers_by_grade: dict[int, list[dict]] = {}
+    for p in ops.exam_papers(e["id"]):
+        papers_by_grade.setdefault(p["grade"], []).append(p)
+    out = []
+    for sid in student_ids:
+        u = users.get(sid)
+        en = cs.enrollment_for_student(sid)
+        section = cs.get_section(en.section_id) if en and en.section_id else None
+        grade = cs.get_grade(section.grade_id).number if section else None
+        if u is None or u.school_id != e["school_id"] or section is None or grade not in e["grades"]:
+            continue
+        prof = ops.student_profile(e["school_id"], sid) or {}
+        if prof.get("status", "active") != "active":
+            continue
+        out.append(Ticket(student_name=u.name, class_name=cs._section_label(section),
+                          admission_no=prof.get("admission_no", ""),
+                          papers=sorted(papers_by_grade.get(grade, []), key=lambda p: (p["date"], p["start_time"]))))
+    out.sort(key=lambda t: (t.class_name, t.student_name.lower()))
+    return out
+
+
+def _ticket_pdf(e: dict, tickets: list) -> Response:
+    from ..curriculum.school_profile import local_logo
+    from .hall_tickets import render
+    profile = cr._require().get_school_profile(e["school_id"])
+    logo = local_logo(cr._cfg.data_root, profile) if profile is not None else None
+    data = render(exam_name=e["name"], tickets=tickets, school_name=getattr(profile, "name", "") or "",
+                  address=getattr(profile, "address", "") or "", logo_path=logo)
+    return Response(content=data, media_type="application/pdf",
+                    headers={"Content-Disposition": 'attachment; filename="hall-tickets.pdf"', "Cache-Control": "no-store"})
+
+
+@router.get("/exams/{exam_id}/hall-tickets/pdf")
+def hall_tickets_pdf(exam_id: str, section_id: Optional[str] = Query(default=None, alias="sectionId"),
+                     principal: User = Depends(require_admin("exams"))) -> Response:
+    """One hall ticket per active student of the exam's classes (or of one class), as a single PDF. Only a
+    published exam has tickets: the datesheet is final."""
+    e = _exam(exam_id, principal)
+    if e["status"] != "published":
+        raise HTTPException(409, "publish the exam first: a hall ticket carries the final datesheet")
+    cs = cr._require()
+    if section_id:
+        section = cr._require_school_owns_section(section_id, principal)
+        grade = cs.get_grade(section.grade_id)
+        if grade is None or grade.number not in e["grades"]:
+            raise HTTPException(422, "this class is not sitting this exam")
+        ids = [en.student_id for en in cs.enrollments_for_section(section_id)]
+    else:
+        ids = [sid for g in e["grades"] for sid in _students_of_grade(e, g)]
+    tickets = _tickets(e, ids)
+    if not tickets:
+        raise HTTPException(409, "no active students are enrolled in the classes sitting this exam")
+    _audit("hall_tickets_printed", principal, {"examId": e["id"], "sectionId": section_id or "", "count": len(tickets)})
+    return _ticket_pdf(e, tickets)
+
+
+@router.get("/my-exams/{exam_id}/hall-ticket/pdf")
+def my_hall_ticket_pdf(exam_id: str, current: User = Depends(get_current_user)) -> Response:
+    """A student's own hall ticket for a published exam of their class."""
+    if current.role != "student":
+        raise HTTPException(403, "a hall ticket is a student's own; the office prints a class's from Exams")
+    e = _exam(exam_id, current)
+    if e["status"] != "published":
+        raise HTTPException(409, "the datesheet is not published yet")
+    tickets = _tickets(e, [current.id])
+    if not tickets:
+        raise HTTPException(404, "this exam is not for your class")
+    return _ticket_pdf(e, tickets)
