@@ -20,7 +20,10 @@ def _on(doc: dict) -> dict:
 
 def test_prs_into_master_run_the_backend_and_flutter_suites() -> None:
     ci = _load("ci.yml")
-    assert "master" in _on(ci)["pull_request"]["branches"]
+    # No branch filter: a PR based on a non-master branch used to get no run at all (2026-12-05).
+    assert "branches" not in (_on(ci)["pull_request"] or {})
+    for name, job in ci["jobs"].items():
+        assert job.get("timeout-minutes"), f"{name} has no timeout; a hung job holds the runner for 6 hours"
     assert {"backend-tests", "flutter-tests", "secret-scan", "dependency-audit"} <= set(ci["jobs"])
 
 
