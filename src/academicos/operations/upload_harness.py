@@ -170,7 +170,7 @@ def check_safe(data: bytes, detected: Detected) -> SafetyReport:
 def _check_zip(data: bytes) -> None:
     try:
         z = zipfile.ZipFile(io.BytesIO(data))
-    except zipfile.BadZipFile:
+    except (zipfile.BadZipFile, NotImplementedError, ValueError, OSError):
         raise UploadRefused("this is not a complete Excel .xlsx file; save it again from Excel", "bad_zip") from None
     with z:
         infos = z.infolist()
