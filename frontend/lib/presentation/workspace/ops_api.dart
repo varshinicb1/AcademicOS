@@ -24,6 +24,16 @@ class Ops {
   /// the server could not be reached; null when the last read was live.
   static final ValueNotifier<DateTime?> offlineSince = ValueNotifier(null);
 
+  /// Who the banner's "offline" belongs to, and the order of reads and live answers. A banner
+  /// raised for one user must not greet the next person to sign in on the phone, and a slow
+  /// read that fails after a newer read has already been answered live must not raise it again.
+  static String _offlineWho = '';
+  static int _tick = 0;
+  static int _liveTick = 0;
+
+  /// [offlineSince] for the user signed in now; null for anyone else.
+  static DateTime? get offlineNow => offlineSince.value != null && _offlineWho == _who ? offlineSince.value : null;
+
   /// A read. Its answer is saved on the device, per signed-in user; when the
   /// server cannot be reached at all, the saved answer is returned instead
   /// (TA-8, SA-8: a phone without signal still shows today's timetable,
@@ -44,9 +54,11 @@ class Ops {
   static final Map<String, Future<dynamic>> _reading = {};
 
   static Future<dynamic> _fetchAndSave(String path, Map<String, dynamic>? query, String key) async {
+    final started = ++_tick;
     try {
       final data = await _call(() => _dio.get(path, queryParameters: query));
       _save(key, data);
+      _liveTick = ++_tick;
       offlineSince.value = null;
       if (pending.value > 0) syncNow();       // the connection is back: send what waited
       return data;
@@ -54,6 +66,8 @@ class Ops {
       if (e.status != null) rethrow;          // the server answered: a real refusal, not "offline"
       final saved = _load(key);
       if (saved == null) rethrow;
+      if (_liveTick > started) return saved['data'];   // a newer read was answered live: the server is reachable
+      _offlineWho = _who;
       offlineSince.value = DateTime.tryParse(saved['at'] as String? ?? '');
       return saved['data'];
     }
@@ -341,7 +355,7 @@ class _OfflineBannerState extends State<OfflineBanner> {
     return ListenableBuilder(
       listenable: Listenable.merge([Ops.offlineSince, Ops.pending, Ops.refused, Ops.syncProblem]),
       builder: (context, _) {
-        final at = Ops.offlineSince.value;
+        final at = Ops.offlineNow;
         final waiting = Ops.pending.value;
         final refused = Ops.refused.value;
         final hhmm = at == null
