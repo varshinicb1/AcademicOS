@@ -27,6 +27,11 @@ class _ClassProgressPageState extends State<ClassProgressPage> {
   @override
   void initState() {
     super.initState();
+    _start();
+  }
+
+  void _start() {
+    setState(() => _error = null);
     TeachingContext.load().then((c) {
       if (!mounted) return;
       setState(() => _ctx = c);
@@ -75,8 +80,12 @@ class _ClassProgressPageState extends State<ClassProgressPage> {
             for (final sid in mine)
               ChoiceChip(label: Text(ctx.sectionLabels[sid] ?? sid), selected: _section == sid, onSelected: (_) => _load(sid)),
           ]),
-        if (_error != null) Padding(padding: const EdgeInsets.only(top: 12),
-            child: Text(_error!, style: TextStyle(color: theme.colorScheme.error))),
+        // The shared failure view says what happened and offers Retry; a bare red line left nothing to press.
+        if (_error != null)
+          SizedBox(
+              height: 320,
+              child: ErrorDisplay(
+                  message: _error!, onRetry: () => _section != null ? _load(_section!) : _start())),
         if (_section != null && d == null && _error == null) const SizedBox(height: 120, child: LoadingIndicator()),
         if (d != null) ...[
           const SizedBox(height: 12),
