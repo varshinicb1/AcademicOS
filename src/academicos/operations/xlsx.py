@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import io
 import zipfile
+import zlib
 from typing import Any, Iterable, Sequence
 from xml.sax.saxutils import escape
 
@@ -164,6 +165,19 @@ def _date_styles(z: zipfile.ZipFile, read) -> set[int]:
 
 
 def read_rows(data: bytes) -> list[list[str]]:
+    """The first sheet of an .xlsx as rows of text (see `_read_rows`). Any damage inside the zip
+    (a bad CRC, a cut-off member, a bad offset) is an XlsxError, never a 500."""
+    try:
+        return _read_rows(data)
+    except XlsxError:
+        raise
+    except (zipfile.BadZipFile, zlib.error, EOFError, OSError, ValueError, KeyError, NotImplementedError,
+            RuntimeError):
+        raise XlsxError("this Excel file is damaged and could not be read; open it in Excel, save it "
+                        "again as .xlsx or CSV, and upload that") from None
+
+
+def _read_rows(data: bytes) -> list[list[str]]:
     """The first sheet of an .xlsx as rows of text: numbers without a
     trailing ".0", dates as YYYY-MM-DD, blanks as "". Formulas give their
     saved value. Raises XlsxError for anything else."""
