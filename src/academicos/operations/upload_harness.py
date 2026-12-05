@@ -294,6 +294,19 @@ def _clamav(data: bytes, report: SafetyReport) -> None:
     report.scanned = "clamav"
 
 
+def scan_http(data: bytes) -> SafetyReport:
+    """The virus scan for an upload route that has its own type checks (photos, scans, logo, leave
+    documents, question-bank ingest). A refused file is a 422, a scanner that is missing or down in
+    production a 503, both with a message that says what to do next."""
+    from fastapi import HTTPException
+    report = SafetyReport()
+    try:
+        _clamav(data, report)
+    except UploadRefused as e:
+        raise HTTPException(422 if e.code == "virus" else 503, str(e)) from None
+    return report
+
+
 # ------------------------------------------------------------------ tables
 
 _NULLS = {"null", "nan", "n/a", "na", "none", "-", "--", "nil", "#n/a"}

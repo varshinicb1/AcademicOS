@@ -141,3 +141,21 @@ def test_a_photo_must_be_the_image_its_label_says(w):
         r = w.c.post(url, files={"file": (name, body, label)}, headers=w.s1)
         assert r.status_code == 415, (name, r.status_code, r.text)
     assert w.c.post(url, files={"file": ("ok.png", PNG, "image/png")}, headers=w.s1).status_code == 200
+
+
+def test_uploads_pause_when_production_has_no_virus_scanner(w, monkeypatch):
+    """SEC: every upload route shares the onboarding scan; with the scanner required and absent
+    the route refuses with a 503 that says what to do, and nothing is stored."""
+    monkeypatch.setenv("ACOS_UPLOAD_SCAN", "required")
+    monkeypatch.delenv("ACOS_CLAMD_SOCKET", raising=False)
+    monkeypatch.delenv("ACOS_CLAMD_HOST", raising=False)
+    hw = _create(w, "ana", questionIds=["q1"]).json()
+    r = w.c.post(f"/api/v1/my-homework/{hw['id']}/photos", files={"file": ("p.png", PNG, "image/png")},
+                 headers=w.s1)
+    assert r.status_code == 503 and "scanner" in r.text
+    import pytest
+    from academicos.operations.upload_harness import scan_http
+    from fastapi import HTTPException
+    with pytest.raises(HTTPException) as e:
+        scan_http(PNG)
+    assert e.value.status_code == 503

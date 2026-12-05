@@ -153,6 +153,9 @@ async def ingest_school_document(
     if len(data) > MAX_INGEST_BYTES:
         raise HTTPException(413, f"a document can be at most {MAX_INGEST_BYTES // (1024 * 1024)} MB")
 
+    from ..operations.upload_harness import scan_http
+    scan_http(data)
+
     macros_stripped = False
     if ext in _OOXML_EXTENSIONS:
         data, macros_stripped = strip_macros(data)
