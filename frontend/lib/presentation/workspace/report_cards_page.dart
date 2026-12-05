@@ -93,6 +93,14 @@ class _StudentReportCardPageState extends State<StudentReportCardPage> {
               Text(_attendanceLine(Map<String, dynamic>.from(c['attendance'] as Map)),
                   key: const ValueKey('card-attendance'), style: theme.textTheme.bodyMedium),
             ],
+            if (c['coscholastic'] is Map && (c['coscholastic'] as Map).isNotEmpty) ...[
+              const Gap(8),
+              AppCard(key: const ValueKey('card-coscholastic'), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(tr('Co-scholastic areas'), style: theme.textTheme.titleSmall),
+                const Gap(4),
+                for (final e in (c['coscholastic'] as Map).entries) Text('${tr(e.key as String)}: ${e.value}'),
+              ])),
+            ],
             if ((c['remark'] as String? ?? '').isNotEmpty) ...[
               const Gap(12),
               AppCard(key: const ValueKey('card-remark'), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -226,6 +234,17 @@ class _ReportCardsPageState extends State<ReportCardsPage> {
               style: phoneTapTarget(context),
               icon: const Icon(Icons.edit_note_outlined),
               label: Text(tr('Write the remarks')),
+            ),
+            const Gap(8),
+            OutlinedButton.icon(
+              key: const ValueKey('rc-coscholastic'),
+              onPressed: _termId == null || _sectionId == null
+                  ? null
+                  : () => Navigator.of(context).push(MaterialPageRoute<void>(
+                      builder: (_) => ReportCoscholasticPage(sectionId: _sectionId!, termId: _termId!))),
+              style: phoneTapTarget(context),
+              icon: const Icon(Icons.palette_outlined),
+              label: Text(tr('Grade the co-scholastic areas')),
             ),
           ]);
         },
@@ -376,6 +395,136 @@ class _ReportRemarksPageState extends State<ReportRemarksPage> {
               onPressed: _saving ? null : _save,
               icon: const Icon(Icons.save_outlined),
               label: Text(tr('Save remarks')),
+            ),
+    );
+  }
+}
+
+/// Co-scholastic grades A-E for each student of a section (EX-8): work education, art education, health and
+/// physical education, discipline. Only the grades the teacher changes are sent; "Not graded" removes one.
+class ReportCoscholasticPage extends StatefulWidget {
+  final String sectionId;
+  final String termId;
+  const ReportCoscholasticPage({super.key, required this.sectionId, required this.termId});
+
+  @override
+  State<ReportCoscholasticPage> createState() => _ReportCoscholasticPageState();
+}
+
+class _ReportCoscholasticPageState extends State<ReportCoscholasticPage> {
+  Map<String, dynamic>? _data;
+  String? _error, _saveError;
+  bool _saving = false;
+  // studentId -> area -> grade ('' = not graded), what the screen shows now.
+  final Map<String, Map<String, String>> _grades = {};
+
+  String get _path => '/report-cards/sections/${widget.sectionId}/coscholastic';
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  void _take(Map<String, dynamic> d) {
+    _data = d;
+    _grades.clear();
+    for (final r in (d['rows'] as List).cast<Map>()) {
+      _grades[r['studentId'] as String] = {
+        for (final a in (d['areas'] as List).cast<String>()) a: ((r['grades'] as Map)[a] as String?) ?? '',
+      };
+    }
+  }
+
+  Future<void> _load() async {
+    setState(() => _error = null);
+    try {
+      final d = Map<String, dynamic>.from(await Ops.get(_path, query: {'termId': widget.termId}) as Map);
+      if (mounted) setState(() => _take(d));
+    } catch (e) {
+      if (mounted) setState(() => _error = serverErrorMessage(e));
+    }
+  }
+
+  Future<void> _save() async {
+    final rows = (_data!['rows'] as List).cast<Map>();
+    final changed = <Map<String, Object>>[];
+    for (final r in rows) {
+      final id = r['studentId'] as String;
+      final saved = (r['grades'] as Map);
+      final diff = <String, String>{
+        for (final e in _grades[id]!.entries)
+          if (e.value != ((saved[e.key] as String?) ?? '')) e.key: e.value,
+      };
+      if (diff.isNotEmpty) changed.add({'studentId': id, 'grades': diff});
+    }
+    if (changed.isEmpty) return;
+    setState(() {
+      _saving = true;
+      _saveError = null;
+    });
+    try {
+      final d = Map<String, dynamic>.from(await Ops.put(_path, body: {'entries': changed},
+          query: {'termId': widget.termId}) as Map);
+      if (!mounted) return;
+      setState(() => _take(d));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Grades saved'))));
+    } catch (e) {
+      if (mounted) setState(() => _saveError = serverErrorMessage(e));
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final d = _data;
+    return Scaffold(
+      appBar: AppBar(title: Text(d == null ? tr('Co-scholastic grades') : '${tr('Co-scholastic grades')}: ${d['section']}, ${d['termName']}')),
+      body: _error != null
+          ? ErrorDisplay(message: _error!, onRetry: _load)
+          : d == null
+              ? const LoadingIndicator()
+              : ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 96), children: [
+                  Text(tr('Grade the areas that are not examined, A to E. Only saved grades are printed on the cards.'),
+                      style: theme.textTheme.bodySmall),
+                  if (_saveError != null) ...[
+                    const Gap(8),
+                    Text(_saveError!, style: TextStyle(color: theme.colorScheme.error)),
+                  ],
+                  const Gap(12),
+                  for (final r in (d['rows'] as List).cast<Map>())
+                    AppCard(
+                      margin: const EdgeInsets.only(bottom: 10),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(r['studentName'] as String, style: theme.textTheme.titleSmall),
+                        const Gap(6),
+                        for (final area in (d['areas'] as List).cast<String>())
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: DropdownButtonFormField<String>(
+                              key: ValueKey('cosch-${r['studentId']}-$area'),
+                              initialValue: _grades[r['studentId']]![area],
+                              decoration: InputDecoration(labelText: tr(area), border: const OutlineInputBorder()),
+                              items: [
+                                DropdownMenuItem(value: '', child: Text(tr('Not graded'))),
+                                for (final g in (d['gradeScale'] as List).cast<String>())
+                                  DropdownMenuItem(value: g, child: Text(g)),
+                              ],
+                              onChanged: (v) => setState(() => _grades[r['studentId']]![area] = v ?? ''),
+                            ),
+                          ),
+                      ]),
+                    ),
+                ]),
+      floatingActionButton: d == null
+          ? null
+          : FloatingActionButton.extended(
+              key: const ValueKey('cosch-save'),
+              onPressed: _saving ? null : _save,
+              icon: const Icon(Icons.save_outlined),
+              label: Text(tr('Save grades')),
             ),
     );
   }

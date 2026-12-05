@@ -991,6 +991,18 @@ const _hi = <String, String>{
   'No marks have been entered for this term yet.': 'इस सत्र के अंक अभी दर्ज नहीं किए गए हैं।',
   'incomplete': 'अधूरा',
   'Overall': 'कुल मिलाकर',
+  'Co-scholastic areas': 'सह-शैक्षिक क्षेत्र',
+  'Co-scholastic grades': 'सह-शैक्षिक ग्रेड',
+  'Grade the co-scholastic areas': 'सह-शैक्षिक क्षेत्रों को ग्रेड दें',
+  'Grade the areas that are not examined, A to E. Only saved grades are printed on the cards.':
+      'जिन क्षेत्रों की परीक्षा नहीं होती, उन्हें A से E तक ग्रेड दें। केवल सहेजे गए ग्रेड कार्ड पर छपते हैं।',
+  'Not graded': 'ग्रेड नहीं दिया',
+  'Save grades': 'ग्रेड सहेजें',
+  'Grades saved': 'ग्रेड सहेजे गए',
+  'Work education': 'कार्य शिक्षा',
+  'Art education': 'कला शिक्षा',
+  'Health and physical education': 'स्वास्थ्य और शारीरिक शिक्षा',
+  'Discipline': 'अनुशासन',
   'Attendance: present {attended} of {counted} school days{pct}':
       'उपस्थिति: {counted} विद्यालय दिवसों में से {attended} दिन उपस्थित{pct}',
   'Downloaded.': 'डाउनलोड हो गया।',

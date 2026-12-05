@@ -7584,6 +7584,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/report-cards/sections/{section_id}/coscholastic": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Section Coscholastic
+         * @description Each student's co-scholastic grades for the term, for whoever may print the section's cards.
+         */
+        get: operations["section_coscholastic_api_v1_report_cards_sections__section_id__coscholastic_get"];
+        /**
+         * Save Section Coscholastic
+         * @description Save grades for students of the section. The whole batch is refused for a student outside the section,
+         *     an unknown area or grade, or a student with no parental consent on record; it is audited.
+         */
+        put: operations["save_section_coscholastic_api_v1_report_cards_sections__section_id__coscholastic_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/report-cards/sections/{section_id}/pdf": {
         parameters: {
             query?: never;
@@ -10804,6 +10829,46 @@ export interface components {
             created: number;
             /** Skipped */
             skipped: number;
+        };
+        /** CoscholasticEntry */
+        CoscholasticEntry: {
+            /** Grades */
+            grades: {
+                [key: string]: string;
+            };
+            /** Studentid */
+            studentId: string;
+        };
+        /** CoscholasticRequest */
+        CoscholasticRequest: {
+            /** Entries */
+            entries: components["schemas"]["CoscholasticEntry"][];
+        };
+        /** CoscholasticResponse */
+        CoscholasticResponse: {
+            /** Areas */
+            areas: string[];
+            /** Gradescale */
+            gradeScale: string[];
+            /** Rows */
+            rows: components["schemas"]["CoscholasticRow"][];
+            /** Section */
+            section: string;
+            /** Termid */
+            termId: string;
+            /** Termname */
+            termName: string;
+        };
+        /** CoscholasticRow */
+        CoscholasticRow: {
+            /** Grades */
+            grades: {
+                [key: string]: string;
+            };
+            /** Studentid */
+            studentId: string;
+            /** Studentname */
+            studentName: string;
         };
         /** Cover */
         Cover: {
@@ -15665,11 +15730,15 @@ export interface components {
             attendance?: components["schemas"]["academicos__operations__report_cards__AttendanceResponse"] | null;
             /** Band */
             band?: string | null;
+            /** Coscholastic */
+            coscholastic?: {
+                [key: string]: string;
+            };
             /** Maximum */
             maximum: number;
             /**
              * Note
-             * @default Marks entered in AcademicOS for papers set this term, the class teacher's remark and the attendance the school took. Co-scholastic areas are not recorded here.
+             * @default Marks entered in AcademicOS for papers set this term, the class teacher's remark, the attendance the school took and the co-scholastic grades given. Anything else on a school's own card is not recorded here.
              */
             note: string;
             /** Obtained */
@@ -32571,6 +32640,76 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    section_coscholastic_api_v1_report_cards_sections__section_id__coscholastic_get: {
+        parameters: {
+            query?: {
+                termId?: string | null;
+            };
+            header?: never;
+            path: {
+                section_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoscholasticResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_section_coscholastic_api_v1_report_cards_sections__section_id__coscholastic_put: {
+        parameters: {
+            query?: {
+                termId?: string | null;
+            };
+            header?: never;
+            path: {
+                section_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CoscholasticRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoscholasticResponse"];
                 };
             };
             /** @description Validation Error */
