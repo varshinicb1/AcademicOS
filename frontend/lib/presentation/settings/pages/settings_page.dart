@@ -307,7 +307,9 @@ class _SettingsPageState extends State<SettingsPage> {
       leading: Icon(icon, color: Theme.of(context).colorScheme.primary),
       title: Text(title),
       subtitle: SegmentedButton<String>(
-        segments: options.map((o) => ButtonSegment(value: o, label: Text(o))).toList(),
+        segments: options
+            .map((o) => ButtonSegment(value: o, label: Text(tr(o.isEmpty ? o : o[0].toUpperCase() + o.substring(1)))))
+            .toList(),
         selected: {value},
         onSelectionChanged: (s) => onChanged(s.first),
         showSelectedIcon: false,
