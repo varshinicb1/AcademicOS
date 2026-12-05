@@ -2,6 +2,7 @@
 // saved per signed-in user and served when the server cannot be reached; a
 // real refusal from the server is never covered up; another user on the
 // same phone never sees the first user's copy.
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -16,11 +17,19 @@ import 'package:hive_flutter/hive_flutter.dart';
 /// no network, and a path mapped to a status code answers with that code.
 class _FakeAdapter implements HttpClientAdapter {
   bool offline = false;
+
+  /// A path held here fails (as offline) only once its completer is completed.
+  final Map<String, Completer<void>> holdThenFail = {};
   final Map<String, Object> answers = {};
   final List<String> sent = [];
 
   @override
   Future<ResponseBody> fetch(RequestOptions o, Stream<List<int>>? body, Future<void>? cancel) async {
+    final hold = holdThenFail[o.path];
+    if (hold != null) {
+      await hold.future;
+      throw DioException.connectionError(requestOptions: o, reason: 'slow then lost');
+    }
     if (offline) {
       throw DioException.connectionError(requestOptions: o, reason: 'no network');
     }
@@ -173,5 +182,27 @@ void main() {
     adapter.offline = false;
     await Ops.flush();
     expect(adapter.sent, isEmpty);
+  });
+
+  test('a slow read that fails after a live answer does not raise the offline banner', () async {
+    adapter.answers['/a'] = '[{"id":"a"}]';
+    adapter.answers['/b'] = '[{"id":"b"}]';
+    await Ops.list('/a');                         // saved on the device
+    adapter.holdThenFail['/a'] = Completer<void>();
+    final slow = Ops.list('/a');                  // starts, then hangs
+    await Ops.list('/b');                         // answered live meanwhile
+    adapter.holdThenFail['/a']!.complete();
+    expect((await slow).single['id'], 'a');       // still served from the saved copy
+    expect(Ops.offlineNow, isNull);
+  });
+
+  test('the offline banner is not shown to another user on the same phone', () async {
+    adapter.answers['/a'] = '[{"id":"a"}]';
+    await Ops.list('/a');
+    adapter.offline = true;
+    await Ops.list('/a');
+    expect(Ops.offlineNow, isNotNull);
+    LocalStore.instance.authUser = {'id': 'stu_2', 'schoolId': 'school_1', 'role': 'student'};
+    expect(Ops.offlineNow, isNull);
   });
 }
