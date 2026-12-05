@@ -194,7 +194,10 @@ void registerNetworkClients(GetIt sl, {required bool offline, HttpClientAdapter?
     DioExceptionType.receiveTimeout,
     DioExceptionType.connectionError,
   };
-  dio.interceptors.add(QueuedInterceptorsWrapper(onError: (err, handler) async {
+  // Not a QueuedInterceptorsWrapper: it handles errors one at a time, so the first failed request
+  // waited on its retry and the retry's failure waited behind it -- with the network gone every
+  // screen spun for ever.
+  dio.interceptors.add(InterceptorsWrapper(onError: (err, handler) async {
     final alreadyRetried = err.requestOptions.extra['retried'] == true;
     if (alreadyRetried || !retryableTypes.contains(err.type)) {
       return handler.next(err);
