@@ -467,6 +467,65 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admissions/enquiries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Enquiries */
+        get: operations["list_enquiries_api_v1_admissions_enquiries_get"];
+        put?: never;
+        /** Add Enquiry */
+        post: operations["add_enquiry_api_v1_admissions_enquiries_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admissions/enquiries/{enquiry_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Enquiry */
+        delete: operations["delete_enquiry_api_v1_admissions_enquiries__enquiry_id__delete"];
+        options?: never;
+        head?: never;
+        /** Change Enquiry */
+        patch: operations["change_enquiry_api_v1_admissions_enquiries__enquiry_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/admissions/enquiries/{enquiry_id}/admit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Admit
+         * @description Turn an enquiry into a student (ADM-1): the same PIN login a class upload makes (ONB-3), a place in the
+         *     chosen class, and an office record holding the admission number and the parent's mobile. The enquiry becomes
+         *     `admitted`. Refused, with nothing made, when the enquiry is already admitted, the admission number is in use,
+         *     or the class is another school's. The PIN is returned once.
+         */
+        post: operations["admit_api_v1_admissions_enquiries__enquiry_id__admit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/api-keys": {
         parameters: {
             query?: never;
@@ -8950,6 +9009,25 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /** AdmitIn */
+        AdmitIn: {
+            /** Admissionno */
+            admissionNo: string;
+            /** Sectionid */
+            sectionId: string;
+        };
+        /** AdmitOut */
+        AdmitOut: {
+            enquiry: components["schemas"]["EnquiryOut"];
+            /** Login */
+            login: string;
+            /** Name */
+            name: string;
+            /** Pin */
+            pin: string;
+            /** Studentid */
+            studentId: string;
+        };
         /**
          * AllocationRequest
          * @description coTeacherId, roomKind and doublePeriods left out keep what the cell
@@ -11388,6 +11466,95 @@ export interface components {
         EditLockRequest: {
             /** Chapterids */
             chapterIds: string[];
+        };
+        /** EnquiriesOut */
+        EnquiriesOut: {
+            /** Counts */
+            counts: {
+                [key: string]: number;
+            };
+            /** Enquiries */
+            enquiries: components["schemas"]["EnquiryOut"][];
+            /** Followupsdue */
+            followUpsDue: number;
+        };
+        /** EnquiryIn */
+        EnquiryIn: {
+            /** Childname */
+            childName: string;
+            /** Gradesought */
+            gradeSought: number;
+            /**
+             * Nextfollowup
+             * @default
+             */
+            nextFollowUp: string;
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+            /** Opid */
+            opId: string;
+            /**
+             * Parentname
+             * @default
+             */
+            parentName: string;
+            /**
+             * Parentphone
+             * @default
+             */
+            parentPhone: string;
+            /**
+             * Source
+             * @default
+             */
+            source: string;
+        };
+        /** EnquiryOut */
+        EnquiryOut: {
+            /** Childname */
+            childName: string;
+            /** Createdat */
+            createdAt: string;
+            /** Gradesought */
+            gradeSought: number;
+            /** Id */
+            id: string;
+            /** Nextfollowup */
+            nextFollowUp: string;
+            /** Note */
+            note: string;
+            /** Parentname */
+            parentName: string;
+            /** Parentphone */
+            parentPhone: string;
+            /** Source */
+            source: string;
+            /** Status */
+            status: string;
+            /** Updatedat */
+            updatedAt: string;
+        };
+        /** EnquiryPatch */
+        EnquiryPatch: {
+            /** Childname */
+            childName?: string | null;
+            /** Gradesought */
+            gradeSought?: number | null;
+            /** Nextfollowup */
+            nextFollowUp?: string | null;
+            /** Note */
+            note?: string | null;
+            /** Parentname */
+            parentName?: string | null;
+            /** Parentphone */
+            parentPhone?: string | null;
+            /** Source */
+            source?: string | null;
+            /** Status */
+            status?: ("new" | "contacted" | "visited" | "applied" | "admitted" | "declined" | "lost") | null;
         };
         /**
          * EnrollStudentRequest
@@ -20374,6 +20541,162 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PinOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_enquiries_api_v1_admissions_enquiries_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnquiriesOut"];
+                };
+            };
+        };
+    };
+    add_enquiry_api_v1_admissions_enquiries_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnquiryIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnquiryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_enquiry_api_v1_admissions_enquiries__enquiry_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                enquiry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_enquiry_api_v1_admissions_enquiries__enquiry_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                enquiry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnquiryPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnquiryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    admit_api_v1_admissions_enquiries__enquiry_id__admit_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                enquiry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdmitIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdmitOut"];
                 };
             };
             /** @description Validation Error */

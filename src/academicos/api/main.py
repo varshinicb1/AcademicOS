@@ -56,7 +56,7 @@ from ..operations import grant_routes
 from ..operations import owner_routes, privacy_routes, readiness_routes, hpc_routes, documents_routes, upi_routes
 from ..operations import attendance_report, attendance_routes, fee_routes, fees_report, guardian_routes, message_routes, payroll_routes
 from ..operations import homework_routes
-from ..operations import import_routes, holiday_sync, onboarding_routes, phone_otp, student_profile_routes, notices_routes
+from ..operations import import_routes, holiday_sync, onboarding_routes, phone_otp, student_profile_routes, notices_routes, admissions_routes
 from ..operations import learning_routes
 from ..operations import routes as operations_routes
 from ..graph.store import GraphStore
@@ -351,6 +351,7 @@ app.include_router(import_routes.router)
 app.include_router(onboarding_routes.router)
 app.include_router(student_profile_routes.router)
 app.include_router(notices_routes.router)
+app.include_router(admissions_routes.router)
 app.include_router(phone_otp.router)
 app.include_router(holiday_sync.router)
 app.include_router(exam_routes.router)
