@@ -128,3 +128,16 @@ def test_no_register_is_expected_on_a_day_the_school_is_shut(w, monkeypatch):
     monkeypatch.setattr(cr, "_school_today", lambda: date(2026, 6, 8))      # the Monday after
     open_ = w.c.get("/api/v1/dashboard/summary", headers=w.p).json()["cover"]
     assert open_["schoolDay"] is True and open_["unmarked"] == 3
+
+
+def test_a_photo_must_be_the_image_its_label_says(w):
+    """SEC: the type was taken from the client's header, so any bytes labelled image/png were stored
+    (and later sent to the marking service). The bytes decide, and the virus scan runs on them."""
+    hw = _create(w, "ana", questionIds=["q1"]).json()
+    url = f"/api/v1/my-homework/{hw['id']}/photos"
+    for name, body, label in (("a.png", b"<html><script>alert(1)</script></html>", "image/png"),
+                              ("b.jpg", PNG, "image/jpeg"),
+                              ("c.png", b"MZ\x90\x00 a program", "image/png")):
+        r = w.c.post(url, files={"file": (name, body, label)}, headers=w.s1)
+        assert r.status_code == 415, (name, r.status_code, r.text)
+    assert w.c.post(url, files={"file": ("ok.png", PNG, "image/png")}, headers=w.s1).status_code == 200
