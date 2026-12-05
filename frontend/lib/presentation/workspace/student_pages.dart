@@ -283,28 +283,42 @@ class LearningPage extends StatelessWidget {
     // The student's own progress is a navigation destination; a parent's
     // view of a child's is a page pushed over the family page.
     final destination = path == '/my-learning';
+    final narrow = MediaQuery.sizeOf(context).width < 600;
     return Scaffold(
         appBar: AppBar(
             leading: destination ? forceShellLeading(context) : null,
             automaticallyImplyLeading: !destination,
-            title: Text(title),
+            title: Text(tr(title)),
             // ATT-1: the student apps have no room for another tab, so the
             // student's attendance opens from their progress.
             actions: [
+              // On a phone two text buttons took the whole bar and the title vanished: icons with tooltips there.
               if (destination)
-                TextButton.icon(
-                  key: const ValueKey('open-tutor'),
-                  onPressed: () => context.push('/school/tutor'),
-                  icon: const Icon(Icons.psychology_alt_outlined, size: 18),
-                  label: Text(tr('Ask the tutor')),
-                ),
+                narrow
+                    ? IconButton(
+                        key: const ValueKey('open-tutor'),
+                        tooltip: tr('Ask the tutor'),
+                        onPressed: () => context.push('/school/tutor'),
+                        icon: const Icon(Icons.psychology_alt_outlined))
+                    : TextButton.icon(
+                        key: const ValueKey('open-tutor'),
+                        onPressed: () => context.push('/school/tutor'),
+                        icon: const Icon(Icons.psychology_alt_outlined, size: 18),
+                        label: Text(tr('Ask the tutor')),
+                      ),
               if (destination)
-                TextButton.icon(
-                  key: const ValueKey('open-my-attendance'),
-                  onPressed: () => context.push('/school/my-attendance'),
-                  icon: const Icon(Icons.how_to_reg_outlined, size: 18),
-                  label: Text(tr('Attendance')),
-                ),
+                narrow
+                    ? IconButton(
+                        key: const ValueKey('open-my-attendance'),
+                        tooltip: tr('Attendance'),
+                        onPressed: () => context.push('/school/my-attendance'),
+                        icon: const Icon(Icons.how_to_reg_outlined))
+                    : TextButton.icon(
+                        key: const ValueKey('open-my-attendance'),
+                        onPressed: () => context.push('/school/my-attendance'),
+                        icon: const Icon(Icons.how_to_reg_outlined, size: 18),
+                        label: Text(tr('Attendance')),
+                      ),
             ]),
         body: LearningView(path: path));
   }

@@ -20,6 +20,7 @@ const appScreens = [
   'lib/presentation/workspace/week_page.dart',
   'lib/presentation/workspace/period_line.dart',
   'lib/presentation/assessment/pages/assessment_list_page.dart',
+  'lib/presentation/home/pages/today_page.dart',
   // The apps' shell, and what their tabs and the School page open for a
   // teacher, student or parent (app_router.dart's role pages).
   'lib/presentation/workspace/app_mode.dart',

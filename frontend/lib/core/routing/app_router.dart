@@ -85,6 +85,7 @@ import '../../presentation/workspace/owner_pages.dart';
 import '../session/current_session.dart';
 import '../local_engine/local_store.dart';
 import 'package:academicos/core/theme/app_theme.dart';
+import '../../presentation/workspace/strings.dart' show tr;
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
@@ -480,28 +481,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         ],
       ),
     ],
-    errorBuilder: (context, state) => Scaffold(
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.error_outline, size: 64, color: AppColors.danger),
-            const SizedBox(height: 16),
-            Text(
-              'Page not found',
-              style: Theme.of(context).textTheme.headlineSmall,
-            ),
-            const SizedBox(height: 8),
-            Text(state.error.toString()),
-            const SizedBox(height: 16),
-            ElevatedButton(
-              onPressed: () => context.go('/syllabus'),
-              child: const Text('Go Home'),
-            ),
-          ],
-        ),
-      ),
-    ),
+    errorBuilder: (context, state) => const PageNotFound(),
   );
   // Service_locator.dart's global session-keeper routes back to /settings/login
   // on a dead-session 401 via GetIt -- make this router reachable from there.
@@ -634,4 +614,38 @@ String? roleLanding(String location,
   // a teacher's day.
   if (role == 'principal') return '/school';
   return null;
+}
+
+/// What an address that opens no page shows: what to do next, never the router's exception.
+class PageNotFound extends StatelessWidget {
+  const PageNotFound({super.key});
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        body: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.error_outline, size: 64, color: AppColors.danger),
+              const SizedBox(height: 16),
+              Text(
+                tr('Page not found'),
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
+              const SizedBox(height: 8),
+              // Never the router's own exception text: it names internals the person cannot act on.
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: Text(tr('This address does not open a page. Go to your home page and use the menu from there.'),
+                    textAlign: TextAlign.center),
+              ),
+              const SizedBox(height: 16),
+              ElevatedButton(
+                onPressed: () => context.go('/home'),
+                child: Text(tr('Go Home')),
+              ),
+            ],
+          ),
+        ),
+      );
 }

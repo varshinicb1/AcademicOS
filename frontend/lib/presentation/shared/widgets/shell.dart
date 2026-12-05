@@ -10,6 +10,7 @@ import '../../../core/session/current_session.dart';
 import '../../../core/session/owner_session.dart';
 import '../../../data/datasources/api/api_error.dart';
 import '../../guide/guide_page.dart';
+import '../../workspace/strings.dart' show tr;
 import '../device_memory.dart';
 import 'theme_toggle.dart';
 
@@ -521,7 +522,7 @@ class _SideNavState extends State<SideNav> {
             ? Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Divider(indent: 16, endIndent: 16, color: colors.outlineVariant))
             : Padding(
                 padding: const EdgeInsets.fromLTRB(20, 16, 12, 6),
-                child: Text(s.title!, style: theme.textTheme.labelSmall?.copyWith(color: colors.onSurfaceVariant)),
+                child: Text(tr(s.title!), style: theme.textTheme.labelSmall?.copyWith(color: colors.onSurfaceVariant)),
               ));
       }
       for (var i = 0; i < s.items.length; i++) {
@@ -607,7 +608,7 @@ class _NavRow extends StatelessWidget {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 2),
         child: IconButton(
-          tooltip: item.label,
+          tooltip: tr(item.label),
           isSelected: selected,
           style: IconButton.styleFrom(
             backgroundColor: selected ? colors.primaryContainer : null,
@@ -627,7 +628,7 @@ class _NavRow extends StatelessWidget {
         minLeadingWidth: 20,
         horizontalTitleGap: 12,
         contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-        title: Text(item.label),
+        title: Text(tr(item.label)),
         selected: selected,
         onTap: () => _go(context),
       ),
@@ -673,7 +674,7 @@ class _NavGroupHeader extends StatelessWidget {
           key: ValueKey('nav-group-$title'),
           dense: !inDrawer,
           contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-          title: Text(title, style: theme.textTheme.labelLarge?.copyWith(color: colors.onSurfaceVariant)),
+          title: Text(tr(title), style: theme.textTheme.labelLarge?.copyWith(color: colors.onSurfaceVariant)),
           trailing: chevron,
           onTap: onToggle,
         ),

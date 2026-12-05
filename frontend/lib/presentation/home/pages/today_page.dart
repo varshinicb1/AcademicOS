@@ -9,6 +9,7 @@ import '../../paper_builder/pages/paper_builder_page.dart' show newPaperLocation
 import '../../shared/widgets/common_widgets.dart' show phoneTapTarget;
 import '../../shared/widgets/shell.dart';
 import '../../workspace/ops_api.dart';
+import '../../workspace/strings.dart' show tr, trf;
 
 /// A signed-in teacher's first screen on the web: today's periods and the
 /// lessons planned for them, what is waiting on them, and their recent
@@ -37,7 +38,8 @@ class _Load<T> {
 }
 
 class _TodayPageState extends State<TodayPage> {
-  late final DateTime _now = widget._now ?? DateTime.now();
+  // The school's clock (IST), not the device's: a phone set to another zone still shows the school's day.
+  late final DateTime _now = widget._now ?? DateTime.now().toUtc().add(const Duration(hours: 5, minutes: 30));
   _Load<List<Map<String, dynamic>>>? _periods, _lessons, _reviews, _homework, _papers;
 
   String get _day =>
@@ -46,7 +48,7 @@ class _TodayPageState extends State<TodayPage> {
   static const _weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
   static const _months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August',
     'September', 'October', 'November', 'December'];
-  String get _longDate => '${_weekdays[_now.weekday - 1]}, ${_now.day} ${_months[_now.month - 1]}';
+  String get _longDate => '${tr(_weekdays[_now.weekday - 1])}, ${_now.day} ${tr(_months[_now.month - 1])}';
 
   @override
   void initState() {
@@ -83,7 +85,7 @@ class _TodayPageState extends State<TodayPage> {
 
   String get _greeting {
     final h = _now.hour;
-    final hello = h < 12 ? 'Good morning' : (h < 17 ? 'Good afternoon' : 'Good evening');
+    final hello = tr(h < 12 ? 'Good morning' : (h < 17 ? 'Good afternoon' : 'Good evening'));
     final name = (LocalStore.instance.authUser?['name'] as String? ?? '').trim().split(' ').first;
     return name.isEmpty ? hello : '$hello, $name';
   }
@@ -98,7 +100,7 @@ class _TodayPageState extends State<TodayPage> {
     return Scaffold(
       appBar: AppBar(
         leading: shellLeading(context),
-        title: const Text('Today'),
+        title: Text(tr('Today')),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 16),
@@ -106,7 +108,7 @@ class _TodayPageState extends State<TodayPage> {
               style: phoneTapTarget(context),
               onPressed: () => context.push(newPaperLocation()),
               icon: const Icon(Icons.add, size: 18),
-              label: const Text('New paper'),
+              label: Text(tr('New paper')),
             ),
           ),
         ],
@@ -153,7 +155,7 @@ class _TodayPageState extends State<TodayPage> {
       final rows = [...?periods.value]..sort((a, b) => (a['period'] as num).compareTo(b['period'] as num));
       final planned = lessons.value ?? const [];
       if (rows.isEmpty && planned.isEmpty) {
-        body = const _Quiet(text: 'No periods or lessons today.');
+        body = _Quiet(text: tr('No periods or lessons today.'));
       } else {
         body = Column(children: [
           for (final r in rows) _PeriodRow(row: r),
@@ -165,8 +167,8 @@ class _TodayPageState extends State<TodayPage> {
       }
     }
     return _Card(
-      title: 'Your day',
-      action: TextButton(onPressed: () => context.go('/school/week'), child: const Text('Week view')),
+      title: tr('Your day'),
+      action: TextButton(onPressed: () => context.go('/school/week'), child: Text(tr('Week view'))),
       child: body,
     );
   }
@@ -182,30 +184,30 @@ class _TodayPageState extends State<TodayPage> {
       final items = <Widget>[
         for (final r in reviews.value ?? const <Map<String, dynamic>>[])
           _NeedRow(
-            title: 'Review: ${(r['title'] as String?)?.isNotEmpty == true ? r['title'] : 'a paper'}',
+            title: trf('Review: {title}', {'title': (r['title'] as String?)?.isNotEmpty == true ? r['title'] : tr('a paper')}),
             detail: (r['requestNote'] as String?)?.isNotEmpty == true
                 ? r['requestNote'] as String
-                : 'A colleague asked for your review',
-            action: 'Review',
+                : tr('A colleague asked for your review'),
+            action: tr('Review'),
             onTap: () => context.push('/assessment/${r['assessmentId']}'),
           ),
         for (final h in homework.value ?? const <Map<String, dynamic>>[])
           if (((h['submitted'] as num?) ?? 0) > ((h['graded'] as num?) ?? 0))
             _NeedRow(
-              title: 'Mark ${((h['submitted'] as num) - ((h['graded'] as num?) ?? 0)).toInt()} submissions',
+              title: trf('Mark {n} submissions', {'n': ((h['submitted'] as num) - ((h['graded'] as num?) ?? 0)).toInt()}),
               detail: '${(h['sectionNames'] as List?)?.join(', ') ?? ''} · ${h['title']}',
-              action: 'Mark',
+              action: tr('Mark'),
               onTap: () => context.push('/school/homework/${h['id']}'),
             ),
       ];
       final failed = [reviews.error, homework.error].whereType<String>().toList();
       body = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         ...items,
-        if (items.isEmpty && failed.isEmpty) const _Quiet(text: 'Nothing is waiting for you.'),
+        if (items.isEmpty && failed.isEmpty) _Quiet(text: tr('Nothing is waiting for you.')),
         for (final f in failed) _Problem(message: f, onRetry: _load),
       ]);
     }
-    return _Card(title: 'Needs you', child: body);
+    return _Card(title: tr('Needs you'), child: body);
   }
 
   // ---------------- recent papers ----------------
@@ -221,12 +223,12 @@ class _TodayPageState extends State<TodayPage> {
       final list = [...papers.value!]
         ..sort((a, b) => (b['updatedAt'] as String? ?? '').compareTo(a['updatedAt'] as String? ?? ''));
       body = list.isEmpty
-          ? const _Quiet(text: 'Your papers will appear here. Start one with New paper.')
+          ? _Quiet(text: tr('Your papers will appear here. Start one with New paper.'))
           : Column(children: [for (final a in list.take(5)) _PaperRow(paper: a)]);
     }
     return _Card(
-      title: 'Recent papers',
-      action: TextButton(onPressed: () => context.go('/assessment'), child: const Text('All papers')),
+      title: tr('Recent papers'),
+      action: TextButton(onPressed: () => context.go('/assessment'), child: Text(tr('All papers'))),
       child: body,
     );
   }
@@ -306,7 +308,7 @@ class _Problem extends StatelessWidget {
         Icon(Icons.error_outline, size: 18, color: status.danger),
         const SizedBox(width: 8),
         Expanded(child: Text(message, style: TextStyle(color: status.danger))),
-        TextButton(onPressed: onRetry, child: const Text('Try again')),
+        TextButton(onPressed: onRetry, child: Text(tr('Try again'))),
       ]),
     );
   }
@@ -337,17 +339,17 @@ class _PeriodRow extends StatelessWidget {
     final s = StatusColors.of(context);
     final kind = row['kind'] as String? ?? 'regular';
     final chip = switch (kind) {
-      'substitute' || 'supervised' => _Chip('Cover', s.info, s.infoBg, s.infoBorder),
-      'makeup' => _Chip('Make-up', s.info, s.infoBg, s.infoBorder),
-      'lost' || 'uncovered' => _Chip('Not held', s.danger, s.dangerBg, s.dangerBorder),
-      'away' => _Chip('You are away', s.warning, s.warningBg, s.warningBorder),
-      'co_teacher' || 'combined' => _Chip('Shared', s.success, s.successBg, s.successBorder),
+      'substitute' || 'supervised' => _Chip(tr('Cover'), s.info, s.infoBg, s.infoBorder),
+      'makeup' => _Chip(tr('Make-up'), s.info, s.infoBg, s.infoBorder),
+      'lost' || 'uncovered' => _Chip(tr('Not held'), s.danger, s.dangerBg, s.dangerBorder),
+      'away' => _Chip(tr('You are away'), s.warning, s.warningBg, s.warningBorder),
+      'co_teacher' || 'combined' => _Chip(tr('Shared'), s.success, s.successBg, s.successBorder),
       _ => null,
     };
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
       child: Row(children: [
-        SizedBox(width: 72, child: Text('Period ${row['period']}',
+        SizedBox(width: 72, child: Text(trf('Period {n}', {'n': row['period']}),
             style: theme.textTheme.bodySmall)),
         SizedBox(width: 64, child: Text(row['sectionName'] as String? ?? '', style: theme.textTheme.titleSmall)),
         Expanded(child: Text(row['subjectName'] as String? ?? '', style: theme.textTheme.bodyMedium)),
@@ -373,7 +375,7 @@ class _LessonRow extends StatelessWidget {
       leading: Icon(taught ? Icons.check_circle_outline : Icons.menu_book_outlined, size: 20),
       title: Text(lesson['subtopicName'] as String? ?? lesson['topicName'] as String? ?? ''),
       subtitle: Text([if (where.isNotEmpty) where, lesson['chapterName']].whereType<String>().join(' · ')),
-      trailing: taught ? Text('Taught', style: theme.textTheme.labelMedium) : null,
+      trailing: taught ? Text(tr('Taught'), style: theme.textTheme.labelMedium) : null,
       onTap: () => context.push('/my-schedule'),
     );
   }
@@ -414,17 +416,17 @@ class _PaperRow extends StatelessWidget {
     final s = StatusColors.of(context);
     final status = paper['status'] as String? ?? '';
     final chip = switch (status) {
-      'underReview' => _Chip('In review', s.warning, s.warningBg, s.warningBorder),
-      'paperGenerated' => _Chip('Ready', s.info, s.infoBg, s.infoBorder),
+      'underReview' => _Chip(tr('In review'), s.warning, s.warningBg, s.warningBorder),
+      'paperGenerated' => _Chip(tr('Ready'), s.info, s.infoBg, s.infoBorder),
       'draft' || 'blueprintReady' || 'questionsSelected' || 'questionOptimized' =>
-        _Chip('Draft', Theme.of(context).colorScheme.onSurfaceVariant, Theme.of(context).colorScheme.surfaceContainer,
+        _Chip(tr('Draft'), Theme.of(context).colorScheme.onSurfaceVariant, Theme.of(context).colorScheme.surfaceContainer,
             Theme.of(context).colorScheme.outlineVariant),
-      _ => _Chip('Approved', s.success, s.successBg, s.successBorder),
+      _ => _Chip(tr('Approved'), s.success, s.successBg, s.successBorder),
     };
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 20),
-      title: Text(paper['title'] as String? ?? 'Untitled paper'),
-      subtitle: Text('Class ${paper['grade']} · ${paper['subject']}'),
+      title: Text(paper['title'] as String? ?? tr('Untitled paper')),
+      subtitle: Text('${trf('Class {n}', {'n': paper['grade']})} · ${paper['subject']}'),
       trailing: chip,
       onTap: () => context.push('/assessment/${paper['id']}'),
     );
